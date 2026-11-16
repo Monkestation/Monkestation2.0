@@ -188,6 +188,8 @@
 #define ORGAN_SLOT_EXTERNAL_FLUFF "fluff"
 #define ORGAN_SLOT_EXTERNAL_FEATHERS "feathers"
 #define ORGAN_SLOT_EXTERNAL_EARS "external_ears"
+#define ORGAN_SLOT_EXTERNAL_VOX_QUILLS "vox_quills"
+#define ORGAN_SLOT_EXTERNAL_VOX_FACIAL_QUILLS "vox_facial_quills"
 
 /// Xenomorph organ slots
 #define ORGAN_SLOT_XENO_ACIDGLAND "acid_gland"
