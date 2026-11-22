@@ -1,3 +1,18 @@
+/// Every limb style, for the DNA block that stores them. See the LIMB_STYLE defines
+GLOBAL_LIST_INIT(limb_styles, list(
+	LIMB_STYLE_CLASSIC,
+	LIMB_STYLE_MUTANT_COLORS,
+	LIMB_STYLE_TUNDRA,
+	"azure",
+	"brown",
+	"crimson",
+	"emerald",
+	"grey",
+	VOX_DEFAULT_SKIN_TONE,
+	"mossy",
+	"nebula",
+	"plum",
+))
 /// Vox skin tones, the limb styles vox limbs are drawn in: skin tone -> bodypart icon file
 GLOBAL_LIST_INIT(vox_skin_tones, list(
 	"azure" = 'icons/mob/human/species/vox/bodyparts_azure.dmi',
