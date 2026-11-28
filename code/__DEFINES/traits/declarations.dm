@@ -1420,6 +1420,8 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 
 ///this trait hides most visible fluff and interactions of happiness, likely temporarily.
 #define TRAIT_MOB_HIDE_HAPPINESS "mob_hide_happiness"
+/// Trait given to mobs that have the basic eating element
+#define TRAIT_MOB_EATER "mob_eater"
 ///trait determines if this mob can breed given by /datum/component/breeding
 #define TRAIT_MOB_BREEDER "mob_breeder"
 /// Trait given to mobs that we do not want to mindswap
