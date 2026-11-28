@@ -163,6 +163,20 @@
 	icon_state = "devildress"
 	inhand_icon_state = "devildress"
 
+/obj/item/clothing/under/dress/drunkard
+	name = "Dress of the Drunkard"
+	desc = "Wearing this makes you want to drink and mine at the same time."
+	icon_state = "irisdress"
+	can_adjust = TRUE
+	inhand_icon_state = null
+
+/obj/item/clothing/under/dress/musician
+	name = "Dress of the Shy Musician"
+	desc = "You feel more musical while wearing this."
+	icon_state = "rainedress"
+	can_adjust = TRUE
+	inhand_icon_state = null
+
 /obj/item/clothing/under/dress/flowery
 	name = "perfumed light dress"
 	desc = "A delicate dress that's vastly worth more than it's weight in fabric. On top of that it smells great!"
