@@ -84,7 +84,7 @@
 			Comes prepackaged with a set of martial arts clothing!"
 	item = /obj/item/storage/box/syndicate/sleeping_carp
 	progression_minimum = 30 MINUTES
-	cost = 12
+	cost = 17
 	surplus = 30
 	purchasable_from = ~(UPLINK_NUKE_OPS | UPLINK_CLOWN_OPS | UPLINK_SPY)
 

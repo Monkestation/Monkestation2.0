@@ -382,7 +382,7 @@
 	if(potential_head)
 		for(var/obj/item/clothing/possible_headbands in human_carp_user.get_clothing_on_part(potential_head))
 			if(possible_headbands.clothing_flags & CARP_STYLE_FACTOR)
-				style_factor_points += CARP_STYLE_BONUS // Basically, you only need one chest level item to contribute
+				style_factor_points += CARP_STYLE_BONUS
 			if(!is_type_in_list(possible_headbands, exempt_armor))
 				style_factor_malus += possible_headbands.get_armor_rating(MELEE)
 
@@ -390,7 +390,7 @@
 	if(potential_chest)
 		for(var/obj/item/clothing/possible_gi in human_carp_user.get_clothing_on_part(potential_chest))
 			if(possible_gi.clothing_flags & CARP_STYLE_FACTOR)
-				style_factor_points += CARP_STYLE_BONUS // Only need one head level item to contribute
+				style_factor_points += CARP_STYLE_BONUS
 			if(!is_type_in_list(possible_gi, exempt_armor))
 				style_factor_malus += possible_gi.get_armor_rating(MELEE)
 
