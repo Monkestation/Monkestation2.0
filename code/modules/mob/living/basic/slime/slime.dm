@@ -22,7 +22,9 @@
 	melee_damage_lower = 5
 	melee_damage_upper = 15
 	can_buckle_to = FALSE
-	can_be_held = TRUE
+	head_icon = 'icons/mob/clothing/head/slimes_head.dmi'
+	worn_slot_flags = ITEM_SLOT_HEAD
+	inhand_holder_type = /obj/item/clothing/head/mob_holder/slime
 
 	damage_coeff = list(BRUTE = 1, BURN = -1, TOX = 1, CLONE = 1, STAMINA = 1, OXY = 1) //Healed by fire
 	unsuitable_cold_damage = 15
@@ -143,8 +145,8 @@
 	var/static/list/pet_commands = list(
 		/datum/pet_command/idle,
 		/datum/pet_command/free,
-		/datum/pet_command/follow,
-		/datum/pet_command/point_targeting/attack/slime,
+		/datum/pet_command/follow/slime,
+		/datum/pet_command/attack/slime,
 		/datum/pet_command/slime_split,
 	)
 
@@ -155,6 +157,7 @@
 
 /mob/living/basic/slime/Initialize(mapload, new_type = /datum/slime_type/grey, new_life_stage = SLIME_LIFE_STAGE_BABY)
 	. = ..()
+	AddElement(/datum/element/can_be_held)
 
 	evolve_action = new (src)
 	evolve_action.Grant(src)
@@ -305,6 +308,9 @@
 		return
 	if(isslime(old_seat))
 		start_stack_cooldown()
+		// the seat too, or the two of them just keep taking turns
+		var/mob/living/basic/slime/old_slime = old_seat
+		old_slime.start_stack_cooldown()
 	update_stack_position()
 	// whatever we just did, we moved out from under anyone sitting on us
 	dump_riders()
@@ -324,7 +330,7 @@
 /mob/living/basic/slime/proc/is_calm()
 	if(is_latched() || (istate & ISTATE_HARM) || was_recently_attacked())
 		return FALSE
-	return !ai_controller?.blackboard[BB_SLIME_RABID] && !ai_controller?.blackboard[BB_BASIC_MOB_CURRENT_TARGET] && !ai_controller?.blackboard[BB_SLIME_EAT_TARGET]
+	return !ai_controller?.blackboard[BB_SLIME_RABID] && !ai_controller?.blackboard[BB_CURRENT_TARGET] && !ai_controller?.blackboard[BB_SLIME_EAT_TARGET]
 
 /// Whether we and other can share a tile, which takes both sides being out of combat.
 /mob/living/basic/slime/proc/can_slip_past(atom/movable/other)
@@ -630,5 +636,14 @@
 		tgui_alert(admin, "The slime can't split right now (needs to be a conscious adult with room, and not blocked from splitting).", "Force Split")
 		return
 	log_admin("[key_name(admin)] forced [key_name(src)] to split.")
+
+/// What a slime turns into when it's picked up, so it can sit on someone's head.
+/obj/item/clothing/head/mob_holder/slime
+
+/obj/item/clothing/head/mob_holder/slime/update_visuals(mob/living/basic/slime/slime)
+	. = ..()
+	worn_icon_state = replacetext(slime.slime_type::color, " ", "_")
+	if(slime.life_stage == SLIME_LIFE_STAGE_ADULT)
+		worn_icon_state += "_adult"
 
 #undef SLIME_HAT_PIXEL_Y
