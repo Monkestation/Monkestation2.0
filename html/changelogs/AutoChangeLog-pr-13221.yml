@@ -1,0 +1,4 @@
+author: "EnterTheJake"
+delete-after: True
+changes:
+  - bugfix: "Lizards with digitigrade legs can now wear chameleon shoes and agent no-slips."
