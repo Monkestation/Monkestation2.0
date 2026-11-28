@@ -296,6 +296,14 @@ GLOBAL_LIST_EMPTY(blended_hair_icons_cache)
 	name = "Long Bedhead"
 	icon_state = "hair_long_bedhead"
 
+/datum/sprite_accessory/hair/drunkard
+	name = "Drunkard"
+	icon_state = "hair_long_bedhead_iris"
+
+/datum/sprite_accessory/hair/musician
+	name = "Musician"
+	icon_state = "hair_long_bedhead_raine"
+
 /datum/sprite_accessory/hair/monke/bedhead_longer
 	name = "Longer Bedhead"
 	icon_state = "hair_longer_bedhead"
@@ -665,6 +673,10 @@ GLOBAL_LIST_EMPTY(blended_hair_icons_cache)
 /datum/sprite_accessory/hair/feather
 	name = "Feather"
 	icon_state = "hair_feather"
+
+/datum/sprite_accessory/hair/brigmed
+	name = "Brigmed"
+	icon_state = "hair_feather_lucian"
 
 /datum/sprite_accessory/hair/father
 	name = "Father"
@@ -1495,6 +1507,10 @@ GLOBAL_LIST_EMPTY(blended_hair_icons_cache)
 	name = "Long 4"
 	icon_state = "hair_long4"
 
+/datum/sprite_accessory/hair/monke/bartender
+	name = "Bartender"
+	icon_state = "hair_long4_bartender"
+
 /datum/sprite_accessory/hair/monke/fluffy_short
 	name = "Fluffy Short"
 	icon_state = "hair_fluffy_short"
@@ -1774,6 +1790,10 @@ GLOBAL_LIST_EMPTY(blended_hair_icons_cache)
 /datum/sprite_accessory/hair/monke/hairfre // Original sprite from Hyper-Station-13
 	name = "Hairfre"
 	icon_state = "hair_hairfre"
+
+/datum/sprite_accessory/hair/monke/trickster
+	name = "Trickster"
+	icon_state = "hair_hairfre_trista"
 
 /datum/sprite_accessory/hair/monke/bobcut_over_eye_1
 	name = "Bobcut over eye 1"
