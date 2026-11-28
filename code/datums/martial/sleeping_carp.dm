@@ -32,10 +32,6 @@
 		/obj/item/melee/baseball_bat,
 		/obj/item/toy/plush/carpplushie,
 	)
-	/// List of worn clothing whose armor doesn't reduce dodge probabilities
-	var/static/list/exempt_armor = list(
-		/obj/item/clothing/suit/chameleon/syndie_armor,
-	)
 	var/log_name = "Sleeping Carp" //monke edit start
 	var/damage = 30
 	var/kick_speed = 0 //how fast you get punted into the stratosphere on launchkick
@@ -356,7 +352,7 @@
  * If we wear carp based clothing, or martial arts based clothing, we improve our style factor.
  * If we are a carp mutant, we improve our style factor.
  * If we literally are a carp, we just assume we're very carpy and return our max value.
- * If we wear a lot of armor, we reduce our style factor. Some martial arts or carp items may result in a net neutral bonus.
+ * If we wear a lot of armor, we reduce our style factor. Martial arts or carp clothing never counts as armor.
  * If there is anything in our hands, we're also less likely to avoid attacks.
  */
 /datum/martial_art/the_sleeping_carp/proc/carp_style_check(mob/living/carp_user)
@@ -383,7 +379,7 @@
 		for(var/obj/item/clothing/possible_headbands in human_carp_user.get_clothing_on_part(potential_head))
 			if(possible_headbands.clothing_flags & CARP_STYLE_FACTOR)
 				style_factor_points += CARP_STYLE_BONUS
-			if(!is_type_in_list(possible_headbands, exempt_armor))
+			else
 				style_factor_malus += possible_headbands.get_armor_rating(MELEE)
 
 	// Then let's look for any chest clothing that is either armored or on theme
@@ -391,7 +387,7 @@
 		for(var/obj/item/clothing/possible_gi in human_carp_user.get_clothing_on_part(potential_chest))
 			if(possible_gi.clothing_flags & CARP_STYLE_FACTOR)
 				style_factor_points += CARP_STYLE_BONUS
-			if(!is_type_in_list(possible_gi, exempt_armor))
+			else
 				style_factor_malus += possible_gi.get_armor_rating(MELEE)
 
 	// We also consider whether our footwear is appropriate
