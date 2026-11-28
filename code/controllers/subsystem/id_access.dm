@@ -350,6 +350,7 @@ SUBSYSTEM_DEF(id_access)
 	desc_by_access["[ACCESS_AWAY_ENGINEERING]"] = "Beta Station Engineering"
 	//END OF ADDITION
 	desc_by_access["[ACCESS_SYNDICATE_FACILITY]"] = "Syndicate Facility"
+	desc_by_access["[ACCESS_SYNDICATE_LEADER]"] = "Syndicate Leader"
 
 /**
  * Returns the access bitflags associated with any given access level.

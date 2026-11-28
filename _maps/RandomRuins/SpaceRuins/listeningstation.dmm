@@ -1418,6 +1418,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/structure/cable,
 /obj/machinery/turretid{
+	ailock = 1;
 	req_access = list("syndicate_facility");
 	pixel_x = 31;
 	pixel_y = -24;

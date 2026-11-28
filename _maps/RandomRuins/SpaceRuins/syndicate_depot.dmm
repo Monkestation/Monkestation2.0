@@ -1817,6 +1817,7 @@
 "sF" = (
 /obj/structure/cable,
 /obj/machinery/turretid{
+	ailock = 1;
 	req_access = list("syndicate_facility");
 	pixel_x = 0;
 	pixel_y = 35;

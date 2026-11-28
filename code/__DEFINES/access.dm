@@ -399,6 +399,7 @@
 #define SYNDICATE_ACCESS list( \
 	ACCESS_SYNDICATE, \
 	ACCESS_SYNDICATE_LEADER, \
+	ACCESS_SYNDICATE_FACILITY, \
 )
 
 /// Away missions/gateway/space ruins.  Do not use direct, access via SSid_access.get_flag_access_list(ACCESS_FLAG_AWAY)
@@ -413,7 +414,6 @@
 	ACCESS_AWAY_MAINTENANCE, \
 	ACCESS_AWAY_MEDICAL, \
 	ACCESS_AWAY_SEC, \
-	ACCESS_SYNDICATE_FACILITY, \
 )
 
 /// Weird internal Cult access that prevents non-cult from using their doors.  Do not use direct, access via SSid_access.get_flag_access_list(ACCESS_FLAG_SPECIAL)
@@ -576,7 +576,7 @@
 /// END OF ADDITION
 
 #define REGION_SYNDICATE "Syndicate"
-#define REGION_ACCESS_SYNDICATE list(ACCESS_SYNDICATE_FACILITY)
+#define REGION_ACCESS_SYNDICATE list(ACCESS_SYNDICATE_FACILITY, ACCESS_SYNDICATE_LEADER)
 
 /**
  * A list of PDA paths that can be painted as well as the regional heads which should be able to paint them.

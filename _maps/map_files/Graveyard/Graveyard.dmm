@@ -14980,7 +14980,7 @@
 	icon_state = "control_kill";
 	lethal = 1;
 	name = "Base turret controls";
-	req_access = list("syndicate");
+	req_access = list("syndicate_facility");
 	pixel_x = 28
 	},
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
@@ -17680,10 +17680,12 @@
 /area/station/cargo/storage)
 "gGy" = (
 /obj/machinery/porta_turret/syndicate{
-	dir = 10
+	dir = 10;
+	req_access = list("syndicate_facility")
 	},
 /obj/machinery/porta_turret/syndicate{
-	dir = 10
+	dir = 10;
+	req_access = list("syndicate_facility")
 	},
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
 /area/ruin/syndicate_lava_base/main)
@@ -48666,7 +48668,8 @@
 /area/station/service/kitchen)
 "sXh" = (
 /obj/machinery/porta_turret/syndicate{
-	dir = 10
+	dir = 10;
+	req_access = list("syndicate_facility")
 	},
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
 /area/ruin/syndicate_lava_base/main)

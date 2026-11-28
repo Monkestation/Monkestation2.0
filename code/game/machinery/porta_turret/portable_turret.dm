@@ -792,6 +792,8 @@ DEFINE_BITFIELD(turret_flags, list(
 	return
 
 /obj/machinery/porta_turret/syndicate/assess_perp(mob/living/carbon/human/perp)
+	if((ACCESS_SYNDICATE_FACILITY in req_access) && check_access_list(perp.get_access()))
+		return 0
 	return 10 //Syndicate turrets shoot everything not in their faction
 
 /obj/machinery/porta_turret/syndicate/energy
