@@ -11,5 +11,5 @@
 /datum/vampire_clan/toreador/New(datum/antagonist/vampire/owner_datum)
 	. = ..()
 	vampiredatum.owned_disciplines += new /datum/discipline/celerity(vampiredatum)
-	vampiredatum.owned_disciplines += new /datum/discipline/auspex(vampiredatum)
+	vampiredatum.owned_disciplines += new /datum/discipline/auspex/toreador(vampiredatum)
 	vampiredatum.owned_disciplines += new /datum/discipline/presence(vampiredatum)

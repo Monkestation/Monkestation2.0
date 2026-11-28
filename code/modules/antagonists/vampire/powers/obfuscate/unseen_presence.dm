@@ -14,16 +14,19 @@
 /datum/action/cooldown/vampire/unseen_presence/two
 	vitaecost = 40
 	constant_vitaecost = 2
+	level_current = 2
 	unseen_alpha = 15
 
 /datum/action/cooldown/vampire/unseen_presence/three
 	vitaecost = 30
 	constant_vitaecost = 3
+	level_current = 3
 	unseen_alpha = 10
 
 /datum/action/cooldown/vampire/unseen_presence/four
 	vitaecost = 20
 	constant_vitaecost = 4
+	level_current = 4
 	unseen_alpha = 5
 
 /datum/action/cooldown/vampire/unseen_presence/activate_power()

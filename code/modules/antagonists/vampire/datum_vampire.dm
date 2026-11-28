@@ -746,9 +746,6 @@ GLOBAL_LIST_EMPTY(all_vampires)
 
 		examine_text += text
 
-	if(diablerie_count > 0 && HAS_TRAIT(examiner, TRAIT_SEE_DIABLERIE))
-		examine_text += span_cultlarge("<br><EM>You can see the corrupted marks of a diablerist in [owner.current.p_their()] aura!</EM>")
-
 /// Low humanity shows on the skin, unless every body part is covered. Rock bottom shows from across the room.
 /datum/antagonist/vampire/proc/is_deathly_pale(mob/examiner)
 	if(humanity >= VAMPIRE_LOW_HUMANITY || !iscarbon(owner.current))

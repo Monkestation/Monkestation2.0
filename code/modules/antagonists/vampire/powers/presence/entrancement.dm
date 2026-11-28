@@ -56,7 +56,7 @@
 	. = ..()
 	var/mob/living/carbon/carbon_target = target_atom
 
-	carbon_target.apply_status_effect(/datum/status_effect/entranced, 20 SECONDS)
+	carbon_target.apply_status_effect(/datum/status_effect/entranced, 20 SECONDS, owner)
 
 	owner.balloon_alert(owner, "entranced [carbon_target]")
 	to_chat(carbon_target, span_awe("Your mind goes blank..."), type = MESSAGE_TYPE_WARNING)
@@ -70,8 +70,11 @@
 	status_type = STATUS_EFFECT_UNIQUE
 	tick_interval = STATUS_EFFECT_NO_TICK
 	alert_type = /atom/movable/screen/alert/status_effect/entranced
+	/// The vampire who entranced them.
+	var/mob/living/caster
 
-/datum/status_effect/entranced/on_creation(mob/living/new_owner, set_duration)
+/datum/status_effect/entranced/on_creation(mob/living/new_owner, set_duration, mob/living/caster)
+	src.caster = caster
 	if(IS_SAFE_NUM(set_duration))
 		duration = set_duration
 		if(HAS_TRAIT_NOT_FROM(new_owner, TRAIT_MINDSHIELD, NANITES_TRAIT)) // no you can't make everyone immune to this with nanites
@@ -95,6 +98,10 @@
 	owner.remove_movespeed_modifier(/datum/movespeed_modifier/status_effect/entranced)
 	owner.remove_client_colour(/datum/client_colour/glass_colour/pink)
 	to_chat(owner, span_awe("Your mind clears and you regain your focus."))
+
+/datum/status_effect/entranced/Destroy()
+	. = ..()
+	caster = null
 
 /datum/status_effect/entranced/get_examine_text()
 	return span_warning("[owner.p_They()] seem[owner.p_s()] dazed and unfocused.")

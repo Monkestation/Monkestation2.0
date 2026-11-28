@@ -99,7 +99,8 @@
 
 	power_in_use = TRUE
 	fire_targeted_power(target_atom)
-	if(vampire_power_flags & BP_AM_TOGGLE)
+	// powers with a do_after already finished and deactivated by now, registering here would leave Life hooked forever
+	if((vampire_power_flags & BP_AM_TOGGLE) && currently_active)
 		RegisterSignal(owner, COMSIG_LIVING_LIFE, PROC_REF(use_power))
 	// Skip this part so we can return TRUE right away.
 	if(power_activates_immediately)

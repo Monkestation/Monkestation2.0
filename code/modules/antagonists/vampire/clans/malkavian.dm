@@ -57,5 +57,13 @@
 		carbon_vampire.gain_trauma(/datum/brain_trauma/mild/hallucinations, TRAUMA_RESILIENCE_ABSOLUTE)
 		carbon_vampire.gain_trauma(/datum/brain_trauma/special/bluespace_prophet/phobetor, TRAUMA_RESILIENCE_ABSOLUTE)
 
+/datum/vampire_clan/malkavian/auspex_read_extras(mob/living/target, list/lines)
+	for(var/category in target.mob_mood?.mood_events)
+		var/datum/mood_event/event = target.mob_mood.mood_events[category]
+		if(event.description)
+			lines += span_hypnophrase(event.description)
+	if(IS_VASSAL(target) || target.has_status_effect(/datum/status_effect/blood_bond))
+		lines += span_hypnophrase("[target.p_They()] [target.p_have()] tasted vampire blood.")
+
 #undef REVELATION_MAX_COOLDOWN
 #undef REVELATION_MIN_COOLDOWN

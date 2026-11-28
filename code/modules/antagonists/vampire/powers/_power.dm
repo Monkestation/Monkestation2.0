@@ -73,6 +73,9 @@
 		RegisterSignal(owner, COMSIG_MOB_STATCHANGE, PROC_REF(update_status_on_signal))
 
 /datum/action/cooldown/vampire/Remove(mob/removed_from)
+	// body swaps and deleted bodies land here without going through remove_power. single use powers remove themselves from deactivate_power, so they'd loop
+	if(currently_active && !(vampire_power_flags & BP_AM_SINGLEUSE))
+		deactivate_power()
 	if(owner)
 		UnregisterSignal(owner, list(
 			COMSIG_MOB_STATCHANGE,

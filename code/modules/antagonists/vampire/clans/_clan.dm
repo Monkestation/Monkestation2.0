@@ -91,6 +91,10 @@
 /datum/vampire_clan/proc/on_exit_torpor()
 	return
 
+/// Extra lines this clan sees when it reads someone's aura closely with Heightened Senses.
+/datum/vampire_clan/proc/auspex_read_extras(mob/living/target, list/lines)
+	return
+
 /**
  * Called during Vampire's life_tick
  */
