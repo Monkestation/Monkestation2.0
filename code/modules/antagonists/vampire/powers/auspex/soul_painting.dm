@@ -2,7 +2,7 @@
 	name = "Soul Painting"
 	desc = "Sketch someone's soul onto a canvas, so anyone can see what they truly are."
 	button_icon = 'icons/obj/art/artstuff.dmi'
-	button_icon_state = "11x11"
+	button_icon_state = "palette"
 	power_explanation = "Hold an unfinished canvas and click someone within 7 tiles, then sketch for 5 seconds. Everyone nearby sees you do it.\n\
 		Their portrait is painted onto the canvas in shades of their aura's color. It shows the face they wear, disguises and all.\n\
 		Anyone who examines the canvas learns who it really shows, whose face they wear if it isn't their own, whether they're mortal or how much humanity they have left, their mood and what weighs on them most.\n\
