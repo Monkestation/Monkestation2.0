@@ -903,6 +903,20 @@
 	},
 /turf/open/floor/iron,
 /area/station/science/xenobiology)
+"abV" = (
+/obj/machinery/firealarm/directional/south,
+/obj/machinery/light_switch/directional/south{
+	pixel_y = -31;
+	pixel_x = 8
+	},
+/obj/machinery/vending/robotics,
+/turf/open/floor/iron/dark,
+/area/station/science/robotics/lab)
+"abW" = (
+/obj/machinery/light/directional/north,
+/obj/machinery/posialert/directional/north,
+/turf/open/floor/iron/dark,
+/area/station/science/robotics/lab)
 "abX" = (
 /obj/structure/reagent_dispensers/cooking_oil,
 /turf/open/floor/iron/kitchen_coldroom/freezerfloor,
@@ -33378,14 +33392,6 @@
 	},
 /turf/open/floor/iron,
 /area/graveyard/bunker/engineering)
-"mOa" = (
-/obj/machinery/firealarm/directional/south,
-/obj/machinery/light_switch/directional/south{
-	pixel_y = -31;
-	pixel_x = 8
-	},
-/turf/open/floor/iron/dark,
-/area/station/science/robotics/lab)
 "mOd" = (
 /obj/machinery/modular_computer/preset/command,
 /obj/structure/cable,
@@ -39544,10 +39550,6 @@
 /obj/structure/chair/stool/directional/east,
 /turf/open/misc/asteroid,
 /area/graveyard/tunnels/structures/tunnellounge)
-"plm" = (
-/obj/machinery/light/directional/north,
-/turf/open/floor/iron/dark,
-/area/station/science/robotics/lab)
 "plu" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
 	dir = 1
@@ -170974,10 +170976,10 @@ mLb
 fep
 xOW
 cyi
-plm
+abW
 sXT
 sXT
-mOa
+abV
 jLY
 oYk
 bPg

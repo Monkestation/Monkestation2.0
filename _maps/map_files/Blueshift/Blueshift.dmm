@@ -1,4 +1,10 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"aac" = (
+/obj/machinery/power/apc/auto_name/directional/south,
+/obj/structure/cable,
+/obj/item/kirbyplants/random,
+/turf/open/floor/iron/dark,
+/area/station/science/robotics)
 "aad" = (
 /obj/structure/table,
 /obj/item/soap,
@@ -12,6 +18,10 @@
 	},
 /turf/open/floor/iron/kitchen,
 /area/station/security/prison/mess)
+"aae" = (
+/obj/structure/filingcabinet,
+/turf/open/floor/iron/dark,
+/area/station/science/robotics)
 "aal" = (
 /turf/open/floor/iron/stairs{
 	dir = 1
@@ -60224,12 +60234,6 @@
 	},
 /turf/open/floor/iron,
 /area/station/hallway/primary/port)
-"lxF" = (
-/obj/machinery/power/apc/auto_name/directional/south,
-/obj/structure/cable,
-/obj/item/kirbyplants/random,
-/turf/open/floor/iron/dark,
-/area/station/science/robotics)
 "lxR" = (
 /obj/machinery/power/apc/auto_name/directional/west,
 /obj/structure/cable,
@@ -97352,10 +97356,6 @@
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2,
 /turf/open/floor/iron/dark,
 /area/station/service/library/private)
-"sJP" = (
-/obj/structure/filingcabinet,
-/turf/open/floor/iron/dark,
-/area/station/science/robotics)
 "sJT" = (
 /obj/machinery/door/airlock/engineering{
 	name = "Power Access Hatch"
@@ -220664,7 +220664,7 @@ iaT
 uor
 jcn
 eJw
-lxF
+aac
 uor
 teL
 mDs
@@ -221176,7 +221176,7 @@ jDB
 aXQ
 qAK
 sXt
-sJP
+aae
 cqy
 nZb
 nki
