@@ -114,7 +114,11 @@
 	radial_icon = 'icons/obj/objects.dmi'
 	radial_icon_state = "dogbed"
 	speech_commands = list("shake", "harvest")
-	command_feedback = "shakes"
+
+/datum/pet_command/craig_harvest/get_feedback_message(mob/living/parent, feedback_type, mob/living/commander = null, atom/target = null, explicit_command = FALSE)
+	if(feedback_type == PET_COMMAND_FEEDBACK_ACTIVATED)
+		return "[parent] shakes"
+	return ..()
 
 /datum/pet_command/craig_harvest/execute_action(datum/ai_controller/controller)
 	var/mob/living/pawn = controller.pawn
