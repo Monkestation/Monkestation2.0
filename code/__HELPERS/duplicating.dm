@@ -2,6 +2,8 @@
 GLOBAL_LIST_INIT(duplicate_forbidden_vars, list(
 	"AIStatus",
 	"actions",
+	"all_scars",
+	"all_wounds",
 	"active_hud_list",
 	"_active_timers",
 	"appearance",
@@ -37,6 +39,7 @@ GLOBAL_LIST_INIT(duplicate_forbidden_vars, list(
 	"parent_type",
 	"power_supply",
 	"quirks",
+	"real_bodypart_cache",
 	"reagents",
 	"_signal_procs",
 	"stat",
