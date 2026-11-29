@@ -1,0 +1,5 @@
+author: "Mantlecrawler"
+delete-after: True
+changes:
+  - balance: "Maximum reagent capacity of plants is now 200u"
+  - balance: "Stats of killer tomatoes and other botany plants are now capped"
