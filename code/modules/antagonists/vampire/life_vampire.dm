@@ -17,7 +17,7 @@
 	// Healing
 	if(handle_healing(seconds_per_tick) && !isanimal_or_basicmob(owner))
 		if((COOLDOWN_FINISHED(src, vampire_spam_healing)) && current_vitae > 0)
-			to_chat(owner.current, span_notice("The power of your blood knits your wounds..."))
+			to_chat(owner.current, span_notice("Your vitae knits your wounds..."))
 			COOLDOWN_START(src, vampire_spam_healing, VAMPIRE_SPAM_HEALING)
 
 	var/area/current_area = get_area(owner.current)
@@ -113,7 +113,7 @@
 		// If not: heal 3x as fast and heal burn damage at 80%
 		if(istype(carbon_owner.loc, /obj/structure/closet/crate/coffin))
 			if(HAS_TRAIT(owner.current, TRAIT_BLUSH_OF_LIFE) && COOLDOWN_FINISHED(src, vampire_spam_healing))
-				to_chat(carbon_owner, span_alert("You do not heal while your Blush of Life ability is active."))
+				to_chat(carbon_owner, span_warning("You cannot heal while Blush of Life is active."))
 				COOLDOWN_START(src, vampire_spam_healing, VAMPIRE_SPAM_BLUSH_OF_LIFE)
 				return FALSE
 
@@ -271,7 +271,7 @@
 	// Warn them at low blood
 	if(current_vitae < VAMPIRE_LOW_BLOOD_WARNING && !low_blood_alerted)
 		owner.current.playsound_local(null, 'sound/effects/vampires/bloodneed.ogg', 100, FALSE, pressure_affected = FALSE)
-		to_chat(owner.current, span_narsiesmall("Care now. Your vitae runs low!"), type = MESSAGE_TYPE_WARNING)
+		to_chat(owner.current, span_warning("Your vitae runs low. Feed soon, or the Beast will take over."), type = MESSAGE_TYPE_WARNING)
 		low_blood_alerted = TRUE
 	else if(current_vitae > VAMPIRE_LOW_BLOOD_WARNING)
 		low_blood_alerted = FALSE
@@ -328,8 +328,8 @@
 
 	// Get dusted lmao
 	body.visible_message(
-		span_warning("[body]'s skin crackles and dries, [body.p_their()] skin and bones withering to dust. A hollow cry whips from what is now a sandy pile of remains."),
-		span_userdanger("Your soul escapes your withering body as the abyss welcomes you to your Final Death."),
+		span_warning("[body]'s skin crackles and splits, flesh and bone withering to ash. A hollow wail rises from the dry pile of remains."),
+		span_userdanger("Your body withers to dust as the abyss claims you in Final Death."),
 		span_hear("You hear a dry, crackling sound.")
 	)
 

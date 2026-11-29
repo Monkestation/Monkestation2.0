@@ -5,7 +5,7 @@
 	button_icon_state = "blinding_miasma"
 	power_explanation = "Click a spot in view. Darkness gathers there for a second, then fills a 3x3 area for 8 seconds.\n\
 		Anyone caught inside is blind and can only whisper.\n\
-		Creatures that call nullspace home, like darkspawn and nightmares, see through it just fine."
+		You, along with creatures that call nullspace home like darkspawn and nightmares, see through it just fine."
 	vampire_check_flags = BP_CANT_USE_IN_TORPOR | BP_CANT_USE_IN_FRENZY | BP_CANT_USE_WHILE_STAKED | BP_CANT_USE_WHILE_INCAPACITATED | BP_CANT_USE_WHILE_UNCONSCIOUS
 	vitaecost = 60
 	cooldown_time = 30 SECONDS

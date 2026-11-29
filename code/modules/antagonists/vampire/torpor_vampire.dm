@@ -53,7 +53,7 @@
 	owner.add_traits(torpor_traits, TRAIT_STATUS_EFFECT(id))
 	owner.remove_status_effect(/datum/status_effect/jitter)
 	vampire_datum.disable_all_powers()
-	to_chat(owner, span_notice("You enter the horrible slumber of deathless Torpor. You will heal until you are renewed."))
+	to_chat(owner, span_cult("You sink into the heavy stillness of Torpor. Your body will mend until you are whole enough to rise."))
 	COOLDOWN_START(src, force_heal_time, 5 MINUTES)
 	return TRUE
 
@@ -70,7 +70,7 @@
 	vampire_datum.my_clan?.on_exit_torpor()
 	vampire_datum = null
 
-	to_chat(owner, span_notice("You have recovered from Torpor."))
+	to_chat(owner, span_cult("Your eyes snap open as you stir from Torpor."))
 
 /datum/status_effect/vampire_torpor/tick(seconds_between_ticks)
 	if(should_end())

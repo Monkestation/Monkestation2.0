@@ -1,18 +1,18 @@
 /// Blood Throne - Allows Vampires to remotely speak with their vassals. - Code (Mostly) stolen from comfy chairs (armrests) and chairs (layers)
 /obj/structure/vampire/bloodthrone
 	name = "blood throne"
-	desc = "Twisted metal shards jut from the arm rests. Very uncomfortable looking. It would take a masochistic sort to sit on this jagged piece of furniture."
+	desc = "Twisted shards of iron jut from the armrests. It would take a masochistic sort to sit on something this jagged."
 	icon = 'icons/obj/antags/vampire/vamp_obj_64.dmi'
 	icon_state = "throne"
 	buckle_lying = 0
 	anchored = FALSE
 	density = TRUE
 	can_buckle = TRUE
-	ghost_desc = "This is a blood throne. Any vampire sitting on it can remotely speak to all other vampires by attempting to speak aloud."
-	vampire_desc = "This is a blood throne. Sitting on it will allow you to communicate telepathically to all other vampires by simply speaking."
-	vassal_desc = "This is a blood throne. It allows your master to telepathically speak to all other vampires."
-	curator_desc = "This is a chair that hurts those who try to buckle themselves onto it, though the undead have no problem latching on.\n\
-		While buckled, monsters can use this to telepathically communicate with each other."
+	ghost_desc = "This is a blood throne. Any vampire seated on it broadcasts their spoken words telepathically to all other vampires and their own vassals."
+	vampire_desc = "This is a blood throne. Sit on it and speak aloud to broadcast your words telepathically to every vampire on the station and all of your vassals."
+	vassal_desc = "This is a blood throne. Your master can sit here to speak telepathically to you and to other vampires."
+	curator_desc = "A throne of twisted iron that overwhelms mortal minds when sat upon, though the undead endure it easily.\n\
+		Seated here, vampires broadcast their voices telepathically across the station."
 
 // Add rotating and armrest
 /obj/structure/vampire/bloodthrone/Initialize(mapload)
@@ -40,21 +40,24 @@
 // Buckling
 /obj/structure/vampire/bloodthrone/buckle_mob(mob/living/user, force = FALSE, check_loc = TRUE)
 	if(!anchored)
-		to_chat(user, span_announce("[src] is not bolted to the ground!"))
+		to_chat(user, span_warning("\The [src] must be secured in place first."))
 		return
 	set_density(FALSE)
 	. = ..()
 	set_density(TRUE)
-	user.visible_message(
-		span_notice("[user] sits down on \the [src]."),
-		span_boldnotice("You sit down onto [src]."),
-	)
 	if(IS_VAMPIRE(user))
+		user.visible_message(
+			span_notice("[user] sits down on \the [src]."),
+			span_boldnotice("You settle onto \the [src]."),
+		)
 		RegisterSignal(user, COMSIG_MOB_SAY, PROC_REF(handle_speech))
 	else
 		unbuckle_mob(user)
 		user.Paralyze(10 SECONDS)
-		to_chat(user, span_cult("The power of the blood throne overwhelms you!"))
+		user.visible_message(
+			span_warning("[user] is thrown back from \the [src], clutching [user.p_their()] head!"),
+			span_cult("The weight of the blood throne slams into your mind!"),
+		)
 
 /obj/structure/vampire/bloodthrone/post_buckle_mob(mob/living/target)
 	update_appearance(UPDATE_OVERLAYS)
@@ -62,7 +65,8 @@
 
 // Unbuckling
 /obj/structure/vampire/bloodthrone/unbuckle_mob(mob/living/user, force = FALSE, can_fall = TRUE)
-	visible_message(span_danger("[user] unbuckles [user.p_them()]self from \the [src]."))
+	if(IS_VAMPIRE(user))
+		visible_message(span_notice("[user] rises from \the [src]."))
 	UnregisterSignal(user, COMSIG_MOB_SAY)
 	return ..()
 

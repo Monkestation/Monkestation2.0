@@ -9,7 +9,7 @@
 	vitaecost = 50
 	cooldown_time = 20 SECONDS
 	target_range = 6
-	prefire_message = "Select a target."
+	prefire_message = "Select a target or floor tile."
 	ranged_mousepointer = 'icons/effects/mouse_pointers/vampire_strength.dmi'
 	level_current = 5
 

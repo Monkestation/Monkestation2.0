@@ -7,14 +7,14 @@
 	name = "Brash"
 	desc = "Flood your arms with blood. Your next few punches hit like a freight train, and walls are just suggestions."
 	button_icon_state = "power_strength_brujah"
-	power_explanation = "This is an enhanced version of the regular 'Brawn' ability.\n\
+	power_explanation = "A Brujah's brutal evolution of Brawn.\n\
 		Your strength is always with you: you carry bodies faster, and dragging someone lying down doesn't slow you.\n\
 		Activate to empower your next 3 punches for 6 seconds. Each one deals extra damage and shoves the target away. Punching a cyborg overloads it, which ends the burst.\n\
-		While empowered, a harm-intent punch breaks tables, grilles, girders and windoors. Breaking something costs extra blood depending on what it was, and ends the burst.\n\
-		At level 2, you carry bodies even faster, people in your grip have a harder time escaping it, and you can break through unbolted airlocks.\n\
-		At level 3, you can break through bolted airlocks, and break free of restraints, grabs and lockers by activating. Your fury burns other Kindred instead of bruising them. You can also pry airlocks open with your bare hands (right-click with an empty hand).\n\
-		At level 4, you can break through normal walls and windows, and can break silver handcuffs.\n\
-		At level 5, you can break through reinforced walls and windows.\n\
+		While empowered, a harm-intent punch shatters tables, grilles, girders, and windoors. Breaking structures costs extra blood, ends the burst, and can lengthen your cooldown.\n\
+		At level 2, you carry bodies even faster, people in your grip struggle to escape, and you can smash unbolted airlocks.\n\
+		At level 3, activating breaks you free of restraints, grabs, and lockers. Empowered punches shove farther, bash open welded or locked lockers, smash bolted airlocks, and burn other Kindred instead of bruising them. Right-click an airlock with an empty hand to pry it open.\n\
+		At level 4, you can tear through normal walls and windows, and break silver handcuffs.\n\
+		At level 5, you can tear through reinforced walls and windows.\n\
 		Higher levels increase the extra damage."
 	damage_coefficient = 1.3
 	/// Cooldown the structure we just broke asks for. The burst's own cooldown wins if it's longer.
@@ -113,7 +113,7 @@
 /datum/action/cooldown/vampire/brawn/brash/proc/smash_airlock(obj/machinery/door/airlock/airlock)
 	var/mob/living/living_owner = owner
 	playsound(get_turf(living_owner), 'sound/machines/airlock/airlock_alien_prying.ogg', 40, TRUE, -1)
-	living_owner.balloon_alert(living_owner, "you prepare to tear open [airlock]...")
+	living_owner.balloon_alert(living_owner, "tearing it open...")
 	if(!do_after(living_owner, 2.5 SECONDS, airlock) || QDELETED(airlock))
 		living_owner.balloon_alert(living_owner, "interrupted!")
 		return
@@ -128,7 +128,7 @@
 	var/cost = bolted ? 100 : 75
 	if(!can_pay_cost(cost))
 		return
-	airlock.visible_message(span_danger("[airlock] breaks open as [living_owner] bashes it!"))
+	airlock.visible_message(span_danger("\The [airlock] bursts open as [living_owner] smashes through it!"))
 	living_owner.Stun(1 SECONDS)
 	living_owner.do_attack_animation(airlock, ATTACK_EFFECT_SMASH)
 	playsound(get_turf(airlock), 'sound/effects/bang.ogg', 30, TRUE, -1)
@@ -155,7 +155,7 @@
 
 /// Copied over from '/datum/element/wall_tearer/proc/rip_and_tear' with appropriate adjustment.
 /datum/action/cooldown/vampire/brawn/brash/proc/rip_and_tear(turf/closed/wall/wall, reinforced)
-	owner.visible_message(span_warning("[owner] viciously rips into [wall]!"))
+	owner.visible_message(span_warning("[owner] viciously tears into \the [wall]!"))
 	playsound(owner, 'sound/machines/airlock/airlock_alien_prying.ogg', vol = 50, vary = TRUE, frequency = 2)
 	wall.balloon_alert(owner, "tearing...")
 	if(!do_after(owner, reinforced ? 3.75 SECONDS : 0.75 SECONDS, target = wall, interaction_key = "vampire interaction") || !iswallturf(wall))

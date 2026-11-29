@@ -63,18 +63,18 @@
 /datum/action/cooldown/vampire/telepathy/proc/send_message(mob/living/recipient, message)
 	var/formatted_message = span_notice(message)
 	var/blocked_note = ""
-	to_chat(owner, "[span_boldnotice("You transmit to [recipient]:")] [formatted_message]")
+	to_chat(owner, "[span_boldnotice("You whisper into [recipient]'s mind:")] [formatted_message]")
 	if(!recipient.can_block_magic(MAGIC_RESISTANCE_MIND, charge_cost = 0))
 		log_directed_talk(owner, recipient, message, LOG_SAY, "vampire telepathy")
-		recipient.balloon_alert(recipient, "you hear a voice")
+		recipient.balloon_alert(recipient, "a voice in your head...")
 		to_chat(recipient, "[span_boldnotice("You hear a voice in your head...")] [formatted_message]")
 	else
 		log_directed_talk(owner, recipient, message, LOG_SAY, "blocked vampire telepathy")
-		owner.balloon_alert(owner, "transmission blocked!")
-		to_chat(owner, span_warning("Something has blocked your transmission!"))
+		owner.balloon_alert(owner, "mind shielded!")
+		to_chat(owner, span_warning("Your voice bounces off a ward around [recipient]'s mind!"))
 		blocked_note = span_boldnotice(" (blocked by antimagic)")
 
 	for(var/mob/dead/ghost as anything in GLOB.dead_mob_list)
 		if(!isobserver(ghost))
 			continue
-		to_chat(ghost, "[FOLLOW_LINK(ghost, owner)] [span_boldnotice("[owner] [src]")][blocked_note][span_boldnotice(":")] [formatted_message] [FOLLOW_LINK(ghost, recipient)] [span_name("[recipient]")]")
+		to_chat(ghost, "[FOLLOW_LINK(ghost, owner)] [span_boldnotice("[owner] (Telepathy) to")] [FOLLOW_LINK(ghost, recipient)] [span_name("[recipient]")][blocked_note][span_boldnotice(":")] [formatted_message]")

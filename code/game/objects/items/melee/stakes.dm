@@ -9,8 +9,8 @@
 	righthand_file = 'icons/mob/inhands/antag/vampire_righthand.dmi'
 	slot_flags = ITEM_SLOT_POCKETS
 	hitsound = 'sound/items/weapons/bladeslice.ogg'
-	attack_verb_continuous = list("staked", "stabbed", "tore into")
-	attack_verb_simple = list("staked", "stabbed", "tore into")
+	attack_verb_continuous = list("stakes", "stabs", "tears into")
+	attack_verb_simple = list("stake", "stab", "tear into")
 	sharpness = SHARP_POINTY
 	force = 6
 	throwforce = 10
@@ -46,7 +46,7 @@
 
 	// lol, cry about it
 	if(HAS_TRAIT(target, TRAIT_PIERCEIMMUNE))
-		to_chat(user, span_notice("[target]'s chest is too thick! [src] won't go in!"))
+		to_chat(user, span_warning("[target]'s chest is too tough! \The [src] won't go in!"))
 		return
 
 	// Cannot have something in your chest
@@ -54,12 +54,12 @@
 	if(!chest)
 		return
 	for(var/obj/item/embedded_object in chest.embedded_objects)
-		to_chat(user, span_boldannounce("[target]'s chest already has [embedded_object] inside of it!"))
+		to_chat(user, span_warning("[target]'s chest already has \a [embedded_object] embedded in it!"))
 		return
 
 	playsound(target, 'sound/effects/magic/demon_consume.ogg', vol = 50, vary = TRUE)
 	to_chat(target, span_userdanger("[user] is driving a stake into your chest!"))
-	to_chat(user, span_notice("You put all your weight into embedding [src] into [target]'s chest..."))
+	to_chat(user, span_notice("You put your weight behind \the [src], driving it toward [target]'s chest..."))
 
 	ADD_TRAIT(target, TRAIT_BEINGSTAKED, TRAIT_VAMPIRE)
 	if(!do_after(user, staketime, target))
@@ -76,8 +76,8 @@
 
 	playsound(target, 'sound/effects/splat.ogg', vol = 40, vary = TRUE)
 	user.visible_message(
-		span_danger("[user] drives the [src] into [target]'s chest!"),
-		span_danger("You drive the [src] into [target]'s chest!"),
+		span_danger("[user] drives \the [src] into [target]'s chest!"),
+		span_danger("You drive \the [src] into [target]'s chest!"),
 	)
 
 	var/datum/antagonist/vampire/vampire_datum = IS_VAMPIRE(target)
@@ -90,8 +90,8 @@
 
 /obj/item/stake/examine(mob/user)
 	. = ..()
-	. += span_notice("To stake someone: Target the chest, activate combat mode, and hit them.")
-	. += span_notice("* Hunter Tip: Remember that they can just pull it out if they are awake. Cuff them or kill them. A stake will stop them from reviving, not from regenerating. It will also stop all of their abilities.")
+	. += span_notice("Target the chest in combat mode and strike to drive \the [src] home.")
+	. += span_notice("An embedded stake locks a vampire out of their powers and brings Final Death if driven into an unconscious, dead, or torpored one. A conscious victim can still wrench it free unless restrained.")
 
 ///Can this target be staked? If someone stands up before this is complete, it fails. Best used on someone stationary.
 /obj/item/stake/proc/can_be_staked(mob/living/carbon/target)
@@ -113,7 +113,7 @@
 
 /obj/item/stake/hardened/silver
 	name = "silver stake"
-	desc = "Polished and sharp at the end. For when some mofo is always trying to iceskate uphill."
+	desc = "A gleaming stake of solid silver, honed to a wicked point. For when someone insists on trying to ice-skate uphill."
 	icon_state = "silver"
 	inhand_icon_state = "silver"
 	siemens_coefficient = 1
@@ -125,8 +125,8 @@
 	if(!tool.get_sharpness())
 		return NONE
 	user.visible_message(
-		span_notice("[user] begins whittling [src] into a pointy object."),
-		span_notice("You begin whittling [src] into a sharp point at one end."),
+		span_notice("[user] begins whittling \the [src] into a sharp point."),
+		span_notice("You begin whittling \the [src] into a sharp point."),
 		span_hear("You hear wood carving."),
 	)
 	// 5 Second Timer
@@ -135,8 +135,8 @@
 	// Make Stake
 	var/obj/item/stake/new_item = new(user.drop_location())
 	user.visible_message(
-		span_notice("[user] finishes carving a stake out of [src]."),
-		span_notice("You finish carving a stake out of [src]."),
+		span_notice("[user] finishes carving a stake out of \the [src]."),
+		span_notice("You finish carving a stake out of \the [src]."),
 	)
 	// Prepare to Put in Hands (if holding wood)
 	var/obj/item/stack/sheet/mineral/wood/wood_stack = src

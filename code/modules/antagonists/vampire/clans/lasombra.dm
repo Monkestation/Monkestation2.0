@@ -1,9 +1,8 @@
 /datum/vampire_clan/lasombra
 	name = CLAN_LASOMBRA
-	description = "This Clan seems to adore living in the Shadows, worshipping it's secrets. \n\
-		They take their research and vanity seriously, they are always very proud of themselves after even minor achievements. \n\
-		They seek out stations where nullspace runs thin, so they can reach in and steal its darkness. \n\
-		Thanks to this, they have also evolved a dark liquid in their veins, which makes them able to manipulate shadows."
+	description = "Keepers of shadow and ruthless pragmatists, the Lasombra despise weakness and revere mastery above all else.\n\n\
+		They seek out stations where nullspace runs thin, reaching through the veil to steal its living dark and shape it to their will. For all their vanity, no mirror will ever return their face, however warm they pretend to be.\n\n\
+		Where other Kindred scheme from the throne room, the Lasombra rule from the dark behind it."
 	join_icon_state = "lasombra"
 	joinable_clan = TRUE
 	default_humanity = 7

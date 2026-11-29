@@ -31,7 +31,7 @@
 	var/datum/action/cooldown/vampire/taught_power
 
 /datum/antagonist/vassal/antag_panel_data()
-	return "Master : [master.owner.name]"
+	return "Master: [master.owner.name]"
 
 /datum/antagonist/vassal/apply_innate_effects(mob/living/mob_override)
 	. = ..()
@@ -155,8 +155,8 @@
 	// Alert vassal
 	var/list/msg = list()
 	msg += span_cultlarge("You are now the mortal servant of [master.owner.name], a Vampire!")
-	msg += span_cult("You are not required to obey any other Vampire, for only [master.owner.name] is your master. The laws of Nanotrasen do not apply to you now; only your Master's word must be obeyed.")
-	msg += span_cult("Your powers run on your master's blood, which slowly drains away. Only [master.owner.name] can refill it, by sharing [living_master.p_their()] blood with you again.")
+	msg += span_cult("Only [master.owner.name] is your master; you owe no obedience to any other vampire. The laws of Nanotrasen mean nothing now, only your master's word.")
+	msg += span_cult("Your powers run on your master's blood, which slowly drains away. Only [master.owner.name] can refill it by sharing [living_master.p_their()] blood with you again.")
 	to_chat(living_vassal, boxed_message(msg.Join("\n")))
 
 	play_stinger()
@@ -165,7 +165,7 @@
 	antag_memory += "Your powers spend your master's blood. It drains on its own, and only your master can refill it.<br>"
 
 	// Alert master
-	to_chat(living_master, span_userdanger("[living_vassal] has become addicted to your immortal blood. [living_vassal.p_They()] [living_vassal.p_are()] now your undying servant"))
+	to_chat(living_master, span_cultbold("[living_vassal] has succumbed to your blood. [living_vassal.p_They()] [living_vassal.p_are()] now your devoted servant."))
 	living_master.playsound_local(null, 'sound/effects/magic/mutate.ogg', 100, FALSE, pressure_affected = FALSE)
 
 /datum/antagonist/vassal/farewell()
@@ -173,9 +173,9 @@
 		return
 
 	owner.current.visible_message(
-		span_deconversion_message("[owner.current]'s eyes dart feverishly from side to side, and then stop. [owner.current.p_They()] seem[owner.current.p_s()] calm, \
-			like [owner.current.p_they()] [owner.current.p_have()] regained some lost part of [owner.current.p_them()]self."),
-		span_deconversion_message("With a snap, you are no longer enslaved to [master.owner]! You breathe in heavily, having regained your free will, albeit the memories of your time serving them feel like a vague fever dream...")
+		span_deconversion_message("[owner.current]'s eyes dart feverishly from side to side, then go still. [owner.current.p_They()] seem[owner.current.p_s()] calm, \
+			as though [owner.current.p_they()] [owner.current.p_have()] reclaimed some lost piece of [owner.current.p_them()]self."),
+		span_deconversion_message("The haze snaps away. You are no longer bound to [master.owner]! You draw a ragged breath as your free will rushes back, though your time in [master.owner.current ? master.owner.current.p_their() : "their"] service feels like a half-remembered fever dream...")
 	)
 	owner.current.playsound_local(null, 'sound/effects/magic/mutate.ogg', 100, FALSE, pressure_affected = FALSE)
 
@@ -269,7 +269,7 @@
 		text += span_cult("<EM>This is your vassal!</EM>")
 		examine_text += text
 	else if(vampiredatum || (master && master.humanity < VAMPIRE_LOW_HUMANITY && IS_VAMPIRE_HUNTER(examiner)) || IS_VASSAL(examiner))
-		text += span_cult("<EM>This is [master.return_full_name()]'s vassal</EM>")
+		text += span_cult("<EM>This is [master.return_full_name()]'s vassal.</EM>")
 		examine_text += text
 
 // Vassals get night vision, so they can at least somewhat be useful to their masters in dark areas without revealing themselves with a flashlight or something.

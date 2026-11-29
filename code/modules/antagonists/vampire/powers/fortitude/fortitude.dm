@@ -22,13 +22,13 @@
 
 /datum/action/cooldown/vampire/fortitude
 	name = "Fortitude"
-	desc = "Withstand egregious physical wounds and walk away from attacks that would stun, pierce, and dismember lesser beings."
+	desc = "Harden your flesh against grievous wounds, shrugging off blows that would shatter a mortal."
 	button_icon_state = "power_fortitude"
-	power_explanation = "Grants increasing levels of brute and stamina resistance, as well as various immunities to physical harm.\n\
-						At level 1: Gain pierce resistance.\n\
-						At level 2: Gain push immunity.\n\
-						At level 3: Gain dismember resistance.\n\
-						At level 4: Gain complete stun immunity."
+	power_explanation = "Toggle to gain heavy brute resistance, moderate stamina resistance, and slight burn resistance, all scaling with level.\n\
+		At level 1: immunity to piercing and stakes.\n\
+		At level 2: immunity to shoves.\n\
+		At level 3: immunity to dismemberment.\n\
+		At level 4: complete stun immunity."
 	vampire_power_flags = BP_AM_TOGGLE | BP_AM_COSTLESS_UNCONSCIOUS
 	vampire_check_flags = BP_CANT_USE_IN_TORPOR | BP_CANT_USE_IN_FRENZY | BP_CANT_USE_WHILE_STAKED
 	vitaecost = 50
@@ -72,8 +72,8 @@
 
 /datum/action/cooldown/vampire/fortitude/activate_power()
 	. = ..()
-	owner.balloon_alert(owner, "fortitude turned on.")
-	to_chat(owner, span_notice("Your flesh has become as hard as steel!"))
+	owner.balloon_alert(owner, "fortitude active!")
+	to_chat(owner, span_notice("Your flesh hardens like cold iron!"))
 	owner.playsound_local(null, 'sound/effects/vampires/fortitude_on.ogg', 100, FALSE, pressure_affected = FALSE)
 
 	calculated_burn_resist = (2 + resistance) / 3
@@ -106,7 +106,8 @@
 	// Remove Traits & Effects
 	REMOVE_TRAITS_IN(owner, REF(src))
 
-	owner.balloon_alert(owner, "fortitude turned off.")
+	owner.balloon_alert(owner, "fortitude ended!")
+	to_chat(owner, span_notice("Your hardened flesh softens once more."))
 	owner.playsound_local(null, 'sound/effects/vampires/fortitude_off.ogg', 100, FALSE, pressure_affected = FALSE)
 
 	return ..()

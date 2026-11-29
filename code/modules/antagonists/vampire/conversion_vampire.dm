@@ -19,11 +19,11 @@
 	var/mob/living/living_vampire = owner.current
 
 	if(!my_clan)
-		living_vampire.balloon_alert(living_vampire, "enter a clan first.")
+		living_vampire.balloon_alert(living_vampire, "join a clan first!")
 		return FALSE
 
 	if(count_vassals() >= max_vampire_vassals())
-		living_vampire.balloon_alert(living_vampire, "too many vassals.")
+		living_vampire.balloon_alert(living_vampire, "too many vassals!")
 		return FALSE
 
 	// just gets us past checks, bc something *UNIQUE* happens if you try to vassalize a moonatic
@@ -32,22 +32,25 @@
 
 #ifndef VAMPIRE_TESTING
 	if(!conversion_target.ckey)
-		living_vampire.balloon_alert(living_vampire, "can't be vassalized.")
+		living_vampire.balloon_alert(living_vampire, "can't be vassalized!")
 		return FALSE
 #endif
 
 	if(!iscarbon(conversion_target) || !conversion_target.mind || HAS_TRAIT(conversion_target, TRAIT_MINDSHIELD) || HAS_MIND_TRAIT(conversion_target, TRAIT_UNCONVERTABLE) || is_blacklisted_antag(conversion_target))
-		living_vampire.balloon_alert(living_vampire, "can't be vassalized.")
+		living_vampire.balloon_alert(living_vampire, "can't be vassalized!")
 		return FALSE
 
 	var/datum/antagonist/vassal/vassaldatum = IS_VASSAL(conversion_target)
 	var/mob/living/vassal_master = conversion_target.mind.enslaved_to?.resolve()
+	if(vassaldatum?.master == src)
+		living_vampire.balloon_alert(living_vampire, "already your vassal!")
+		return FALSE
 	if(vassaldatum || (vassal_master && vassal_master != owner.current))
-		living_vampire.balloon_alert(living_vampire, "enslaved to someone else.")
+		living_vampire.balloon_alert(living_vampire, "bound to another!")
 		return FALSE
 
 	if(!ignore_concious_check && conversion_target.stat > UNCONSCIOUS)
-		living_vampire.balloon_alert(living_vampire, "must be awake.")
+		living_vampire.balloon_alert(living_vampire, "too far gone!")
 		return FALSE
 
 	return TRUE

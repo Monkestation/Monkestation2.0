@@ -7,7 +7,7 @@
 	button_icon = 'icons/mob/actions/actions_darkspawn.dmi'
 	button_icon_state = "shadow_skin"
 	power_explanation = "Toggle a fighting form wreathed in living shadow.\n\
-		While you stand in the dark, you take 30% less brute and burn damage.\n\
+		While active, you shrug off batons and severe wounds; standing in the dark also reduces brute and burn damage by 30%.\n\
 		Your punches also choke the target, though never enough to knock them out on their own.\n\
 		Mortals who can see you within 4 tiles are filled with dread: they shake, stutter, and their vision blurs."
 	vampire_power_flags = BP_AM_TOGGLE

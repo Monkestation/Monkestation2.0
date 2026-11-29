@@ -8,7 +8,7 @@
 	/// The name of the clan we're in.
 	var/name = "Caitiff"
 	/// Description of what the clan is, given when joining and through your antag UI.
-	var/description = "Vile thinblooded mongrel. Choose a clan or die like the freak you are."
+	var/description = "A clanless caitiff, drifting without lineage or patron. Claim a clan before the night claims you."
 	/// Description shown when trying to join the clan.
 	var/join_description
 	/// Disciplines every member of this clan starts with.
@@ -61,7 +61,7 @@
 		vampiredatum.grant_power(new /datum/action/cooldown/vampire/blush_of_life)
 
 	vampiredatum.owner.current.playsound_local(get_turf(vampiredatum.owner.current), 'sound/effects/vampires/VampireAlert.ogg', 80, FALSE, pressure_affected = FALSE, use_reverb = FALSE)
-	to_chat(vampiredatum.owner.current, span_narsiesmall("I remember now. I belong with the [name]..."))
+	to_chat(vampiredatum.owner.current, span_cultlarge("You remember now. Your blood belongs to the [name]..."))
 
 	vampiredatum.update_static_data_for_all_viewers()
 
@@ -197,7 +197,10 @@
 				power_new.StartCooldownSelf(vampiredatum.mind_lockout_end - world.time)
 
 		living_vampire.balloon_alert(living_vampire, "learned [discipline_response] level [chosen_discipline.level - 1]!")
-		to_chat(living_vampire, span_notice("You have learned how to use [discipline_response]!"))
+		if(chosen_discipline.level <= 2)
+			to_chat(living_vampire, span_notice("You awaken the first secrets of [discipline_response]."))
+		else
+			to_chat(living_vampire, span_notice("Your mastery of [discipline_response] deepens to level [chosen_discipline.level - 1]."))
 
 	finalize_spend_rank()
 
@@ -219,7 +222,5 @@
 	vampiredatum.vampire_level_unspent--
 
 	// Flavor
-	to_chat(vampiredatum.owner.current, span_notice("You are now a rank [vampiredatum.vampire_level] Vampire. \
-		Your strength, feed rate, regen rate, and maximum blood capacity have all increased! \n\
-		* Your existing powers have all ranked up as well!"))
+	to_chat(vampiredatum.owner.current, span_notice("You are now a Rank [vampiredatum.vampire_level] vampire. Your regeneration rate and maximum vitae have increased."))
 	vampiredatum.update_hud()

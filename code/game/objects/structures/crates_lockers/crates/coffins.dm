@@ -23,10 +23,9 @@
 /obj/structure/closet/crate/coffin/examine(mob/user)
 	. = ..()
 	if(user.mind == resident)
-		. += span_cult("This is your Claimed Coffin.")
-		. += span_cult("Rest in it while injured to enter Torpor. Entering it with unspent Ranks will allow you to spend one.")
-		. += span_cult("Alt-Click while inside the Coffin to Lock/Unlock.")
-		. += span_cult("Alt-Click while outside of your Coffin to Unclaim it, unwrenching it and all your other structures as a result.")
+		. += span_cult("This is your claimed coffin.")
+		. += span_cult("Rest inside while injured to enter Torpor and mend quickly, or sleep here once your vitae goal is met to earn a Rank.")
+		. += span_cult("Alt-click from inside to lock the lid, or alt-click from outside to unclaim it and unsecure all structures in your haven.")
 
 /obj/structure/closet/crate/coffin/can_open(mob/living/user, force)
 	if(!locked)
@@ -38,7 +37,7 @@
 		locked = FALSE
 		return TRUE
 	playsound(get_turf(src), 'sound/machines/door_locked.ogg', vol = 20, vary = TRUE)
-	to_chat(user, span_notice("[src] appears to be locked tight from the inside."))
+	to_chat(user, span_notice("\The [src] is latched tight from the inside."))
 	return FALSE
 
 /obj/structure/closet/crate/coffin/after_close(mob/living/user, force)
@@ -81,22 +80,22 @@
 	if((user.istate & ISTATE_HARM) || !locked)
 		return FALSE
 	user.visible_message(
-		span_notice("[user] tries to pry the lid off of [src] with [tool]."),
-		span_notice("You begin prying the lid off of [src] with [tool]."),
+		span_notice("[user] begins prying the lid off \the [src] with \the [tool]."),
+		span_notice("You begin prying the lid off \the [src] with \the [tool]."),
 	)
 	if(!tool.use_tool(src, user, pry_lid_timer))
 		return FALSE
 	bust_open()
 	user.visible_message(
-		span_notice("[user] snaps the door of [src] wide open."),
-		span_notice("The door of [src] snaps open."),
+		span_notice("[user] wrenches the lid of \the [src] open!"),
+		span_notice("The lid of \the [src] snaps open!"),
 	)
 	return TRUE
 
 /obj/structure/closet/crate/coffin/wrench_act_secondary(mob/living/user, obj/item/tool)
 	if(!resident)
 		return ..()
-	to_chat(user, span_danger("The coffin won't detach from the floor.[user.mind == resident ? " You can Alt-Click to unclaim and unwrench your Coffin." : ""]"))
+	to_chat(user, span_warning("\The [src] won't budge from the floor.[user.mind == resident ? " Alt-click it to unclaim and release it." : ""]"))
 	return TRUE
 
 /obj/structure/closet/crate/coffin/proc/claim_coffin(mob/living/claimer)
@@ -126,9 +125,9 @@
 			vampire_structure.unbolt()
 
 	if(manual)
-		to_chat(resident.current, span_cultitalic("You have unclaimed your coffin! This also unclaims all your other Vampire structures!"))
+		to_chat(resident.current, span_cultitalic("You have unclaimed your coffin, releasing all vampire structures in your haven."))
 	else
-		to_chat(resident.current, span_cultitalic("You sense that the link with your coffin and your haven has been broken! You will need to seek another."))
+		to_chat(resident.current, span_cultitalic("You feel the link to your coffin and haven snap! You will need to claim another."))
 
 	// Remove resident. Because this objec (GC?) we need to give them a way to see they don't have a home anymore.
 	resident = null
@@ -139,17 +138,17 @@
 	if(!broken)
 		locked = in_locked
 		if(locked)
-			to_chat(user, span_notice("You flip a secret latch and lock yourself inside [src]."))
+			to_chat(user, span_notice("You flip a secret latch and lock yourself inside \the [src]."))
 		else
-			to_chat(user, span_notice("You flip a secret latch and unlock [src]."))
+			to_chat(user, span_notice("You flip a secret latch and unlock \the [src]."))
 		return TRUE
 
 	// Broken? Let's fix it.
-	to_chat(user, span_notice("The secret latch that would lock [src] from the inside is broken. You set it back into place..."))
+	to_chat(user, span_notice("The secret latch that locks \the [src] from the inside is broken. You set it back into place..."))
 	if(!do_after(user, 5 SECONDS, src))
-		to_chat(user, span_notice("You fail to fix [src]'s mechanism."))
+		to_chat(user, span_notice("You fail to fix \the [src]'s latch."))
 		return TRUE
-	to_chat(user, span_notice("You fix the mechanism and lock it."))
+	to_chat(user, span_notice("You fix the latch and lock \the [src]."))
 	broken = FALSE
 	locked = TRUE
 	return TRUE

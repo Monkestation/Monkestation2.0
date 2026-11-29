@@ -1,8 +1,8 @@
 /datum/action/cooldown/vampire/distress
 	name = "Distress"
-	desc = "Injure yourself, allowing you to make a desperate call for help to your Master."
+	desc = "Spill your own blood to send a desperate call for help to your master."
 	button_icon_state = "power_distress"
-	power_explanation = "Use this Power anywhere and your Master will instantly be alerted to your location."
+	power_explanation = "Inflicts a small wound on yourself to alert your master immediately to your location."
 	vampire_power_flags = NONE
 	vampire_check_flags = NONE
 	special_flags = NONE

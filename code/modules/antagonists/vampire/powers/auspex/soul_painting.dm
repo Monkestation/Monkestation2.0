@@ -57,24 +57,24 @@
 	var/face = subject.get_visible_name()
 	var/who = subject.real_name
 	if(face != subject.real_name)
-		who += ", wearing the face of [face]"
+		who += " (wearing the face of [face])"
 	var/datum/antagonist/vampire/subject_vampire = IS_VAMPIRE(subject)
 	var/what
 	if(!subject_vampire)
 		what = "a mortal"
 	else if(subject_vampire.humanity >= VAMPIRE_LOW_HUMANITY)
-		what = "who still clings to their humanity"
+		what = "a vampire clinging to [subject.p_their()] humanity"
 	else if(subject_vampire.humanity > VAMPIRE_HUMANITY_MONSTROUS)
-		what = "slipping toward the beast"
+		what = "a vampire slipping toward the Beast"
 	else
-		what = "a monster"
+		what = "a hollow monster"
 	var/datum/mood_event/strongest
 	for(var/category in subject.mob_mood?.mood_events)
 		var/datum/mood_event/event = subject.mob_mood.mood_events[category]
 		if(!strongest || abs(event.mood_change) > abs(strongest.mood_change))
 			strongest = event
 	var/lingering = strongest ? " It lingers on \"[strongest.description]\"" : ""
-	return "[who], [what]. Their soul [aura_phrase].[lingering]"
+	return "[who], [what]. [subject.p_Their()] soul [aura_phrase].[lingering]"
 
 /// Paints the subject's bust over the canvas in shades of their aura color, on a wash of that color. Returns FALSE if the canvas went away or got finished meanwhile.
 /datum/action/cooldown/vampire/targeted/soul_painting/proc/paint_portrait(obj/item/canvas/canvas, mob/living/subject, aura_color)

@@ -15,7 +15,7 @@
 	base_background_icon_state = "vamp_power_off"
 
 	/// A sort of tutorial text found in the Antagonist tab.
-	var/power_explanation = "Use this power to do... something"
+	var/power_explanation = "Use this power to do... something."
 	/// The owner's vampire datum
 	var/datum/antagonist/vampire/vampiredatum_power
 	/// The owner's vassal datum, when a vassal has this power instead
@@ -110,15 +110,15 @@
 /datum/action/cooldown/vampire/proc/update_desc()
 	desc = initial(desc)
 	if(vitaecost > 0)
-		desc += "<br><br><b>COST:</b> [vitaecost] Blood"
+		desc += "<br><br><b>COST:</b> <i>[vitaecost] Blood.</i>"
 	if(constant_vitaecost > 0)
-		desc += "<br><br><b>CONSTANT COST:</b><i> [constant_vitaecost] Blood.</i>"
+		desc += "<br><br><b>CONSTANT COST:</b> <i>[constant_vitaecost] Blood.</i>"
 	if(vampire_power_flags & BP_AM_SINGLEUSE)
-		desc += "<br><br><b>SINGLE USE:</br><i> Can only be used once per night.</i>"
+		desc += "<br><br><b>SINGLE USE:</b> <i>Consumed on use.</i>"
 	if(costs_double_in_light)
-		desc += "<br><br><b>LIGHT:</b><i> Costs double while you stand in bright light.</i>"
+		desc += "<br><br><b>LIGHT:</b> <i>Costs double while you stand in bright light.</i>"
 	if(shared_cooldown & VAMPIRE_SHARED_COOLDOWN_MIND)
-		desc += "<br><br><b>SHARED COOLDOWN:</b><i> Using this locks your other disabling powers for [DisplayTimeText(shared_cooldown_time)].</i>"
+		desc += "<br><br><b>SHARED COOLDOWN:</b> <i>Using this locks your other disabling powers for [DisplayTimeText(shared_cooldown_time)].</i>"
 
 /// Same idea as the core version, but the lockout length is ours, a longer cooldown never gets shortened, and a power that is armed or mid-use gets cancelled.
 /datum/action/cooldown/vampire/StartCooldownOthers(override_cooldown_time)
@@ -159,7 +159,7 @@
 	if(HAS_TRAIT(owner, TRAIT_FRENZY))
 		return TRUE
 	if(get_vitae() < get_vitaecost(cost))
-		owner.balloon_alert(owner, "not enough blood.")
+		owner.balloon_alert(owner, "not enough blood!")
 		return FALSE
 
 	return TRUE
@@ -192,7 +192,7 @@
 		return FALSE
 	// Conscious? -- We use our own (AB_CHECK_CONSCIOUS) here so we can control it more, like the error message.
 	if((vampire_check_flags & BP_CANT_USE_WHILE_UNCONSCIOUS) && carbon_owner.stat != CONSCIOUS)
-		to_chat(carbon_owner, span_warning("You can't do this while you are unconcious!"))
+		to_chat(carbon_owner, span_warning("You can't do this while unconscious!"))
 		return FALSE
 	// Incapacitated?
 	if((vampire_check_flags & BP_CANT_USE_WHILE_INCAPACITATED) && carbon_owner.incapacitated(IGNORE_RESTRAINTS | IGNORE_GRAB))
@@ -204,7 +204,7 @@
 		return FALSE
 	// Silver cuffed?
 	if(!(vampire_check_flags & BP_ALLOW_WHILE_SILVER_CUFFED) && owner.has_status_effect(/datum/status_effect/silver_cuffed))
-		owner.balloon_alert(owner, "the silver cuffs on your wrists prevent you from using your powers!")
+		owner.balloon_alert(owner, "blocked by silver cuffs!")
 		return FALSE
 	return TRUE
 

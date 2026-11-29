@@ -1,6 +1,6 @@
 /datum/discipline/obfuscate
 	name = "Obfuscate"
-	discipline_explanation = "Obfuscate is a Discipline that allows vampires to conceal themselves, deceive the mind of others, or make them ignore what the user does not want to be seen."
+	discipline_explanation = "Obfuscate is a Discipline that lets vampires slip from sight, wear borrowed faces, and make mortal minds look right past what they do not want seen."
 	icon_state = "obfuscate"
 
 	// Lists of abilities granted per level

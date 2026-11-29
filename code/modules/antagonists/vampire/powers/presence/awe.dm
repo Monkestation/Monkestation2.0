@@ -2,12 +2,11 @@
 	name = "Awe"
 	desc = "Project an aura of supernatural presence that subtly influences those around you."
 	button_icon_state = "power_awe"
-	power_explanation = "Project an aura around yourself that subtly affects everyone nearby.\n\
-						Effects on those in your aura:\n\
-						- They can only whisper, unable to speak loudly.\n\
-						- They are slightly slowed.\n\
-						- They occasionally lose focus: facing you, stepping towards you, or dropping items.\n\
-						Targets must be able to see you to be affected."
+	power_explanation = "Toggle an aura that subtly overwhelms mortals who can see you within 5 tiles.\n\
+		Affected mortals:\n\
+		- Can only whisper, unable to speak aloud.\n\
+		- Move slightly slower.\n\
+		- Periodically lose focus: turning toward you, smiling blankly, stumbling closer, or feeling their knees go weak (draining stamina)."
 	vampire_power_flags = BP_AM_TOGGLE | BP_AM_STATIC_COOLDOWN
 	vampire_check_flags = BP_CANT_USE_IN_TORPOR | BP_CANT_USE_WHILE_STAKED | BP_CANT_USE_IN_FRENZY
 	vitaecost = 30

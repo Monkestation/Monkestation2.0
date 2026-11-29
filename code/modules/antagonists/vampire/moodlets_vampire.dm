@@ -14,7 +14,7 @@
 	timeout = 8 MINUTES
 
 /datum/mood_event/drankblood_synth
-	description = span_boldwarning("I drank synthetic blood. What is wrong with me?")
+	description = span_boldwarning("I drank synthetic blood. Foul, lifeless stuff.")
 	mood_change = -7
 	timeout = 8 MINUTES
 
@@ -28,13 +28,13 @@
 	return BLOCK_NEW_MOOD
 
 /datum/mood_event/coffinsleep
-	description = span_nicegreen("I slept in a coffin during the day. I feel whole again.")
+	description = span_nicegreen("I rested in a coffin. I feel whole again.")
 	mood_change = 10
 	timeout = 6 MINUTES
 
 ///Candelabrum's mood event to non Vampire/Vassals
 /datum/mood_event/vampcandle
-	description = span_boldwarning("You feel something crawling in your mind...")
+	description = span_boldwarning("I feel something crawling through my thoughts...")
 	mood_change = -15
 	timeout = 5 MINUTES
 
@@ -49,7 +49,7 @@
 	hidden = TRUE
 
 /datum/mood_event/vassal_away_severe //not hidden since it's so severe
-	description = span_awe(span_big("I feel so empty being away from my master for so long..."))
+	description = span_boldwarning(span_big("I feel hollow being away from my master for so long..."))
 	mood_change = -30
 
 /datum/mood_event/lasombra_dread

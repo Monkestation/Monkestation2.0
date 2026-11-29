@@ -4,7 +4,7 @@
 /datum/antagonist/vampire/proc/give_natural_level()
 	if(QDELETED(owner.current) || free_levels_remaining < 1)
 		return
-	owner.current.balloon_alert(owner.current, "you have grown more ancient!")
+	owner.current.balloon_alert(owner.current, "your blood thickens!")
 	free_levels_remaining--
 	INVOKE_ASYNC(src, PROC_REF(rank_up), 1, TRUE)
 

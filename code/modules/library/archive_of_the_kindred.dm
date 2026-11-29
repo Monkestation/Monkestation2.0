@@ -10,13 +10,13 @@
  */
 /obj/item/book/kindred
 	name = "\improper Archive of the Kindred"
-	desc = "Cryptic documents explaining hidden truths behind Undead beings. It is said only Curators can decipher what they really mean."
+	desc = "A heavy, cryptic tome cataloguing the hidden truths of the undead. Only Curators and Monster Hunters can make sense of its ciphers."
 	icon = 'icons/obj/antags/vampire/vamp_obj.dmi'
 	lefthand_file = 'icons/mob/inhands/antag/vampire_lefthand.dmi'
 	righthand_file = 'icons/mob/inhands/antag/vampire_righthand.dmi'
 	icon_state = "kindred_book"
 	inhand_icon_state = "kindred_book"
-	starting_title = "the Archive of the Kindred"
+	starting_title = "Archive of the Kindred"
 	starting_author = "dozens of generations of Curators"
 	unique = TRUE
 	throw_speed = 1
@@ -28,7 +28,7 @@
 	AddComponent(/datum/component/stationloving)
 
 /obj/item/book/kindred/carving_act(mob/living/user, obj/item/tool)
-	to_chat(user, span_notice("You feel the gentle whispers of a Librarian telling you not to cut [starting_title]."))
+	to_chat(user, span_notice("A quiet chill stays your hand from defacing the [starting_title]."))
 	return ITEM_INTERACT_BLOCKING
 
 ///Attacking someone with the book.
@@ -39,26 +39,26 @@
 		return ITEM_INTERACT_BLOCKING
 	if(!IS_VAMPIRE_HUNTER(user))
 		if(!IS_VAMPIRE(user))
-			to_chat(user, span_warning("[src] burns your hands as you try to use it!"))
+			to_chat(user, span_warning("The [src] scorches your fingers as you try to invoke it!"))
 			user.apply_damage(3, BURN, pick(BODY_ZONE_L_ARM, BODY_ZONE_R_ARM))
 		else
-			to_chat(user, span_notice("[src] seems to be too complicated for you. It would be best to leave this for someone else to take."))
+			to_chat(user, span_notice("The ciphers in the [src] slide away from your undead eyes. Its wards were written to keep your kind out."))
 		return ITEM_INTERACT_BLOCKING
 
-	to_chat(user, span_notice("You begin carefully examining [target] while consulting [src]..."))
-	user.visible_message(span_notice("[user] looks at [target] while reading [src]."), ignored_mobs = list(user))
+	to_chat(user, span_notice("You begin carefully examining [target] while consulting the [src]..."))
+	user.visible_message(span_notice("[user] studies [target] while consulting the [src]."), ignored_mobs = list(user))
 	if(!do_after(user, 3 SECONDS, target, interaction_key = DOAFTER_SOURCE_ARCHIVE_OF_THE_KINDRED))
-		to_chat(user, span_notice("You quickly close [src]."))
+		to_chat(user, span_notice("You snap the [src] shut."))
 		return ITEM_INTERACT_SUCCESS
 
 	var/datum/antagonist/vampire/vampiredatum = IS_VAMPIRE(target)
 	// Are we a Vampire | Are we on Blush of Life. If one is true, they will fail.
 	if(vampiredatum && !HAS_TRAIT(target, TRAIT_BLUSH_OF_LIFE))
-		to_chat(user, span_warning("[target], also known as '[vampiredatum.return_full_name()]', [vampiredatum.my_clan ? "is part of the [vampiredatum.my_clan]!" : "is not part of a clan."] You quickly note this information down, memorizing it."))
+		to_chat(user, span_warning("[target], known among the Kindred as [vampiredatum.return_full_name()], [vampiredatum.my_clan ? "belongs to the [vampiredatum.my_clan]!" : "belongs to no clan."]"))
 		user.log_message("used [src] to identify [key_name(target)] as a vampire.", LOG_ATTACK, color = "red")
 		target.log_message("was identified as a vampire by [key_name(user)] with [src].", LOG_VICTIM, color = "orange", log_globally = FALSE)
 	else
-		to_chat(user, span_notice("You fail to draw any conclusions to [target] being a Vampire."))
+		to_chat(user, span_notice("You find no trace of the vampiric curse in [target]."))
 	return ITEM_INTERACT_SUCCESS
 
 /obj/item/book/kindred/ranged_interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
@@ -67,9 +67,9 @@
 /obj/item/book/kindred/attack_self(mob/living/user)
 	if(!IS_VAMPIRE_HUNTER(user))
 		if(IS_VAMPIRE(user))
-			to_chat(user, span_notice("[src] seems to be too complicated for you. It would be best to leave this for someone else to take."))
+			to_chat(user, span_notice("The ciphers in the [src] slide away from your undead eyes. Its wards were written to keep your kind out."))
 		else
-			to_chat(user, span_warning("You feel your eyes unable to read the boring texts..."))
+			to_chat(user, span_warning("Your eyes glaze over the dense, impenetrable ciphers. You can't make sense of a word."))
 		return
 	ui_interact(user)
 

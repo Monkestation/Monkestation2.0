@@ -22,7 +22,7 @@
 		. += span_cult(ghost_desc)
 	if(IS_VAMPIRE(user) && vampire_desc)
 		if(!owner)
-			. += span_cult("It is unsecured. Click on [src] while in your haven to secure it in place to get its full potential")
+			. += span_cult("It is unsecured. Click \the [src] while in your haven to secure it and unlock its use.")
 			return
 		. += span_cult(vampire_desc)
 	if(IS_VASSAL(user) && vassal_desc)
@@ -34,8 +34,7 @@
 /obj/structure/vampire/proc/bolt(mob/user)
 	if(!user?.mind)
 		return
-	to_chat(user, span_danger("You have secured [src] in place."))
-	to_chat(user, span_announce("* Vampire Tip: Examine [src] to understand how it functions!"))
+	to_chat(user, span_notice("You secure \the [src] in place. Examine it to see how it works."))
 	user.playsound_local(null, 'sound/items/tools/ratchet.ogg', 70, FALSE, pressure_affected = FALSE)
 	set_anchored(TRUE)
 	owner = user.mind
@@ -43,7 +42,7 @@
 /// This handles unbolting of the structure.
 /obj/structure/vampire/proc/unbolt(mob/user)
 	if(user)
-		to_chat(user, span_danger("You have unsecured [src]."))
+		to_chat(user, span_notice("You unsecure \the [src]."))
 		user.playsound_local(null, 'sound/items/tools/ratchet.ogg', 70, FALSE, pressure_affected = FALSE)
 	set_anchored(FALSE)
 	owner = null
@@ -52,7 +51,7 @@
 	/// If a Vampire tries to wrench it in place, yell at them.
 	if(item.tool_behaviour == TOOL_WRENCH && !anchored && IS_VAMPIRE(user))
 		user.playsound_local(null, 'sound/machines/buzz/buzz-sigh.ogg', 40, FALSE, pressure_affected = FALSE)
-		to_chat(user, span_announce("* Vampire Tip: Examine vampire structures to understand how they function!"))
+		to_chat(user, span_notice("You don't need a wrench. Click \the [src] with an empty hand while in your haven to secure it."))
 		return
 	return ..()
 
@@ -61,14 +60,14 @@
 	/// Claiming the Rack instead of using it?
 	if(vampiredatum && !owner)
 		if(!vampiredatum.vampire_haven_area)
-			to_chat(user, span_danger("You don't have a haven. Claim a coffin to make that location your haven."))
+			to_chat(user, span_warning("You don't have a haven yet. Claim a coffin to establish one."))
 			return FALSE
 		if(vampiredatum.vampire_haven_area != get_area(src))
-			to_chat(user, span_danger("You may only activate this structure in your haven: [vampiredatum.vampire_haven_area]."))
+			to_chat(user, span_warning("You can only secure this structure inside your haven: [vampiredatum.vampire_haven_area]."))
 			return FALSE
 
 		/// Radial menu for securing your Persuasion rack in place.
-		to_chat(user, span_notice("Do you wish to secure [src] here?"))
+		to_chat(user, span_notice("Secure \the [src] here?"))
 		var/list/secure_options = list(
 			"Yes" = image(icon = 'icons/hud/radial.dmi', icon_state = "radial_yes"),
 			"No" = image(icon = 'icons/hud/radial.dmi', icon_state = "radial_no"))
@@ -81,7 +80,7 @@
 /obj/structure/vampire/click_alt(mob/user)
 	if(!owner || user != owner.current || !user.Adjacent(src))
 		return NONE
-	balloon_alert(user, "unbolt [src]?")
+	balloon_alert(user, "unsecure?")
 	var/list/unsecure_options = list(
 		"Yes" = image(icon = 'icons/hud/radial.dmi', icon_state = "radial_yes"),
 		"No" = image(icon = 'icons/hud/radial.dmi', icon_state = "radial_no"),

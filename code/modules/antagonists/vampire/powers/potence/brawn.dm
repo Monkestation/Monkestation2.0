@@ -9,7 +9,7 @@
 		Activate to empower your next 3 punches for 6 seconds. Each one deals extra damage and shoves the target away.\n\
 		Punching a cyborg overloads it, which ends the burst.\n\
 		At level 2, you carry bodies even faster, and people in your grip have a harder time escaping it.\n\
-		At level 3, activating while restrained, grabbed, or stuck in a locker breaks you free instead. Empowered punches bash open welded or locked lockers, and pushes go further. You can also pry airlocks open with your bare hands (right-click with an empty hand).\n\
+		At level 3, activating while restrained, grabbed, or stuck in a locker breaks you free instead. Empowered punches bash open welded or locked lockers (ending the burst), and pushes go farther. You can also pry airlocks open with your bare hands (right-click with an empty hand).\n\
 		At level 4, you can break even silver handcuffs.\n\
 		Higher levels increase the extra damage."
 	vampire_power_flags = BP_AM_TOGGLE
@@ -65,7 +65,7 @@
 		return TRUE
 	// you'd pay for a burst you can't throw a single punch with
 	if(HAS_TRAIT(owner, TRAIT_RESTRAINED) || istype(owner.loc, /obj/structure/closet))
-		owner.balloon_alert(owner, "restrained!")
+		owner.balloon_alert(owner, istype(owner.loc, /obj/structure/closet) ? "trapped inside!" : "restrained!")
 		return FALSE
 	return TRUE
 
@@ -108,11 +108,8 @@
 	if(istype(human_owner.loc, /obj/structure/closet))
 		var/obj/structure/closet/closet = human_owner.loc
 		addtimer(CALLBACK(closet, TYPE_PROC_REF(/obj/structure/closet, bust_open)), 0.1 SECONDS)
-		closet.visible_message(
-			span_warning("[closet] tears apart as [human_owner] bashes it open from within!"),
-			span_warning("[closet] tears apart as you bash it open from within!")
-		)
-		to_chat(human_owner, span_warning("We bash [closet] wide open!"))
+		closet.visible_message(span_warning("\The [closet] tears apart as [human_owner] bashes it open from within!"), ignored_mobs = human_owner)
+		to_chat(human_owner, span_warning("You bash \the [closet] wide open!"))
 		used = TRUE
 
 	// Cuffs
@@ -121,19 +118,20 @@
 			human_owner.buckled.unbuckle_mob(human_owner)
 		human_owner.uncuff()
 		human_owner.visible_message(
-			span_warning("[human_owner] discards [human_owner.p_their()] restraints like it's nothing!"),
-			span_warning("We break through our restraints!")
+			span_warning("[human_owner] snaps [human_owner.p_their()] restraints like twine!"),
+			span_warning("You snap through your restraints!"),
 		)
 		used = TRUE
 
 	// Straightjackets
 	if(human_owner.wear_suit?.breakouttime)
 		var/obj/item/clothing/suit/straightjacket = human_owner.get_item_by_slot(ITEM_SLOT_OCLOTHING)
+		var/jacket_name = straightjacket ? straightjacket.name : "restraints"
 		if(straightjacket && human_owner.wear_suit == straightjacket)
 			qdel(straightjacket)
 		human_owner.visible_message(
-			span_warning("[human_owner] rips straight through the [human_owner.p_their()] [straightjacket]!"),
-			span_warning("We tear through our [straightjacket]!")
+			span_warning("[human_owner] rips straight through [human_owner.p_their()] [jacket_name]!"),
+			span_warning("You tear right through your [jacket_name]!"),
 		)
 		used = TRUE
 
@@ -235,7 +233,7 @@
 	if(!currently_active)
 		owner.balloon_alert(owner, "your strength fades!")
 		return
-	closet.visible_message(span_danger("[closet] breaks open as [owner] bashes it!"))
+	closet.visible_message(span_danger("\The [closet] bursts open as [owner] bashes it!"))
 	closet.bust_open()
 	playsound(get_turf(owner), 'sound/effects/grillehit.ogg', 80, TRUE, -1)
 	deactivate_power()

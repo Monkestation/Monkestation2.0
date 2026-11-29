@@ -7,7 +7,7 @@
 	button_icon_state = "power_bleed"
 	power_explanation = "Activate Share Blood and click someone next to you to feed them your blood.\n\
 		They have to be held: aggressively grabbed by you, restrained, buckled, or unconscious.\n\
-		Each drink takes 5 seconds. Drinks keep coming as long as they stay held.\n\
+		Each drink takes 5 seconds and costs 30 blood. Drinks keep coming as long as they stay held.\n\
 		After two drinks they can no longer bring themselves to attack you.\n\
 		The third drink makes them your vassal. Anyone with loyalties elsewhere gets to refuse.\n\
 		A bond that never finishes fades after 15 minutes, and a mindshield implant breaks it.\n\
@@ -19,7 +19,7 @@
 	cooldown_time = 5 SECONDS
 	target_range = 1
 	power_activates_immediately = FALSE
-	prefire_message = "Select who to feed."
+	prefire_message = "Who will drink your blood?"
 
 /datum/action/cooldown/vampire/targeted/share_blood/check_valid_target(atom/target_atom)
 	. = ..()
@@ -62,6 +62,7 @@
 	var/datum/antagonist/vassal/vassaldatum = IS_VASSAL(target)
 	vassaldatum.adjust_vitae(VASSAL_VITAE_MAX)
 	to_chat(target, span_cult("Your master's blood fills you again."))
+	to_chat(owner, span_notice("You replenish [target]'s supply of your blood."))
 
 /// Keeps feeding them one drink at a time until they're a vassal or the hold breaks.
 /datum/action/cooldown/vampire/targeted/share_blood/proc/bond_target(mob/living/carbon/target)
@@ -92,10 +93,10 @@
 /datum/action/cooldown/vampire/targeted/share_blood/proc/ask_consent(mob/living/carbon/target)
 	if(!target.is_antag() || target.has_status_effect(/datum/status_effect/heretic_passive/moon))
 		return TRUE
-	owner.balloon_alert(owner, "has other loyalties, awaiting [target.p_their()] choice...")
+	owner.balloon_alert(owner, "awaiting [target.p_their()] choice...")
 	var/alert_response = tgui_alert(
 		user = target,
-		message = "[owner] is feeding you [owner.p_their()] blood for the third time. Do you want to give in to the addiction? \n\
+		message = "[owner] is feeding you [owner.p_their()] blood for the third time. Do you want to give in to the addiction?\n\
 			You will not lose your current objectives, but they come second to the will of your new master!",
 		title = "Give in to the addiction?",
 		buttons = list("Accept", "Refuse"),

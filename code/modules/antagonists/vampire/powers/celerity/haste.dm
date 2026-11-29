@@ -4,12 +4,12 @@
  */
 /datum/action/cooldown/vampire/targeted/haste
 	name = "Immortal Haste"
-	desc = "Dash somewhere with supernatural speed. Those nearby may be knocked away or stunned."
+	desc = "Blur across the floor at supernatural speed, knocking down anyone you rush past."
 	button_icon_state = "power_speed"
-	power_explanation = "Click anywhere to immediately dash towards that location.\n\
-		The Power will not work if you are lying down, zero-gravity, or are being aggressively grabbed.\n\
-		Anyone in your way during your Haste will be knocked down.\n\
-		Higher levels will increase the knockdown dealt to enemies."
+	power_explanation = "Click a spot within 15 tiles to immediately dash toward it, breaking any passive pull on you.\n\
+		Cannot be used while lying down, in zero gravity, or while aggressively grabbed.\n\
+		Anyone you pass next to during the dash is spun around and knocked down.\n\
+		Higher levels lengthen the knockdown and shorten the cooldown, at a higher blood cost."
 	vampire_power_flags = BP_AM_TOGGLE
 	vampire_check_flags = BP_CANT_USE_IN_TORPOR | BP_CANT_USE_IN_FRENZY | BP_CANT_USE_WHILE_STAKED | BP_CANT_USE_WHILE_INCAPACITATED | BP_CANT_USE_WHILE_UNCONSCIOUS
 	vitaecost = 15
@@ -43,7 +43,7 @@
 		return FALSE
 	var/mob/living/carbon/user = owner
 	if(user?.body_position == LYING_DOWN)
-		owner.balloon_alert(owner, "you must be standing to tackle!")
+		owner.balloon_alert(owner, "must be standing to dash!")
 		return FALSE
 	return TRUE
 
@@ -67,7 +67,7 @@
 	user.pulledby?.stop_pulling()
 	// Go to target turf
 	// DO NOT USE WALK TO.
-	owner.balloon_alert(owner, "you dash into the air!")
+	owner.balloon_alert(owner, "you dash forward!")
 	playsound(get_turf(owner), 'sound/items/weapons/punchmiss.ogg', 25, TRUE, -1)
 	var/safety = get_dist(user, targeted_turf) * 3 + 1
 	var/consequetive_failures = 0

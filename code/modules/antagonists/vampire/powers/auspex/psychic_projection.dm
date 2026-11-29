@@ -1,10 +1,10 @@
 /datum/action/cooldown/vampire/psychic_projection
 	name = "Psychic Projection"
-	desc = "Send your senses out of your body as an unseen spirit, leaving your body behind."
+	desc = "Send your sight and hearing wandering as an unseen spirit, leaving your shell behind."
 	button_icon = 'icons/mob/actions/actions_revenant.dmi'
 	button_icon_state = "r_nightvision"
 	power_explanation = "While active, your sight and hearing leave your body as an invisible spirit. Move it with your movement keys.\n\
-		The spirit drifts through walls, but salt, blessed ground and holy auras stop it. It can't touch anything.\n\
+		The spirit drifts through walls and between floors, but salt, blessed ground, and warded areas stop it. It can't touch anything.\n\
 		Your body stands still and helpless the whole time, and anyone who looks at it can tell your mind is elsewhere.\n\
 		Getting hurt snaps you back. So does running out of blood."
 	vampire_power_flags = BP_AM_TOGGLE | BP_AM_STATIC_COOLDOWN

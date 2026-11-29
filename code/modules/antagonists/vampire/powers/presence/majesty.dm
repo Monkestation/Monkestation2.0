@@ -2,10 +2,8 @@
 	name = "Majesty"
 	desc = "Project an overwhelming aura of authority that causes those around you to involuntarily step back."
 	button_icon_state = "power_majesty"
-	power_explanation = "Project an aura around yourself that subtly pushes people away.\n\
-						Effects on those in 3 tile range. No one will be able to voluntarily approach you.\n\
-						Targets must be able to see you to be affected.\n\
-						Lasts 1 minute."
+	power_explanation = "Toggle an aura of crushing authority for up to 1 minute.\n\
+		Mortals who can see you cannot approach within 3 tiles; anyone closer involuntarily stumbles backward."
 	vampire_power_flags = BP_AM_TOGGLE | BP_AM_STATIC_COOLDOWN
 	vampire_check_flags = BP_CANT_USE_IN_TORPOR | BP_CANT_USE_WHILE_STAKED | BP_CANT_USE_IN_FRENZY
 	vitaecost = 30
@@ -94,7 +92,7 @@
 		if(retreat_turf && !retreat_turf.is_blocked_turf())
 			if(COOLDOWN_FINISHED(src, message_cooldown))
 				COOLDOWN_START(src, message_cooldown, 3 SECONDS)
-				owner.visible_message(span_warning("[owner] takes a hurried step back."), span_awe("You don't dare approach [source_vampire.p_them()]..."))
+				owner.visible_message(span_warning("[owner] takes a hurried step back."), span_awe("You cannot bring yourself to step any closer to [source_vampire]..."))
 			owner.Move(retreat_turf, away_dir)
 
 /datum/status_effect/majesty/get_examine_text()

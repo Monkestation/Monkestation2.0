@@ -1,6 +1,6 @@
 /datum/action/cooldown/vampire/targeted/spirits_touch
 	name = "Spirit's Touch"
-	desc = "Read the psychic impressions left on an object by the hands that held it."
+	desc = "Read the psychic impressions left on an object or corpse by the hands that touched it."
 	button_icon = 'icons/mob/actions/actions_revenant.dmi'
 	button_icon_state = "r_nightvision"
 	power_explanation = "Click an object you're holding or standing next to, or a corpse, and focus on it for 4 seconds.\n\
@@ -73,4 +73,4 @@
 	touches = sortTim(touches, GLOBAL_PROC_REF(cmp_text_dsc), associative = TRUE)
 	if(length(touches) > 3)
 		touches.Cut(4)
-	return "You feel the hands that held [target_atom]: [jointext(touches, ", then ")]."
+	return "You feel the hands that touched [target_atom], newest first: [jointext(touches, ", ")]."

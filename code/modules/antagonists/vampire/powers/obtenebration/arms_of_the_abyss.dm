@@ -79,7 +79,7 @@
 	for(var/mob/living/victim in loc)
 		if(IS_WEAKREF_OF(victim, caster_ref) || victim.stat == DEAD)
 			continue
-		visible_message(span_danger("[src] wraps around [victim]'s legs!"))
+		visible_message(span_danger("\The [src] wraps around [victim]'s legs!"), ignored_mobs = victim)
 		victim.apply_status_effect(/datum/status_effect/abyssal_grasp, caster_ref)
 	addtimer(CALLBACK(src, PROC_REF(retract)), 0.5 SECONDS)
 
@@ -107,7 +107,7 @@
 	var/outline = owner.get_filter(ABYSSAL_GRASP_FILTER)
 	animate(outline, size = 3, time = 0.5 SECONDS, loop = -1, easing = SINE_EASING, flags = ANIMATION_PARALLEL)
 	animate(size = 1, time = 0.5 SECONDS, easing = SINE_EASING)
-	to_chat(owner, span_userdanger("Cold hands of shadow close around your legs!"))
+	to_chat(owner, span_userdanger("A cold arm of shadow closes around your legs!"))
 	return TRUE
 
 /datum/status_effect/abyssal_grasp/on_remove()

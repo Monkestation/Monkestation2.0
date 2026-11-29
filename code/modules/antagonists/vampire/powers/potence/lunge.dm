@@ -1,12 +1,12 @@
 /datum/action/cooldown/vampire/targeted/lunge
 	name = "Predatory Lunge"
-	desc = "Spring at your target to grapple them without warning, or tear the dead's heart out. Attacks from concealment or the rear may even knock them down if strong enough."
+	desc = "Coil and spring at a distant target to grapple them, or rip a corpse open. Ambushing from behind or concealment knocks them flat."
 	button_icon_state = "power_lunge"
-	power_explanation = "Click anyone within 7 tiles to start spinning wildly and, after a short delay, lunge at them.\n\
-		You cannot lunge if you are already grabbing someone, or are being grabbed.\n\
-		If you lunge from behind or while nearly invisible, you will aggro-grab and knock the target down, scaling with your rank. Head-on, you just grab them.\n\
-		If used on a dead body, you will tear their organs out.\n\
-		Higher levels make it cheaper and quicker to recover from, and at level 4 the windup is halved."
+	power_explanation = "Click someone within 7 tiles to wind up and launch yourself at them.\n\
+		You cannot lunge while pulling anything or while aggressively grabbed.\n\
+		Striking from behind or while nearly invisible knocks the victim down and locks them in an aggressive grab, with knockdown scaling by level. Head-on, you only grab them.\n\
+		Lunging at a corpse rips open its chest.\n\
+		Higher levels lower the blood cost, cut cooldown from level 3 onward, and halve the windup at level 4."
 	vampire_power_flags = NONE
 	vampire_check_flags =  BP_CANT_USE_IN_TORPOR | BP_CANT_USE_WHILE_STAKED | BP_CANT_USE_IN_FRENZY | BP_CANT_USE_WHILE_INCAPACITATED | BP_CANT_USE_WHILE_UNCONSCIOUS
 	vitaecost = 60
@@ -43,7 +43,7 @@
 		owner.balloon_alert(owner, "grabbed!")
 		return FALSE
 	if(owner.pulling)
-		owner.balloon_alert(owner, "grabbing someone!")
+		owner.balloon_alert(owner, "hands full!")
 		return FALSE
 	if(datum_flags & DF_ISPROCESSING)
 		owner.balloon_alert(owner, "already lunging!")
@@ -80,11 +80,10 @@
 ///Starts processing the power and prepares the lunge by spinning, calls lunge at the end of it.
 /datum/action/cooldown/vampire/targeted/lunge/proc/prepare_target_lunge(atom/target_atom)
 	START_PROCESSING(SSprocessing, src)
-	owner.balloon_alert(owner, "lunge started!")
 
 	// Spin
 	owner.spin(8, 1)
-	owner.balloon_alert_to_viewers("spins wildly!", "you spin!")
+	owner.balloon_alert_to_viewers("coils to pounce!", "coiling to lunge...")
 	// Smoke
 	do_smoke(0, owner.loc, smoke_type = /obj/effect/particle_effect/fluid/smoke/transparent)
 	//animate them shake
@@ -146,7 +145,7 @@
 		return
 
 	if(IS_VAMPIRE_HUNTER(target) || carbon_target?.is_shove_knockdown_blocked())
-		owner.balloon_alert(owner, "pushed away!")
+		owner.balloon_alert(owner, "knockdown resisted!")
 		target.grabbedby(owner)
 		return
 

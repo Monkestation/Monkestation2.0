@@ -1,6 +1,6 @@
 /datum/discipline/presence
 	name = "Presence"
-	discipline_explanation = "Presence is the Discipline of supernatural presence and subtle manipulation which allows Kindred to dominate the attention of those around them."
+	discipline_explanation = "Presence is the Discipline of supernatural allure and authority, letting Kindred bend attention, draw prey near, or force a room to step back in awe."
 	icon_state = "presence"
 	level_1 = list(/datum/action/cooldown/vampire/targeted/entrancement)
 	level_2 = list(/datum/action/cooldown/vampire/targeted/entrancement, /datum/action/cooldown/vampire/targeted/summon)

@@ -7,10 +7,9 @@
 	name = "Summon"
 	desc = "Compel a mortal to approach you against their will."
 	button_icon_state = "power_summon"
-	power_explanation = "Click any player to summon them towards you.\n\
-		Your target will be unable to act and will be compelled to walk towards you.\n\
-		The effect ends when they reach you, after a duration, or if line of sight is broken.\n\
-		They must be able to see you to be affected."
+	power_explanation = "Click a conscious mortal within 10 tiles to compel them to walk steadily toward you for up to 30 seconds.\n\
+		Summoned victims are muted, unable to steer their own steps, and sluggish to react. Targets in combat mode are on guard and resist it.\n\
+		The compulsion breaks if line of sight is lost, and briefly freezes them in place once they reach you."
 	vampire_power_flags = NONE
 	vampire_check_flags = BP_CANT_USE_IN_TORPOR | BP_CANT_USE_IN_FRENZY | BP_CANT_USE_WHILE_STAKED | BP_CANT_USE_WHILE_INCAPACITATED | BP_CANT_USE_WHILE_UNCONSCIOUS
 	vitaecost = 100
@@ -33,32 +32,32 @@
 	var/mob/living/carbon/carbon_target = target_atom
 
 	if(!carbon_target.mind)
-		owner.balloon_alert(owner, "[carbon_target] is mindless.")
+		owner.balloon_alert(owner, "[carbon_target] is mindless!")
 		return FALSE
 
 	if(HAS_MIND_TRAIT(carbon_target, TRAIT_VAMPIRE_ALIGNED) || IS_CURATOR(carbon_target) || HAS_MIND_TRAIT(carbon_target, TRAIT_UNCONVERTABLE))
-		owner.balloon_alert(owner, "immune to your presence.")
+		owner.balloon_alert(owner, "immune to your presence!")
 		return FALSE
 
 	if(HAS_SILICON_ACCESS(carbon_target))
-		owner.balloon_alert(owner, "[carbon_target] is immune.")
+		owner.balloon_alert(owner, "[carbon_target] is immune!")
 		return FALSE
 
 	if(carbon_target.stat != CONSCIOUS)
-		owner.balloon_alert(owner, "[carbon_target] is not [(carbon_target.stat == DEAD || HAS_TRAIT(carbon_target, TRAIT_FAKEDEATH)) ? "alive" : "conscious"].")
+		owner.balloon_alert(owner, "[carbon_target] is not [(carbon_target.stat == DEAD || HAS_TRAIT(carbon_target, TRAIT_FAKEDEATH)) ? "alive" : "conscious"]!")
 		return FALSE
 
 	if(carbon_target.is_blind())
-		owner.balloon_alert(owner, "[carbon_target] is blind.")
+		owner.balloon_alert(owner, "[carbon_target] is blind!")
 		return FALSE
 
 	if(carbon_target.has_status_effect(/datum/status_effect/summoned))
-		owner.balloon_alert(owner, "[carbon_target] is already being summoned.")
+		owner.balloon_alert(owner, "already being summoned!")
 		return FALSE
 
 	// TODO: use some different criteria here that's less easy to cheese.
 	if(carbon_target.istate & ISTATE_HARM)
-		owner.balloon_alert(owner, "[carbon_target] is on guard.")
+		owner.balloon_alert(owner, "[carbon_target] is on guard!")
 		return FALSE
 
 	return TRUE
@@ -69,7 +68,7 @@
 
 	carbon_target.apply_status_effect(/datum/status_effect/summoned, summon_duration, owner)
 
-	owner.balloon_alert(owner, "summoning [carbon_target]")
+	owner.balloon_alert(owner, "summoning [carbon_target]...")
 	to_chat(carbon_target, span_awe("An irresistible compulsion draws you towards [owner]..."), type = MESSAGE_TYPE_WARNING)
 	to_chat(owner, span_notice("You beckon [carbon_target] towards you."), type = MESSAGE_TYPE_INFO)
 
@@ -89,6 +88,7 @@
 	var/datum/move_loop/move_loop
 	/// How long between each step (slow, staggering movement)
 	var/step_delay = 1.5 SECONDS
+	var/ended_custom = FALSE
 
 /datum/status_effect/summoned/on_creation(mob/living/new_owner, set_duration, mob/living/vampire)
 	if(IS_SAFE_NUM(set_duration))
@@ -124,7 +124,8 @@
 	// Stop any residual movement
 	GLOB.move_manager.stop_looping(owner)
 
-	to_chat(owner, span_awe("The compulsion fades and you regain control of yourself."))
+	if(!ended_custom)
+		to_chat(owner, span_awe("The compulsion fades and you regain control of yourself."))
 
 /datum/status_effect/summoned/tick(seconds_between_ticks)
 	// Check if vampire is still valid
@@ -134,6 +135,7 @@
 
 	// Check if we've reached the vampire (adjacent)
 	if(owner.Adjacent(source_vampire))
+		ended_custom = TRUE
 		to_chat(owner, span_awe("You have arrived before [source_vampire]..."))
 		to_chat(source_vampire, span_notice("[owner] has arrived before you."))
 		// Brief stun when arriving so we don't look weird with the movespeed
@@ -143,6 +145,7 @@
 
 	// Check line of sight - if broken, end the effect
 	if(!CAN_SEE_RANGED(source_vampire, owner, 10))
+		ended_custom = TRUE
 		to_chat(owner, span_awe("You lose sight of your summoner and the compulsion breaks."))
 		qdel(src)
 		return

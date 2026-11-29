@@ -1,7 +1,6 @@
 /datum/discipline/potence
 	name = "Potence"
-	discipline_explanation = "Potence is the Discipline that endows vampires with physical vigor and preternatural strength.\n\
-		Vampires with the Potence Discipline possess physical prowess beyond mortal bounds."
+	discipline_explanation = "Potence is the Discipline of monstrous physical strength. Beyond its powers, advancing it doubles the unarmed damage you gain with each Rank."
 	icon_state = "potence"
 
 	// Lists of abilities granted per level

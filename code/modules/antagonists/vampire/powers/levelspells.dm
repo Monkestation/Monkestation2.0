@@ -3,9 +3,9 @@
  */
 /datum/action/cooldown/vampire/clanselect
 	name = "Select Clan"
-	desc = "Take the first step as a true kindred and remember your true lineage."
+	desc = "Take your first step among the Kindred and claim your lineage."
 	button_icon_state = "clanselect"
-	power_explanation = "Activate to select your unique vampire clan."
+	power_explanation = "Activate to choose your vampire clan."
 	vampire_power_flags = BP_AM_SINGLEUSE
 	vampire_check_flags = BP_CANT_USE_IN_TORPOR | BP_CANT_USE_IN_FRENZY | BP_CANT_USE_WHILE_STAKED | BP_CANT_USE_WHILE_INCAPACITATED | BP_CANT_USE_WHILE_UNCONSCIOUS
 	vitaecost = 0
@@ -21,9 +21,9 @@
  */
 /datum/action/cooldown/vampire/levelup
 	name = "Level Up"
-	desc = "Take another step as a full kindred, and remember your true lineage."
+	desc = "Spend an unspent Rank to deepen your mastery of a discipline."
 	button_icon_state = "power_levelup"
-	power_explanation = "Activate to level one of your disciplines."
+	power_explanation = "Activate to advance one of your clan's disciplines."
 	vampire_power_flags = BP_AM_SINGLEUSE
 	vampire_check_flags = BP_CANT_USE_IN_TORPOR | BP_CANT_USE_IN_FRENZY | BP_CANT_USE_WHILE_STAKED | BP_CANT_USE_WHILE_INCAPACITATED | BP_CANT_USE_WHILE_UNCONSCIOUS
 	vitaecost = 0

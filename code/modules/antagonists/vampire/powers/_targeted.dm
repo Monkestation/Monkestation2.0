@@ -14,7 +14,7 @@
 /// Modify description to add notice that this is aimed.
 /datum/action/cooldown/vampire/targeted/update_desc()
 	. = ..()
-	desc += "<br><br><i>Targeted Power</i>"
+	desc += "<br><br><i>Targeted Power.</i>"
 
 /datum/action/cooldown/vampire/targeted/Activate(atom/target)
 	if(currently_active)
@@ -33,7 +33,7 @@
 		return FALSE
 
 	if(prefire_message)
-		to_chat(owner, span_announce(prefire_message))
+		to_chat(owner, span_notice(prefire_message))
 
 	activate_power()
 
@@ -73,7 +73,7 @@
 	// Check if in range
 	if(target_range && !(target_atom in view(target_range, owner)))
 		if(target_range > 1)
-			owner.balloon_alert(owner, "out of range.")
+			owner.balloon_alert(owner, "out of range!")
 		return FALSE
 
 	return TRUE

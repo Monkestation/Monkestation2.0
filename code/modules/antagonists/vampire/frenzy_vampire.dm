@@ -6,7 +6,7 @@
  */
 /atom/movable/screen/alert/status_effect/frenzy
 	name = "Frenzy"
-	desc = "You are in a Frenzy! You are entirely Feral and, depending on your Clan, fighting for your life!"
+	desc = "The Beast has taken over! You are burning from within and feral with hunger. Feed until the blood quiets it."
 	icon = 'icons/mob/actions/actions_vampire.dmi'
 	icon_state = "frenzy_alert"
 	alerttooltipstyle = "cult"
@@ -57,8 +57,8 @@
 	// Alert them
 	vampiredatum.disable_all_powers(forced = TRUE)
 	vampiredatum.adjust_humanity(-2)
-	to_chat(carbon_owner, span_userdanger("<font size='10'>BLOOD! YOU NEED BLOOD NOW!</font>"))
-	to_chat(carbon_owner, span_announce("* Vampire Tip: While in Frenzy, you instantly aggressively grab, have stun immunity, and cannot use any powers outside of Feed and Trespass (If you have it)."))
+	to_chat(carbon_owner, span_userdanger(span_reallybig("BLOOD! YOU NEED BLOOD NOW!")))
+	to_chat(carbon_owner, span_notice("Frenzy seizes you: your grabs turn aggressive on contact, stuns and shoves cannot stop you, and the hunger burns your flesh. Only Feed and Trespass will answer you until you drink your fill."))
 	carbon_owner.balloon_alert(carbon_owner, "you enter a frenzy!")
 	carbon_owner.playsound_local(null, 'sound/effects/vampires/rage_increase.ogg', 100, FALSE, pressure_affected = FALSE)
 
@@ -84,7 +84,7 @@
 	carbon_owner.remove_client_colour(/datum/client_colour/cursed_heart_blood)
 
 	// Alert them
-	carbon_owner.balloon_alert(carbon_owner, "you come back to your senses.")
+	carbon_owner.balloon_alert(carbon_owner, "the frenzy subsides!")
 	carbon_owner.playsound_local(null, 'sound/effects/vampires/rage_decrease.ogg', 100, FALSE, pressure_affected = FALSE)
 
 	// Stamina modifier
@@ -104,7 +104,7 @@
 	carbon_owner.set_jitter_if_lower(10 SECONDS)
 
 /datum/status_effect/frenzy/get_examine_text()
-	return span_danger("[owner.p_They()] seem[owner.p_s()]... inhumane, and feral!")
+	return span_danger("[owner.p_They()] look[owner.p_s()] inhuman and feral!")
 
 /datum/movespeed_modifier/frenzy_speed
 	blacklisted_movetypes = FLYING | FLOATING

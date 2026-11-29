@@ -56,7 +56,7 @@
 	if(!canconsume(victim, attacker))
 		return FALSE
 	if(!reagents?.total_volume)
-		to_chat(victim, span_warning("[src] is empty!"))
+		to_chat(attacker, span_warning("\The [src] is empty!"))
 		return FALSE
 	return TRUE
 

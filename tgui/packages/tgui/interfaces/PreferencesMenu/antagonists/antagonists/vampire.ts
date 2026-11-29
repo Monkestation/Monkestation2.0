@@ -6,8 +6,8 @@ const Vampire: Antagonist = {
   name: 'Vampire',
   description: [
     multiline`
-      After your death, you awaken to see yourself as an undead monster.
-      Scrape by Space Station 13, or take it over, ruling from the shadows!
+      Embraced into undeath and driven by an endless thirst for blood.
+      Keep the Masquerade, feed from the shadows, and bend the crew to your will.
     `,
   ],
   category: Category.Roundstart,

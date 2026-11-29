@@ -1,12 +1,12 @@
 /datum/action/cooldown/vampire/bloodshield
 	name = "Thaumaturgy: Blood Shield"
-	desc = "Create a Blood shield to protect yourself from damage."
+	desc = "Coagulate a shield of living blood in your off-hand to turn away incoming blows."
 	button_icon_state = "power_bloodshield"
 	active_background_icon_state = "tremere_power_gold_on"
 	base_background_icon_state = "tremere_power_gold_off"
-	power_explanation = "Activating Thaumaturgy will temporarily give you a Blood Shield.\n\
-		The blood shield blocks about half of all attacks, but every blocked hit costs 15 Blood.\n\
-		It is much worse at blocking lasers and lethal energy projectiles."
+	power_explanation = "Toggle to conjure a Blood Shield in your empty off-hand.\n\
+		It blocks about half of incoming attacks, draining 15 blood each time it absorbs a damaging hit.\n\
+		Less reliable against lasers and energy weapons, halved against hunter trick weapons, and useless against bloodsilver bullets."
 
 	vampire_power_flags = BP_AM_TOGGLE | BP_AM_STATIC_COOLDOWN
 	vampire_check_flags = BP_CANT_USE_IN_TORPOR | BP_CANT_USE_WHILE_STAKED | BP_CANT_USE_IN_FRENZY | BP_CANT_USE_WHILE_INCAPACITATED | BP_CANT_USE_WHILE_UNCONSCIOUS
@@ -23,15 +23,14 @@
 	var/obj/item/shield/vampire/new_shield = new
 	if(!owner.put_in_inactive_hand(new_shield))
 		qdel(new_shield)
-		owner.balloon_alert(owner, "off hand is full!")
-		to_chat(owner, span_notice("Blood shield couldn't be activated as your off hand is full."))
+		owner.balloon_alert(owner, "off-hand is full!")
 		deactivate_power()
 		return FALSE
 	blood_shield = WEAKREF(new_shield)
 	owner.visible_message(
-		span_warning("[owner]'s hands begins to bleed and forms into a blood shield!"),
-		span_warning("We activate our Blood shield!"),
-		span_hear("You hear liquids forming together."),
+		span_warning("[owner]'s wrist splits open as thick crimson blood hardens into a shield!"),
+		span_notice("Your blood pours out and hardens into a shield in your off-hand."),
+		span_hear("You hear a wet, viscous hiss."),
 	)
 
 /datum/action/cooldown/vampire/bloodshield/deactivate_power()
@@ -45,7 +44,7 @@
  */
 /obj/item/shield/vampire
 	name = "blood shield"
-	desc = "A shield made out of blood, requiring blood to sustain hits."
+	desc = "A buckler of hardened, pulsing vitae. Every blow it turns away drinks from your veins."
 	item_flags = ABSTRACT | DROPDEL
 	icon = 'icons/obj/antags/vampire/vamp_obj.dmi'
 	icon_state = "blood_shield"

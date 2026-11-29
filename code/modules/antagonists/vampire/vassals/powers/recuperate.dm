@@ -1,11 +1,11 @@
 /// Used by vassals
 /datum/action/cooldown/vampire/recuperate
 	name = "Sanguine Recuperation"
-	desc = "Slowly heals you overtime using your master's blood, in exchange for some effort."
+	desc = "Burn your master's blood and your own stamina to mend wounds over time."
 	button_icon_state = "power_recup"
-	power_explanation = "Activating this Power will begin to heal your wounds.\n\
-		You will heal Brute and Toxin damage at the cost of your Stamina and your master's blood.\n\
-		If you aren't a bloodless race, you will additionally heal Burn damage."
+	power_explanation = "Toggle to slowly mend brute damage, toxins, and bleeding at the cost of stamina and your master's blood.\n\
+		Species with blood also heal burn damage.\n\
+		You jitter while it is active, and becoming incapacitated ends it."
 	vampire_power_flags = BP_AM_TOGGLE
 	vampire_check_flags = BP_CANT_USE_WHILE_INCAPACITATED | BP_CANT_USE_WHILE_UNCONSCIOUS
 	special_flags = NONE
@@ -18,13 +18,13 @@
 		return FALSE
 
 	if(owner.stat >= DEAD || owner.incapacitated(IGNORE_RESTRAINTS))
-		owner.balloon_alert(owner, "you are incapacitated...")
+		owner.balloon_alert(owner, "incapacitated!")
 		return FALSE
 
 /datum/action/cooldown/vampire/recuperate/activate_power()
 	. = ..()
-	to_chat(owner, span_notice("Your muscles clench as your master's immortal blood mixes with your own, knitting your wounds."))
-	owner.balloon_alert(owner, "recuperate turned on.")
+	to_chat(owner, span_notice("Your muscles clench as your master's vitae courses through you, knitting your wounds."))
+	owner.balloon_alert(owner, "recuperation active!")
 
 /datum/action/cooldown/vampire/recuperate/use_power()
 	. = ..()
@@ -62,11 +62,11 @@
 	if(QDELETED(owner) || owner.stat == DEAD)
 		return FALSE
 	if(owner.incapacitated(IGNORE_RESTRAINTS))
-		owner.balloon_alert(owner, "too exhausted...")
+		owner.balloon_alert(owner, "incapacitated!")
 		return FALSE
 	return TRUE
 
 /datum/action/cooldown/vampire/recuperate/deactivate_power()
 	if(!QDELETED(owner))
-		owner.balloon_alert(owner, "recuperate turned off.")
+		owner.balloon_alert(owner, "recuperation ended!")
 	return ..()

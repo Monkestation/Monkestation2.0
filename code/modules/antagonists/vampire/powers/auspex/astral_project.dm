@@ -1,9 +1,8 @@
 /datum/action/cooldown/vampire/astral_projection
 	name = "Astral Projection"
-	desc = "The power of your blood empowers your auspex. Become able to project your consciousness outside your body."
-	power_explanation = "When Activated, you will become a ghost.\n\
-		Visit anywhere you like, watch anyone you want.\n\
-		Talk to the spriits, and know all things."
+	desc = "Cast your consciousness free of your flesh to walk among the dead."
+	power_explanation = "When activated, your spirit leaves your body as an Astral Shade.\n\
+		Drift freely across the station, speak with the dead, and return to your body whenever you choose."
 	active_background_icon_state = "tremere_power_gold_on"
 	base_background_icon_state = "tremere_power_gold_off"
 	button_icon_state = "power_astral_projection"

@@ -105,7 +105,7 @@
 
 /datum/objective/vampire/ego/bigplaces/update_explanation_text()
 	. = ..()
-	explanation_text = "[initial(explanation_text)] Rise in power or prey on enough mortals to rank up as much as possible. You must reach at least rank 8 by the end of the shift!"
+	explanation_text = "[initial(explanation_text)] Feed and grow your strength until you reach at least Rank 8 by the end of the shift."
 
 // WIN CONDITIONS?
 /datum/objective/vampire/ego/bigplaces/check_completion()
@@ -125,7 +125,7 @@
 
 /datum/objective/vampire/hedonism
 	name = "Hunger"
-	explanation_text = "You crave depravity, to sate your thirst on the mortals:"
+	explanation_text = "You crave depravity, to indulge your thirst on the mortals:"
 
 
 //////////////////////////////////////////////////     Gourmand
@@ -140,7 +140,7 @@
 
 /datum/objective/vampire/hedonism/gourmand/update_explanation_text()
 	. = ..()
-	explanation_text = "[initial(explanation_text)] Consume at least [target_amount] units of blood to sate your ravenous thirst."
+	explanation_text = "[initial(explanation_text)] Consume at least [target_amount] units of blood."
 
 /datum/objective/vampire/hedonism/gourmand/check_completion()
 	var/datum/antagonist/vampire/vampiredatum = owner.has_antag_datum(/datum/antagonist/vampire)
@@ -168,14 +168,14 @@
 
 /datum/objective/survive/vampire
 	name = "Endure"
-	explanation_text = "Avoid final death at all costs."
+	explanation_text = "Avoid Final Death at all costs."
 
 /**
  * Vassal
  */
 /datum/objective/vampire/vassal
-	name = "assist master"
-	explanation_text = "You crave the blood of your sire! Obey and protect them at all costs!"
+	name = "Serve Master"
+	explanation_text = "You crave the blood of your master! Obey and protect them at all costs!"
 
 /datum/objective/vampire/vassal/check_completion()
 	var/datum/antagonist/vassal/vassal_datum = owner.has_antag_datum(/datum/antagonist/vassal)

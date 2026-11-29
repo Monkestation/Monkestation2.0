@@ -1,6 +1,6 @@
 /obj/item/clothing/suit/armor/vamphunter
 	name = "vampire hunter garb"
-	desc = "This worn outfit saw much use back in the day. Internal reinforcements help protect against bites and scratches."
+	desc = "A weathered longcoat stitched with hidden padding and pockets for stakes, garlic, and scripture. It has seen more than a few long nights."
 	allowed = list(
 		/obj/item/book/bible,
 		/obj/item/book/kindred,
@@ -30,7 +30,7 @@
 
 /obj/item/clothing/head/helmet/vamphunter_hat
 	name = "vampire hunter hat"
-	desc = "This hat saw much use back in the day."
+	desc = "A wide-brimmed leather hat scarred by rain, soot, and worse. Pull it low and keep your eyes out of theirs."
 	icon = 'icons/obj/antags/vampire/vamp_obj.dmi'
 	worn_icon = 'icons/mob/clothing/vampire_hunter.dmi'
 	icon_state = "monsterhunterhat"

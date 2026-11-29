@@ -1,9 +1,9 @@
 /datum/action/cooldown/vampire/exactitude
 	name = "Exactitude"
-	desc = "Focus your powers into your hands, enabling you to attack with preternatural precision."
+	desc = "Channel supernatural reflexes into your bare hands for unerring unarmed strikes."
 	button_icon_state = "power_exactitude"
-	power_explanation = "Imbues your hands with supernatural precision. Cannot be used with gloves on.\n\
-						Use with combat mode. When punching, you will automatically hit the closest being. Best used without moving your mouse at all."
+	power_explanation = "Toggle to strike with supernatural precision. Requires bare hands; putting on gloves ends it.\n\
+		In combat mode, your unarmed blows never miss, and swinging at empty space automatically strikes an adjacent living target."
 	vampire_power_flags = BP_AM_TOGGLE
 	vampire_check_flags = BP_CANT_USE_IN_TORPOR | BP_CANT_USE_IN_FRENZY | BP_CANT_USE_WHILE_STAKED | BP_CANT_USE_WHILE_INCAPACITATED | BP_CANT_USE_WHILE_UNCONSCIOUS
 	cooldown_time = 30 SECONDS

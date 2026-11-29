@@ -10,10 +10,10 @@
 	light_on = FALSE
 	density = FALSE
 	anchored = FALSE
-	ghost_desc = "This is a magical candle which drains the sanity of non-vampires and non-vassals."
-	vampire_desc = "This is a magical candle which drains the sanity of mortals who are not under your command while it is active."
-	vassal_desc = "This is a magical candle which drains the sanity of the fools who haven't yet accepted your master."
-	curator_desc = "This is a blue Candelabrum, which causes insanity to those near it while active."
+	ghost_desc = "A cold-burning candelabrum that plagues nearby mortals with hallucinations and dread. Vampires, vassals, and hunters are unaffected."
+	vampire_desc = "A cold-burning candelabrum. While lit, mortals who see its flame suffer hallucinations and dread; Kindred, vassals, and hunters are untouched."
+	vassal_desc = "A cold-burning candelabrum. Its pale flame torments any mortal who has not bent the knee to the Kindred."
+	curator_desc = "A pale blue candelabrum whose cold flame unravels mortal minds with visions and dread. Your training shields you from its pull."
 	var/lit = FALSE
 
 /obj/structure/vampire/candelabrum/Initialize(mapload)
@@ -112,8 +112,8 @@
 
 	// maximum aurafarming
 	user.visible_message(
-		span_notice("[user] waves [user.p_their()] hand around, [value ? "igniting" : "extinguishing"] nearby candelabrums with a single gesture."),
-		span_notice("You wave your hand around, [value ? "igniting" : "extinguishing"] nearby candelabrums with a single gesture."),
+		span_notice("[user] sweeps [user.p_their()] hand through the air, [value ? "igniting" : "snuffing out"] the nearby candelabra in a single gesture."),
+		span_notice("You sweep your hand through the air, [value ? "igniting" : "snuffing out"] the nearby candelabra."),
 	)
 	for(var/i = 1 to length(nearby_candels))
 		var/obj/structure/vampire/candelabrum/candel = nearby_candels[i]
@@ -131,8 +131,8 @@
 		set_lit(!lit)
 		// gotta aurafarm
 		user.visible_message(
-			span_notice("[user] waves [user.p_their()] hand towards \the [src], causing its cold flame to [lit ? "ignite" : "extinguish"]."),
-			span_notice("You wave your hand towards \the [src], [lit ? "igniting" : "extinguishing"] it."),
+			span_notice("[user] gestures toward \the [src], and its cold flame [lit ? "flares to life" : "dies out"]."),
+			span_notice("You gesture toward \the [src], [lit ? "igniting" : "snuffing out"] its cold flame."),
 		)
 
 /obj/structure/vampire/candelabrum/proc/set_lit(value)

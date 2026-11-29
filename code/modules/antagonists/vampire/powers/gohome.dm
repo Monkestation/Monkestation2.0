@@ -10,11 +10,11 @@
  */
 /datum/action/cooldown/vampire/gohome
 	name = "Vanishing Act"
-	desc = "As dawn aproaches, disperse into mist and return directly to your haven.<br><b>WARNING:</b> You will drop <b>ALL</b> of your possessions if observed by mortals."
+	desc = "Disperse into mist and return instantly to your claimed coffin.<br><b>WARNING:</b> If mortals see you vanish in the light, you will drop <b>ALL</b> of your possessions."
 	button_icon_state = "power_gohome"
-	power_explanation = "Activating Vanishing Act will, after a short delay, teleport you to your Claimed Coffin.\n\
-		Immediately after activating, lights around the user will begin to flicker.\n\
-		Once the user teleports to their coffin, in their place will be a Rat or Bat."
+	power_explanation = "Instantly teleports you inside your claimed coffin, flickering nearby lights and leaving a mouse or bat behind in a puff of smoke.\n\
+		Breaks you free of handcuffs.\n\
+		If you activate it in a lit area with mortal witnesses watching, you drop everything you are wearing and carrying."
 	vampire_power_flags = BP_AM_STATIC_COOLDOWN
 	vampire_check_flags = BP_CANT_USE_IN_TORPOR | BP_CANT_USE_WHILE_STAKED | BP_CANT_USE_WHILE_INCAPACITATED | BP_CANT_USE_WHILE_UNCONSCIOUS | BP_CANT_USE_IN_FRENZY
 	vitaecost = 100
@@ -46,7 +46,7 @@
 		return FALSE
 
 	if((vampiredatum_power.current_vitae - vitaecost) <= vampiredatum_power.frenzy_threshold)
-		owner.balloon_alert(owner, "using this would send you into a frenzy!")
+		owner.balloon_alert(owner, "would trigger frenzy!")
 		return FALSE
 
 	if(!isturf(owner.loc))

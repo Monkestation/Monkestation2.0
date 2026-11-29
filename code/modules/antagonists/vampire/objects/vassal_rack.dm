@@ -10,15 +10,12 @@
 	can_buckle = TRUE
 	buckle_lying = 180
 	ghost_desc = "This is a vassalization rack. Vampires strap victims to it to hold them still, and teach their vassals some of their power here."
-	vampire_desc = "This is the vassalization rack. Strap someone to it and they're held still enough for you to Share Blood with them.\n\
-		Simply click and hold on a victim, and then drag their sprite onto the vassalization rack. Right-click on the vassalization rack to unbuckle them.\n\
-		Strap one of your own vassals in and click the rack to teach them a lesser version of one of your disciplines. This costs blood to do."
-	vassal_desc = "This is the vassalization rack, which your master uses to hold victims still while sharing blood with them.\n\
-		Aid your master in bringing their victims here and keeping them secure.\n\
-		Your master can also strap you in here to teach you some of their power."
-	curator_desc = "This is the vassalization rack, which monsters use to hold crew members still while feeding them their blood.\n\
-		They usually ensure that victims are handcuffed to prevent them from running away.\n\
-		Their rituals take time, allowing us to disrupt them."
+	vampire_desc = "This is a vassalization rack. Drag a victim onto it to hold them still for Share Blood; right-click the rack to release them.\n\
+		Strap one of your own vassals in and click the rack to teach them a lesser power from one of your disciplines for 150 blood."
+	vassal_desc = "This is a vassalization rack, where your master holds victims still to share their blood.\n\
+		Help your master bring prey here and keep them bound. Your master can also strap you in to teach you a fraction of their power."
+	curator_desc = "A vassalization rack used by vampires to restrain crew members while forcing them to drink tainted blood.\n\
+		They often bind or cuff their victims first, leaving a window to intervene before the bond takes hold."
 
 	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 8)
 
@@ -43,15 +40,17 @@
 		return
 	var/mob/living/living_target = dropped
 	if(!anchored && IS_VAMPIRE(user))
-		to_chat(user, span_danger("Until this rack is secured in place, it cannot serve its purpose."))
-		to_chat(user, span_announce("* Vampire Tip: Examine the vassal rack to understand how it functions!"))
+		to_chat(user, span_warning("Secure \the [src] in your haven before using it."))
 		return
 	// Default checks
 	if(!isliving(living_target) || !living_target.Adjacent(src) || living_target == user || !isliving(user) || has_buckled_mobs() || user.incapacitated() || living_target.buckled)
 		return
 	// Don't buckle Silicon to it please.
 	if(issilicon(living_target))
-		to_chat(user, span_danger("You realize that this machine cannot be vassalized, therefore it is useless to buckle [living_target.p_them()]."))
+		if(IS_VAMPIRE(user))
+			to_chat(user, span_warning("A machine has no blood to bind; strapping [living_target] here would be pointless."))
+		else
+			to_chat(user, span_warning("[living_target] won't fit into \the [src]'s restraints."))
 		return
 	if(do_after(user, 5 SECONDS, living_target, interaction_key = DOAFTER_SOURCE_PERSUASION_RACK))
 		set_density(FALSE)
@@ -80,7 +79,7 @@
 		buckled_mob.visible_message(
 			span_danger("[user] tries to release [user.p_them()]self from the rack!"),
 			span_danger("You attempt to release yourself from the rack!"),
-			span_hear("You hear a squishy wet noise."),
+			span_hear("You hear iron straps straining."),
 		)
 		if(!do_after(user, 20 SECONDS, buckled_mob))
 			return FALSE
@@ -88,7 +87,7 @@
 		buckled_mob.visible_message(
 			span_danger("[user] tries to pull [buckled_mob] from the rack!"),
 			span_danger("You attempt to release [buckled_mob] from the rack!"),
-			span_hear("You hear a squishy wet noise."),
+			span_hear("You hear iron straps straining."),
 		)
 		if(!do_after(user, 10 SECONDS, buckled_mob))
 			return FALSE
@@ -96,7 +95,7 @@
 	return ..()
 
 /obj/structure/vampire/vassalrack/post_unbuckle_mob(mob/living/unbuckled_mob)
-	visible_message(span_danger("[unbuckled_mob][unbuckled_mob.stat == DEAD ? "'s corpse" : ""] slides off of the rack."))
+	visible_message(span_notice("[unbuckled_mob][unbuckled_mob.stat == DEAD ? "'s corpse" : ""] slides off the rack."))
 	update_appearance(UPDATE_ICON)
 
 /obj/structure/vampire/vassalrack/attack_hand(mob/user, list/modifiers)
@@ -172,7 +171,7 @@
 		balloon_alert(user, "not enough blood!")
 		return FALSE
 
-	user.balloon_alert_to_viewers("smears blood...", "teaching [discipline.name]...")
+	user.balloon_alert_to_viewers("carves bloody runes...", "teaching [discipline.name]...")
 	if(!do_after(user, 5 SECONDS, target, interaction_key = DOAFTER_SOURCE_PERSUASION_RACK))
 		balloon_alert(user, "interrupted!")
 		return FALSE

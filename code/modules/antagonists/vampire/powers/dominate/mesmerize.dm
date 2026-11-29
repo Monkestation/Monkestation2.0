@@ -7,14 +7,13 @@
  */
 /datum/action/cooldown/vampire/targeted/mesmerize
 	name = "Mesmerize"
-	desc = "Transfix the mind of a mortal after a few seconds, freezing them in place."
+	desc = "Lock eyes with a mortal to freeze them in place, or short-circuit a silicon instantly."
 	button_icon_state = "power_mez"
-	power_explanation = "Click any player to attempt to mesmerize them, and freeze them in place.\n\
-		You cannot wear anything covering your face.\n\
-		This will take a few seconds, and they may attempt to flee - the spell will fail if they exit the range.\n\
-		If your target is already mesmerized or a Curator, you will fail.\n\
-		Once mesmerized, the target will be unable to move or speak for a certain amount of time, scaling with level.\n\
-		At level 3, you will be able to use the power through masks and helmets.\n\
+	power_explanation = "Click a conscious target within range to hold their gaze and freeze them in place. Silicons are hit with an instant heavy EMP instead.\n\
+		Your eyes must be uncovered (prescription glasses are allowed), and your target must be able to see you.\n\
+		Focusing takes several seconds (longer if they wear eye protection) and fails if they leave range or break sight. Vampires, Curators, and mindless creatures are immune.\n\
+		Once mesmerized, the victim cannot move, act, or speak for a duration that scales with level, and forgets the gaze when it fades.\n\
+		At level 3, you can mesmerize through masks and helmets.\n\
 		At level 4, your range grows from 4 tiles to 6."
 	vampire_power_flags = NONE
 	vampire_check_flags = BP_CANT_USE_IN_TORPOR | BP_CANT_USE_IN_FRENZY | BP_CANT_USE_WHILE_STAKED | BP_CANT_USE_WHILE_INCAPACITATED | BP_CANT_USE_WHILE_UNCONSCIOUS
@@ -23,7 +22,7 @@
 	shared_cooldown = VAMPIRE_SHARED_COOLDOWN_MIND
 	target_range = 4
 	power_activates_immediately = FALSE
-	prefire_message = "Whom will you submit to your will?"
+	prefire_message = "Whom will you bend to your will?"
 	level_current = 1
 	ranged_mousepointer = 'icons/effects/mouse_pointers/vampire_mesmerize.dmi'
 
@@ -65,7 +64,7 @@
 		// stupid workaround for a weird edge case with prescription glasses
 		if(HAS_TRAIT(carbon_owner, TRAIT_NEARSIGHTED_CORRECTED) && !carbon_owner.is_eyes_covered(~ITEM_SLOT_EYES))
 			return TRUE
-		owner.balloon_alert(owner, "your eyes are concealed from sight.")
+		owner.balloon_alert(owner, "your eyes are covered!")
 		return FALSE
 	return TRUE
 
@@ -81,27 +80,27 @@
 
 	// No mind
 	if(!living_target.mind)
-		owner.balloon_alert(owner, "[living_target] is mindless.")
+		owner.balloon_alert(owner, "[living_target] is mindless!")
 		return FALSE
 
 	// Vampire/Curator check
 	if(IS_VAMPIRE(living_target) || IS_CURATOR(living_target) || HAS_MIND_TRAIT(living_target, TRAIT_UNCONVERTABLE))
-		owner.balloon_alert(owner, "too powerful.")
+		owner.balloon_alert(owner, "immune!")
 		return FALSE
 
 	// Is our target alive or unconcious?
 	if(living_target.stat != CONSCIOUS)
-		owner.balloon_alert(owner, "[living_target] is not [(living_target.stat == DEAD || HAS_TRAIT(living_target, TRAIT_FAKEDEATH)) ? "alive" : "conscious"].")
+		owner.balloon_alert(owner, "[living_target] is not [(living_target.stat == DEAD || HAS_TRAIT(living_target, TRAIT_FAKEDEATH)) ? "alive" : "conscious"]!")
 		return FALSE
 
 	// Is our target blind?
 	if((!living_target.get_organ_slot(ORGAN_SLOT_EYES) || living_target.is_blind()) && !issilicon(living_target))
-		owner.balloon_alert(owner, "[living_target] is blind.")
+		owner.balloon_alert(owner, "[living_target] is blind!")
 		return FALSE
 
 	// Already mesmerized?
 	if(living_target.has_status_effect(/datum/status_effect/mesmerized))
-		owner.balloon_alert(owner, "[living_target] is already in a hypnotic gaze.")
+		owner.balloon_alert(owner, "already mesmerized!")
 		return FALSE
 
 /datum/action/cooldown/vampire/targeted/mesmerize/fire_targeted_power(atom/target_atom)
@@ -113,7 +112,7 @@
 	if(issilicon(living_target))
 		var/mob/living/silicon/silicon_target = living_target
 		silicon_target.emp_act(EMP_HEAVY)
-		owner.balloon_alert(owner, "temporarily shut [silicon_target] down.")
+		owner.balloon_alert(owner, "disrupted [silicon_target]!")
 		power_activated_sucessfully() // PAY COST! BEGIN COOLDOWN!
 		return
 
@@ -122,12 +121,11 @@
 	to_chat(living_target, span_warning("[owner]'s eyes look into yours, and [span_awe("you feel your mind slipping away")]..."), type = MESSAGE_TYPE_COMBAT)
 	if(eye_protection > 0)
 		modified_delay += (eye_protection * 0.25) * mesmerize_delay
-		to_chat(living_target, span_warning("It feels like your eye-protection is helping you resist the gaze!"), type = MESSAGE_TYPE_COMBAT)
-		to_chat(living_target, span_warning("But, you can still feel it making your eyes grow heavy."), type = MESSAGE_TYPE_COMBAT)
-		to_chat(owner, span_warning("[living_target] is wearing eye-protection, it will take longer to mesmerize [living_target.p_them()]."), type = MESSAGE_TYPE_COMBAT)
-		owner.balloon_alert(owner, "attempting to hypnotize [living_target], but [living_target.p_they()] [living_target.p_are()] partially protected!")
+		to_chat(living_target, span_warning("Your eye protection blunts the gaze, though your eyelids still grow heavy!"), type = MESSAGE_TYPE_COMBAT)
+		to_chat(owner, span_warning("[living_target] is wearing eye protection; it will take longer to mesmerize [living_target.p_them()]."), type = MESSAGE_TYPE_COMBAT)
+		owner.balloon_alert(owner, "mesmerizing [living_target] (resisted)...")
 	else
-		owner.balloon_alert(owner, "attempting to hypnotize [living_target]...")
+		owner.balloon_alert(owner, "mesmerizing [living_target]...")
 
 	if(living_target.has_status_effect(/datum/status_effect/heretic_passive/moon))
 		to_chat(owner, span_danger("As you begin to stare into [living_target]'s eyes, you cannot help but notice a strange glint. Like the light catching something just within a yawning tunnel."), type = MESSAGE_TYPE_WARNING)
@@ -147,7 +145,7 @@
 		power_activated_sucessfully() // PAY COST! BEGIN COOLDOWN!
 		return
 
-	owner.balloon_alert(owner, "successfully mesmerized [living_target].")
+	owner.balloon_alert(owner, "mesmerized [living_target]!")
 
 	//Actually mesmerize them now
 	var/power_time = 9 SECONDS + level_current * 1.5 SECONDS
@@ -221,6 +219,6 @@
 /datum/status_effect/mesmerized/on_remove()
 	owner.remove_client_colour(/datum/client_colour/glass_colour/pink)
 	owner.remove_traits(mesmerized_traits, TRAIT_STATUS_EFFECT(id))
-	to_chat(owner, span_awe(span_big("With the spell waning, so does your memory of being mesmerized.")), type = MESSAGE_TYPE_COMBAT)
+	to_chat(owner, span_awe(span_big("As the trance fades, so does your memory of being mesmerized.")), type = MESSAGE_TYPE_COMBAT)
 	if(CAN_THEY_SEE(owner, caster))
 		owner.balloon_alert(caster, "snapped out of [owner.p_their()] trance!")

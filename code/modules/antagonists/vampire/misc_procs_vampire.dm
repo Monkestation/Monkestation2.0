@@ -40,7 +40,7 @@
 		return FALSE
 
 	if(vitae_goal_progress < current_vitae_goal && !ignore_reqs)
-		to_chat(owner.current, span_notice("Your lack of experience has left you unable to level up. Fulfill your vitae goal next time in order to level up."))
+		to_chat(owner.current, span_notice("You have not drunk enough blood to advance. Fulfill your vitae goal before resting in your coffin."))
 		return FALSE
 
 	vampire_level_unspent += levels
@@ -53,10 +53,10 @@
 		limb.unarmed_damage_high += extra_damage_per_rank
 
 	if(!my_clan)
-		to_chat(owner.current, span_notice("You have grown in power. Join a clan to spend it."))
+		to_chat(owner.current, span_notice("Your blood thickens with an unspent Rank. Join a clan to unlock its disciplines."))
 		return FALSE
 
-	to_chat(owner, span_notice("<EM>You have grown familiar with your powers!</EM>"))
+	to_chat(owner, span_notice("<i>Your blood thickens! You have gained an unspent Rank to advance your disciplines.</i>"))
 
 	if(!ignore_reqs)
 		vitae_goal_progress = max(vitae_goal_progress - current_vitae_goal, 0)
@@ -141,9 +141,9 @@
 		if(humanity < temp_humanity && !silent)
 			owner.current.playsound_local(null, 'sound/effects/vampires/humanity_gain.ogg', 50, TRUE, pressure_affected = FALSE)
 			if(power_given)
-				to_chat(owner.current, span_userdanger("Your closeness to humanity has granted you the ability to feign life!"))
+				to_chat(owner.current, span_notice("You cling closer to mortal life. You can once again feign it with Blush of Life!"))
 			else
-				to_chat(owner.current, span_userdanger("You have gained humanity."))
+				to_chat(owner.current, span_notice("A flicker of warmth returns to you. Your humanity has risen."))
 	else
 		// We are removing
 		if(temp_humanity < VAMPIRE_LOW_HUMANITY)
@@ -155,9 +155,9 @@
 		if(humanity > temp_humanity && !silent)
 			owner.current.playsound_local(null, 'sound/effects/vampires/humanity_loss.ogg', 50, TRUE, pressure_affected = FALSE)
 			if(power_removed)
-				to_chat(owner.current, span_userdanger("Your inhuman actions have caused you to lose the Blush of Life ability!"))
+				to_chat(owner.current, span_userdanger("The Beast pulls you further from mortal life. You have lost Blush of Life!"))
 			else
-				to_chat(owner.current, span_userdanger("You have lost humanity."))
+				to_chat(owner.current, span_warning("Something mortal slips away from you. Your humanity has fallen."))
 
 	// Clamp to valid range, we are so sane we might see the face of god
 	if(temp_humanity > 10)
@@ -257,21 +257,21 @@
 /datum/antagonist/vampire/proc/get_rank_string()
 	switch(vampire_level)
 		if(0 to 3)
-			return "'Fledgling'"
+			return "Fledgling"
 		if(4 to 7)
-			return "'Neonate'"
+			return "Neonate"
 		if(8 to 11)
-			return "'Ancilla'"
+			return "Ancilla"
 		if(12 to 24)
-			return "'Elder'"
+			return "Elder"
 		if(25 to INFINITY)
-			return "[span_narsiesmall("'Methuselah'")]"
+			return "Methuselah"
 
 /datum/antagonist/vampire/proc/get_clan_description(datum/vampire_clan/clan_type)
 	var/list/discipline_names = list()
 	for(var/datum/discipline/discipline_type as anything in clan_type::discipline_types)
 		discipline_names += span_tooltip(discipline_type::discipline_explanation, discipline_type::name)
-	var/disciplines = span_tooltip("Disciplines are the aspects of the original curse bestowed upon Caine, of which every kindred suffers/benefits. In terms of gameplay, they are groups of abilities that you level up.", "Disciplines")
+	var/disciplines = span_tooltip("Disciplines are the supernatural gifts of the vampiric curse. Spend Ranks to advance them and unlock new powers.", "Disciplines")
 	return "[clan_type::join_description]\n<b>[disciplines]:</b> [jointext(discipline_names, ", ")]"
 
 /// Checks to see if an entity counts as a mortal who would notice a vampire doing something supernatural

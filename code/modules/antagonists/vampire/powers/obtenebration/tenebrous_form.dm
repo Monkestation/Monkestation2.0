@@ -39,7 +39,10 @@
 	new /obj/effect/temp_visual/tenebrous_sink(pool_turf, user)
 	new /obj/effect/temp_visual/shadow_pool(pool_turf)
 	playsound(pool_turf, 'sound/effects/nightmare_poof.ogg', 50, TRUE, -1)
-	user.visible_message(span_danger("[user] sinks into [user.p_their()] own shadow and is gone!"))
+	user.visible_message(
+		span_danger("[user] sinks into [user.p_their()] own shadow and is gone!"),
+		span_notice("You sink into your own shadow and slip from the world."),
+	)
 	shadow = new(pool_turf, user)
 	user.add_traits(list(TRAIT_MAGICALLY_PHASED, TRAIT_RUNECHAT_HIDDEN), REF(src))
 	RegisterSignal(shadow, COMSIG_MOB_EJECTED_FROM_JAUNT, PROC_REF(on_ejected))

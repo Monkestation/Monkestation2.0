@@ -7,10 +7,10 @@
 		return
 	ADD_TRAIT(core, TRAIT_NO_ORGAN_DECAY, TRAIT_VAMPIRE)
 	if(current_vitae < OOZELING_MIN_REVIVE_BLOOD_THRESHOLD)
-		to_chat(core.brainmob, span_narsiesmall("You do not have enough vitae to recollect yourself on your own!"), type = MESSAGE_TYPE_WARNING)
+		to_chat(core.brainmob, span_warning("You do not have enough vitae to reform your body on your own!"), type = MESSAGE_TYPE_WARNING)
 		return
 	adjust_blood_volume(-OOZELING_MIN_REVIVE_BLOOD_THRESHOLD * 0.5)
-	to_chat(core.brainmob, span_narsiesmall("You begin recollecting yourself. You will rise again soon, if your core remains undisturbed."), type = MESSAGE_TYPE_INFO)
+	to_chat(core.brainmob, span_cult("Your vitae begins pulling your body back together. You will rise again soon, faster inside a coffin or in an ally's hands."), type = MESSAGE_TYPE_INFO)
 	new /datum/vampire_oozeling_reviver(src, core)
 
 /// Heals an oozeling vampire's organs when they revive.
@@ -23,7 +23,7 @@
 	if(QDELETED(core) || final_death)
 		return
 	var/mob/living/carbon/human/new_body = core.rebuild_body(nugget = FALSE, revival_policy = POLICY_ANTAGONISTIC_REVIVAL)
-	to_chat(new_body, span_cultlarge("You recollect yourself, your vitae reforming your body from your core!"), type = MESSAGE_TYPE_INFO)
+	to_chat(new_body, span_cultlarge("Your vitae knits your body back together around your core!"), type = MESSAGE_TYPE_INFO)
 
 /// Stupid datum used for, to avoid a bunch of oozeling-specific vars on the vampire datum
 /datum/vampire_oozeling_reviver
@@ -84,6 +84,6 @@
 		delete_self()
 	else if(COOLDOWN_FINISHED(src, reminder_cooldown))
 		var/progress = round((1 - (oozeling_revival_progress / OOZELING_VAMPIRE_REVIVE_TIME)) * 100, 1)
-		to_chat(core.brainmob, span_cultlarge("Your vitae coagulates... You are approximately [progress]% reformed."), type = MESSAGE_TYPE_INFO)
+		to_chat(core.brainmob, span_cult("Your vitae coagulates... You are roughly [progress]% reformed."), type = MESSAGE_TYPE_INFO)
 		core.balloon_alert(core.brainmob, "[progress]% reformed...")
 		COOLDOWN_START(src, reminder_cooldown, 15 SECONDS)

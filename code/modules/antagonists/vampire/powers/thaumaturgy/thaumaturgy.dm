@@ -1,6 +1,6 @@
 /datum/discipline/thaumaturgy
 	name = "Thaumaturgy"
-	discipline_explanation = "Thaumaturgy is the closely guarded form of blood magic practiced by the vampiric clan Tremere."
+	discipline_explanation = "Thaumaturgy is the closely guarded blood sorcery of Clan Tremere, shaping vitae into scorching bolts, crimson shields, draining tethers, and curses that boil blood inside mortal veins."
 	icon_state = "thaumaturgy"
 
 	// Lists of abilities granted per level

@@ -36,7 +36,10 @@
 		deactivate_power()
 		return
 	playsound(living_owner, 'sound/effects/stealthoff.ogg', 50, TRUE)
-	living_owner.visible_message(span_warning("[living_owner] bounds through the air!"))
+	living_owner.visible_message(
+		span_warning("[living_owner] bounds through the air!"),
+		span_notice("You bound through the air!"),
+	)
 	power_activated_sucessfully()
 
 /datum/action/cooldown/vampire/targeted/leaps_and_bounds/proc/land(mob/living/leaper)

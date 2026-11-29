@@ -5,22 +5,19 @@
 
 /datum/action/cooldown/vampire/targeted/feed
 	name = "Feed"
-	desc = "Feed blood off of a living creature."
+	desc = "Drain blood from a humanoid or mouse."
 	button_icon_state = "power_feed"
-	power_explanation = "Activate Feed and select a target to start draining their blood.\n\
-		You will begin to entrance them into accepting your advances.\n\
-		The time needed before you start feeding decreases the higher level you are.\n\
-		If you are feeding normally they will forget that they were ever fed off.\n\
-		Mice can be fed off if you are in desperate need of blood.\n\
-		<b>Feeding off of someone while you have them aggressively grabbed while in combat mode, will put them to sleep and make you feed faster</b>. \
-		This is very obvious and the radius in which you can be detected is much larger!\n\
-		<b>IMPORTANT:</b> Should you drain another vampire, you will absorb their power!"
+	power_explanation = "Activate Feed and click someone beside you to drink their blood.\n\
+		Feeding calmly entrances your prey first; when you release them, they forget the bite and who fed on them.\n\
+		In a pinch, you can also feed on mice, though their blood is meager.\n\
+		<b>Combat Feeding:</b> Aggressively grab someone in combat mode and use Feed to skip the entrance and bite right away. This briefly stuns them, leaves them fully aware of what happened, and is obvious to anyone nearby; an unrestrained victim will shove you off after you drink a little.\n\
+		<b>Diablerie:</b> Draining another vampire dry consumes their soul, granting you two-thirds of their Ranks at a steep cost to your humanity."
 	vampire_power_flags = BP_AM_TOGGLE | BP_AM_STATIC_COOLDOWN
 	vampire_check_flags = BP_CANT_USE_IN_TORPOR | BP_CANT_USE_WHILE_STAKED | BP_CANT_USE_WHILE_INCAPACITATED | BP_CANT_USE_WHILE_UNCONSCIOUS
 	special_flags = VAMPIRE_DEFAULT_POWER
 	cooldown_time = 1 SECONDS
 	target_range = 1
-	prefire_message = "Select a target."
+	prefire_message = "Select who to feed on."
 	power_activates_immediately = FALSE
 	ranged_mousepointer = 'icons/effects/mouse_pointers/vampire_feed.dmi'
 	/// Amount of blood taken, reset after each Feed. Used for logging.
@@ -96,11 +93,11 @@
 			return TRUE
 	// Has to be human or a monkey
 	if(!ishuman(target))
-		owner.balloon_alert(owner, "cant feed off!")
+		owner.balloon_alert(owner, "can't feed on that!")
 		return FALSE
 	// Mindless and snobby?
 	if(!target.mind && vampiredatum_power.my_clan?.blood_drink_type == VAMPIRE_DRINK_SNOBBY && !HAS_TRAIT(owner, TRAIT_FRENZY))
-		owner.balloon_alert(owner, "ew, no!")
+		owner.balloon_alert(owner, "beneath your taste!")
 		return FALSE
 	// Cannot be a curator
 	if(IS_VAMPIRE_HUNTER(target))
@@ -158,7 +155,7 @@
 
 		// Don't allow normal feed on vamps. It's too easy and feels unfair.
 		if(IS_VAMPIRE(feed_target))
-			owner.balloon_alert(owner, "too powerful, knock them out and combat feed on them!")
+			owner.balloon_alert(owner, "must combat feed on kindred!")
 			deactivate_power()
 			return
 
@@ -248,7 +245,7 @@
 				animate(feed_target, 0.2 SECONDS, pixel_x = -8)
 
 		owner.visible_message(
-			span_notice("[owner] grabs [feed_target] tightly, biting into [feed_target.p_their()] neck!"),
+			span_notice("[owner] leans close to [feed_target]'s neck..."),
 			span_notice("You slip your fangs into [feed_target]'s neck."),
 			vision_distance = FEED_SILENT_NOTICE_RANGE, ignored_mobs = feed_target
 		)
@@ -261,13 +258,13 @@
 		feed_target.set_jitter_if_lower((5 + level_current) SECONDS)
 
 		owner.visible_message(
-			span_warning("[owner] closes [owner.p_their()] mouth around [feed_target]'s neck!"),
-			span_warning("You sink your fangs into [feed_target]'s neck."), ignored_mobs = feed_target
+			span_warning("[owner] seizes [feed_target] and sinks [owner.p_their()] fangs into [feed_target.p_their()] neck!"),
+			span_warning("You sink your fangs into [feed_target]'s neck!"), ignored_mobs = feed_target
 		)
 
 		to_chat(feed_target, span_bolddanger("[owner] seizes you with incredible strength, sinking [owner.p_their()] fangs into your neck!"), type = MESSAGE_TYPE_WARNING)
 
-		to_chat(owner, span_announce("* Vampire Tip: Combat feeding does not erase their memories!"))
+		to_chat(owner, span_warning("Combat feeding will not erase [feed_target]'s memory!"))
 
 		currently_feeding = TRUE
 		silent_feed = FALSE
@@ -279,7 +276,7 @@
 		// We check which turf is one step away from our target, in the direction of the angle of the bullet. Christ. We do this twice, for range.
 		var/target_turf = get_step_away(smacked.loc, owner, 2)
 
-		to_chat(owner, span_hypnophrase(span_big("eugh.. garlic...")))
+		to_chat(owner, span_userdanger(span_big("GARLIC! The stench burns your throat!")))
 
 		living_owner.Stun(5 SECONDS)
 		living_owner.set_dizzy_if_lower(1 SECONDS)
@@ -400,20 +397,20 @@
 
 	// Alert the vampire to the target's blood level
 	if(feed_target.blood_volume <= BLOOD_VOLUME_BAD && warning_target_bloodvol > BLOOD_VOLUME_BAD)
-		owner.balloon_alert(owner, "your victim's blood is fatally low!")
+		owner.balloon_alert(owner, "victim's blood is fatally low!")
 		feed_fatal = TRUE
 	else if(feed_target.blood_volume <= BLOOD_VOLUME_OKAY && warning_target_bloodvol > BLOOD_VOLUME_OKAY)
-		owner.balloon_alert(owner, "your victim's blood is dangerously low.")
+		owner.balloon_alert(owner, "victim's blood is dangerously low!")
 	else if(feed_target.blood_volume <= BLOOD_VOLUME_SAFE && warning_target_bloodvol > BLOOD_VOLUME_SAFE)
-		owner.balloon_alert(owner, "your victim's blood is at an unsafe level.")
+		owner.balloon_alert(owner, "victim's blood is getting low!")
 	warning_target_bloodvol = feed_target.blood_volume
 
 	// Check if full on blood
 	if(vampiredatum_power.current_vitae >= vampiredatum_power.max_vitae)
 		if(IS_VAMPIRE(feed_target))
-			owner.balloon_alert(owner, "we are full on blood, but we can continue feeding to absorb [feed_target.p_their()] power!")
+			owner.balloon_alert(owner, "you're full, keep drinking to diablerize!")
 		else
-			owner.balloon_alert(owner, "we are full on blood!")
+			owner.balloon_alert(owner, "you're full on blood!")
 
 	// Check if target has an acceptable amount of blood left
 	if(feed_target.blood_volume <= 10)
@@ -477,15 +474,15 @@
 			to_chat(owner, span_notice("You slowly release [feed_target]."))
 
 			if(feed_target.stat != DEAD && silent_feed)
-				to_chat(owner, span_notice("<i>[feed_target.p_They()] look[feed_target.p_s()] dazed, and will not remember this.</i>"), type = MESSAGE_TYPE_INFO)
 				if(!IS_VASSAL(feed_target))
+					to_chat(owner, span_notice("<i>[feed_target.p_They()] look[feed_target.p_s()] dazed, and will not remember this.</i>"), type = MESSAGE_TYPE_INFO)
 					to_chat(feed_target, span_awe(span_reallybig("You wake from your trance. Everything is so... hazy... You don't remember the last few moments...")), type = MESSAGE_TYPE_INFO)
 					to_chat(feed_target, span_warning(" * You do not remember that you have been fed on, the identity of the person who just fed on you, or the fact that they are a vampire."), type = MESSAGE_TYPE_INFO)
 					to_chat(feed_target, span_notice(" * If you already knew this person was a vampire from before your current encounter with them, however, you retain memory of that."), type = MESSAGE_TYPE_INFO)
 				else
 					to_chat(feed_target, span_awe(span_reallybig("You wake from your trance. Everything is so... hazy...")), type = MESSAGE_TYPE_INFO)
 				if(feed_target.blood_volume >= BLOOD_VOLUME_OKAY)
-					to_chat(feed_target, span_announce("You feel dizzy, but it will probably pass by itself!"), type = MESSAGE_TYPE_INFO)
+					to_chat(feed_target, span_notice("You feel dizzy, though it will probably pass on its own."), type = MESSAGE_TYPE_INFO)
 
 			if(!completing_thirster)
 				if(feed_target.stat == DEAD)
@@ -592,6 +589,7 @@
 			span_warning("[target] struggles, pushing [owner] away!"),
 			span_warning("[target] manages to struggle free from your grip!"), ignored_mobs = target
 		)
+		to_chat(target, span_notice("You shove [owner] off and break free!"))
 
 		var/shove_dir = get_dir(target.loc, owner.loc)
 		var/turf/target_shove_turf = get_step(owner.loc, shove_dir)
@@ -600,7 +598,7 @@
 		target.SetStun(0 SECONDS)
 		living_owner.Stun(1 SECONDS)
 
-		owner.balloon_alert(owner, "struggles free!")
+		owner.balloon_alert(owner, "[target] breaks free!")
 		deactivate_power()
 
 #undef FEED_SILENT_NOTICE_RANGE

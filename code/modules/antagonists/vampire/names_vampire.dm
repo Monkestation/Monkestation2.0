@@ -6,7 +6,7 @@ GLOBAL_VAR_INIT(vampire_names_male, shuffle(list(
 	"Theodor","Dimitrie","Octav","Damien","Magnus","Caine","Abel", // Romanian/Ancient
 	"Lucius","Gaius","Otho","Balbinus","Arcadius","Romanos","Alexios","Vitellius", // Latin
 	"Melanthus","Teuthras","Orchamus","Amyntor","Axion", // Greek
-	"Thoth","Thutmose","Osorkon,","Nofret","Minmotu","Khafra", // Egyptian
+	"Thoth","Thutmose","Osorkon","Minmotu","Khafra", // Egyptian
 	"Dio",
 )))
 
@@ -18,14 +18,14 @@ GLOBAL_VAR_INIT(vampire_names, shuffle(list(
 	"Alina","Rodica","Teodora","Denisa","Mihaela",
 	"Svetla","Stefania","Diyana","Kelssa","Lilith", // Romanian/Ancient
 	"Alexia","Athanasia","Callista","Karena","Nephele","Scylla","Ursa", // Latin
-	"Alcestis","Damaris","Elisavet","Khthonia","Teodora", // Greek
-	"Nefret","Ankhesenpep", // Egyptian
+	"Alcestis","Damaris","Elisavet","Khthonia", // Greek
+	"Nefret","Ankhesenpepi", // Egyptian
 )))
 
 /datum/antagonist/vampire/proc/return_full_name()
 	var/fullname = vampire_name || owner.name || owner.current.real_name || owner.current.name
 
-	fullname += " the [get_rank_string(vampire_level)]"
+	fullname += " the [get_rank_string()]"
 
 	return fullname
 

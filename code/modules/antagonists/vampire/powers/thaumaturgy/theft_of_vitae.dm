@@ -1,18 +1,19 @@
 /datum/action/cooldown/vampire/targeted/theft_of_vitae
 	name = "Thaumaturgy: Theft of Vitae"
-	desc = "Cast a beam of draining magic that saps the vitality of your target to steal their blood and heal yourself."
+	desc = "Tether yourself to a target with a crimson beam, draining their strength and blood to mend yourself."
 	button_icon_state = "power_theft_of_vitae"
 	active_background_icon_state = "tremere_power_on"
 	base_background_icon_state = "tremere_power_off"
-	power_explanation = "Cast a beam of draining magic that saps the vitality of your target to steal their blood and heal yourself.\n\
-		You must maintain line of sight to the victim for the effect to continue."
+	power_explanation = "Fire a crimson beam at someone within 7 tiles to tether them for up to 20 seconds. Blocked by holy wards.\n\
+		While tethered, the victim is slowed; conscious targets lose stamina while incapacitated ones lose blood. You steadily heal and absorb double the stolen blood.\n\
+		Breaking line of sight or moving past 7 tiles snaps the tether."
 	vampire_power_flags = BP_AM_TOGGLE
 	vampire_check_flags = BP_CANT_USE_IN_TORPOR | BP_CANT_USE_WHILE_STAKED | BP_CANT_USE_IN_FRENZY | BP_CANT_USE_WHILE_INCAPACITATED | BP_CANT_USE_WHILE_UNCONSCIOUS
 	vitaecost = 75
 	cooldown_time = 10 SECONDS	// Very unlikely to ever last past 10 seconds even if the actual duration is longer. Combat is a fuck.
 	target_range = 7
 	power_activates_immediately = FALSE
-	prefire_message = "Select your target."
+	prefire_message = "Select who to drain."
 	ranged_mousepointer = 'icons/effects/mouse_pointers/vampire_theft_of_vitae.dmi'
 
 	var/datum/status_effect/theft_of_vitae/active_effect
@@ -41,7 +42,7 @@
 		active_effect.end_drain()
 
 /obj/projectile/magic/theft_of_vitae
-	name = "vitality draining stream"
+	name = "crimson siphon"
 	icon_state = "nothing"
 	range = 7
 	antimagic_flags = MAGIC_RESISTANCE_HOLY
@@ -93,7 +94,10 @@
 	spell.active_effect = src
 	drain_beam = vampire.Beam(new_owner, icon = 'icons/effects/beam.dmi', icon_state = "theft_of_vitae", time = 22 SECONDS, maxdistance = 7, beam_color = COLOR_RED)
 	RegisterSignal(drain_beam, COMSIG_QDELETING, PROC_REF(end_drain))
-	new_owner.visible_message(span_boldwarning("[vampire] begins draining the life force from [new_owner]!"), span_boldwarning("[vampire] is draining your life force! You need to get away from [vampire.p_them()] to stop it!"))
+	new_owner.visible_message(
+		span_boldwarning("A crimson thread latches onto [new_owner] as [vampire] siphons [new_owner.p_their()] vitality!"),
+		span_boldwarning("[vampire] latches onto your veins and begins siphoning your vitality! Break sight to sever the tether!"),
+	)
 	. = ..()
 
 /datum/status_effect/theft_of_vitae/on_apply()
@@ -131,7 +135,10 @@
 
 	if(SPT_PROB(20, seconds_between_ticks))
 		INVOKE_ASYNC(owner, TYPE_PROC_REF(/mob, emote), "scream")
-		owner.visible_message(span_boldwarning("[vampire] absorbs blood from [owner]!"), span_boldwarning("It BURNS!"))
+		owner.visible_message(
+			span_boldwarning("Ribbons of blood tear out of [owner] toward [vampire]!"),
+			span_boldwarning("Your veins go ice-cold as [vampire] rips your strength away!"),
+		)
 
 	//Vampire heals at a steady rate over the duration of the spell regardless of the victim's state
 	vampire.heal_overall_damage(brute = 0.5, burn = 0.5, stamina = 5)

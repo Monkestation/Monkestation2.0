@@ -19,7 +19,7 @@
 /datum/discipline/auspex
 	name = "Auspex"
 	discipline_explanation = "Auspex is a Discipline of supernatural perception. Sharpened senses, auras laid bare, the memories clinging to objects, and voices sent straight into another mind.\n\
-		The malkavians especially have a bond with it, being seers at heart."
+		The Malkavians especially have a bond with it, being seers at heart."
 	icon_state = "auspex"
 
 	// Lists of abilities granted per level
@@ -41,8 +41,8 @@
 	name = "Heightened Senses"
 	desc = "Sharpen your senses far past mortal limits. Pick which ones when you activate it."
 	button_icon_state = "power_auspex"
-	power_explanation = "Activate to pick which senses to sharpen. Each one has a cost.\n\
-		- Vision: you see further, and see further ahead when you stand still. Your eyes get more sensitive to flashes.\n\
+	power_explanation = "Activate to pick which senses to sharpen.\n\
+		- Vision: you see farther, and your sight stretches ahead when you stand still. Your eyes grow sensitive to flashes.\n\
 		- Hearing: you hear better, and catch radio chatter from headsets and intercoms within 3 tiles. Loud noises hurt more.\n\
 		- Smell: you can remember a scent and track it.\n\
 		- Taste: you can tell what chemicals are in things.\n\
@@ -305,7 +305,12 @@
 		lines += span_warning("Fresh vampire blood moves through [target.p_them()].")
 	vampiredatum_power.my_clan?.auspex_read_extras(target, lines)
 	if(!length(lines))
-		lines += span_notice("An ordinary, living aura.")
+		if(target_vampire)
+			lines += span_notice("A cold, quiet undead aura.")
+		else if(issilicon(target))
+			lines += span_notice("A dim, sterile pulse beneath metal.")
+		else
+			lines += span_notice("An ordinary, living aura.")
 	examine_list += span_notice("<i>You look deep into [target]'s aura...</i>")
 	examine_list += lines
 

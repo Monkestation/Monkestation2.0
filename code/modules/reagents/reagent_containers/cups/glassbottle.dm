@@ -417,7 +417,7 @@
 
 /obj/item/reagent_containers/cup/glass/bottle/garlic_extract
 	name = "flask of garlic extract"
-	desc = "A flask of concentrated, and sanctified garlic extract. Surely to ward off any vampires trying to bite you. Lucky for you, those don't exist... right?"
+	desc = "A flask of concentrated, sanctified garlic extract, brewed to turn away any vampire bold enough to bite you. Good thing those don't exist... right?"
 	icon = 'icons/obj/drinks/bottles.dmi'
 	icon_state = "holyflask"
 	inhand_icon_state = "holyflask"

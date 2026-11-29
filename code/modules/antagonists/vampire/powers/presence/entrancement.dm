@@ -5,13 +5,11 @@
  */
 /datum/action/cooldown/vampire/targeted/entrancement
 	name = "Entrancement"
-	desc = "Capture a mortal's attention momentarily, leaving them slowed, muted, and dazed."
+	desc = "Captivate a mortal's mind, leaving them slowed, muted, and unable to act."
 	button_icon_state = "power_entrancement"
-	power_explanation = "Click any player to entrance them, leaving them momentarily impaired.\n\
-		Your target will be slowed, muted, and unable to use items for a short duration.\n\
-		The effect only lasts half as long on mindshielded targets.\n\
-		If the target is attacked by anyone, the effect will instantly wear off.\n\
-		This is a softer form of control - they can still move and resist, but are heavily hindered."
+	power_explanation = "Click a conscious mortal within 7 tiles to captivate them for 20 seconds (half as long on mindshielded targets).\n\
+		Entranced victims are slowed, muted, easier to grab, and unable to use items, though they can still walk away.\n\
+		Welder-grade eye protection blocks the gaze, and any damaging attack snaps them out of it immediately."
 	vampire_power_flags = NONE
 	vampire_check_flags = BP_CANT_USE_IN_TORPOR | BP_CANT_USE_IN_FRENZY | BP_CANT_USE_WHILE_STAKED | BP_CANT_USE_WHILE_INCAPACITATED | BP_CANT_USE_WHILE_UNCONSCIOUS
 	vitaecost = 80
@@ -31,23 +29,23 @@
 	var/mob/living/carbon/carbon_target = target_atom
 
 	if(!carbon_target.mind)
-		owner.balloon_alert(owner, "[carbon_target] is mindless.")
+		owner.balloon_alert(owner, "[carbon_target] is mindless!")
 		return FALSE
 
 	if(HAS_MIND_TRAIT(carbon_target, TRAIT_VAMPIRE_ALIGNED) || HAS_MIND_TRAIT(carbon_target, TRAIT_UNCONVERTABLE) || IS_CURATOR(carbon_target))
-		owner.balloon_alert(owner, "immune to your presence.")
+		owner.balloon_alert(owner, "immune to your presence!")
 		return FALSE
 
 	if(carbon_target.stat != CONSCIOUS)
-		owner.balloon_alert(owner, "[carbon_target] is not [(carbon_target.stat == DEAD || HAS_TRAIT(carbon_target, TRAIT_FAKEDEATH)) ? "alive" : "conscious"].")
+		owner.balloon_alert(owner, "[carbon_target] is not [(carbon_target.stat == DEAD || HAS_TRAIT(carbon_target, TRAIT_FAKEDEATH)) ? "alive" : "conscious"]!")
 		return FALSE
 
 	if(carbon_target.has_status_effect(/datum/status_effect/entranced))
-		owner.balloon_alert(owner, "[carbon_target] is already entranced.")
+		owner.balloon_alert(owner, "already entranced!")
 		return FALSE
 
 	if(carbon_target.get_eye_protection() >= FLASH_PROTECTION_WELDER)
-		owner.balloon_alert(owner, "[carbon_target] has too much eye protection.")
+		owner.balloon_alert(owner, "too much eye protection!")
 		return FALSE
 
 	return TRUE
@@ -58,7 +56,7 @@
 
 	carbon_target.apply_status_effect(/datum/status_effect/entranced, 20 SECONDS, owner)
 
-	owner.balloon_alert(owner, "entranced [carbon_target]")
+	owner.balloon_alert(owner, "entranced [carbon_target]!")
 	to_chat(carbon_target, span_awe("Your mind goes blank..."), type = MESSAGE_TYPE_WARNING)
 	to_chat(owner, span_notice("You capture [carbon_target]'s attention, leaving [carbon_target.p_them()] dazed."), type = MESSAGE_TYPE_INFO)
 
@@ -72,6 +70,7 @@
 	alert_type = /atom/movable/screen/alert/status_effect/entranced
 	/// The vampire who entranced them.
 	var/mob/living/caster
+	var/broken_by_attack = FALSE
 
 /datum/status_effect/entranced/on_creation(mob/living/new_owner, set_duration, mob/living/caster)
 	src.caster = caster
@@ -97,7 +96,8 @@
 	owner.remove_traits(list(TRAIT_MUTE, TRAIT_HANDS_BLOCKED, TRAIT_GRABWEAKNESS), TRAIT_STATUS_EFFECT(id))
 	owner.remove_movespeed_modifier(/datum/movespeed_modifier/status_effect/entranced)
 	owner.remove_client_colour(/datum/client_colour/glass_colour/pink)
-	to_chat(owner, span_awe("Your mind clears and you regain your focus."))
+	if(!broken_by_attack)
+		to_chat(owner, span_awe("Your mind clears and you regain your focus."))
 
 /datum/status_effect/entranced/Destroy()
 	. = ..()
@@ -109,13 +109,14 @@
 /datum/status_effect/entranced/proc/on_attacked(datum/source, atom/attacker, attack_flags)
 	SIGNAL_HANDLER
 	if(attacker != owner && (attack_flags & ATTACKER_DAMAGING_ATTACK))
-		to_chat(owner, span_awe("You quickly come back to your senses as you're hit by [attacker]!"))
+		broken_by_attack = TRUE
+		to_chat(owner, span_awe("You snap back to your senses as [attacker] strikes you!"))
 		qdel(src)
 
 /// Alert for entranced status
 /atom/movable/screen/alert/status_effect/entranced
 	name = "Entranced"
-	desc = "Your mind has been captured by a supernatural presence. You cannot speak or use items."
+	desc = "Your mind has been captured by a supernatural presence. You are slowed and cannot speak or use items."
 	icon_state = "hypnosis"
 
 /// Movespeed modifier for the entranced status effect

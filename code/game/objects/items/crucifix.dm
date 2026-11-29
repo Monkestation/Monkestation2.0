@@ -1,6 +1,6 @@
 /obj/item/clothing/neck/crucifix
 	name = "crucifix"
-	desc = "In the event that one of those you falsely accused is, in fact, a real witch, this will ward you against their curses."
+	desc = "A heavy silver crucifix. Held in hand it wards against unholy blood magic; worn at the neck, its blessing scorches any vampire who tries to feed on you."
 	w_class = WEIGHT_CLASS_SMALL
 	resistance_flags = FIRE_PROOF | ACID_PROOF
 	icon = 'icons/obj/antags/vampire/vamp_obj.dmi'
@@ -17,6 +17,6 @@
 
 /obj/item/clothing/neck/crucifix/rosary
 	name = "rosary beads"
-	desc = "A wooden crucifix meant to ward off curses and hexes."
+	desc = "Strung wooden rosary beads ending in a small crucifix. Held in hand it wards against unholy magic; worn at the neck, it turns away a vampire's bite."
 	resistance_flags = FLAMMABLE
 	icon_state = "rosary"

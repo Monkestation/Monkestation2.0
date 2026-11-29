@@ -423,9 +423,9 @@ GLOBAL_LIST_EMPTY(all_vampires)
 	var/fullname = return_full_name()
 	var/list/msg = list()
 
-	msg += span_cultlarge("You are a Vampire!\n")
-	msg += span_cult("Open the Vampire Information panel for information about your Powers, Clan, and more. \n\n\
-			You can also click on all of your hud meters for more information about them!")
+	msg += span_cultlarge("You are a Vampire!")
+	msg += span_cult("Open the Vampire Guide for details on your clan, powers, and survival.\n\n\
+			Click the HUD meters on the left to inspect your vitae, rank, and humanity.")
 
 	to_chat(owner, boxed_message(msg.Join("\n")))
 	play_stinger()
@@ -435,7 +435,7 @@ GLOBAL_LIST_EMPTY(all_vampires)
 	antag_memory += "Although you were born a mortal, in undeath you earned the name <b>[fullname]</b>.<br>"
 
 /datum/antagonist/vampire/farewell()
-	to_chat(owner.current, span_userdanger("With a snap, your curse has ended. You are no longer a Vampire. You live once more!"))
+	to_chat(owner.current, span_userdanger("The curse breaks. Your heart stirs in your chest; you are no longer a vampire."))
 	// Refill with Blood so they don't instantly die.
 	if(!HAS_TRAIT(owner.current, TRAIT_NOBLOOD))
 		owner.current.blood_volume = max(owner.current.blood_volume, BLOOD_VOLUME_NORMAL)
@@ -625,7 +625,7 @@ GLOBAL_LIST_EMPTY(all_vampires)
 	if(!(locate(/datum/action/cooldown/vampire/gohome) in powers))
 		grant_power(new /datum/action/cooldown/vampire/gohome)
 
-	to_chat(owner, span_userdanger("You have claimed [claimed] as your place of immortal rest! Your haven is now [vampire_haven_area]."))
+	to_chat(owner, span_cultbold("You claim \the [claimed] as your place of immortal rest. [vampire_haven_area] is now your haven."))
 	return TRUE
 
 /// Name shown on antag list
@@ -733,7 +733,7 @@ GLOBAL_LIST_EMPTY(all_vampires)
 	var/text = "<img class='icon' src='\ref['icons/obj/antags/vampire/vampiric.dmi']?state=vampire'> "
 
 	if(IS_VASSAL(examiner) in vassals)
-		text += span_vampire_master("<EM>This is, [return_full_name()] your Master!</EM>")
+		text += span_vampire_master("<EM>This is [return_full_name()], your Master!</EM>")
 		examine_text += text
 		return
 
@@ -741,8 +741,10 @@ GLOBAL_LIST_EMPTY(all_vampires)
 
 		if(my_clan)
 			text += span_cult("<EM>[return_full_name()], of the [my_clan].</EM>")
+		else if(examiner == owner.current)
+			text += span_cult("<EM>[return_full_name()], yet to claim a clan.</EM>")
 		else
-			text += span_cult("<EM>[return_full_name()], a disgusting caitiff thinblood.</EM>")
+			text += span_cult("<EM>[return_full_name()], a clanless caitiff.</EM>")
 
 		examine_text += text
 

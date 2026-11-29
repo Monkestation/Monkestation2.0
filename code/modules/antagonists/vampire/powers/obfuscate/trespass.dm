@@ -2,9 +2,9 @@
 	name = "Trespass"
 	desc = "Become mist and advance two tiles in one direction. Useful for skipping past doors and barricades."
 	button_icon_state = "power_tres"
-	power_explanation = "Click anywhere from 1-2 tiles away from you to teleport.\n\
-		This power goes through all obstacles except Walls.\n\
-		Higher levels decrease the sound played from using the Power, and increase the speed of the transition."
+	power_explanation = "Click in any direction to dissolve into mist and pass 2 tiles that way, slipping straight through airlocks, windows, and barricades.\n\
+		Solid walls in your path or at your destination block the jump.\n\
+		Higher levels speed up the transition and quiet your departure, at a higher blood cost."
 	vampire_power_flags = BP_AM_TOGGLE
 	vampire_check_flags = BP_CANT_USE_IN_TORPOR | BP_CANT_USE_WHILE_STAKED | BP_CANT_USE_WHILE_INCAPACITATED | BP_CANT_USE_WHILE_UNCONSCIOUS
 	vitaecost = 30
@@ -53,7 +53,7 @@
 		// Walls block trespass
 		if(iswallturf(starting_turf))
 			var/wallwarning = (i == 1) ? "in the way" : "at your destination"
-			owner.balloon_alert(owner, "there is a wall [wallwarning].")
+			owner.balloon_alert(owner, "wall [wallwarning]!")
 			return FALSE
 
 	target_turf = starting_turf
@@ -67,7 +67,7 @@
 
 	user.visible_message(
 		span_warning("[user]'s form dissipates into a cloud of mist!"),
-		span_notice("You disspiate into formless mist."),
+		span_notice("You dissipate into formless mist."),
 	)
 	// Effect Origin
 	var/sound_strength = max(40, 100 - level_current * 20)
