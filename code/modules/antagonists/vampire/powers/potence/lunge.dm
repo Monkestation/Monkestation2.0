@@ -1,39 +1,38 @@
-#define LUNGE_TIME 3 SECONDS
-
 /datum/action/cooldown/vampire/targeted/lunge
 	name = "Predatory Lunge"
 	desc = "Spring at your target to grapple them without warning, or tear the dead's heart out. Attacks from concealment or the rear may even knock them down if strong enough."
 	button_icon_state = "power_lunge"
-	power_explanation = "Click any player to start spinning wildly and, after a short delay, lunge at them.\n\
+	power_explanation = "Click anyone within 7 tiles to start spinning wildly and, after a short delay, lunge at them.\n\
 		You cannot lunge if you are already grabbing someone, or are being grabbed.\n\
-		If you lunge from behind or while nearly invisible, you will aggro-grab and knock the target down, scaling with your rank.\n\
+		If you lunge from behind or while nearly invisible, you will aggro-grab and knock the target down, scaling with your rank. Head-on, you just grab them.\n\
 		If used on a dead body, you will tear their organs out.\n\
-		At level 4, you will instantly lunge, but are limited to tackling from only 6 tiles away."
+		Higher levels make it cheaper and quicker to recover from, and at level 4 the windup is halved."
 	vampire_power_flags = NONE
 	vampire_check_flags =  BP_CANT_USE_IN_TORPOR | BP_CANT_USE_WHILE_STAKED | BP_CANT_USE_IN_FRENZY | BP_CANT_USE_WHILE_INCAPACITATED | BP_CANT_USE_WHILE_UNCONSCIOUS
-	vitaecost = 45
+	vitaecost = 60
 	cooldown_time = 10 SECONDS
 	power_activates_immediately = FALSE
 	ranged_mousepointer = 'icons/effects/mouse_pointers/vampire_lunge.dmi'
 
-	var/instant = FALSE
+	/// How long we spin before actually lunging. This is the tell, so never make it instant.
+	var/windup = 3 SECONDS
 	var/knockdown_bonus = 1
 
 /datum/action/cooldown/vampire/targeted/lunge/two
-	vitaecost = 60
+	vitaecost = 50
 	cooldown_time = 10 SECONDS
 	knockdown_bonus = 2
 
 /datum/action/cooldown/vampire/targeted/lunge/three
-	vitaecost = 75
+	vitaecost = 40
 	cooldown_time = 8 SECONDS
 	knockdown_bonus = 3
 
 /datum/action/cooldown/vampire/targeted/lunge/four
-	vitaecost = 90
+	vitaecost = 30
 	cooldown_time = 6 SECONDS
 	knockdown_bonus = 4
-	instant = TRUE
+	windup = 1.5 SECONDS
 
 /datum/action/cooldown/vampire/targeted/lunge/can_use()
 	. = ..()
@@ -75,10 +74,6 @@
 /datum/action/cooldown/vampire/targeted/lunge/fire_targeted_power(atom/target_atom)
 	. = ..()
 	owner.face_atom(target_atom)
-	if(instant)
-		do_lunge(target_atom)
-		return TRUE
-
 	prepare_target_lunge(target_atom)
 	return TRUE
 
@@ -102,7 +97,7 @@
 		animate(pixel_w = w_offset, pixel_z = z_offset, time = 0.1 SECONDS)
 
 	// Actually lunge now
-	if(!do_after(owner, LUNGE_TIME, timed_action_flags = (IGNORE_USER_LOC_CHANGE|IGNORE_TARGET_LOC_CHANGE), extra_checks = CALLBACK(src, PROC_REF(check_valid_target), target_atom)))
+	if(!do_after(owner, windup, timed_action_flags = (IGNORE_USER_LOC_CHANGE|IGNORE_TARGET_LOC_CHANGE), extra_checks = CALLBACK(src, PROC_REF(check_valid_target), target_atom)))
 		end_target_lunge()
 		return FALSE
 
@@ -140,7 +135,8 @@
 		return
 
 	var/mob/living/user = owner
-	var/mob/living/carbon/target = hit_atom
+	var/mob/living/target = hit_atom
+	var/mob/living/carbon/carbon_target = iscarbon(target) ? target : null
 
 	// Did I slip or get knocked unconscious?
 	if(user.body_position != STANDING_UP || user.incapacitated())
@@ -149,28 +145,29 @@
 		user.spin(1 SECONDS)
 		return
 
-	if(IS_VAMPIRE_HUNTER(target) || target.is_shove_knockdown_blocked())
+	if(IS_VAMPIRE_HUNTER(target) || carbon_target?.is_shove_knockdown_blocked())
 		owner.balloon_alert(owner, "pushed away!")
 		target.grabbedby(owner)
 		return
 
 	owner.balloon_alert(owner, "you lunge at [target]!")
 	if(target.stat == DEAD)
+		if(!carbon_target)
+			return
 		playsound(get_turf(target), 'sound/effects/splat.ogg', 40, TRUE)
 		owner.visible_message(
 			span_warning("[owner] tears into [target]'s chest!"),
 			span_warning("You tear into [target]'s chest!"),
 		)
-		var/obj/item/bodypart/chest/chest = target.get_bodypart(BODY_ZONE_CHEST)
+		var/obj/item/bodypart/chest/chest = carbon_target.get_bodypart(BODY_ZONE_CHEST)
 		chest.dismember()
-	else
-		// Did we knock them down?
-		if(!is_source_facing_target(target, owner) || owner.alpha <= 40)
-			target.Knockdown((1 SECONDS) + knockdown_bonus * 5)
-			target.Paralyze(0.1)
+		return
 
-			target.drop_all_held_items()
-			target.grabbedby(owner)
-			target.grippedby(owner, instant = TRUE)
+	// head-on, they see you coming and you only get a hand on them
+	if(is_source_facing_target(target, owner) && owner.alpha > 40)
+		target.grabbedby(owner)
+		return
 
-#undef LUNGE_TIME
+	target.Knockdown(1 SECONDS + knockdown_bonus * 0.5 SECONDS, prevent_drop = TRUE)
+	target.grabbedby(owner)
+	target.grippedby(owner, instant = TRUE)

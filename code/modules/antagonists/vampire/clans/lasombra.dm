@@ -20,3 +20,10 @@
 
 /datum/vampire_clan/lasombra/remove_effects(mob/living/body)
 	REMOVE_TRAIT(body, TRAIT_NO_MIRROR_REFLECTION, REF(src))
+
+// empower minion: the master lends up to 3 dots of their own potence
+/datum/vampire_clan/lasombra/vassal_brawn_level()
+	var/datum/discipline/potence/potence = locate() in vampiredatum.owned_disciplines
+	if(!potence)
+		return ..()
+	return clamp(potence.level - 1, 1, 3)

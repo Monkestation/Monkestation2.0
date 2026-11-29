@@ -113,8 +113,6 @@
 #define BP_AM_STATIC_COOLDOWN (1<<2)
 /// This Power doesn't cost bloot to run while unconscious
 #define BP_AM_COSTLESS_UNCONSCIOUS (1<<3)
-/// This Power has a cooldown that is more dynamic than a typical power
-#define BP_AM_VERY_DYNAMIC_COOLDOWN (1<<4)
 
 ///Called when a Vampire reaches Final Death.
 #define COMSIG_VAMPIRE_FINAL_DEATH "vampire_final_death"

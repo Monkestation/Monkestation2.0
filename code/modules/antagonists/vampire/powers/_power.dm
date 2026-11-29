@@ -150,14 +150,15 @@
 		return base_cost * 2
 	return base_cost
 
-/datum/action/cooldown/vampire/proc/can_pay_cost()
+/// Can we afford `cost` (before the light tax)? Defaults to the power's own activation cost.
+/datum/action/cooldown/vampire/proc/can_pay_cost(cost = vitaecost)
 	if(QDELETED(owner))
 		return FALSE
 
 	// Have enough blood? Vampires in a Frenzy don't need to pay them
 	if(HAS_TRAIT(owner, TRAIT_FRENZY))
 		return TRUE
-	if(get_vitae() < get_vitaecost(vitaecost))
+	if(get_vitae() < get_vitaecost(cost))
 		owner.balloon_alert(owner, "not enough blood.")
 		return FALSE
 
@@ -207,15 +208,16 @@
 		return FALSE
 	return TRUE
 
-/datum/action/cooldown/vampire/proc/pay_cost()
+/// Spends `cost` (before the light tax). Defaults to the power's own activation cost.
+/datum/action/cooldown/vampire/proc/pay_cost(cost = vitaecost)
 	// Vassals get powers too!
 	if(!vampiredatum_power)
-		vassaldatum_power?.adjust_vitae(-get_vitaecost(vitaecost))
+		vassaldatum_power?.adjust_vitae(-get_vitaecost(cost))
 		return
 
 	// Vampires in a Frenzy don't have enough Blood to pay it, so just don't.
 	if(!HAS_TRAIT(owner, TRAIT_FRENZY))
-		vampiredatum_power.current_vitae -= get_vitaecost(vitaecost)
+		vampiredatum_power.current_vitae -= get_vitaecost(cost)
 		vampiredatum_power.update_hud()
 
 /datum/action/cooldown/vampire/proc/activate_power()

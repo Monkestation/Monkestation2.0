@@ -4165,6 +4165,8 @@
 #include "code\modules\antagonists\vampire\powers\obtenebration\tenebrous_form.dm"
 #include "code\modules\antagonists\vampire\powers\potence\brash.dm"
 #include "code\modules\antagonists\vampire\powers\potence\brawn.dm"
+#include "code\modules\antagonists\vampire\powers\potence\earthshock.dm"
+#include "code\modules\antagonists\vampire\powers\potence\leaps_and_bounds.dm"
 #include "code\modules\antagonists\vampire\powers\potence\lunge.dm"
 #include "code\modules\antagonists\vampire\powers\potence\potence.dm"
 #include "code\modules\antagonists\vampire\powers\presence\awe.dm"

@@ -20,7 +20,7 @@
 	if(currently_active)
 		deactivate_power()
 		return FALSE
-	if(!can_pay_cost(owner) || !can_use())
+	if(!can_pay_cost() || !can_use())
 		return FALSE
 	var/datum/action/cooldown/armed_ability = owner.click_intercept
 	if(istype(armed_ability, /datum/action/cooldown/vampire/targeted))

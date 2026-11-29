@@ -1,51 +1,102 @@
-/datum/action/cooldown/vampire/targeted/brawn
+#define BRAWN_OUTLINE "brawn_outline"
+#define BRAWN_BURST_PUNCHES 3
+
+/datum/action/cooldown/vampire/brawn
 	name = "Brawn"
-	desc = "Snap restraints, break lockers and doors, or deal terrible damage with your bare hands."
+	desc = "Flood your arms with blood. Your next few punches hit like a freight train."
 	button_icon_state = "power_strength"
-	power_explanation = "Use this power to deal a horrific blow. Punching a Cyborg will EMP it and deal high damage.\n\
-		At level 3, you can break closets open and break restraints.\n\
-		At level 4, you can bash airlocks open, and you get the ability to break even silver handcuffs. Use wisely - security is unlikely to try and capture you alive again after the first time!\n\
-		Higher ranks will increase the damage when punching someone."
+	power_explanation = "Your strength is always with you: you carry bodies faster, and dragging someone lying down doesn't slow you.\n\
+		Activate to empower your next 3 punches for 6 seconds. Each one deals extra damage and shoves the target away.\n\
+		Punching a cyborg overloads it, which ends the burst.\n\
+		At level 2, you carry bodies even faster, and people in your grip have a harder time escaping it.\n\
+		At level 3, activating while restrained, grabbed, or stuck in a locker breaks you free instead. Empowered punches bash open welded or locked lockers, and pushes go further. You can also pry airlocks open with your bare hands (right-click with an empty hand).\n\
+		At level 4, you can break even silver handcuffs.\n\
+		Higher levels increase the extra damage."
 	vampire_power_flags = BP_AM_TOGGLE
 	vampire_check_flags = BP_CANT_USE_IN_TORPOR | BP_CANT_USE_WHILE_STAKED | BP_CANT_USE_IN_FRENZY | BP_CANT_USE_WHILE_INCAPACITATED | BP_CANT_USE_WHILE_UNCONSCIOUS
-	vitaecost = 50
-	cooldown_time = 9 SECONDS
-	target_range = 1
-	power_activates_immediately = TRUE
-	prefire_message = "Select a target."
+	vitaecost = 40
+	cooldown_time = 12 SECONDS
 	level_current = 1
-	ranged_mousepointer = 'icons/effects/mouse_pointers/vampire_strength.dmi'
+	/// Multiplies the extra damage of each empowered punch.
+	var/damage_coefficient = 1
+	/// Empowered punches left in the current burst.
+	var/punches_left = 0
+	/// Ends the burst if it goes unused.
+	var/burst_timer
 
-	/// Only changed by the '/brawn/brash' subtype; acts as a general purpose damage multipler.
-	var/damage_coefficient = 1.25
-	/// Boolean indicating whether or not this version of '/brawn' is in the '/brash' subtype and should
-	/// bypass typical ability level restrictions. (There is probably a better way to do this.)
-	var/brujah = FALSE
-
-/datum/action/cooldown/vampire/targeted/brawn/two
+/datum/action/cooldown/vampire/brawn/two
 	level_current = 2
 
-/datum/action/cooldown/vampire/targeted/brawn/three
+/datum/action/cooldown/vampire/brawn/three
 	level_current = 3
 
-/datum/action/cooldown/vampire/targeted/brawn/four
+/datum/action/cooldown/vampire/brawn/four
 	level_current = 4
 	vampire_check_flags = parent_type::vampire_check_flags | BP_ALLOW_WHILE_SILVER_CUFFED
 
-/datum/action/cooldown/vampire/targeted/brawn/activate_power()
-	// Did we break out of our handcuffs? Vassals can't, or a free Brawn would make them uncuffable
-	if(vampiredatum_power && break_restraints())
-		power_activated_sucessfully()
-		return
-	// Did we knock a grabber down? We can only do this while not also breaking restraints if strong enough.
-	if(level_current >= 3 && escape_puller())
-		power_activated_sucessfully()
-		return
-	// Did neither, now we can PUNCH.
+/datum/action/cooldown/vampire/brawn/five
+	level_current = 5
+	vampire_check_flags = parent_type::vampire_check_flags | BP_ALLOW_WHILE_SILVER_CUFFED
+
+/datum/action/cooldown/vampire/brawn/Grant(mob/user)
 	. = ..()
+	var/mob/living/living_owner = owner
+	ADD_TRAIT(living_owner, TRAIT_QUICK_CARRY, REF(src))
+	if(level_current >= 2)
+		living_owner.add_traits(list(TRAIT_QUICKER_CARRY, TRAIT_VAMPIRE_GRIP), REF(src))
+	living_owner.slowed_by_drag = FALSE
+	living_owner.update_pull_movespeed()
+	RegisterSignal(living_owner, COMSIG_HUMAN_MELEE_UNARMED_ATTACK, PROC_REF(on_unarmed_attack))
+
+/datum/action/cooldown/vampire/brawn/Remove(mob/removed_from)
+	var/mob/living/old_body = removed_from
+	if(old_body)
+		old_body.remove_traits(list(TRAIT_QUICK_CARRY, TRAIT_QUICKER_CARRY, TRAIT_VAMPIRE_GRIP), REF(src))
+		old_body.slowed_by_drag = initial(old_body.slowed_by_drag)
+		old_body.update_pull_movespeed()
+		UnregisterSignal(old_body, COMSIG_HUMAN_MELEE_UNARMED_ATTACK)
+	return ..()
+
+/datum/action/cooldown/vampire/brawn/can_use()
+	. = ..()
+	if(!.)
+		return FALSE
+	if(vampiredatum_power && level_current >= 3)
+		return TRUE
+	// you'd pay for a burst you can't throw a single punch with
+	if(HAS_TRAIT(owner, TRAIT_RESTRAINED) || istype(owner.loc, /obj/structure/closet))
+		owner.balloon_alert(owner, "restrained!")
+		return FALSE
+	return TRUE
+
+/datum/action/cooldown/vampire/brawn/activate_power()
+	. = ..()
+	// vassals never break free, or a free Brawn would make them uncuffable
+	if(vampiredatum_power && level_current >= 3 && (break_restraints() || escape_puller()))
+		deactivate_power()
+		return
+	punches_left = BRAWN_BURST_PUNCHES
+	RegisterSignal(owner, COMSIG_HUMAN_PUNCHED, PROC_REF(on_punch))
+	owner.add_filter(BRAWN_OUTLINE, 2, outline_filter(size = 1, color = "#9c0000"))
+	owner.visible_message(
+		span_warning("The veins in [owner]'s arms bulge, dark with blood."),
+		span_notice("Blood floods your arms. Hit something."),
+	)
+	burst_timer = addtimer(CALLBACK(src, PROC_REF(deactivate_power)), 6 SECONDS, TIMER_STOPPABLE)
+
+/datum/action/cooldown/vampire/brawn/deactivate_power()
+	if(!currently_active)
+		return
+	punches_left = 0
+	UnregisterSignal(owner, COMSIG_HUMAN_PUNCHED)
+	owner.remove_filter(BRAWN_OUTLINE)
+	if(burst_timer)
+		deltimer(burst_timer)
+		burst_timer = null
+	return ..()
 
 // Look at 'biodegrade.dm' for reference
-/datum/action/cooldown/vampire/targeted/brawn/proc/break_restraints()
+/datum/action/cooldown/vampire/brawn/proc/break_restraints()
 	if(!ishuman(owner))
 		return FALSE
 
@@ -91,142 +142,103 @@
 
 	return used
 
-/datum/action/cooldown/vampire/targeted/brawn/proc/escape_puller()
+/datum/action/cooldown/vampire/brawn/proc/escape_puller()
 	if(!owner.pulledby)
 		return FALSE
 
 	var/mob/pulled_mob = owner.pulledby
-	var/pull_power = pulled_mob.grab_state
 	playsound(get_turf(pulled_mob), 'sound/effects/woodhit.ogg', 75, TRUE, -1)
 
-	// Knock Down (if Living)
-	if(isliving(pulled_mob))
-		var/mob/living/hit_target = pulled_mob
-		hit_target.Knockdown(pull_power * 10 + 20)
-
-	// Knock Back (before Knockdown, which probably cancels pull)
 	var/send_dir = get_dir(owner, pulled_mob)
-	var/turf/turf_thrown_at = get_ranged_target_turf(pulled_mob, send_dir, pull_power)
 	owner.newtonian_move(send_dir) // Bounce back in 0 G
-	pulled_mob.throw_at(turf_thrown_at, pull_power, TRUE, owner, FALSE) // Throw distance based on grab state! Harder grabs punished more aggressively.
+	owner.pulledby.stop_pulling()
+	pulled_mob.safe_throw_at(get_edge_target_turf(pulled_mob, send_dir), 2, 1, owner, gentle = TRUE)
 
 	log_combat(owner, pulled_mob, "used [src.name] power")
 	owner.visible_message(
 		span_warning("[owner] tears free of [pulled_mob]'s grasp!"),
 		span_warning("You shrug off [pulled_mob]'s grasp!")
 	)
-	owner.pulledby?.stop_pulling() // It's already done, but JUST IN CASE.
 
 	return TRUE
 
-/datum/action/cooldown/vampire/targeted/brawn/fire_targeted_power(atom/target_atom)
-	. = ..()
-	var/mob/living/carbon/carbon_owner = owner
+/// Who's actually feeding this burst: our own level, or for a vassal, whatever the master's clan lends.
+/datum/action/cooldown/vampire/brawn/proc/burst_level()
+	if(vampiredatum_power)
+		return level_current
+	return vassaldatum_power?.master?.my_clan?.vassal_brawn_level() || 1
 
-	// Living Targets
-	if(isliving(target_atom))
-		var/mob/living/living_target = target_atom
+/datum/action/cooldown/vampire/brawn/proc/bonus_damage_type(mob/living/target)
+	return BRUTE
 
-		// Strength of the attack
-		var/obj/item/bodypart/user_active_arm = carbon_owner.get_active_hand()
-		var/hit_strength = user_active_arm.unarmed_damage_high * damage_coefficient + 2
+/datum/action/cooldown/vampire/brawn/proc/on_punch(mob/living/carbon/human/source, mob/living/carbon/human/target, damage, attack_type, atk_effect, obj/item/bodypart/affecting, final_armor_block, limb_sharpness)
+	SIGNAL_HANDLER
+	empowered_hit(target, affecting, final_armor_block)
 
-		var/powerlevel = min(5, 1 + level_current)
+/// Extra damage and a shove on top of a punch that landed.
+/datum/action/cooldown/vampire/brawn/proc/empowered_hit(mob/living/target, obj/item/bodypart/affecting, armor_block)
+	target.apply_damage((2 + 2 * burst_level()) * damage_coefficient, bonus_damage_type(target), affecting, armor_block)
+	playsound(target, 'sound/items/weapons/punch4.ogg', 60, TRUE, -1)
+	// gentle, or a shove into a wall paralyzes for 2 seconds
+	var/push_dir = get_dir(owner, target)
+	target.safe_throw_at(get_edge_target_turf(target, push_dir), level_current >= 3 ? 2 : 1, 1, owner, gentle = TRUE)
+	log_combat(owner, target, "landed an empowered punch on", addition = "([name])")
+	punches_left--
+	if(iscyborg(target))
+		target.emp_act(EMP_HEAVY)
+		punches_left = 0
+	if(punches_left <= 0)
+		deactivate_power()
 
-		if(rand(5 + powerlevel) >= 5)
-			living_target.visible_message(
-				span_danger("[carbon_owner] lands a vicious punch, sending [living_target] away!"), \
-				span_userdanger("[carbon_owner] has landed a horrifying punch on you, sending you flying!"),
-			)
-			living_target.Knockdown(rand(1 SECONDS, powerlevel SECONDS))
+/datum/action/cooldown/vampire/brawn/proc/on_unarmed_attack(mob/living/carbon/human/source, atom/target, proximity, list/params)
+	SIGNAL_HANDLER
+	if(!proximity)
+		return NONE
+	if(istype(target, /obj/machinery/door/airlock) && (source.istate & ISTATE_SECONDARY))
+		return try_pry(target)
+	if(!currently_active)
+		return NONE
+	return empowered_unarmed_attack(target)
 
-		// Attack!
-		owner.balloon_alert(owner, "you punch [living_target]!")
-		playsound(get_turf(living_target), 'sound/items/weapons/punch4.ogg', 60, TRUE, -1)
-		carbon_owner.do_attack_animation(living_target, ATTACK_EFFECT_SMASH)
+/// What an empowered fist does to things that aren't humans. Humans go through on_punch instead, since that one knows if the punch missed.
+/datum/action/cooldown/vampire/brawn/proc/empowered_unarmed_attack(atom/target)
+	if(istype(target, /obj/structure/closet))
+		return try_bash_closet(target)
+	if(!isliving(target) || ishuman(target) || !(owner.istate & ISTATE_HARM))
+		return NONE
+	var/mob/living/living_target = target
+	empowered_hit(living_target, null, living_target.run_armor_check(attack_flag = MELEE, silent = TRUE))
+	return NONE
 
-		var/obj/item/bodypart/affecting = living_target.get_bodypart(ran_zone(living_target.zone_selected))
-		living_target.apply_damage(hit_strength, BRUTE, affecting)
+/datum/action/cooldown/vampire/brawn/proc/try_pry(obj/machinery/door/airlock/airlock)
+	if(!vampiredatum_power || level_current < 3 || !airlock.density)
+		return NONE
+	if(DOING_INTERACTION_WITH_TARGET(owner, airlock))
+		return COMPONENT_CANCEL_ATTACK_CHAIN
+	INVOKE_ASYNC(airlock, TYPE_PROC_REF(/obj/machinery/door/airlock, try_to_crowbar), null, owner, TRUE)
+	return COMPONENT_CANCEL_ATTACK_CHAIN
 
-		// Knockback
-		var/send_dir = get_dir(owner, living_target)
-		var/turf/turf_thrown_at = get_ranged_target_turf(living_target, send_dir, powerlevel)
-		owner.newtonian_move(send_dir) // Bounce back in 0 G
-		living_target.throw_at(turf_thrown_at, powerlevel, TRUE, owner)
+/datum/action/cooldown/vampire/brawn/proc/try_bash_closet(obj/structure/closet/closet)
+	if(!vampiredatum_power || level_current < 3 || !(closet.welded || closet.locked))
+		return NONE
+	if(DOING_INTERACTION_WITH_TARGET(owner, closet))
+		return COMPONENT_CANCEL_ATTACK_CHAIN
+	INVOKE_ASYNC(src, PROC_REF(bash_closet), closet)
+	return COMPONENT_CANCEL_ATTACK_CHAIN
 
-		// Target Type: Cyborg (Also gets the effects above)
-		if(issilicon(living_target))
-			living_target.emp_act(EMP_HEAVY)
-	// Lockers
-	else if(istype(target_atom, /obj/structure/closet))
-		var/obj/structure/closet/target_closet = target_atom
+/datum/action/cooldown/vampire/brawn/proc/bash_closet(obj/structure/closet/closet)
+	playsound(get_turf(owner), 'sound/machines/airlock/airlock_alien_prying.ogg', 40, TRUE, -1)
+	owner.balloon_alert(owner, "bashing it open...")
+	if(!do_after(owner, 2.5 SECONDS, closet) || QDELETED(closet))
+		owner.balloon_alert(owner, "interrupted!")
+		return
+	if(!currently_active)
+		owner.balloon_alert(owner, "your strength fades!")
+		return
+	closet.visible_message(span_danger("[closet] breaks open as [owner] bashes it!"))
+	closet.bust_open()
+	playsound(get_turf(owner), 'sound/effects/grillehit.ogg', 80, TRUE, -1)
+	deactivate_power()
 
-		playsound(get_turf(carbon_owner), 'sound/machines/airlock/airlock_alien_prying.ogg', 40, TRUE, -1)
-		carbon_owner.balloon_alert(carbon_owner, "you prepare to bash [target_closet] open...")
-		if(!do_after(carbon_owner, 2.5 SECONDS, target_closet))
-			carbon_owner.balloon_alert(carbon_owner, "interrupted!")
-			return FALSE
-		target_closet.visible_message(span_danger("[target_closet] breaks open as [carbon_owner] bashes it!"))
-
-		INVOKE_ASYNC(target_closet, TYPE_PROC_REF(/obj/structure/closet, bust_open), FALSE)
-		playsound(get_turf(carbon_owner), 'sound/effects/grillehit.ogg', 80, TRUE, -1)
-	// Airlocks
-	else if(istype(target_atom, /obj/machinery/door/airlock))
-		var/obj/machinery/door/airlock/target_airlock = target_atom
-
-		playsound(get_turf(carbon_owner), 'sound/machines/airlock/airlock_alien_prying.ogg', 40, TRUE, -1)
-		owner.balloon_alert(owner, "you prepare to tear open [target_airlock]...")
-		if(!do_after(carbon_owner, 2.5 SECONDS, target_airlock))
-			carbon_owner.balloon_alert(carbon_owner, "interrupted!")
-			return FALSE
-
-		if(target_airlock.Adjacent(carbon_owner))
-			target_airlock.visible_message(span_danger("[target_airlock] breaks open as [carbon_owner] bashes it!"))
-
-			// Adjust cost and cooldown if Brujah
-			if(brujah)
-				if(target_airlock.locked)
-					vitaecost = 100
-					cooldown_time = 10 SECONDS
-				else
-					vitaecost = 75
-					cooldown_time = 6 SECONDS
-			else // If not Brujah then just make the vampire wait a second...
-				carbon_owner.Stun(1 SECONDS)
-
-			carbon_owner.Stun(1 SECONDS)
-			carbon_owner.do_attack_animation(target_airlock, ATTACK_EFFECT_SMASH)
-			playsound(get_turf(target_airlock), 'sound/effects/bang.ogg', 30, TRUE, -1)
-			if(brujah && level_current >= 3 && target_airlock.locked)
-				target_airlock.unbolt()
-			target_airlock.open(BYPASS_DOOR_CHECKS)
-
-/datum/action/cooldown/vampire/targeted/brawn/check_valid_target(atom/target_atom)
-	. = ..()
-	if(!.)
-		return FALSE
-
-	// Brujah has their own checks
-	if(brujah)
-		return TRUE
-
-	if(isliving(target_atom))
-		return TRUE
-
-	if(istype(target_atom, /obj/machinery/door/airlock))
-		if(level_current < 4)
-			owner.balloon_alert(owner, "level 4 required!")
-			return FALSE
-
-		return TRUE
-
-	if(istype(target_atom, /obj/structure/closet))
-		if(level_current < 3)
-			owner.balloon_alert(owner, "level 3 required!")
-			return FALSE
-
-		var/obj/structure/closet/target_closet = target_atom
-		if(target_closet.welded || target_closet.locked)
-			return TRUE
-
-	return FALSE
+#undef BRAWN_OUTLINE
+#undef BRAWN_BURST_PUNCHES

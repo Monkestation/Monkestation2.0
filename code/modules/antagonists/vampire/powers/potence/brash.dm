@@ -1,172 +1,173 @@
 /**
- * A Brujah exclusive ability that acts as an enhanced version of "Brawn"
- * 'vitaecost' and 'cooldown_time' vary depending on what the power is used for.
- * Lots of code has been copied over from Brawn wherever inheritance might prove insufficient.
- * Comments from copied code have been removed (they can still be found in their original location.)
+ * A Brujah exclusive version of Brawn. Same burst, but an empowered harm-intent punch also breaks structures.
+ * Breaking one charges its own price and ends the burst.
 **/
 
-/datum/action/cooldown/vampire/targeted/brawn/brash
+/datum/action/cooldown/vampire/brawn/brash
 	name = "Brash"
-	desc = "Break most structures apart with overwhelming force. Cooldown and cost vary depending on the object broken."
+	desc = "Flood your arms with blood. Your next few punches hit like a freight train, and walls are just suggestions."
 	button_icon_state = "power_strength_brujah"
 	power_explanation = "This is an enhanced version of the regular 'Brawn' ability.\n\
-		Use on a person to send them flying. Use while restrained, grabbed, or trapped in a locker to break free.\n\
-		Punching a cyborg will temporarily disable it in addition to usual damage. \n\
-		At level 2 this ability will allow you to break through unbolted airlocks. \n\
-		At level 3 this ability will allow you to break through bolted airlocks. \n\
-		At level 4 this ability will allow you to break through normal walls and windows, and can break silver handcuffs. \n\
-		At level 5 this ability will allow you to break through reinforced walls and windows. \n\
-		Higher levels will increase this ability's damage and knockdown."
-	vampire_power_flags = BP_AM_VERY_DYNAMIC_COOLDOWN
-	vitaecost = 0 // Set on use
-	cooldown_time = 1 SECONDS // Same as above
-	damage_coefficient = 1.625
-	brujah = TRUE
-	level_current = 1
+		Your strength is always with you: you carry bodies faster, and dragging someone lying down doesn't slow you.\n\
+		Activate to empower your next 3 punches for 6 seconds. Each one deals extra damage and shoves the target away. Punching a cyborg overloads it, which ends the burst.\n\
+		While empowered, a harm-intent punch breaks tables, grilles, girders and windoors. Breaking something costs extra blood depending on what it was, and ends the burst.\n\
+		At level 2, you carry bodies even faster, people in your grip have a harder time escaping it, and you can break through unbolted airlocks.\n\
+		At level 3, you can break through bolted airlocks, and break free of restraints, grabs and lockers by activating. Your fury burns other Kindred instead of bruising them. You can also pry airlocks open with your bare hands (right-click with an empty hand).\n\
+		At level 4, you can break through normal walls and windows, and can break silver handcuffs.\n\
+		At level 5, you can break through reinforced walls and windows.\n\
+		Higher levels increase the extra damage."
+	damage_coefficient = 1.3
+	/// Cooldown the structure we just broke asks for. The burst's own cooldown wins if it's longer.
+	var/structure_cooldown = 0
 
-/datum/action/cooldown/vampire/targeted/brawn/brash/two
+/datum/action/cooldown/vampire/brawn/brash/two
 	level_current = 2
 
-/datum/action/cooldown/vampire/targeted/brawn/brash/three
+/datum/action/cooldown/vampire/brawn/brash/three
 	level_current = 3
 
-/datum/action/cooldown/vampire/targeted/brawn/brash/four
+/datum/action/cooldown/vampire/brawn/brash/four
 	level_current = 4
 	vampire_check_flags = parent_type::vampire_check_flags | BP_ALLOW_WHILE_SILVER_CUFFED
 
-/datum/action/cooldown/vampire/targeted/brawn/brash/five
+/datum/action/cooldown/vampire/brawn/brash/five
 	level_current = 5
 	vampire_check_flags = parent_type::vampire_check_flags | BP_ALLOW_WHILE_SILVER_CUFFED
 
-/// Hit an atom, set vitaecost, set cooldown time, play a sound, and deconstruct the atom
-/// with this one convenient proc!
-/datum/action/cooldown/vampire/targeted/brawn/brash/proc/hit_with_style(atom/target_atom, sound, vol as num, cost as num, cooldown)
-	if(!isobj(target_atom))
+/datum/action/cooldown/vampire/brawn/brash/deactivate_power()
+	if(!currently_active)
 		return
-
-	var/obj/target_obj = target_atom
-	owner.do_attack_animation(target_obj)
-	vitaecost = cost
-	cooldown_time = cooldown
-	playsound(target_atom, sound, 75, TRUE)
-	target_obj.deconstruct(FALSE)
-
-/datum/action/cooldown/vampire/targeted/brawn/brash/fire_targeted_power(atom/target_atom)
 	. = ..()
-	// People
-	if(isliving(target_atom))
-		vitaecost = 50
-		cooldown_time = 10 SECONDS
+	if(structure_cooldown > cooldown_time)
+		StartCooldown(structure_cooldown)
+	structure_cooldown = 0
+
+/datum/action/cooldown/vampire/brawn/brash/bonus_damage_type(mob/living/target)
+	if(level_current >= 3 && IS_VAMPIRE(target))
+		return BURN
+	return ..()
+
+/datum/action/cooldown/vampire/brawn/brash/empowered_unarmed_attack(atom/target)
+	. = ..()
+	if(. || !(owner.istate & ISTATE_HARM))
 		return
-
-	// Closets
-	if(istype(target_atom, /obj/structure/closet))
-		vitaecost = 50
-		cooldown_time = 7 SECONDS
+	if(target.resistance_flags & INDESTRUCTIBLE)
 		return
+	if(istype(target, /obj/machinery/door/airlock))
+		return try_smash_airlock(target)
+	if(iswallturf(target))
+		return try_tear_wall(target)
+	if(istype(target, /obj/structure/window))
+		return try_smash_window(target)
+	if(istype(target, /obj/machinery/door/window))
+		return smash(target, 'sound/effects/bang.ogg', 50, 35, 5 SECONDS)
+	if(istype(target, /obj/structure/girder))
+		return smash(target, 'sound/effects/bang.ogg', 60, 30, 5 SECONDS)
+	if(istype(target, /obj/structure/grille))
+		return smash(target, 'sound/effects/grillehit.ogg', 50, 10, 0.5 SECONDS)
+	if(istype(target, /obj/structure/table))
+		return smash(target, 'sound/effects/bang.ogg', 35, 25, 5 SECONDS)
 
-	// Girders
-	if(istype(target_atom, /obj/structure/girder))
-		hit_with_style(target_atom, 'sound/effects/bang.ogg', 60, 300, 5 SECONDS)
+/// Breaks an object in one punch.
+/datum/action/cooldown/vampire/brawn/brash/proc/smash(obj/target_obj, sound, vol, cost, cooldown)
+	if(!can_pay_cost(cost))
+		return COMPONENT_CANCEL_ATTACK_CHAIN
+	owner.do_attack_animation(target_obj, ATTACK_EFFECT_SMASH)
+	playsound(target_obj, sound, vol, TRUE)
+	target_obj.deconstruct(FALSE)
+	finish_smash(cost, cooldown)
+	return COMPONENT_CANCEL_ATTACK_CHAIN
+
+/datum/action/cooldown/vampire/brawn/brash/proc/finish_smash(cost, cooldown)
+	pay_cost(cost)
+	structure_cooldown = cooldown
+	deactivate_power()
+
+/datum/action/cooldown/vampire/brawn/brash/proc/try_smash_window(obj/structure/window/window)
+	var/reinforced = istype(window, /obj/structure/window/reinforced)
+	if(reinforced && level_current < 5)
+		window.balloon_alert(owner, "level 5 required!")
+		return COMPONENT_CANCEL_ATTACK_CHAIN
+	if(level_current < 4)
+		window.balloon_alert(owner, "level 4 required!")
+		return COMPONENT_CANCEL_ATTACK_CHAIN
+	if(reinforced || istype(window, /obj/structure/window/plasma))
+		return smash(window, 'sound/effects/bang.ogg', 30, 75, 15 SECONDS)
+	return smash(window, 'sound/effects/bang.ogg', 20, 50, 10 SECONDS)
+
+/datum/action/cooldown/vampire/brawn/brash/proc/try_smash_airlock(obj/machinery/door/airlock/airlock)
+	if(!airlock.density)
+		return NONE
+	if(level_current < 2)
+		airlock.balloon_alert(owner, "level 2 required!")
+		return COMPONENT_CANCEL_ATTACK_CHAIN
+	if(airlock.locked && level_current < 3)
+		airlock.balloon_alert(owner, "bolted, level 3 required!")
+		return COMPONENT_CANCEL_ATTACK_CHAIN
+	var/cost = airlock.locked ? 100 : 75
+	if(!can_pay_cost(cost) || DOING_INTERACTION_WITH_TARGET(owner, airlock))
+		return COMPONENT_CANCEL_ATTACK_CHAIN
+	INVOKE_ASYNC(src, PROC_REF(smash_airlock), airlock)
+	return COMPONENT_CANCEL_ATTACK_CHAIN
+
+/datum/action/cooldown/vampire/brawn/brash/proc/smash_airlock(obj/machinery/door/airlock/airlock)
+	var/mob/living/living_owner = owner
+	playsound(get_turf(living_owner), 'sound/machines/airlock/airlock_alien_prying.ogg', 40, TRUE, -1)
+	living_owner.balloon_alert(living_owner, "you prepare to tear open [airlock]...")
+	if(!do_after(living_owner, 2.5 SECONDS, airlock) || QDELETED(airlock))
+		living_owner.balloon_alert(living_owner, "interrupted!")
 		return
-
-	// Grilles
-	if(istype(target_atom, /obj/structure/grille))
-		hit_with_style(target_atom, 'sound/effects/grillehit.ogg', 50, 10, 0.5 SECONDS)
+	if(!currently_active)
+		living_owner.balloon_alert(living_owner, "your strength fades!")
 		return
-
-	// Windows
-	if(istype(target_atom, /obj/structure/window))
-		var/obj/structure/window/window = target_atom
-		if(istype(target_atom, /obj/structure/window/reinforced) && level_current < 5)
-			window.balloon_alert(owner, "level 5 required!")
-			return
-		else if(level_current < 4)
-			window.balloon_alert(owner, "level 4 required!")
-			return
-
-		if(istype(window, /obj/structure/window/reinforced) || istype(window, /obj/structure/window/plasma))
-			hit_with_style(window, 'sound/effects/bang.ogg', 30, 50, 15 SECONDS)
-		else
-			hit_with_style(window, 'sound/effects/bang.ogg', 20, 75, 10 SECONDS)
+	// the bolts could've dropped while we were winding up
+	var/bolted = airlock.locked
+	if(bolted && level_current < 3)
+		airlock.balloon_alert(living_owner, "bolted, level 3 required!")
 		return
-
-	// Windoors
-	if(istype(target_atom, /obj/machinery/door/window))
-		hit_with_style(target_atom, 'sound/effects/bang.ogg', 50, 35, 5 SECONDS)
+	var/cost = bolted ? 100 : 75
+	if(!can_pay_cost(cost))
 		return
+	airlock.visible_message(span_danger("[airlock] breaks open as [living_owner] bashes it!"))
+	living_owner.Stun(1 SECONDS)
+	living_owner.do_attack_animation(airlock, ATTACK_EFFECT_SMASH)
+	playsound(get_turf(airlock), 'sound/effects/bang.ogg', 30, TRUE, -1)
+	if(bolted)
+		airlock.unbolt()
+	airlock.open(BYPASS_DOOR_CHECKS)
+	finish_smash(cost, bolted ? 10 SECONDS : 6 SECONDS)
 
-	// Tables
-	if(istype(target_atom, /obj/structure/table))
-		hit_with_style(target_atom, 'sound/effects/bang.ogg', 35, 25, 5 SECONDS)
-		return
-
-	// Walls
-	if(iswallturf(target_atom))
-		if(isindestructiblewall(target_atom))
-			target_atom.balloon_alert(owner, "this wall is indestructible!")
-			return
-
-		if(istype(target_atom, /turf/closed/wall/r_wall) && level_current < 5)
-			target_atom.balloon_alert(owner, "level 5 required!")
-			return
-		else if(level_current < 4)
-			target_atom.balloon_alert(owner, "level 4 required!")
-			return
-
-		rip_and_tear(owner, target_atom)
+/datum/action/cooldown/vampire/brawn/brash/proc/try_tear_wall(turf/closed/wall/wall)
+	if(isindestructiblewall(wall))
+		wall.balloon_alert(owner, "this wall is indestructible!")
+		return COMPONENT_CANCEL_ATTACK_CHAIN
+	var/reinforced = istype(wall, /turf/closed/wall/r_wall)
+	if(reinforced && level_current < 5)
+		wall.balloon_alert(owner, "level 5 required!")
+		return COMPONENT_CANCEL_ATTACK_CHAIN
+	if(level_current < 4)
+		wall.balloon_alert(owner, "level 4 required!")
+		return COMPONENT_CANCEL_ATTACK_CHAIN
+	if(!can_pay_cost(reinforced ? 100 : 85) || DOING_INTERACTION(owner, "vampire interaction"))
+		return COMPONENT_CANCEL_ATTACK_CHAIN
+	INVOKE_ASYNC(src, PROC_REF(rip_and_tear), wall, reinforced)
+	return COMPONENT_CANCEL_ATTACK_CHAIN
 
 /// Copied over from '/datum/element/wall_tearer/proc/rip_and_tear' with appropriate adjustment.
-/datum/action/cooldown/vampire/targeted/brawn/brash/proc/rip_and_tear(mob/living/tearer, atom/target)
-	var/tear_time = 0.75 SECONDS
-	var/reinforced_multiplier = 5
-	var/rip_time = (istype(target, /turf/closed/wall/r_wall) ? tear_time * reinforced_multiplier : tear_time)
-
-	if(istype(target, /turf/closed/wall/r_wall))
-		vitaecost = 100
-		cooldown_time = 20 SECONDS
-	else
-		vitaecost = 85
-		cooldown_time = 15 SECONDS
-
-	while(iswallturf(target))
-		var/turf/closed/wall/wall = target
-
-		tearer.visible_message(span_warning("[tearer] viciously rips into [wall]!"))
-		playsound(tearer, 'sound/machines/airlock/airlock_alien_prying.ogg', vol = 50, vary = TRUE, frequency = 2)
-		wall.balloon_alert(tearer, "tearing...")
-
-		if(do_after(tearer, delay = rip_time, target = wall, interaction_key = "vampire interaction"))
-			playsound(tearer, 'sound/effects/meteorimpact.ogg', 100, TRUE)
-			tearer.do_attack_animation(wall)
-			wall.dismantle_wall(1)
-			return
-		else
-			tearer.balloon_alert(tearer, "interrupted!")
-
-/// TODO: check if switch statements work with istype()
-/datum/action/cooldown/vampire/targeted/brawn/brash/check_valid_target(atom/target_atom)
-	. = ..()
-	if(!.)
-		return FALSE
-
-	if(target_atom.resistance_flags & INDESTRUCTIBLE)
-		return FALSE
-	if(isliving(target_atom))
-		return TRUE
-	if(istype(target_atom, /obj/machinery/door/airlock))
-		return TRUE
-	if(istype(target_atom, /obj/structure/table))
-		return TRUE
-	if(istype(target_atom, /obj/structure/closet))
-		return TRUE
-	if(istype(target_atom, /obj/structure/girder))
-		return TRUE
-	if(istype(target_atom, /obj/structure/grille))
-		return TRUE
-	if(istype(target_atom, /obj/structure/window))
-		return TRUE
-	if(iswallturf(target_atom))
-		return TRUE
-
-	return FALSE
+/datum/action/cooldown/vampire/brawn/brash/proc/rip_and_tear(turf/closed/wall/wall, reinforced)
+	owner.visible_message(span_warning("[owner] viciously rips into [wall]!"))
+	playsound(owner, 'sound/machines/airlock/airlock_alien_prying.ogg', vol = 50, vary = TRUE, frequency = 2)
+	wall.balloon_alert(owner, "tearing...")
+	if(!do_after(owner, reinforced ? 3.75 SECONDS : 0.75 SECONDS, target = wall, interaction_key = "vampire interaction") || !iswallturf(wall))
+		owner.balloon_alert(owner, "interrupted!")
+		return
+	if(!currently_active)
+		owner.balloon_alert(owner, "your strength fades!")
+		return
+	var/cost = reinforced ? 100 : 85
+	if(!can_pay_cost(cost))
+		return
+	playsound(owner, 'sound/effects/meteorimpact.ogg', 100, TRUE)
+	owner.do_attack_animation(wall)
+	wall.dismantle_wall(1)
+	finish_smash(cost, reinforced ? 20 SECONDS : 15 SECONDS)

@@ -447,6 +447,8 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 #define TRAIT_ABDUCTOR_TRAINING "abductor-training"
 #define TRAIT_ABDUCTOR_SCIENTIST_TRAINING "abductor-scientist-training"
 #define TRAIT_STRONG_GRABBER "strong_grabber"
+/// Whoever this mob is grabbing has a harder time breaking free (Potence).
+#define TRAIT_VAMPIRE_GRIP "vampire_grip"
 
 /// Improves boxing damage against boxers and athletics experience gain
 #define TRAIT_STRENGTH "strength"

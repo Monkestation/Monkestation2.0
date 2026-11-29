@@ -65,14 +65,10 @@
 			return null
 
 /// Can't go over 5 even if you define more
-/datum/discipline/proc/level_up()
+/datum/discipline/proc/level_up(datum/antagonist/vampire/vampiredatum)
 	if(level >= 6)	// it's six cuz 1 is null, yadda yadda
 		level = 6
 		return FALSE
 	else
 		level++
 		return TRUE
-
-// For example, extra damage for potence.
-/datum/discipline/proc/apply_discipline_quirks(datum/antagonist/vampire/clan_owner)
-	return

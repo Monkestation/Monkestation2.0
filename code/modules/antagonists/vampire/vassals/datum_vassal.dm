@@ -114,7 +114,7 @@
 	// Give powers
 	grant_power(new /datum/action/cooldown/vampire/recuperate)
 	grant_power(new /datum/action/cooldown/vampire/distress)
-	grant_power(new /datum/action/cooldown/vampire/targeted/brawn)
+	grant_power(new /datum/action/cooldown/vampire/brawn)
 
 	// Give objectives
 	forge_objectives()

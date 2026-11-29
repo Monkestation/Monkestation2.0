@@ -68,9 +68,6 @@
 	log_vampire_power("[key_name(vampiredatum.owner.current)] has joined the [name].")
 
 /datum/vampire_clan/proc/on_apply()
-	for(var/datum/discipline/disciple as anything in vampiredatum.owned_disciplines)
-		disciple.apply_discipline_quirks(vampiredatum)
-
 	for(var/datum/action/cooldown/vampire/clanselect/clanselect in vampiredatum.powers)
 		vampiredatum.remove_power(clanselect)
 
@@ -94,6 +91,10 @@
  */
 /datum/vampire_clan/proc/on_exit_torpor()
 	return
+
+/// What level a vassal's Brawn burst hits at. Most clans don't lend their vassals any extra strength.
+/datum/vampire_clan/proc/vassal_brawn_level()
+	return 1
 
 /// Extra lines this clan sees when it reads someone's aura closely with Heightened Senses.
 /datum/vampire_clan/proc/auspex_read_extras(mob/living/target, list/lines)
@@ -183,7 +184,7 @@
 				saved_cooldowns[power_old.name] = power_old.next_use_time
 
 		// increment level
-		chosen_discipline.level_up()
+		chosen_discipline.level_up(vampiredatum)
 
 		// add all current powers (of the new level)
 		for(var/power_type in chosen_discipline.get_abilities_with_level("current"))
