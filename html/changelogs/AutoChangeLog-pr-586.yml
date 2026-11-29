@@ -1,0 +1,4 @@
+author: "JupiterJaeden"
+delete-after: True
+changes:
+  - code_imp: "Removed graveyard, oshan, lead poisoning station, and multiz_debug from CI integration tests, as these maps are currently unused in game."
