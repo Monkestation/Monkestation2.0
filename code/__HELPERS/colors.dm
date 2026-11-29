@@ -105,6 +105,26 @@
 
 	return output
 
+/**
+ * Gets a color for a name, will return the same color for a given string consistently within a round.atom
+ *
+ * Note that this proc aims to produce pastel-ish colors using the HSL colorspace. These seem to be favorable for displaying on the map.
+ *
+ * Arguments:
+ * * name - The name to generate a color for
+ * * sat_shift - A value between 0 and 1 that will be multiplied against the saturation
+ * * lum_shift - A value between 0 and 1 that will be multiplied against the luminescence
+ */
+/proc/colorize_string(name, sat_shift = 1, lum_shift = 1)
+	var/hash = md5(name + GLOB.round_id)
+	var/h = hex2num(copytext(hash, 1, 3)) * (360 / 256)
+	var/s = lerp(CM_COLOR_SAT_MIN, CM_COLOR_SAT_MAX, hex2num(copytext(hash, 3, 5)) / 255)
+	var/l = lerp(CM_COLOR_LUM_MIN, CM_COLOR_LUM_MAX, hex2num(copytext(hash, 5, 7)) / 255)
+
+	s = clamp(s * sat_shift, 0, 1)
+	l = max(l * clamp(lum_shift, 0, 1), 0.5)
+
+	return rgb(h, s * 100, l * 100, space = COLORSPACE_HSL)
 #define RANDOM_COLOUR (rgb(rand(0,255),rand(0,255),rand(0,255)))
 
 /* Generates an HSL color transition matrix filter which nicely paints an object

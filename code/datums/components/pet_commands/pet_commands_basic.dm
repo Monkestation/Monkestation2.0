@@ -242,6 +242,7 @@
 	command_name = "Protect owner"
 	command_desc = "Your pet will run to your aid."
 	hidden = TRUE
+	callout_type = /datum/callout_option/guard
 	///the range our owner needs to be in for us to protect him
 	var/protect_range = 9
 	///message cooldown to prevent too many people from telling you not to commit suicide
@@ -262,6 +263,9 @@
 /datum/pet_command/protect_owner/set_command_active(mob/living/parent, mob/living/victim)
 	. = ..()
 	set_command_target(parent, victim)
+
+/datum/pet_command/protect_owner/valid_callout_target(mob/living/caller, datum/callout_option/callout, atom/target)
+	return target == caller || get_dist(caller, target) <= 1
 
 /datum/pet_command/protect_owner/proc/set_attacking_target(atom/source, mob/living/attacker)
 	SIGNAL_HANDLER

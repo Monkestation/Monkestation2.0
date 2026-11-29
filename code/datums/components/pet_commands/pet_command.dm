@@ -18,6 +18,8 @@
 	var/radial_icon_state
 	/// Speech strings to listen out for
 	var/list/speech_commands = list()
+	/// Callout that triggers this command
+	var/callout_type
 	/// Shown above the mob's head when it hears you
 	var/command_feedback
 	/// How close a mob needs to be to a target to respond to a command
@@ -74,6 +76,34 @@
 		return
 
 	try_activate_command(commander = speaker, radial_command = FALSE)
+
+/// Respond to a callout
+/datum/pet_command/proc/respond_to_callout(mob/living/caller, datum/callout_option/callout, atom/target)
+	SIGNAL_HANDLER
+
+	if (isnull(callout_type) || !ispath(callout, callout_type))
+		return
+
+	var/mob/living/parent = weak_parent.resolve()
+	if (!parent)
+		return
+
+	if (!valid_callout_target(caller, callout, target))
+		var/found_new_target = FALSE
+		for (var/atom/new_target in range(2, target))
+			if (valid_callout_target(caller, callout, new_target))
+				target = new_target
+				found_new_target = TRUE
+
+		if (!found_new_target)
+			return
+
+	if (try_activate_command(caller))
+		look_for_target(parent, target)
+
+/// Does this callout with this target trigger this command?
+/datum/pet_command/proc/valid_callout_target(mob/living/caller, datum/callout_option/callout, atom/target)
+	return TRUE
 
 /**
  * Returns true if we find any of our spoken commands in the text.
