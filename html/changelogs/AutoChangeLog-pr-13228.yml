@@ -1,0 +1,4 @@
+author: "AitorLogedo"
+delete-after: True
+changes:
+  - bugfix: "tourist bots no longer get stuck next to the venue portal when another bot is standing on it"
