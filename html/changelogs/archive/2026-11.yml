@@ -1461,3 +1461,21 @@
   timothymtorres:
   - bugfix: Space, solars and the ordnance bomb site no longer have gravity from the
       station's generator. Bring magboots for EVA.
+2026-11-29:
+  AitorLogedo:
+  - bugfix: Walking over lava on a catwalk no longer dries you out.
+  - bugfix: Medbots no longer walk off in the middle of healing you.
+  - bugfix: tourist bots no longer get stuck next to the venue portal when another
+      bot is standing on it
+  EnterTheJake:
+  - bugfix: Lizards with digitigrade legs can now wear chameleon shoes and agent no-slips.
+  Longestarmlonglaw:
+  - balance: Pulse projectiles now have high armor penetration. They also move extremely
+      quickly.
+  - balance: Pulse slugs do 40 damage and have an AP of 30.
+  - balance: X-ray lasers now do 20 damage instead of 15.
+  - balance: Smoothbore disablers no longer are inaccurate, and do 45 damage and move
+      twice as fast. They still struggle to harm anything with armor.
+  Needicla:
+  - bugfix: Typing in the OPFOR panel or a nanite program's text setting no longer
+      spams the logs with every letter typed.
