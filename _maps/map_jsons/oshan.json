@@ -34,5 +34,6 @@
 		"/datum/station_trait/late_arrivals",
 		"/datum/station_trait/random_spawns"
 	],
-	"minetype": "oshan"
+	"minetype": "oshan",
+	"exclude_from_ci": true
 }

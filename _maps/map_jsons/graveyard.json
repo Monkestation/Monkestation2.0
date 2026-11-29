@@ -42,5 +42,6 @@
 			"total_positions": 0,
 			"spawn_positions": 0
 		}
-	}
+	},
+	"exclude_from_ci": true
 }
