@@ -728,3 +728,32 @@
       them
   - bugfix: Tentacle's aggro grab had weird behaviour that made it ignore a lot of
       systems
+2026-11-29:
+  Addust:
+  - rscadd: The ships for SpacePol and the bounty hunters have been entirely remapped.
+  - rscadd: The Russian hunter ship has been marginally retrofitted.
+  HIDgamer:
+  - qol: re-mirroring deletes old mirrors
+  - rscadd: Crew monitoring console station map
+  - bugfix: Cassette decks accept SoundCloud set links and short links
+  - bugfix: Fixes the flaky water overlay test
+  JupiterJaeden:
+  - balance: Fixes the riot grenade launcher to have a standard click cooldown between
+      shots (0.4 seconds), instead of being able to magdump near-instantly.
+  - qol: Adds the riot grenade launcher to the allowed items list for security armor
+      suit storage.
+  - config: Increases bloodsucker spawn weight from 5 -> 12 and reduces their required
+      enemies from 6 -> 3.
+  - rscadd: Changes bloodsucker objectives - they now get a guaranteed, standard kill
+      objective and they have a chance of rolling die a glorious death instead of
+      escape on shuttle. If they roll DAGD, they lose their standard lair and conversion
+      objectives. Both new objectives have some small unique flavor text.
+  Longestarmlonglaw:
+  - rscadd: Added martial arts for ashwalkers, but they can only learn it at age 3,
+      and above. Other lizard subpsecies like silverscales and lizards can learn it
+      just fine. Use the new ritual "rite of the elder" to gain this martial art.
+      (It drops a scroll if there's no valid targets to give the art)
+  - balance: Ashwalkers age faster, reduced from 15 to 10 minutes.
+  Mantlecrawler:
+  - balance: Maximum reagent capacity of plants is now 200u
+  - balance: Stats of killer tomatoes and other botany plants are now capped

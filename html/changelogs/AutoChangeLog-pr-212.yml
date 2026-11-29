@@ -1,5 +1,0 @@
-author: "Longestarmlonglaw"
-delete-after: True
-changes:
-  - rscadd: "Added martial arts for ashwalkers, but they can only learn it at age 3, and above. Other lizard subpsecies like silverscales and lizards can learn it just fine. Use the new ritual \"rite of the elder\" to gain this martial art. (It drops a scroll if there's no valid targets to give the art)"
-  - balance: "Ashwalkers age faster, reduced from 15 to 10 minutes."
