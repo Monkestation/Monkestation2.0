@@ -1,0 +1,5 @@
+author: "Addust"
+delete-after: True
+changes:
+  - rscadd: "The ships for SpacePol and the bounty hunters have been entirely remapped."
+  - rscadd: "The Russian hunter ship has been marginally retrofitted."
