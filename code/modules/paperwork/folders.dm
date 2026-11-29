@@ -127,8 +127,6 @@
 /obj/item/folder/interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
 	if(is_type_in_typecache(interacting_with, folder_insertables))
 		return interact_with_insertables(interacting_with, user)
-	if(!isitem(interacting_with))
-		return
 
 /obj/item/folder/proc/interact_with_insertables(obj/item/interacting_with, mob/living/user)
 	if(interacting_with.loc == user)

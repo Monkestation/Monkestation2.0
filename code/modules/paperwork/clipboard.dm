@@ -146,6 +146,20 @@
 
 	return NONE
 
+/obj/item/clipboard/interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
+	. = ..()
+	if(istype(interacting_with, /obj/item/paper))
+		var/obj/item/tool = interacting_with
+		//Add paper into the clipboard
+		if(!user.transferItemToLoc(tool, src))
+			return ITEM_INTERACT_BLOCKING
+		if(top_paper)
+			UnregisterSignal(top_paper, COMSIG_ATOM_UPDATED_ICON)
+		RegisterSignal(tool, COMSIG_ATOM_UPDATED_ICON, PROC_REF(on_top_paper_change))
+		top_paper = tool
+		to_chat(user, span_notice("You clip [tool] onto [src]."))
+		update_appearance()
+		return ITEM_INTERACT_SUCCESS
 
 /obj/item/clipboard/attack_self(mob/user)
 	add_fingerprint(usr)
