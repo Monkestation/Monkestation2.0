@@ -87,8 +87,7 @@
 	if(HAS_TRAIT(current_target, TRAIT_DEAF))
 		return
 
-	var/obj/item/organ/internal/ears/target_ears = current_target.get_organ_slot(ORGAN_SLOT_EARS)
-	target_ears?.adjustEarDamage(0, 5) //far less damage than the H.O.N.K.
+	current_target.sound_damage(deafen = 10 SECONDS) //far less damage than the H.O.N.K.
 
 /mob/living/basic/bot/secbot/honkbot/ui_data(mob/user)
 	var/list/data = ..()

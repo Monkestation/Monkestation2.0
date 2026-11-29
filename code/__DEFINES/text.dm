@@ -120,3 +120,7 @@
 #define MOTHER_FILE "mother.json"
 /// File location for artifact speech lines
 #define ARTIFACT_FILE "artifact.json"
+
+#define ALPHABET list("a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z")
+#define VOWELS list("a", "e", "i", "o", "u")
+#define CONSONANTS (ALPHABET - VOWELS)

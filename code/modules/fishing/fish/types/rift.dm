@@ -841,7 +841,7 @@
 /// Damages the ears when they block magic
 /obj/item/organ/internal/ears/babbelfish/proc/on_drain_magic(mob/user)
 	to_chat(user, span_noticealien("Your [src] pop as they protect your mind from psychic phenomena!"))
-	adjustEarDamage(0, 20)
+	adjust_temporary_deafness(40 SECONDS)
 
 /// Breaks the ears once they run out of charges
 /obj/item/organ/internal/ears/babbelfish/proc/on_expire(mob/user)

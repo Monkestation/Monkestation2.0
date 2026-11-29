@@ -58,8 +58,7 @@
 		to_chat(target, "<font color='red' size='10'>HONK</font>")
 		target.SetSleeping(0)
 		target.adjust_stutter(10 SECONDS)
-		var/obj/item/organ/internal/ears/ears = target.get_organ_slot(ORGAN_SLOT_EARS)
-		ears?.adjustEarDamage(0, 2 SECONDS)
+		target.sound_damage(deafen = 40 SECONDS)
 		target.Knockdown(2 SECONDS)
 		target.set_jitter_if_lower(50 SECONDS)
 

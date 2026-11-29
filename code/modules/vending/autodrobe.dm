@@ -277,6 +277,7 @@
 		/obj/item/clothing/head/costume/lobsterhat = 1,
 		/obj/item/clothing/under/costume/lobster = 1,
 		/obj/item/gun/magic/wand/nothing = 2,
+		/obj/item/skillchip/musical = 3,
 		/obj/item/storage/box/tape_wizard = 1,
 	)
 	premium = list(

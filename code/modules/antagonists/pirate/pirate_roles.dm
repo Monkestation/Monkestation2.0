@@ -262,8 +262,7 @@
 		special_organ = new special_organ.type
 		special_organ.Insert(siren, TRUE, FALSE)
 	// the eyes of the sisters glow in the dark
-	var/obj/item/organ/internal/eyes/siren_eyes = siren.get_organ_slot(ORGAN_SLOT_EYES)
-	siren_eyes?.overlay_ignore_lighting = TRUE
+	ADD_TRAIT(siren, TRAIT_LUMINESCENT_EYES, SPECIES_TRAIT)
 
 /obj/effect/mob_spawn/ghost_role/human/pirate/siren/proc/load_identity(mob/living/carbon/human/siren)
 	siren.set_facial_hairstyle(/datum/sprite_accessory/facial_hair/shaved::name)

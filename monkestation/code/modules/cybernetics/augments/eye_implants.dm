@@ -20,6 +20,13 @@
 	//For toggling a trait related hud.
 	var/HUD_trait_toggle = null
 
+/obj/item/organ/internal/cyberimp/eyes/hud/Initialize(mapload)
+	. = ..()
+	if(HUD_trait)
+		add_organ_trait(HUD_trait)
+	if(toggled_on && HUD_trait_toggle)
+		add_organ_trait(HUD_trait_toggle)
+
 /obj/item/organ/internal/cyberimp/eyes/hud/proc/toggle_hud(mob/living/carbon/eye_owner)
 
 	if(toggled_on)
@@ -27,7 +34,7 @@
 			var/datum/atom_hud/hud = GLOB.huds[HUD_type]
 			hud.hide_from(eye_owner)
 		if(HUD_trait_toggle)
-			REMOVE_TRAIT(eye_owner, HUD_trait_toggle, ORGAN_TRAIT)
+			remove_organ_trait(HUD_trait_toggle)
 		toggled_on = FALSE
 		to_chat(eye_owner, "You blink twice, toggling your [name] off.")
 	else
@@ -35,7 +42,7 @@
 			var/datum/atom_hud/hud = GLOB.huds[HUD_type]
 			hud.show_to(eye_owner)
 		if(HUD_trait_toggle)
-			ADD_TRAIT(eye_owner, HUD_trait_toggle, ORGAN_TRAIT)
+			add_organ_trait(HUD_trait_toggle)
 		toggled_on = TRUE
 		to_chat(eye_owner, "You blink twice, toggling your [name] on.")
 
@@ -43,24 +50,15 @@
 	. = ..()
 	if(!.)
 		return
-	if(HUD_type)
+	if(toggled_on && HUD_type)
 		var/datum/atom_hud/hud = GLOB.huds[HUD_type]
 		hud.show_to(eye_owner)
-	if(HUD_trait)
-		ADD_TRAIT(eye_owner, HUD_trait, ORGAN_TRAIT)
-	if(HUD_trait_toggle)
-		ADD_TRAIT(eye_owner, HUD_trait_toggle, ORGAN_TRAIT)
 
 /obj/item/organ/internal/cyberimp/eyes/hud/Remove(mob/living/carbon/eye_owner, special = FALSE)
 	. = ..()
-	if(HUD_type)
+	if(toggled_on && HUD_type)
 		var/datum/atom_hud/hud = GLOB.huds[HUD_type]
 		hud.hide_from(eye_owner)
-	if(HUD_trait)
-		REMOVE_TRAIT(eye_owner, HUD_trait, ORGAN_TRAIT)
-	if(HUD_trait_toggle)
-		REMOVE_TRAIT(eye_owner, HUD_trait_toggle, ORGAN_TRAIT)
-	toggled_on = FALSE
 
 /obj/item/organ/internal/cyberimp/eyes/hud/medical
 	name = "medical HUD implant"

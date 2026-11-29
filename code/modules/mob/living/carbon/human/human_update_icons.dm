@@ -958,6 +958,129 @@ There are several things that need to be remembered:
 					observers = null
 					break
 
+/mob/living/carbon/human/update_body(is_creating = FALSE)
+	update_eyes()
+	update_underwear()
+	return ..()
+
+/mob/living/carbon/human/proc/update_underwear()
+	remove_overlay(BODY_LAYER)
+	if(HAS_TRAIT(src, TRAIT_HUSK) || HAS_TRAIT(src, TRAIT_INVISIBLE_MAN))
+		return
+	var/list/standing = list()
+
+	// organic body markings
+	if(HAS_TRAIT(src, TRAIT_HAS_MARKINGS))
+		var/obj/item/bodypart/head/noggin = get_bodypart(BODY_ZONE_HEAD)
+		var/obj/item/bodypart/chest/chest = get_bodypart(BODY_ZONE_CHEST)
+		var/obj/item/bodypart/arm/right/right_arm = get_bodypart(BODY_ZONE_R_ARM)
+		var/obj/item/bodypart/arm/left/left_arm = get_bodypart(BODY_ZONE_L_ARM)
+		var/obj/item/bodypart/leg/right/right_leg = get_bodypart(BODY_ZONE_R_LEG)
+		var/obj/item/bodypart/leg/left/left_leg = get_bodypart(BODY_ZONE_L_LEG)
+		var/datum/sprite_accessory/markings = GLOB.moth_markings_list[dna.features["moth_markings"]]
+		if(markings)
+			if(noggin && (IS_ORGANIC_LIMB(noggin)))
+				var/mutable_appearance/markings_head_overlay = mutable_appearance(markings.icon, "[markings.icon_state]_head", -BODY_LAYER)
+				standing += markings_head_overlay
+
+			if(chest && (IS_ORGANIC_LIMB(chest)))
+				var/mutable_appearance/markings_chest_overlay = mutable_appearance(markings.icon, "[markings.icon_state]_chest", -BODY_LAYER)
+				standing += markings_chest_overlay
+
+			if(right_arm && (IS_ORGANIC_LIMB(right_arm)))
+				var/mutable_appearance/markings_r_arm_overlay = mutable_appearance(markings.icon, "[markings.icon_state]_r_arm", -BODY_LAYER)
+				standing += markings_r_arm_overlay
+
+			if(left_arm && (IS_ORGANIC_LIMB(left_arm)))
+				var/mutable_appearance/markings_l_arm_overlay = mutable_appearance(markings.icon, "[markings.icon_state]_l_arm", -BODY_LAYER)
+				standing += markings_l_arm_overlay
+
+			if(right_leg && (IS_ORGANIC_LIMB(right_leg)))
+				var/mutable_appearance/markings_r_leg_overlay = mutable_appearance(markings.icon, "[markings.icon_state]_r_leg", -BODY_LAYER)
+				standing += markings_r_leg_overlay
+
+			if(left_leg && (IS_ORGANIC_LIMB(left_leg)))
+				var/mutable_appearance/markings_l_leg_overlay = mutable_appearance(markings.icon, "[markings.icon_state]_l_leg", -BODY_LAYER)
+				standing += markings_l_leg_overlay
+
+	// Underwear, Undershirts & Socks
+	if(!HAS_TRAIT(src, TRAIT_NO_UNDERWEAR))
+		if(underwear && !(bodyshape & BODYSHAPE_DIGITIGRADE))
+			var/datum/sprite_accessory/underwear/undie_accessory = GLOB.underwear_list[underwear]
+			if(undie_accessory)
+				var/mutable_appearance/underwear_overlay
+				if(dna.species.sexes && physique == FEMALE && (undie_accessory.gender == MALE))
+					underwear_overlay = mutable_appearance(wear_female_version(undie_accessory.icon_state, undie_accessory.icon, undie_accessory.icon, FEMALE_UNIFORM_FULL), layer = -BODY_LAYER)
+				else
+					underwear_overlay = mutable_appearance(undie_accessory.icon, undie_accessory.icon_state, -BODY_LAYER)
+				if(!undie_accessory.use_static)
+					underwear_overlay.color = underwear_color
+				standing += underwear_overlay
+
+		if(undershirt)
+			var/datum/sprite_accessory/undershirt/undie_accessory = GLOB.undershirt_list[undershirt]
+			if(undie_accessory)
+				var/mutable_appearance/working_shirt
+				if(dna.species.sexes && physique == FEMALE)
+					working_shirt = mutable_appearance(wear_female_version(undie_accessory.icon_state, undie_accessory.icon, undie_accessory.icon), layer = -BODY_LAYER)
+				else
+					working_shirt = mutable_appearance(undie_accessory.icon, undie_accessory.icon_state, layer = -BODY_LAYER)
+				standing += working_shirt
+
+		if(socks && num_legs >= 2 && !(bodyshape & BODYSHAPE_DIGITIGRADE))
+			var/datum/sprite_accessory/socks/undie_accessory = GLOB.socks_list[socks]
+			if(undie_accessory)
+				var/mutable_appearance/socks_overlay
+				if(dna.species.sexes && physique == FEMALE && get_bodypart(BODY_ZONE_CHEST)?.is_dimorphic)
+					socks_overlay = mutable_appearance(wear_female_version(undie_accessory.icon_state, undie_accessory.icon, undie_accessory.icon, FEMALE_UNIFORM_FULL), layer = -BODY_LAYER)
+				else
+					socks_overlay = mutable_appearance(undie_accessory.icon, undie_accessory.icon_state, layer = -BODY_LAYER)
+				if(!undie_accessory.use_static)
+					socks_overlay.color = socks_color
+				standing += socks_overlay
+
+	if(length(standing))
+		for(var/image/overlay as anything in standing)
+			apply_height(overlay, ENTIRE_BODY)
+		overlays_standing[BODY_LAYER] = standing
+
+	apply_overlay(BODY_LAYER)
+
+/mob/living/carbon/human/proc/update_eyes()
+	remove_overlay(EYES_LAYER)
+	if(HAS_TRAIT(src, TRAIT_HUSK) || HAS_TRAIT(src, TRAIT_INVISIBLE_MAN))
+		return
+	var/obj/item/bodypart/head/noggin = get_bodypart(BODY_ZONE_HEAD)
+	if(!(noggin?.head_flags & HEAD_EYESPRITES))
+		return
+	// eyes (missing eye sprites get handled by the head itself, but sadly we have to do this stupid shit here, for now)
+	var/obj/item/organ/internal/eyes/eye_organ = get_organ_slot(ORGAN_SLOT_EYES)
+	if(eye_organ)
+		eye_organ.refresh(call_update = FALSE)
+		var/list/eye_overlays = eye_organ.generate_body_overlay(src)
+		for(var/image/overlay as anything in eye_overlays)
+			apply_height(overlay, ENTIRE_BODY)
+		overlays_standing[EYES_LAYER] = eye_overlays
+		apply_overlay(EYES_LAYER)
+
+/// Updates face (as of now, only eye) offsets
+/mob/living/carbon/human/update_face_offset()
+	var/list/eye_overlays = overlays_standing[EYES_LAYER]
+
+	if(HAS_TRAIT(src, TRAIT_INVISIBLE_MAN) || HAS_TRAIT(src, TRAIT_HUSK) || !length(eye_overlays))
+		return
+
+	remove_overlay(EYES_LAYER)
+
+	var/obj/item/bodypart/head/noggin = get_bodypart(BODY_ZONE_HEAD)
+	for (var/mutable_appearance/overlay as anything in eye_overlays)
+		overlay.pixel_w = 0
+		overlay.pixel_z = 0
+		noggin.worn_face_offset.apply_offset(overlay)
+
+	overlays_standing[EYES_LAYER] = eye_overlays
+	apply_overlay(EYES_LAYER)
+
 // Only renders the head of the human
 /mob/living/carbon/human/proc/update_body_parts_head_only(update_limb_data)
 	if(!dna?.species)
