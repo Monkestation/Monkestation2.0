@@ -7,9 +7,9 @@
 	default_humanity = 8
 	joinable_clan = TRUE
 	antag_hud_icon = "brujah"
-
-/datum/vampire_clan/brujah/New(datum/antagonist/vampire/owner_datum)
-	. = ..()
-	vampiredatum.owned_disciplines += new /datum/discipline/celerity(vampiredatum)
-	vampiredatum.owned_disciplines += new /datum/discipline/potence/brujah(vampiredatum)
-	vampiredatum.owned_disciplines += new /datum/discipline/presence(vampiredatum)
+	join_description = "A clan now, of mostly rebels. Though some still show fragments of their lost lineage of warrior-poets. They are long split from the Camarilla, and often form their own groups."
+	discipline_types = list(
+		/datum/discipline/celerity,
+		/datum/discipline/potence/brujah,
+		/datum/discipline/presence,
+	)

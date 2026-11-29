@@ -7,9 +7,9 @@
 	blood_drink_type = VAMPIRE_DRINK_SNOBBY
 	default_humanity = 10
 	joinable_clan = TRUE
-
-/datum/vampire_clan/toreador/New(datum/antagonist/vampire/owner_datum)
-	. = ..()
-	vampiredatum.owned_disciplines += new /datum/discipline/celerity(vampiredatum)
-	vampiredatum.owned_disciplines += new /datum/discipline/auspex/toreador(vampiredatum)
-	vampiredatum.owned_disciplines += new /datum/discipline/presence(vampiredatum)
+	join_description = "Artists, Pleasure-workers, Celebrities. These are the people of the Toreador clan. They are by far the closest to humanity of all kindred, each a deeply sensitive individual."
+	discipline_types = list(
+		/datum/discipline/celerity,
+		/datum/discipline/auspex/toreador,
+		/datum/discipline/presence,
+	)

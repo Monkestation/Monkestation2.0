@@ -7,12 +7,12 @@
 	join_icon_state = "lasombra"
 	joinable_clan = TRUE
 	default_humanity = 7
-
-/datum/vampire_clan/lasombra/New(datum/antagonist/vampire/owner_datum)
-	. = ..()
-	vampiredatum.owned_disciplines += new /datum/discipline/dominate(vampiredatum)
-	vampiredatum.owned_disciplines += new /datum/discipline/obtenebration(vampiredatum)
-	vampiredatum.owned_disciplines += new /datum/discipline/potence(vampiredatum)
+	join_description = "Proud, vain shadow-thieves who reach into nullspace and pay in blood for the darkness they pull out. No mirror holds their face, however alive they pretend to be."
+	discipline_types = list(
+		/datum/discipline/dominate,
+		/datum/discipline/obtenebration,
+		/datum/discipline/potence,
+	)
 
 // the regular vampire one gets stripped by blush of life, this one doesn't
 /datum/vampire_clan/lasombra/apply_effects(mob/living/body)

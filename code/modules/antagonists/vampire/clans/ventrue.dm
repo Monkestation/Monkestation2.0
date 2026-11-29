@@ -7,10 +7,9 @@
 	blood_drink_type = VAMPIRE_DRINK_SNOBBY
 	default_humanity = 9
 	joinable_clan = TRUE
-
-/datum/vampire_clan/ventrue/New(datum/antagonist/vampire/owner_datum)
-	. = ..()
-
-	vampiredatum.owned_disciplines += new /datum/discipline/presence(vampiredatum)
-	vampiredatum.owned_disciplines += new /datum/discipline/dominate(vampiredatum)
-	vampiredatum.owned_disciplines += new /datum/discipline/fortitude(vampiredatum)
+	join_description = "The Ventrue are the de-facto leaders of the Camarilla. They style themselves as kings and emperors, often inhabiting positions of power."
+	discipline_types = list(
+		/datum/discipline/presence,
+		/datum/discipline/dominate,
+		/datum/discipline/fortitude,
+	)

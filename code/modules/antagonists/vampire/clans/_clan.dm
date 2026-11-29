@@ -11,6 +11,8 @@
 	var/description = "Vile thinblooded mongrel. Choose a clan or die like the freak you are."
 	/// Description shown when trying to join the clan.
 	var/join_description
+	/// Disciplines every member of this clan starts with.
+	var/list/discipline_types
 
 	/// The vampire datum that owns this clan. Use this over 'source', because while it's the same thing, this is more consistent (and used for deletion).
 	var/datum/antagonist/vampire/vampiredatum
@@ -52,6 +54,8 @@
 	if(isnull(default_humanity))
 		default_humanity = VAMPIRE_DEFAULT_HUMANITY
 	vampiredatum.adjust_humanity(default_humanity - VAMPIRE_DEFAULT_HUMANITY, TRUE)
+	for(var/discipline_type in discipline_types)
+		vampiredatum.owned_disciplines += new discipline_type(vampiredatum)
 	// adjust_humanity only hands out blush of life on a gain, so clans starting right at the default never got it
 	if(vampiredatum.humanity >= VAMPIRE_LOW_HUMANITY && !(locate(/datum/action/cooldown/vampire/blush_of_life) in vampiredatum.powers))
 		vampiredatum.grant_power(new /datum/action/cooldown/vampire/blush_of_life)

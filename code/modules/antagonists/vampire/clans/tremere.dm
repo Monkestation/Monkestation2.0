@@ -6,12 +6,12 @@
 	join_icon_state = "tremere"
 	default_humanity = 7
 	joinable_clan = TRUE
-
-/datum/vampire_clan/tremere/New(datum/antagonist/vampire/owner_datum)
-	. = ..()
-	vampiredatum.owned_disciplines += new /datum/discipline/dominate(vampiredatum)
-	vampiredatum.owned_disciplines += new /datum/discipline/auspex(vampiredatum)
-	vampiredatum.owned_disciplines += new /datum/discipline/thaumaturgy(vampiredatum)
+	join_description = "With a powerful ancestry of wizards and magicians, the Tremere wield the secret art of blood magic, which they guard with utmost care."
+	discipline_types = list(
+		/datum/discipline/dominate,
+		/datum/discipline/auspex,
+		/datum/discipline/thaumaturgy,
+	)
 
 /datum/vampire_clan/tremere/auspex_read_extras(mob/living/target, list/lines)
 	for(var/datum/status_effect/blood_bond/bond in target.status_effects)

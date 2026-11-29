@@ -5,16 +5,18 @@
 	description = "wtf you shouldn't be seeing this outside of testing"
 	default_humanity = 10
 	joinable_clan = TRUE
+	discipline_types = list(
+		/datum/discipline/auspex/malkavian,
+		/datum/discipline/celerity,
+		/datum/discipline/dominate,
+		/datum/discipline/fortitude,
+		/datum/discipline/obtenebration,
+		/datum/discipline/potence/brujah,
+		/datum/discipline/presence,
+		/datum/discipline/thaumaturgy,
+	)
 
 /datum/vampire_clan/debug/New(datum/antagonist/vampire/owner_datum)
 	. = ..()
 	vampiredatum.vampire_level_unspent = 35
-	vampiredatum.owned_disciplines += new /datum/discipline/auspex/malkavian(vampiredatum)
-	vampiredatum.owned_disciplines += new /datum/discipline/celerity(vampiredatum)
-	vampiredatum.owned_disciplines += new /datum/discipline/dominate(vampiredatum)
-	vampiredatum.owned_disciplines += new /datum/discipline/fortitude(vampiredatum)
-	vampiredatum.owned_disciplines += new /datum/discipline/obtenebration(vampiredatum)
-	vampiredatum.owned_disciplines += new /datum/discipline/potence/brujah(vampiredatum)
-	vampiredatum.owned_disciplines += new /datum/discipline/presence(vampiredatum)
-	vampiredatum.owned_disciplines += new /datum/discipline/thaumaturgy(vampiredatum)
 #endif

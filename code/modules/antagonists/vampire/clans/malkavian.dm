@@ -9,16 +9,17 @@
 	join_icon_state = "malkavian"
 	joinable_clan = TRUE
 	default_humanity = 8
+	join_description = "Completely insane. You gain constant hallucinations, become a prophet with unintelligable rambling, and gain insights better left unknown. You can also travel through Phobetor tears, rifts through spacetime only you can travel through."
+	discipline_types = list(
+		/datum/discipline/auspex/malkavian,
+		/datum/discipline/obfuscate,
+		/datum/discipline/dominate,
+	)
 
 	COOLDOWN_DECLARE(revelation_cooldown)
 
 /datum/vampire_clan/malkavian/New(datum/antagonist/vampire/owner_datum)
 	. = ..()
-
-	vampiredatum.owned_disciplines += new /datum/discipline/auspex/malkavian(vampiredatum)
-	vampiredatum.owned_disciplines += new /datum/discipline/obfuscate(vampiredatum)
-	vampiredatum.owned_disciplines += new /datum/discipline/dominate(vampiredatum)
-
 	vampiredatum.owner.current.playsound_local(get_turf(vampiredatum.owner.current), 'sound/music/antag/creepalert.ogg', 80, FALSE, pressure_affected = FALSE, use_reverb = FALSE)
 	to_chat(vampiredatum.owner.current, span_hypnophrase("Welcome, childe of Malkav..."))
 
