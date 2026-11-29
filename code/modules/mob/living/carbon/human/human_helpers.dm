@@ -263,6 +263,7 @@
 	mob_height = dna?.species?.update_species_heights(src) || base_mob_height
 	if(old_height != mob_height)
 		regenerate_icons()
+	SEND_SIGNAL(src, COMSIG_HUMAN_HEIGHT_UPDATED, old_height)
 
 /// Returns an alist containing a "backup" of this human's current underwear, undershirt, and socks, plus their colors.
 /// Basically this is copy_clothing_prefs except it returns an alist instead of copying it to another human.

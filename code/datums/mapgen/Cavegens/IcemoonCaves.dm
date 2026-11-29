@@ -8,6 +8,7 @@
 		/mob/living/basic/mining/legion/snow = 50,
 		/mob/living/basic/mining/lobstrosity = 15,
 		/mob/living/basic/mining/wolf = 50,
+		/obj/effect/spawner/random/lavaland_mob/raptor = 15,
 		/mob/living/basic/mining/polarbear = 30,
 		/obj/structure/spawner/ice_moon = 3,
 		/obj/structure/spawner/ice_moon/polarbear = 3,
@@ -72,7 +73,7 @@
 	)
 
 	mob_spawn_chance = 0.2
-	weighted_mob_spawn_list = list(/mob/living/basic/deer/ice = 99, /mob/living/basic/tree = 1)
+	weighted_mob_spawn_list = list(/mob/living/basic/deer/ice = 99, /mob/living/basic/tree = 1, /obj/effect/spawner/random/lavaland_mob/raptor = 15)
 
 /datum/map_generator/cave_generator/icemoon/surface/rocky
 
@@ -90,6 +91,7 @@
 		/mob/living/basic/mining/ice_demon = 100,
 		/mob/living/basic/mining/ice_whelp = 60,
 		/mob/living/basic/mining/legion/snow = 100,
+		/obj/effect/spawner/random/lavaland_mob/raptor = 25,
 		/obj/structure/spawner/ice_moon/demonic_portal = 6,
 		/obj/structure/spawner/ice_moon/demonic_portal/ice_whelp = 6,
 		/obj/structure/spawner/ice_moon/demonic_portal/snowlegion = 6,
