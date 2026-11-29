@@ -914,6 +914,8 @@
 	greyscale_colors = "#545454#ffffff"
 	resistance_flags = NONE
 	armor_type = /datum/armor/shoes_chameleon
+	supports_variations_flags = CLOTHING_DIGITIGRADE_MASK
+	bodyshapes_with_variations = BODYSHAPE_DIGITIGRADE
 
 	var/datum/action/item_action/chameleon/change/chameleon_action
 	action_slots = ALL
