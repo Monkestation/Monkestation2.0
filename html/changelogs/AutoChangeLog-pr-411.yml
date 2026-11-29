@@ -1,0 +1,5 @@
+author: "JupiterJaeden"
+delete-after: True
+changes:
+  - config: "Increases bloodsucker spawn weight from 5 -> 12 and reduces their required enemies from 6 -> 3."
+  - rscadd: "Changes bloodsucker objectives - they now get a guaranteed, standard kill objective and they have a chance of rolling die a glorious death instead of escape on shuttle. If they roll DAGD, they lose their standard lair and conversion objectives. Both new objectives have some small unique flavor text."
