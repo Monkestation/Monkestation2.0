@@ -1,0 +1,5 @@
+author: "JupiterJaeden"
+delete-after: True
+changes:
+  - balance: "Fixes the riot grenade launcher to have a standard click cooldown between shots (0.4 seconds), instead of being able to magdump near-instantly."
+  - qol: "Adds the riot grenade launcher to the allowed items list for security armor suit storage."
