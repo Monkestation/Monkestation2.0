@@ -55,7 +55,7 @@ GLOBAL_LIST_INIT(magicarp_spell_colours, list(
 	tamed_commands = list(
 		/datum/pet_command/idle,
 		/datum/pet_command/free,
-		/datum/pet_command/follow/start_active,
+		/datum/pet_command/follow,
 		/datum/pet_command/attack,
 		/datum/pet_command/use_ability/magicarp,
 	)
