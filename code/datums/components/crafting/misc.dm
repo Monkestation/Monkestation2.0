@@ -9,10 +9,20 @@
 /datum/crafting_recipe/clipboard
 	name = "Clipboard"
 	time = 3 SECONDS
-	reqs = list(/obj/item/stack/sheet/mineral/wood = 2, /obj/item/stack/rods = 1)
+	reqs = list(/obj/item/stack/sheet/cardboard = 2, /obj/item/stack/rods = 1)
 	tool_paths = list(/obj/item/wirecutters)
 	result = /obj/item/clipboard
 	category = CAT_MISC
+
+/datum/crafting_recipe/clipboard/white
+	name = "White Clipboard"
+	result = /obj/item/clipboard/white
+	reqs = list(/obj/item/stack/sheet/plastic = 2, /obj/item/stack/rods = 1)
+
+/datum/crafting_recipe/clipboard/black
+	name = "Black Clipboard"
+	result = /obj/item/clipboard/black
+	reqs = list(/obj/item/stack/sheet/iron = 2, /obj/item/stack/rods = 1)
 
 /datum/crafting_recipe/skeleton_key
 	name = "Skeleton Key"
