@@ -139,8 +139,8 @@
  * Check [rollTackle()][/datum/component/tackler/proc/rollTackle] for a more thorough explanation on the modifiers at play.
  *
  * Then, we figure out what effect we want, and we get to work! Note that with standard gripper gloves and no modifiers, the range of rolls is (-3, 3). The results are as follows, based on what we rolled:
- * * -inf to -5: Seriously botched tackle, tackler suffers a concussion, brute damage, and a 3 second paralyze, target suffers nothing
- * * -4 to -2: weak tackle, tackler gets 3 second knockdown, target gets shove slowdown but is otherwise fine
+ * * -inf to -5: Seriously botched tackle, tackler suffers a concussion, brute damage, and a 3 second paralyze, target suffers nothing. If the target holds an energy blade, the tackler loses their active arm instead of the concussion and brute damage
+ * * -4 to -2: weak tackle, tackler gets 3 second knockdown, target gets shove slowdown but is otherwise fine. If the target holds an energy blade, the tackler's active arm is critically slashed
  * * -1 to 0: decent tackle, tackler gets up a bit quicker than the target
  * * 1: solid tackle, tackler has more of an advantage getting up quicker
  * * 2 to 4: expert tackle, tackler has sizeable advantage and lands on their feet with a free passive grab
@@ -166,11 +166,20 @@
 	var/mob/living/carbon/human/S = user
 	var/tackle_word = "tackle" //If cat, "pounce" instead of "tackle".
 
-	var/roll = rollTackle(target)
+	var/obj/item/defending_blade
+	for(var/obj/item/blade as anything in target.get_held_items_of_typelist(list(/obj/item/melee/energy/sword, /obj/item/dualsaber)))
+		if(blade.get_sharpness())
+			defending_blade = blade
+			break
+
+	var/roll = rollTackle(target, defending_blade)
 	tackling = FALSE
 	tackle.gentle = TRUE
 
-	if(T.check_block(user, 0, user.name, attack_type = LEAP_ATTACK))
+	ADD_TRAIT(user, TRAIT_UNBLOCKABLE_BY_ENERGY_BLADES, REF(src))
+	var/blocked = T.check_block(user, 0, user.name, attack_type = LEAP_ATTACK)
+	REMOVE_TRAIT(user, TRAIT_UNBLOCKABLE_BY_ENERGY_BLADES, REF(src))
+	if(blocked)
 		user.visible_message(span_danger("[user]'s tackle is blocked by [target], softening the effect!"), span_userdanger("Your tackle is blocked by [target], softening the effect!"), ignored_mobs = target)
 		to_chat(T, span_userdanger("[target] blocks [user]'s tackle attempt, softening the effect!"))
 
@@ -184,10 +193,13 @@
 
 	switch(roll)
 		if(-INFINITY to -5)
+			user.Paralyze(3 SECONDS)
+			if(defending_blade && user.blade_cut_limbs(target, defending_blade))
+				return COMPONENT_MOVABLE_IMPACT_FLIP_HITPUSH
+
 			user.visible_message(span_danger("[user] botches [user.p_their()] [tackle_word] and slams [user.p_their()] head into [target], knocking [user.p_them()]self silly!"), span_userdanger("You botch your [tackle_word] and slam your head into [target], knocking yourself silly!"), ignored_mobs = target)
 			to_chat(target, span_userdanger("[user] botches [user.p_their()] [tackle_word] and slams [user.p_their()] head into you, knocking [user.p_them()]self silly!"))
 
-			user.Paralyze(3 SECONDS)
 			var/obj/item/bodypart/head/hed = user.get_bodypart(BODY_ZONE_HEAD)
 			if(hed)
 				hed.receive_damage(brute = 15, updating_health = TRUE, wound_bonus = CANT_WOUND)
@@ -200,6 +212,8 @@
 			user.Knockdown(30)
 			if(ishuman(target))
 				target.set_staggered_if_lower(STAGGERED_SLOWDOWN_LENGTH * 2)
+			if(defending_blade)
+				user.blade_cut_limbs(target, defending_blade, sever = FALSE)
 
 		if(-1 to 0) // decent hit, both parties are about equally inconvenienced
 			user.visible_message(span_warning("[user] lands a passable [tackle_word] on [target], sending them both tumbling!"), span_userdanger("You land a passable [tackle_word] on [target], sending you both tumbling!"), ignored_mobs = target)
@@ -269,7 +283,7 @@
  * In addition, after subtracting the defender's mod and adding the attacker's mod to the roll, the component's base (skill) mod is added as well. Some sources of tackles
  * are better at taking people down, like the bruiser and rocket gloves, while the dolphin gloves have a malus in exchange for better mobility.
 */
-/datum/component/tackler/proc/rollTackle(mob/living/carbon/target)
+/datum/component/tackler/proc/rollTackle(mob/living/carbon/target, obj/item/defending_blade)
 	var/defense_mod = 0
 	var/attack_mod = 0
 
@@ -295,6 +309,10 @@
 		defense_mod += 2
 	if(target.get_organic_health() < 50)
 		defense_mod -= 1
+	if(HAS_TRAIT(target, TRAIT_TACKLING_STURDY_DEFENDER))
+		defense_mod += 4
+	if(defending_blade)
+		defense_mod += istype(defending_blade, /obj/item/dualsaber) ? 5 : 3
 
 	var/leg_wounds = 0 // -1 defense per 2 leg wounds
 	for(var/i in target.all_wounds)

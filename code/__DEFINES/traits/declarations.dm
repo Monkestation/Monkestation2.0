@@ -1386,6 +1386,15 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 /// Makes a character be better/worse at defending against tackling depending on their tail's status
 #define TRAIT_TACKLING_TAILED_DEFENDER "tackling_tailed_defender"
 
+/// Makes a character harder to knock over with a tackle
+#define TRAIT_TACKLING_STURDY_DEFENDER "tackling_sturdy_defender"
+
+/// Can't be blocked by energy blades. Given to tacklers while their tackle checks for blocks, since the blades already count toward the tackle roll, and to thrown bodies during their leap roll, so the blades only get one try at them
+#define TRAIT_UNBLOCKABLE_BY_ENERGY_BLADES "unblockable_by_energy_blades"
+
+/// A body that someone else threw non-gently, while its impact is checked for blocks as a thrown object. Energy blades block it less often, and cut its legs off when they do
+#define TRAIT_THROWN_BODY "thrown_body"
+
 /// Is runechat for this atom/movable currently disabled, regardless of prefs or anything?
 #define TRAIT_RUNECHAT_HIDDEN "runechat_hidden"
 

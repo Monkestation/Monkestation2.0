@@ -452,6 +452,37 @@
 	new_head_owner.update_body()
 	new_head_owner.update_damage_overlays()
 
+/**
+ * Cuts off the limbs that led us into a blade
+ *
+ * Takes both legs if we were thrown into it, or our active arm otherwise.
+ * Limbs that can't be cut off are critically slashed instead, and limbs that can't be wounded take the blade's force as brute.
+ * Returns TRUE if there was a limb to cut, FALSE otherwise.
+ * Arguments:
+ * * cutter - The mob holding the blade
+ * * blade - The item that cuts us
+ * * sever - If FALSE, the limbs are critically slashed without trying to cut them off
+ */
+/mob/living/carbon/proc/blade_cut_limbs(mob/living/cutter, obj/item/blade, sever = TRUE)
+	var/list/limbs = HAS_TRAIT(src, TRAIT_THROWN_BODY) ? list(get_bodypart(BODY_ZONE_L_LEG), get_bodypart(BODY_ZONE_R_LEG)) : list(get_active_hand())
+	list_clear_nulls(limbs)
+	if(!length(limbs))
+		return FALSE
+	var/list/limb_names = list()
+	for(var/obj/item/bodypart/limb as anything in limbs)
+		limb_names += limb.plaintext_zone
+	var/limb_text = english_list(limb_names)
+	var/cut_text = sever ? "carves through" : "slashes open"
+	var/self_cut_text = sever ? "carve through" : "slash open"
+	visible_message(span_danger("[cutter] [cut_text] [src]'s [limb_text] with [blade]!"), span_userdanger("[cutter] [cut_text] your [limb_text] with [blade]!"), ignored_mobs = cutter)
+	to_chat(cutter, span_danger("You [self_cut_text] [src]'s [limb_text] with [blade]!"))
+	for(var/obj/item/bodypart/limb as anything in limbs)
+		if(sever && limb.dismember(wounding_type = WOUND_SLASH))
+			continue
+		if(!cause_wound_of_type_and_severity(WOUND_SLASH, limb, WOUND_SEVERITY_CRITICAL))
+			apply_damage(blade.force, BRUTE, limb)
+	return TRUE
+
 /mob/living/carbon/proc/regenerate_limbs(list/excluded_zones = list())
 	SEND_SIGNAL(src, COMSIG_CARBON_REGENERATE_LIMBS, excluded_zones)
 	var/list/zone_list = list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZONE_R_ARM, BODY_ZONE_L_ARM, BODY_ZONE_R_LEG, BODY_ZONE_L_LEG)

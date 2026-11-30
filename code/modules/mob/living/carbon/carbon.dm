@@ -43,7 +43,11 @@
 	return .
 
 /mob/living/carbon/throw_impact(atom/hit_atom, datum/thrownthing/throwingdatum)
+	var/thrown_body = throwingdatum.thrower != src && !throwingdatum.gentle
+	if(thrown_body)
+		ADD_TRAIT(src, TRAIT_THROWN_BODY, REF(src))
 	. = ..()
+	REMOVE_TRAIT(src, TRAIT_THROWN_BODY, REF(src))
 	if(HAS_TRAIT(src, TRAIT_IMPACTIMMUNE))
 		return
 	var/hurt = TRUE
@@ -74,8 +78,10 @@
 		if(!hurt)
 			return
 
-		if(. == SUCCESSFUL_BLOCK || victim.check_block(src, 0, "[name]", LEAP_ATTACK))
-			blocked = TRUE
+		if(thrown_body)
+			ADD_TRAIT(src, TRAIT_UNBLOCKABLE_BY_ENERGY_BLADES, REF(src))
+		blocked = (. == SUCCESSFUL_BLOCK) || victim.check_block(src, 0, "[name]", LEAP_ATTACK)
+		REMOVE_TRAIT(src, TRAIT_UNBLOCKABLE_BY_ENERGY_BLADES, REF(src))
 
 		take_bodypart_damage(10 + 5 * extra_speed, check_armor = TRUE, wound_bonus = extra_speed * 5)
 		Paralyze(2 SECONDS)

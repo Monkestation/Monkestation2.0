@@ -256,9 +256,14 @@
 		return FALSE
 
 	if(attack_type == LEAP_ATTACK)
-		final_block_chance = 25 //Eswords have reduced chances of blocking tackles, body throws, or leaps.
+		final_block_chance = HAS_TRAIT(hitby, TRAIT_UNBLOCKABLE_BY_ENERGY_BLADES) ? 0 : ENERGY_BLADE_LEAP_BLOCK_CHANCE
+	else if(attack_type == THROWN_PROJECTILE_ATTACK && HAS_TRAIT(hitby, TRAIT_THROWN_BODY))
+		final_block_chance = ENERGY_BLADE_THROWN_BODY_BLOCK_CHANCE
 
-	return ..()
+	. = ..()
+	if(. && get_sharpness() && iscarbon(hitby) && HAS_TRAIT(hitby, TRAIT_THROWN_BODY))
+		var/mob/living/carbon/thrown_body = hitby
+		thrown_body.blade_cut_limbs(owner, src)
 
 /obj/item/melee/energy/sword/cyborg
 	name = "cyborg energy sword"
