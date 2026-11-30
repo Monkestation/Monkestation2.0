@@ -99,8 +99,6 @@
 #define BP_CANT_USE_WHILE_INCAPACITATED (1<<3)
 /// This Power can't be used while unconscious
 #define BP_CANT_USE_WHILE_UNCONSCIOUS (1<<4)
-/// This Power CAN be used while silver cuffed
-#define BP_ALLOW_WHILE_SILVER_CUFFED (1<<5)
 
 /// This is a Default Power that all Vampires get.
 #define VAMPIRE_DEFAULT_POWER (1<<1)

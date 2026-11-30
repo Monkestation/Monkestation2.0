@@ -131,41 +131,6 @@
 		qdel(src)
 	return
 
-/obj/item/restraints/handcuffs/silver
-	name = "silver handcuffs"
-	desc = "A pair of silver handcuffs. Their brittle construction allows them to be used only once, and normal crew have little trouble breaking out of them, even while being moved. \
-	But some say they can contain certain creatures of the night..."
-	breakouttime = 30 SECONDS
-	w_class = WEIGHT_CLASS_NORMAL
-
-	trashtype = /obj/item/restraints/handcuffs/silver/used
-
-	color = list(
-		1, 0, 0,
-		0, 1, 0,
-		0, 0, 1,
-		0.4,0.4,0.4
-	)
-
-/obj/item/restraints/handcuffs/silver/used
-	item_flags = DROPDEL
-
-/obj/item/restraints/handcuffs/silver/used/equipped(mob/user, slot, initial)
-	. = ..()
-	if(!HAS_MIND_TRAIT(user, TRAIT_VAMPIRE_ALIGNED))
-		breakout_while_moving = TRUE
-
-/obj/item/restraints/handcuffs/silver/used/dropped(mob/user)
-	user.visible_message(span_danger("\The [src] shatter into a hundred pieces!"))
-
-	return ..()
-
-/obj/item/restraints/handcuffs/silver/apply_cuffs(mob/living/carbon/target, mob/user, dispense = FALSE)
-	. = ..()
-
-	if (target.handcuffed && HAS_MIND_TRAIT(target, TRAIT_VAMPIRE_ALIGNED))
-		target.apply_status_effect(/datum/status_effect/silver_cuffed)
-
 /**
  * # Alien handcuffs
  *

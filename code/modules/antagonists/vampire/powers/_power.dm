@@ -202,10 +202,6 @@
 	if(constant_vitaecost > 0 && get_vitae() <= 0)
 		to_chat(carbon_owner, span_warning("You don't have the blood to upkeep [src]."))
 		return FALSE
-	// Silver cuffed?
-	if(!(vampire_check_flags & BP_ALLOW_WHILE_SILVER_CUFFED) && owner.has_status_effect(/datum/status_effect/silver_cuffed))
-		owner.balloon_alert(owner, "blocked by silver cuffs!")
-		return FALSE
 	return TRUE
 
 /// Spends `cost` (before the light tax). Defaults to the power's own activation cost.
@@ -260,8 +256,6 @@
 /// Checks to make sure this power can stay active
 /datum/action/cooldown/vampire/proc/continue_active()
 	if(QDELETED(owner))
-		return FALSE
-	if (!(vampire_check_flags & BP_ALLOW_WHILE_SILVER_CUFFED) && owner.has_status_effect(/datum/status_effect/silver_cuffed))
 		return FALSE
 	if(get_vitae() < get_vitaecost(constant_vitaecost))
 		return FALSE

@@ -163,8 +163,6 @@
 	var/strip_delay = 4 SECONDS
 	/// How long it takes to resist out of the item (cuffs and such)
 	var/breakouttime = 0
-	/// If TRUE, then moving will not cancel resisting out of the item.
-	var/breakout_while_moving = FALSE
 
 	///Used in [atom/proc/attackby] to say how something was attacked `"[x] has been [z.attack_verb] by [y] with [z]"`
 	var/list/attack_verb_continuous
