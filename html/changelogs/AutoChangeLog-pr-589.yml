@@ -1,0 +1,4 @@
+author: "Needicla"
+delete-after: True
+changes:
+  - bugfix: "Paradox clones no longer make the original's (and their own) limbs fall off when they spawn."
