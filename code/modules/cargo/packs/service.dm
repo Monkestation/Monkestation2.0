@@ -66,7 +66,7 @@
 	desc = "Pink-haired Quartermaster not doing her job? Replace her with this tireless worker, today! \
 		Contains one MULEbot."
 	cost = CARGO_CRATE_VALUE * 4
-	contains = list(/mob/living/simple_animal/bot/mulebot)
+	contains = list(/mob/living/basic/bot/mulebot)
 	crate_name = "\improper MULEbot Crate"
 	crate_type = /obj/structure/closet/crate/large
 
@@ -317,20 +317,6 @@
 	crate_name = "dance machine crate"
 	crate_type = /obj/structure/closet/crate/large
 	contraband = TRUE
-
-/datum/supply_pack/service/aquarium_kit
-	name = "Aquarium Kit"
-	desc = "Everything you need to start your own aquarium. Contains aquarium construction kit, \
-		fish catalog, fish food and three freshwater fish from our collection."
-	cost = CARGO_CRATE_VALUE * 5
-	contains = list(/obj/item/book/manual/fish_catalog,
-					/obj/item/storage/fish_case/random/freshwater = 3,
-					/obj/item/fish_feed,
-					/obj/item/storage/box/aquarium_props,
-					/obj/item/aquarium_kit,
-				)
-	crate_name = "aquarium kit crate"
-	crate_type = /obj/structure/closet/crate/wooden
 
 /datum/supply_pack/service/boombox
 	name = "MC Starter Kit & Boombox"

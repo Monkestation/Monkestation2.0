@@ -605,6 +605,7 @@ GLOBAL_LIST_INIT(english_to_zombie, list())
 	liked_foodtypes = SEAFOOD | ORANGES | BUGS | GORE
 	disliked_foodtypes = GROSS | CLOTH | RAW
 	languages_native = list(/datum/language/nekomimetic)
+	organ_traits = list(TRAIT_FISH_EATER)
 
 /obj/item/organ/internal/tongue/shadekin
 	name = "shadekin tongue"
@@ -635,6 +636,15 @@ GLOBAL_LIST_INIT(english_to_zombie, list())
 	if(HAS_TRAIT(food, TRAIT_FOOD_SILVER))
 		return FOOD_LIKED
 	return ..()
+
+/obj/item/organ/internal/tongue/shadow
+	name = "shadow tongue"
+	color = COLOR_ALMOST_BLACK
+	languages_native = list(/datum/language/shadowtongue)
+	say_mod = "wails"
+
+/obj/item/organ/internal/tongue/shadow/get_scream_sound()
+	return 'sound/mobs/humanoids/shadow/shadow_wail.ogg'
 
 /obj/item/organ/internal/tongue/monkey
 	name = "primitive tongue"

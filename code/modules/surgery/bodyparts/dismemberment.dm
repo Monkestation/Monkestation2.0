@@ -90,12 +90,12 @@
 	//limb is out and about, it can't really be considered an implant
 	bodypart_flags &= ~BODYPART_IMPLANTED
 	add_mob_blood(owner)
+	for(var/datum/wound/wound as anything in wounds)
+		wound.remove_wound(TRUE)
+
 	owner.remove_bodypart(src)
 	if(speed_modifier)
 		owner.update_bodypart_speed_modifier()
-
-	for(var/datum/wound/wound as anything in wounds)
-		wound.remove_wound(TRUE)
 
 	for(var/datum/scar/scar as anything in scars)
 		scar.victim = null
@@ -305,8 +305,6 @@
 		for(var/obj/item/head_item as anything in list(owner.glasses, owner.ears, owner.wear_mask, owner.head))
 			owner.dropItemToGround(head_item, force = TRUE, violent = violent)
 
-	qdel(owner.GetComponent(/datum/component/creamed)) //clean creampie overlay flushed emoji
-
 	//Handle dental implants
 	for(var/datum/action/item_action/hands_free/activate_pill/pill_action in owner.actions)
 		pill_action.Remove(owner)
@@ -462,6 +460,8 @@
 
 	if(length(excluded_zones))
 		zone_list -= excluded_zones
+	if(HAS_TRAIT(src, TRAIT_BLOCK_ATTACHING_LEGS))
+		zone_list -= GLOB.leg_zones
 	for(var/limb_zone in zone_list)
 		regenerate_limb(limb_zone, dismembered_by_copy)
 

@@ -15,6 +15,7 @@
 	desc = "Used for pulsing wires to test which to cut. Not recommended by doctors. You can activate it in-hand to locate the nearest APC."
 	icon = 'icons/obj/device.dmi'
 	icon_state = "multitool"
+	icon_angle = -90
 	inhand_icon_state = "multitool"
 	lefthand_file = 'icons/mob/inhands/equipment/tools_lefthand.dmi'
 	righthand_file = 'icons/mob/inhands/equipment/tools_righthand.dmi'
@@ -115,7 +116,25 @@
  * * buffer - the new object to assign to the multitool's buffer
  */
 /obj/item/multitool/proc/set_buffer(datum/buffer)
+	var/datum/old_buffer = src.buffer?.resolve()
+	if(old_buffer)
+		UnregisterSignal(old_buffer, COMSIG_QDELETING)
+		remove_buffer(old_buffer)
 	src.buffer = WEAKREF(buffer)
+	if(!QDELETED(buffer))
+		RegisterSignal(buffer, COMSIG_QDELETING, PROC_REF(remove_buffer))
+
+/// Clears the object buffer, letting the old buffer know it's been removed
+/obj/item/multitool/proc/remove_buffer(datum/source)
+	SIGNAL_HANDLER
+	SEND_SIGNAL(src, COMSIG_MULTITOOL_REMOVE_BUFFER, source)
+	buffer = null
+
+/obj/item/multitool/Destroy()
+	var/datum/old_buffer = buffer?.resolve()
+	if(old_buffer)
+		remove_buffer(old_buffer)
+	return ..()
 
 /**
  * Sets the multitool component buffer
@@ -316,6 +335,7 @@
 	desc = "Optimised version of a regular multitool. Streamlines processes handled by its internal microchip."
 	icon = 'icons/mob/silicon/robot_items.dmi'
 	icon_state = "toolkit_engiborg_multitool"
+	icon_angle = 0
 	toolspeed = 0.5
 
 //Tricorder

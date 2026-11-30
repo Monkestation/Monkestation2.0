@@ -2,7 +2,7 @@
 /area/mine
 	icon = 'icons/area/areas_station.dmi'
 	icon_state = "mining"
-	has_gravity = STANDARD_GRAVITY
+	default_gravity = STANDARD_GRAVITY
 	area_flags = VALID_TERRITORY | CULT_PERMITTED
 	area_flags_mapping = UNIQUE_AREA | FLORA_ALLOWED
 	ambient_buzz = 'sound/ambience/lavaland/magma.ogg'
@@ -39,6 +39,7 @@
 	icon_state = "mining_eva"
 
 /area/mine/maintenance
+	nav_cost_flags = NAV_COST_MAINTENANCE
 	name = "Mining Station Maintenance"
 
 /area/mine/maintenance/production
@@ -115,6 +116,7 @@
 	ambience_index = AMBIENCE_DANGER
 
 /area/mine/laborcamp/security/maintenance
+	nav_cost_flags = NAV_COST_MAINTENANCE
 	name = "Labor Camp Security Maintenance"
 	icon_state = "labor_camp_security"
 	ambience_index = AMBIENCE_DANGER
@@ -127,7 +129,7 @@
 /area/lavaland
 	icon = 'icons/area/areas_station.dmi'
 	icon_state = "mining"
-	has_gravity = STANDARD_GRAVITY
+	default_gravity = STANDARD_GRAVITY
 	flags_1 = NONE
 	area_flags = VALID_TERRITORY
 	area_flags_mapping = UNIQUE_AREA | FLORA_ALLOWED
@@ -188,13 +190,15 @@
 /area/icemoon
 	icon = 'icons/area/areas_station.dmi'
 	icon_state = "mining"
-	has_gravity = STANDARD_GRAVITY
+	default_gravity = STANDARD_GRAVITY
 	flags_1 = NONE
 	area_flags = NONE
 	area_flags_mapping = UNIQUE_AREA | FLORA_ALLOWED
+	ambience_index = AMBIENCE_ICEMOON
 	sound_environment = SOUND_AREA_ICEMOON
 	ambient_buzz = 'sound/ambience/lavaland/magma.ogg'
 	allow_shuttle_docking = TRUE
+	skip_minimap_rendering = TRUE
 
 /area/icemoon/surface
 	name = "Icemoon"
@@ -204,14 +208,41 @@
 	power_equip = FALSE
 	power_light = FALSE
 	requires_power = TRUE
-	ambience_index = AMBIENCE_MINING
 	area_flags = NONE
 
 /area/icemoon/surface/outdoors // parent that defines if something is on the exterior of the station.
 	name = "Icemoon Wastes"
 	outdoors = TRUE
 
-/area/icemoon/surface/outdoors/nospawn // this is the area you use for stuff to not spawn, but if you still want weather.
+/area/icemoon/surface/outdoors/Initialize(mapload)
+	if(HAS_TRAIT(SSstation, STATION_TRAIT_BRIGHT_DAY))
+		base_lighting_alpha = 145
+	return ..()
+
+/// this is the area you use for stuff to not spawn, but if you still want weather.
+/area/icemoon/surface/outdoors/nospawn
+
+/area/icemoon/surface/outdoors/less_spawns
+	icon_state = "less_spawns"
+
+/area/icemoon/surface/outdoors/less_spawns/New()
+	. = ..()
+	// this area SOMETIMES does map generation. Often it doesn't at all
+	// so it SHOULD NOT be used with the genturf turf type, as it is not always replaced
+	if(HAS_TRAIT(SSstation, STATION_TRAIT_FORESTED))
+		map_generator = /datum/map_generator/cave_generator/icemoon/surface/forested
+		// flip this on, the generator has already disabled dangerous fauna
+		area_flags_mapping = MOB_SPAWN_ALLOWED | FLORA_ALLOWED
+
+/area/icemoon/surface/outdoors/always_forested
+	icon_state = "forest"
+	map_generator = /datum/map_generator/cave_generator/icemoon/surface/forested
+	area_flags_mapping = MOB_SPAWN_ALLOWED | FLORA_ALLOWED | CAVES_ALLOWED
+
+/area/icemoon/surface/outdoors/rocky
+	icon_state = "rocky"
+	map_generator = /datum/map_generator/cave_generator/icemoon/surface/rocky
+	area_flags_mapping = MOB_SPAWN_ALLOWED | FLORA_ALLOWED | CAVES_ALLOWED
 
 /area/icemoon/surface/outdoors/noteleport // for places like the cursed spring water
 	area_flags = NOTELEPORT
@@ -236,9 +267,18 @@
 	icon_state = "danger"
 	map_generator = /datum/map_generator/cave_generator/icemoon/surface
 
+/area/icemoon/surface/outdoors/unexplored/rivers/New()
+	. = ..()
+	if(HAS_TRAIT(SSstation, STATION_TRAIT_FORESTED))
+		map_generator = /datum/map_generator/cave_generator/icemoon/surface/forested
+		area_flags_mapping |= MOB_SPAWN_ALLOWED //flip this on, the generator has already disabled dangerous fauna
+
 /area/icemoon/surface/outdoors/unexplored/rivers/no_monsters
 	area_flags = NONE
 	area_flags_mapping = UNIQUE_AREA | FLORA_ALLOWED | CAVES_ALLOWED
+
+/area/icemoon/surface/outdoors/unexplored/rivers/wilderness
+	map_generator = /datum/map_generator/cave_generator/icemoon/surface/wilderness
 
 /area/icemoon/underground
 	name = "Icemoon Caves"
@@ -248,7 +288,6 @@
 	power_environ = FALSE
 	power_equip = FALSE
 	power_light = FALSE
-	ambience_index = AMBIENCE_MINING
 	area_flags = NONE
 
 /area/icemoon/underground/unexplored // mobs and megafauna and ruins spawn here

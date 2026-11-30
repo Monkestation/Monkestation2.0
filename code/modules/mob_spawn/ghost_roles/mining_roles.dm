@@ -236,6 +236,8 @@
 	spawned_human.mind.add_antag_datum(/datum/antagonist/ashwalker, team)
 
 	spawned_human.remove_language(/datum/language/common)
+	if(spawned_human.mind)
+		spawned_human.mind.set_level(/datum/skill/smithing,3,FALSE)//They probably forge their own tools
 	team.players_spawned += (spawned_human.key)
 	eggshell.egg = null
 	QDEL_NULL(eggshell)
@@ -302,6 +304,7 @@
 	shoes = /obj/item/clothing/shoes/combat
 	r_pocket = /obj/item/gun/ballistic/automatic/pistol
 	r_hand = /obj/item/gun/ballistic/rifle/sniper_rifle
+	box = /obj/item/storage/box/survival/syndie/ghostrole
 
 	implants = list(/obj/item/implant/weapons_auth)
 

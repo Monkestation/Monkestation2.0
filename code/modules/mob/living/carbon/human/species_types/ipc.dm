@@ -25,6 +25,7 @@
 		TRAIT_MUTANT_COLORS,
 		TRAIT_MUTANT_COLORS_SECONDARY,
 		TRAIT_NO_HUSK,
+		TRAIT_NOFAT,
 	)
 
 	mutant_organs = list(
@@ -138,7 +139,7 @@
 	playsound(booting_ipc.loc, 'sound/machines/chime.ogg', 50, TRUE)
 	return
 
-/datum/species/ipc/replace_body(mob/living/carbon/target, datum/species/new_species)
+/datum/species/ipc/replace_body(mob/living/carbon/target, datum/species/new_species, datum/species/old_species)
 	. = ..()
 	update_chassis(target)
 

@@ -6,7 +6,7 @@
 	name = "Shuttle"
 	requires_power = FALSE
 	static_lighting = TRUE
-	has_gravity = STANDARD_GRAVITY
+	default_gravity = STANDARD_GRAVITY
 	always_unpowered = FALSE
 	// Loading the same shuttle map at a different time will produce distinct area instances.
 	area_flags = NONE
@@ -31,6 +31,7 @@
 
 /area/shuttle/custom
 	requires_power = TRUE
+	area_flags = parent_type::area_flags | ALWAYS_VALID_BLOODSUCKER_LAIR
 
 ////////////////////////////Multi-area shuttles////////////////////////////
 
@@ -54,6 +55,7 @@
 	name = "Syndicate Infiltrator EVA"
 
 /area/shuttle/syndicate/hallway
+	nav_cost_flags = parent_type::nav_cost_flags | NAV_COST_HALLWAY
 	name = "Syndicate Infiltrator Hall"
 
 /area/shuttle/syndicate/engineering
@@ -71,6 +73,10 @@
 /area/shuttle/pirate/flying_dutchman
 	name = "Flying Dutchman"
 	requires_power = FALSE
+
+/area/shuttle/pirate/siren
+	default_gravity = ZERO_GRAVITY
+	area_flags = NO_GRAVITY
 
 ////////////////////////////Bounty Hunter Shuttles////////////////////////////
 
@@ -265,7 +271,7 @@
 // ----------- Arena Shuttle
 /area/shuttle/shuttle_arena
 	name = "arena"
-	has_gravity = STANDARD_GRAVITY
+	default_gravity = STANDARD_GRAVITY
 	requires_power = FALSE
 
 /obj/effect/forcefield/arena_shuttle

@@ -7,7 +7,7 @@
 	icon_state = "centcom"
 	static_lighting = TRUE
 	requires_power = FALSE
-	has_gravity = STANDARD_GRAVITY
+	default_gravity = STANDARD_GRAVITY
 	area_flags = NOTELEPORT
 	flags_1 = NONE
 
@@ -124,10 +124,11 @@
 	icon_state = "thunder"
 	static_lighting = TRUE
 	requires_power = FALSE
-	has_gravity = STANDARD_GRAVITY
+	default_gravity = STANDARD_GRAVITY
 	flags_1 = NONE
 
 /area/centcom/tdome/arena
+	area_flags = parent_type::area_flags | UNLIMITED_FISHING //for possible testing purposes
 	name = "Thunderdome Arena"
 	icon_state = "thunder"
 	static_lighting = FALSE
@@ -158,7 +159,7 @@
 	icon_state = "wizards_den"
 	static_lighting = TRUE
 	requires_power = FALSE
-	has_gravity = STANDARD_GRAVITY
+	default_gravity = STANDARD_GRAVITY
 	area_flags = NOTELEPORT
 	flags_1 = NONE
 
@@ -171,7 +172,7 @@
 	area_flags = NOTELEPORT | AREA_BLOCKS_OUTGOING_RADIO
 	static_lighting = FALSE
 	base_lighting_alpha = 255
-	has_gravity = STANDARD_GRAVITY
+	default_gravity = STANDARD_GRAVITY
 	flags_1 = NONE
 
 //Syndicates
@@ -179,7 +180,7 @@
 	name = "Syndicate Mothership"
 	icon_state = "syndie-ship"
 	requires_power = FALSE
-	has_gravity = STANDARD_GRAVITY
+	default_gravity = STANDARD_GRAVITY
 	area_flags = NOTELEPORT
 	flags_1 = NONE
 	ambience_index = AMBIENCE_DANGER
@@ -241,7 +242,7 @@
 	requires_power = FALSE
 	static_lighting = FALSE
 	base_lighting_alpha = 255
-	has_gravity = STANDARD_GRAVITY
+	default_gravity = STANDARD_GRAVITY
 	flags_1 = NONE
 	area_flags = NOTELEPORT | NO_DEATH_MESSAGE
 
@@ -258,18 +259,22 @@
 	icon_state = "ctf_central"
 
 /area/centcom/ctf/main_hall
+	nav_cost_flags = parent_type::nav_cost_flags | NAV_COST_HALLWAY
 	name = "Main Hall A"
 	icon_state = "ctf_hall_a"
 
 /area/centcom/ctf/main_hall2
+	nav_cost_flags = parent_type::nav_cost_flags | NAV_COST_HALLWAY
 	name = "Main Hall B"
 	icon_state = "ctf_hall_b"
 
 /area/centcom/ctf/corridor
+	nav_cost_flags = parent_type::nav_cost_flags | NAV_COST_HALLWAY
 	name = "Corridor A"
 	icon_state = "ctf_corr_a"
 
 /area/centcom/ctf/corridor2
+	nav_cost_flags = parent_type::nav_cost_flags | NAV_COST_HALLWAY
 	name = "Corridor B"
 	icon_state = "ctf_corr_b"
 
@@ -286,7 +291,7 @@
 	name = "\improper Asteroid"
 	icon_state = "asteroid"
 	requires_power = FALSE
-	has_gravity = STANDARD_GRAVITY
+	default_gravity = STANDARD_GRAVITY
 	area_flags = NONE
 	ambience_index = AMBIENCE_MINING
 	flags_1 = CAN_BE_DIRTY_1
