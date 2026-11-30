@@ -34,7 +34,7 @@
 	if(HAS_TRAIT(living_pawn, TRAIT_INCAPACITATED) && !(ai_traits & CAN_ACT_WHILE_DEAD))
 		return AI_UNABLE_TO_RUN
 	if(ai_traits & PAUSE_DURING_DO_AFTER && LAZYLEN(living_pawn.do_afters))
-		return AI_UNABLE_TO_RUN
+		return AI_UNABLE_TO_RUN | AI_PREVENT_CANCEL_ACTIONS
 
 /// There's no signal for incapacitation changes, so it gets checked every tick instead
 /datum/ai_controller/basic_controller/SelectBehaviors(seconds_per_tick)
