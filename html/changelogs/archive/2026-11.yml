@@ -757,3 +757,22 @@
   Mantlecrawler:
   - balance: Maximum reagent capacity of plants is now 200u
   - balance: Stats of killer tomatoes and other botany plants are now capped
+2026-11-30:
+  Absolucy:
+  - bugfix: Fixed a small error related to megafauna roaring.
+  EnterTheJake:
+  - bugfix: 'fix: Losing a limb disabled by a wound no longer leaves you with a phantom
+      limb.'
+  JupiterJaeden:
+  - code_imp: Removed graveyard, oshan, lead poisoning station, and multiz_debug from
+      CI integration tests, as these maps are currently unused in game.
+  Longestarmlonglaw:
+  - bugfix: fixed nanite emp acts not respecting protection from advanced emp shield/voltalic
+      cyberheart.
+  Needicla:
+  - bugfix: Paradox clones no longer make the original's (and their own) limbs fall
+      off when they spawn.
+  SirNightKnight:
+  - balance: reduced taser charge up to 1 second from 1.5 seconds.
+  charlotte_sugar, Mantlecrawler:
+  - rscadd: 45 new hair styles, ported from nova, sprited by charlotte_sugar
