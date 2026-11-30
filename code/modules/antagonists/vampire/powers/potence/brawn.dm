@@ -10,6 +10,7 @@
 		Punching a cyborg overloads it, which ends the burst.\n\
 		At level 2, you carry bodies even faster, and people in your grip have a harder time escaping it.\n\
 		At level 3, activating while restrained, grabbed, or stuck in a locker breaks you free instead. Empowered punches bash open welded or locked lockers (ending the burst), and pushes go farther. You can also pry airlocks open with your bare hands (right-click with an empty hand).\n\
+		At level 4, you can break even silver handcuffs.\n\
 		Higher levels increase the extra damage."
 	vampire_power_flags = BP_AM_TOGGLE
 	vampire_check_flags = BP_CANT_USE_IN_TORPOR | BP_CANT_USE_WHILE_STAKED | BP_CANT_USE_IN_FRENZY | BP_CANT_USE_WHILE_INCAPACITATED | BP_CANT_USE_WHILE_UNCONSCIOUS
@@ -31,9 +32,11 @@
 
 /datum/action/cooldown/vampire/brawn/four
 	level_current = 4
+	vampire_check_flags = parent_type::vampire_check_flags | BP_ALLOW_WHILE_SILVER_CUFFED
 
 /datum/action/cooldown/vampire/brawn/five
 	level_current = 5
+	vampire_check_flags = parent_type::vampire_check_flags | BP_ALLOW_WHILE_SILVER_CUFFED
 
 /datum/action/cooldown/vampire/brawn/Grant(mob/user)
 	. = ..()

@@ -7,7 +7,7 @@
 		Most vampiric traits and all passive healing are suspended while Blush of Life is active.\n\
 		Deactivating it restores your undead nature and purges any diseases or mutations you caught while feigning life."
 	vampire_power_flags = BP_AM_TOGGLE | BP_AM_STATIC_COOLDOWN | BP_AM_COSTLESS_UNCONSCIOUS
-	vampire_check_flags = BP_CANT_USE_IN_FRENZY | BP_CANT_USE_IN_TORPOR | BP_CANT_USE_WHILE_STAKED
+	vampire_check_flags = BP_CANT_USE_IN_FRENZY | BP_CANT_USE_IN_TORPOR | BP_CANT_USE_WHILE_STAKED | BP_ALLOW_WHILE_SILVER_CUFFED
 	vitaecost = 10
 	cooldown_time = 5 SECONDS
 	constant_vitaecost = 0.1

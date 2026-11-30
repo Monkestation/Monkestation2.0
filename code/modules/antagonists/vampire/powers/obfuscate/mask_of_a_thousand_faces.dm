@@ -6,7 +6,7 @@
 		This will not alter the ID you carry, which can quickly give you away if anyone looks closely.\n\
 		Don't count on a borrowed face to hold up under arrest or scrutiny."
 	vampire_power_flags = BP_AM_TOGGLE
-	vampire_check_flags = BP_CANT_USE_IN_FRENZY | BP_CANT_USE_WHILE_STAKED
+	vampire_check_flags = BP_CANT_USE_IN_FRENZY | BP_CANT_USE_WHILE_STAKED | BP_ALLOW_WHILE_SILVER_CUFFED
 	vitaecost = 100
 	constant_vitaecost = 4
 	cooldown_time = 10 SECONDS

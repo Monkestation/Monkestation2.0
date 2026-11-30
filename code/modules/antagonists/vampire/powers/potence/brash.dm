@@ -13,7 +13,7 @@
 		While empowered, a harm-intent punch shatters tables, grilles, girders, and windoors. Breaking structures costs extra blood, ends the burst, and can lengthen your cooldown.\n\
 		At level 2, you carry bodies even faster, people in your grip struggle to escape, and you can smash unbolted airlocks.\n\
 		At level 3, activating breaks you free of restraints, grabs, and lockers. Empowered punches shove farther, bash open welded or locked lockers, smash bolted airlocks, and burn other Kindred instead of bruising them. Right-click an airlock with an empty hand to pry it open.\n\
-		At level 4, you can tear through normal walls and windows.\n\
+		At level 4, you can tear through normal walls and windows, and break silver handcuffs.\n\
 		At level 5, you can tear through reinforced walls and windows.\n\
 		Higher levels increase the extra damage."
 	damage_coefficient = 1.3
@@ -28,9 +28,11 @@
 
 /datum/action/cooldown/vampire/brawn/brash/four
 	level_current = 4
+	vampire_check_flags = parent_type::vampire_check_flags | BP_ALLOW_WHILE_SILVER_CUFFED
 
 /datum/action/cooldown/vampire/brawn/brash/five
 	level_current = 5
+	vampire_check_flags = parent_type::vampire_check_flags | BP_ALLOW_WHILE_SILVER_CUFFED
 
 /datum/action/cooldown/vampire/brawn/brash/deactivate_power()
 	if(!currently_active)
