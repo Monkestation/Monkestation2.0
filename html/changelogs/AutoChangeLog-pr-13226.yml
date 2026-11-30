@@ -1,4 +1,0 @@
-author: "Needicla"
-delete-after: True
-changes:
-  - bugfix: "Typing in the OPFOR panel or a nanite program's text setting no longer spams the logs with every letter typed."
