@@ -1,0 +1,4 @@
+author: "Needicla"
+delete-after: True
+changes:
+  - bugfix: "IPCs can no longer become obese from eating extremely nutritious food."
