@@ -42,9 +42,11 @@
 		if(!firer.newtonian_move(get_dir(target, fired_from), instant = TRUE))
 			var/throwtarget = get_step(fired_from, get_dir(target, fired_from))
 			firer.safe_throw_at(throwtarget, 1, 2)
-	update_appearance()
 
 	SEND_SIGNAL(src, COMSIG_FIRE_CASING, target, user, fired_from, randomspread, spread, zone_override, params, distro, thrown_proj)
+
+	if(!QDELETED(src))
+		update_appearance()
 
 	return TRUE
 
