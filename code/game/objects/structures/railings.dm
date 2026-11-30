@@ -88,6 +88,18 @@
 /obj/structure/railing/corner/end/flip/unbreakable
 	resistance_flags = INDESTRUCTIBLE
 
+/obj/structure/railing/unbreakable
+	resistance_flags = INDESTRUCTIBLE
+
+/obj/structure/railing/corner/unbreakable
+	resistance_flags = INDESTRUCTIBLE
+
+/obj/structure/railing/corner/end/unbreakable
+	resistance_flags = INDESTRUCTIBLE
+
+/obj/structure/railing/corner/end/flip/unbreakable
+	resistance_flags = INDESTRUCTIBLE
+
 /obj/structure/railing/Initialize(mapload)
 	. = ..()
 	if(climbable)
