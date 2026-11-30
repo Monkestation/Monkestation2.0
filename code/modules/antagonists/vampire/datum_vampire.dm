@@ -70,6 +70,8 @@ GLOBAL_LIST_EMPTY(all_vampires)
 
 	/// Vassals under my control. Periodically remove the dead ones.
 	var/list/datum/antagonist/vassal/vassals = list()
+	/// The vampire we hold in thrall, if any. Never more than one.
+	var/list/datum/antagonist/vampire_thrall/thralls = list()
 	/// Minds that already earned us a free rank from being bonded, so freeing and re-bonding one can't farm levels.
 	var/list/datum/weakref/ranked_vassal_minds = list()
 
@@ -106,8 +108,8 @@ GLOBAL_LIST_EMPTY(all_vampires)
 	/// Vampire humanity display HUD
 	var/atom/movable/screen/vampire/humanity_counter/humanity_display
 
-	/// Tracker so that vassals know where their master is
-	var/obj/effect/abstract/vampire_tracker_holder/tracker
+	/// The arrow each vassal and thrall sees pointing back at us. Key = their antag datum.
+	var/list/follower_arrows = list()
 
 	/// List of limbs we've applied modifications to.
 	var/list/affected_limbs = list(
@@ -221,7 +223,7 @@ GLOBAL_LIST_EMPTY(all_vampires)
 
 	ensure_brain_nonvital(current_mob)
 	setup_limbs(current_mob)
-	setup_tracker(current_mob)
+	refresh_follower_arrows()
 
 	if(ishuman(current_mob))
 		var/mob/living/carbon/human/current_human = current_mob
@@ -268,7 +270,6 @@ GLOBAL_LIST_EMPTY(all_vampires)
 	handle_clown_mutation(current_mob, removing = FALSE)
 
 	cleanup_limbs(current_mob)
-	cleanup_tracker()
 
 	remove_hud_elements(current_mob)
 	QDEL_NULL(blood_display)
@@ -386,6 +387,9 @@ GLOBAL_LIST_EMPTY(all_vampires)
 		/datum/crafting_recipe/bloodthrone,
 		/datum/crafting_recipe/meatcoffin,
 	))
+
+	free_thralls()
+	owner.remove_antag_datum(/datum/antagonist/vampire_thrall)
 
 	clear_powers_and_stats()
 	owner.special_role = null
@@ -737,6 +741,17 @@ GLOBAL_LIST_EMPTY(all_vampires)
 		examine_text += text
 		return
 
+	if(IS_VAMPIRE_THRALL(examiner) in thralls)
+		text += span_vampire_master("<EM>This is [return_full_name()], your regnant!</EM>")
+		examine_text += text
+		return
+
+	var/datum/antagonist/vampire_thrall/own_thrall_datum = IS_VAMPIRE_THRALL(owner.current)
+	if(own_thrall_datum && own_thrall_datum.regnant == IS_VAMPIRE(examiner))
+		text += span_cult("<EM>[return_full_name()], your thrall.</EM>")
+		examine_text += text
+		return
+
 	if(HAS_MIND_TRAIT(examiner, TRAIT_VAMPIRE_ALIGNED))
 
 		if(my_clan)
@@ -765,7 +780,7 @@ GLOBAL_LIST_EMPTY(all_vampires)
 	if(QDELETED(current))
 		return
 
-	tracker?.tracking_beacon?.update_position()
+	refresh_follower_arrows()
 
 /datum/antagonist/vampire/proc/setup_limbs(mob/living/carbon/target)
 	if(!iscarbon(target))

@@ -180,3 +180,11 @@
 /datum/objective/vampire/vassal/check_completion()
 	var/datum/antagonist/vassal/vassal_datum = owner.has_antag_datum(/datum/antagonist/vassal)
 	return vassal_datum.master?.owner?.current?.stat != DEAD
+
+/datum/objective/vampire/thrall
+	name = "Serve Regnant"
+	explanation_text = "Your regnant holds your blood. Obey and protect them, until the bond is broken."
+
+/datum/objective/vampire/thrall/check_completion()
+	var/datum/antagonist/vampire_thrall/thrall_datum = owner.has_antag_datum(/datum/antagonist/vampire_thrall)
+	return thrall_datum?.regnant?.owner?.current?.stat != DEAD

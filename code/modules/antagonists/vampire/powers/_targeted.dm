@@ -70,6 +70,10 @@
 	// No targeting yourself
 	if(target_atom == owner)
 		return FALSE
+	var/datum/antagonist/vampire_thrall/thrall = IS_VAMPIRE_THRALL(owner)
+	if(thrall?.holds_back_from(target_atom))
+		owner.balloon_alert(owner, "you can't bring yourself to!")
+		return FALSE
 	// Check if in range
 	if(target_range && !(target_atom in view(target_range, owner)))
 		if(target_range > 1)

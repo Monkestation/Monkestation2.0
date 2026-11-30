@@ -3,7 +3,7 @@
 
 /datum/action/cooldown/vampire/targeted/share_blood
 	name = "Share Blood"
-	desc = "Feed your blood to someone you are holding. Three drinks make them your vassal."
+	desc = "Feed your blood to someone you are holding. Three drinks make them your vassal, or your thrall if they are a vampire."
 	button_icon_state = "power_bleed"
 	power_explanation = "Activate Share Blood and click someone next to you to feed them your blood.\n\
 		They have to be held: aggressively grabbed by you, restrained, buckled, or unconscious.\n\
@@ -11,7 +11,9 @@
 		After two drinks they can no longer bring themselves to attack you.\n\
 		The third drink makes them your vassal. Anyone with loyalties elsewhere gets to refuse.\n\
 		A bond that never finishes fades after 15 minutes, and a mindshield implant breaks it.\n\
-		Using this on your own vassal refills their blood in one drink, and they don't need to be held."
+		Using this on your own vassal refills their blood in one drink, and they don't need to be held.\n\
+		Another vampire in torpor or with a stake in their chest has to be held, and gets no choice. Any other vampire has to agree first, and does not need to be held.\n\
+		Binding a vampire costs you humanity. You can never diablerize your own thrall."
 	vampire_power_flags = NONE
 	vampire_check_flags = BP_CANT_USE_IN_TORPOR | BP_CANT_USE_WHILE_STAKED | BP_CANT_USE_IN_FRENZY | BP_CANT_USE_WHILE_INCAPACITATED | BP_CANT_USE_WHILE_UNCONSCIOUS
 	special_flags = VAMPIRE_DEFAULT_POWER
@@ -30,12 +32,25 @@
 	var/mob/living/carbon/target = target_atom
 	if(is_own_vassal(target))
 		return TRUE
-	if(!vampiredatum_power.can_make_vassal(target))
+	if(!can_bond(target))
 		return FALSE
+	if(IS_VAMPIRE(target) && !is_forceable(target))
+		return TRUE
 	if(!is_held(target))
 		owner.balloon_alert(owner, "hold [target.p_them()] still first!")
 		return FALSE
 	return TRUE
+
+/// Another vampire gets thralled, anyone else gets vassalized.
+/datum/action/cooldown/vampire/targeted/share_blood/proc/can_bond(mob/living/carbon/target)
+	if(IS_VAMPIRE(target))
+		return vampiredatum_power.can_make_thrall(target)
+	return vampiredatum_power.can_make_vassal(target)
+
+/// A vampire in torpor or staked can't refuse. Any other has to agree to be a thrall.
+/datum/action/cooldown/vampire/targeted/share_blood/proc/is_forceable(mob/living/target)
+	var/datum/antagonist/vampire/target_vampire = IS_VAMPIRE(target)
+	return HAS_TRAIT(target, TRAIT_TORPOR) || target_vampire?.check_if_staked()
 
 /datum/action/cooldown/vampire/targeted/share_blood/fire_targeted_power(atom/target_atom)
 	. = ..()
@@ -64,25 +79,49 @@
 	to_chat(target, span_cult("Your master's blood fills you again."))
 	to_chat(owner, span_notice("You replenish [target]'s supply of your blood."))
 
-/// Keeps feeding them one drink at a time until they're a vassal or the hold breaks.
+/// Keeps feeding them one drink at a time until they're a vassal (or a thrall, for another vampire) or the hold breaks.
 /datum/action/cooldown/vampire/targeted/share_blood/proc/bond_target(mob/living/carbon/target)
-	while(can_pay_cost() && vampiredatum_power.can_make_vassal(target))
-		var/datum/status_effect/blood_bond/bond = get_bond(target)
-		if(bond?.drinks == BLOOD_BOND_DRINKS - 1 && !ask_consent(target))
-			return
-		if(!drink(target, hold_required = TRUE))
-			return
-		bond = get_bond(target) || target.apply_status_effect(/datum/status_effect/blood_bond, vampiredatum_power)
-		bond.add_drink()
-		if(bond.drinks < BLOOD_BOND_DRINKS)
-			continue
-		if(vampiredatum_power.make_vassal(target))
-			vampiredatum_power.my_clan?.on_vassal_made(owner, target)
-			var/datum/weakref/mind_ref = WEAKREF(target.mind)
-			if(!(mind_ref in vampiredatum_power.ranked_vassal_minds))
-				vampiredatum_power.ranked_vassal_minds += mind_ref
-				vampiredatum_power.rank_up(1, ignore_reqs = TRUE, increase_goal = FALSE)
+	var/datum/antagonist/vampire/target_vampire = IS_VAMPIRE(target)
+	var/drinks_needed = target_vampire?.my_clan?.drinks_to_thrall || BLOOD_BOND_DRINKS
+	var/willing = target_vampire && !is_forceable(target)
+	if(target_vampire)
+		warn_thrall_cost()
+	if(willing && !ask_thrall_consent(target))
 		return
+	while(can_pay_cost() && can_bond(target))
+		var/datum/status_effect/blood_bond/bond = get_bond(target)
+		if(!target_vampire && bond?.drinks == drinks_needed - 1 && !ask_consent(target))
+			return
+		if(target_vampire && !willing && !is_forceable(target))
+			return
+		if(!drink(target, hold_required = !willing))
+			return
+		bond = get_bond(target) || target.apply_status_effect(/datum/status_effect/blood_bond, vampiredatum_power, drinks_needed)
+		bond.add_drink()
+		if(bond.drinks < drinks_needed)
+			continue
+		if(target_vampire)
+			if(vampiredatum_power.make_thrall(target))
+				reward_rank(target)
+		else if(vampiredatum_power.make_vassal(target))
+			vampiredatum_power.my_clan?.on_vassal_made(owner, target)
+			reward_rank(target)
+		return
+
+/// Each mind only ever earns us a rank once, so freeing and re-bonding one can't farm levels.
+/datum/action/cooldown/vampire/targeted/share_blood/proc/reward_rank(mob/living/target)
+	var/datum/weakref/mind_ref = WEAKREF(target.mind)
+	if(mind_ref in vampiredatum_power.ranked_vassal_minds)
+		return
+	vampiredatum_power.ranked_vassal_minds += mind_ref
+	vampiredatum_power.rank_up(1, ignore_reqs = TRUE, increase_goal = FALSE)
+
+/datum/action/cooldown/vampire/targeted/share_blood/proc/warn_thrall_cost()
+	var/cost = vampiredatum_power.my_clan?.humanity_change_mult || 1
+	var/list/msg = list(span_warning("Enslaving another vampire's will costs [cost] humanity when the last drink goes down."))
+	if(vampiredatum_power.humanity >= VAMPIRE_LOW_HUMANITY && vampiredatum_power.humanity - cost < VAMPIRE_LOW_HUMANITY)
+		msg += span_warning("That would drop you below [VAMPIRE_LOW_HUMANITY] humanity, and you would lose your Blush of Life.")
+	to_chat(owner, boxed_message(msg.Join("\n")))
 
 /datum/action/cooldown/vampire/targeted/share_blood/proc/get_bond(mob/living/target)
 	for(var/datum/status_effect/blood_bond/bond in target.status_effects)
@@ -108,6 +147,23 @@
 	target.balloon_alert_to_viewers("refused the blood!")
 	return FALSE
 
+/// A vampire who isn't down gets asked once, before the first drink.
+/datum/action/cooldown/vampire/targeted/share_blood/proc/ask_thrall_consent(mob/living/carbon/target)
+	owner.balloon_alert(owner, "awaiting [target.p_their()] choice...")
+	var/alert_response = tgui_alert(
+		user = target,
+		message = "[owner] offers you [owner.p_their()] blood, and with it a bond that would make you [owner.p_their()] thrall.\n\
+			You keep your clan and your powers, but you could not raise a hand against [owner.p_them()] until you break free of the bond. Do you accept?",
+		title = "Become a thrall?",
+		buttons = list("Accept", "Refuse"),
+		timeout = 30 SECONDS,
+		autofocus = TRUE,
+	)
+	if(alert_response == "Accept")
+		return TRUE
+	target.balloon_alert_to_viewers("refused the blood!")
+	return FALSE
+
 /// One drink. Getting interrupted costs nothing.
 /datum/action/cooldown/vampire/targeted/share_blood/proc/drink(mob/living/carbon/target, hold_required)
 	owner.visible_message(
@@ -125,8 +181,6 @@
 	target.playsound_local(null, 'sound/effects/singlebeat.ogg', 70, TRUE)
 	return TRUE
 
-#undef BLOOD_BOND_DRINKS
-
 /// A half-finished bond with one vampire. One of these per vampire who has fed you.
 /datum/status_effect/blood_bond
 	id = "blood_bond"
@@ -139,9 +193,14 @@
 	var/datum/antagonist/vampire/vampire
 	/// How many drinks they've had from that vampire.
 	var/drinks = 0
+	/// Drinks it takes to finish this bond. Some clans bind quicker.
+	var/drinks_needed = BLOOD_BOND_DRINKS
+	/// Whether the can't-attack-them block is on yet.
+	var/blocking = FALSE
 
-/datum/status_effect/blood_bond/on_creation(mob/living/new_owner, datum/antagonist/vampire/vampire)
+/datum/status_effect/blood_bond/on_creation(mob/living/new_owner, datum/antagonist/vampire/vampire, drinks_needed = BLOOD_BOND_DRINKS)
 	src.vampire = vampire
+	src.drinks_needed = drinks_needed
 	return ..()
 
 /datum/status_effect/blood_bond/on_apply()
@@ -165,33 +224,52 @@
 /datum/status_effect/blood_bond/proc/add_drink()
 	drinks++
 	duration = world.time + initial(duration)
-	switch(drinks)
-		if(1)
-			owner.add_mood_event("blood_bond", /datum/mood_event/blood_bond)
-			to_chat(owner, span_awe("That blood was... sweet. You want more of it."))
-		if(2)
-			RegisterSignal(owner, COMSIG_LIVING_EARLY_UNARMED_ATTACK, PROC_REF(on_unarmed_attack))
-			RegisterSignal(owner, COMSIG_MOB_ITEM_ATTACK, PROC_REF(on_item_attack))
-			RegisterSignal(owner, COMSIG_MOB_TRYING_TO_FIRE_GUN, PROC_REF(on_fire_gun))
-			var/list/msg = list()
-			msg += span_cultlarge("You crave [vampire.owner.current]'s blood.")
-			msg += span_cult("You can't bring yourself to hurt [vampire.owner.current.p_them()]. One more drink and you will belong to [vampire.owner.current.p_them()].")
-			msg += span_cult("You can still run, talk, and tell others what happened.")
-			to_chat(owner, boxed_message(msg.Join("\n")))
+	if(drinks == 1)
+		owner.add_mood_event("blood_bond", /datum/mood_event/blood_bond)
+		to_chat(owner, span_awe("That blood was... sweet. You want more of it."))
+	if(drinks == drinks_needed - 1)
+		start_attack_block()
+		var/list/msg = list()
+		msg += span_cultlarge("You crave [vampire.owner.current]'s blood.")
+		msg += span_cult("You can't bring yourself to hurt [vampire.owner.current.p_them()]. One more drink and you will belong to [vampire.owner.current.p_them()].")
+		msg += span_cult("You can still run, talk, and tell others what happened.")
+		to_chat(owner, boxed_message(msg.Join("\n")))
+
+/datum/status_effect/blood_bond/proc/start_attack_block()
+	if(blocking)
+		return
+	blocking = TRUE
+	RegisterSignal(owner, COMSIG_LIVING_EARLY_UNARMED_ATTACK, PROC_REF(on_unarmed_attack))
+	RegisterSignal(owner, COMSIG_MOB_ITEM_ATTACK, PROC_REF(on_item_attack))
+	RegisterSignal(owner, COMSIG_MOB_TRYING_TO_FIRE_GUN, PROC_REF(on_fire_gun))
+
+/// A thrall's bond never fades, and a mindshield doesn't break it.
+/datum/status_effect/blood_bond/proc/make_permanent()
+	drinks = drinks_needed
+	duration = STATUS_EFFECT_PERMANENT
+	start_attack_block()
+	UnregisterSignal(owner, SIGNAL_ADDTRAIT(TRAIT_MINDSHIELD))
+
+/// A thrall that is fighting the bond may hit its regnant.
+/datum/status_effect/blood_bond/proc/blocks_attack_on(atom/target)
+	if(target != vampire.owner.current)
+		return FALSE
+	var/datum/antagonist/vampire_thrall/thrall = IS_VAMPIRE_THRALL(owner)
+	return !thrall?.is_defying()
 
 /datum/status_effect/blood_bond/proc/refuse_attack()
 	owner.balloon_alert(owner, "you can't bring yourself to!")
 
 /datum/status_effect/blood_bond/proc/on_unarmed_attack(mob/living/source, atom/target, proximity_flag, list/modifiers)
 	SIGNAL_HANDLER
-	if(target != vampire.owner.current || !(source.istate & ISTATE_HARM))
+	if(!blocks_attack_on(target) || !(source.istate & ISTATE_HARM))
 		return NONE
 	refuse_attack()
 	return COMPONENT_CANCEL_ATTACK_CHAIN
 
 /datum/status_effect/blood_bond/proc/on_item_attack(mob/living/source, mob/living/target_mob, mob/living/user, list/modifiers, list/attack_modifiers, obj/item/weapon)
 	SIGNAL_HANDLER
-	if(target_mob != vampire.owner.current || (weapon.item_flags & NOBLUDGEON))
+	if(!blocks_attack_on(target_mob) || (weapon.item_flags & NOBLUDGEON))
 		return NONE
 	if(!(weapon.item_flags & NEEDS_PERMIT) && !(source.istate & ISTATE_HARM) && weapon.force <= 0)
 		return NONE
@@ -200,7 +278,7 @@
 
 /datum/status_effect/blood_bond/proc/on_fire_gun(mob/living/source, obj/item/gun/gun, atom/target, flag, params)
 	SIGNAL_HANDLER
-	if(target != vampire.owner.current)
+	if(!blocks_attack_on(target))
 		return NONE
 	refuse_attack()
 	return COMPONENT_CANCEL_GUN_FIRE
@@ -212,3 +290,5 @@
 /datum/status_effect/blood_bond/proc/on_mindshield()
 	SIGNAL_HANDLER
 	qdel(src)
+
+#undef BLOOD_BOND_DRINKS

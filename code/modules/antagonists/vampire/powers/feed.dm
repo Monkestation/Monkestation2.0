@@ -417,7 +417,7 @@
 
 	// Check if full on blood
 	if(vampiredatum_power.current_vitae >= vampiredatum_power.max_vitae)
-		if(IS_VAMPIRE(feed_target))
+		if(IS_VAMPIRE(feed_target) && !is_own_thrall(feed_target))
 			owner.balloon_alert(owner, "you're full, keep drinking to diablerize!")
 		else
 			owner.balloon_alert(owner, "you're full on blood!")
@@ -436,6 +436,10 @@
 	if(IS_VAMPIRE(feed_target))
 		var/datum/antagonist/vampire/target_vampire = IS_VAMPIRE(feed_target)
 		if(target_vampire.current_vitae <= 50)
+			if(is_own_thrall(feed_target))
+				owner.balloon_alert(owner, "you can't diablerize your own thrall!")
+				power_activated_sucessfully()
+				return
 			diablerie(feed_target)
 			power_activated_sucessfully()
 			return
@@ -443,6 +447,10 @@
 	// Play heartbeat sound effect to vampire and target
 	owner.playsound_local(null, 'sound/effects/singlebeat.ogg', 40, TRUE)
 	feed_target.playsound_local(null, 'sound/effects/singlebeat.ogg', 40, TRUE)
+
+/datum/action/cooldown/vampire/targeted/feed/proc/is_own_thrall(mob/living/target)
+	var/datum/antagonist/vampire_thrall/thrall = IS_VAMPIRE_THRALL(target)
+	return thrall?.regnant == vampiredatum_power
 
 /// We assume the target is a vampire.
 /datum/action/cooldown/vampire/targeted/feed/proc/diablerie(mob/living/poor_sap)

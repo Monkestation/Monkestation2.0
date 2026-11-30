@@ -1,34 +1,34 @@
-/datum/antagonist/vampire/proc/setup_tracker(mob/living/body)
-	cleanup_tracker()
-	tracker = new(body, REF(src))
+/// Every vassal and thrall gets one arrow on their own HUD pointing back at us.
+/datum/antagonist/vampire/proc/refresh_follower_arrows()
+	for(var/datum/antagonist/follower as anything in vassals + thralls)
+		point_arrow(follower, follower.owner.current)
 
-	for(var/datum/antagonist/vassal/vassal in vassals)
-		vassal.monitor?.add_to_tracking_network(tracker.tracking_beacon)
-	tracker.tracking_beacon.toggle_visibility(TRUE)
+/datum/antagonist/vampire/proc/point_arrow(datum/antagonist/follower, mob/living/follower_body)
+	var/atom/movable/screen/arrow/vampire_master/arrow = follower_arrows[follower]
+	var/datum/hud/follower_hud = follower_body?.hud_used
+	if(arrow && (QDELETED(arrow) || arrow.hud != follower_hud))
+		clear_arrow(follower, follower_body)
+		arrow = null
+	var/turf/target = get_turf(owner?.current)
+	var/turf/origin = get_turf(follower_body)
+	if(!follower_hud || !target || !origin)
+		return
+	if(!arrow)
+		arrow = new(null, follower_hud)
+		follower_arrows[follower] = arrow
+		follower_hud.team_finder_arrows += arrow
+		follower_hud.show_hud(follower_hud.hud_version, follower_body)
+	arrow.aim_at(target, origin)
 
-/datum/antagonist/vampire/proc/cleanup_tracker()
-	if(tracker)
-		QDEL_NULL(tracker)
-
-/**
- * An abstract object contained within the vampire, used to host the team_monitor component.
-**/
-/obj/effect/abstract/vampire_tracker_holder
-	name = "vampire tracker holder"
-	desc = span_danger("You <b>REALLY</b> shouldn't be seeing this!")
-
-	var/datum/component/tracking_beacon/tracking_beacon
-
-/obj/effect/abstract/vampire_tracker_holder/Initialize(mapload, key)
-	. = ..()
-	tracking_beacon = AddComponent(/datum/component/tracking_beacon, \
-		_frequency_key = key, \
-		_colour = "#960000", \
-		_global = TRUE, \
-		_always_update = TRUE, \
-	)
-
-/obj/effect/abstract/vampire_tracker_holder/Destroy(force)
-	tracking_beacon.toggle_visibility(FALSE)
-	QDEL_NULL(tracking_beacon)
-	. = ..()
+/datum/antagonist/vampire/proc/clear_arrow(datum/antagonist/follower, mob/living/follower_body)
+	var/atom/movable/screen/arrow/vampire_master/arrow = follower_arrows[follower]
+	follower_arrows -= follower
+	if(!arrow)
+		return
+	var/datum/hud/follower_hud = follower_body?.hud_used
+	if(follower_hud && !QDELETED(arrow))
+		follower_hud.team_finder_arrows -= arrow
+		qdel(arrow)
+		follower_hud.show_hud(follower_hud.hud_version, follower_body)
+	else
+		qdel(arrow)

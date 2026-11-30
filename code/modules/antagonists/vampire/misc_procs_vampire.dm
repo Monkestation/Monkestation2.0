@@ -322,6 +322,11 @@
 /datum/antagonist/vampire/proc/free_all_vassals()
 	for(var/datum/antagonist/vassal/all_vassals in vassals)
 		all_vassals.owner.remove_antag_datum(/datum/antagonist/vassal)
+	free_thralls()
+
+/datum/antagonist/vampire/proc/free_thralls()
+	for(var/datum/antagonist/vampire_thrall/thrall in thralls)
+		thrall.owner.remove_antag_datum(/datum/antagonist/vampire_thrall)
 
 /datum/status_effect/silver_cuffed
 	id = "silver cuffed"

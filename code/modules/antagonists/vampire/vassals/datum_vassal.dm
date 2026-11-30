@@ -16,9 +16,6 @@
 	var/datum/team/vampire/vampire_team
 	/// List of Powers, like Vampires.
 	var/list/datum/action/powers = list()
-	/// A link to our team monitor, used to track our master.
-	var/datum/component/team_monitor/monitor
-
 	/// How much time has been spent away from their master, used for moodlets.
 	var/time_away_from_master = 0
 	var/last_life_tick = 0
@@ -42,14 +39,14 @@
 	RegisterSignal(current_mob, COMSIG_MOB_UPDATE_SIGHT, PROC_REF(on_update_sight))
 	RegisterSignal(current_mob, COMSIG_LIVING_LIFE, PROC_REF(on_life))
 	RegisterSignal(current_mob, COMSIG_MOVABLE_HEAR, PROC_REF(handle_hearing))
+	RegisterSignal(current_mob, COMSIG_MOVABLE_MOVED, PROC_REF(on_moved))
 
 	current_mob.update_sight()
 
 	// HUD
 	add_team_hud(current_mob)
 
-	// Tracking
-	setup_monitor(current_mob)
+	master.point_arrow(src, current_mob)
 	current_mob.grant_language(/datum/language/vampiric, source = LANGUAGE_VASSAL)
 
 	current_mob.faction += FACTION_VAMPIRE
@@ -72,6 +69,7 @@
 		COMSIG_MOB_UPDATE_SIGHT,
 		COMSIG_LIVING_LIFE,
 		COMSIG_MOVABLE_HEAR,
+		COMSIG_MOVABLE_MOVED,
 		COMSIG_MOB_HUD_CREATED,
 	))
 	current_mob.update_sight()
@@ -83,8 +81,7 @@
 		current_mob.client.screen -= vitae_display
 	QDEL_NULL(vitae_display)
 
-	// Tracking
-	QDEL_NULL(monitor)
+	master.clear_arrow(src, current_mob)
 	current_mob.remove_language(/datum/language/vampiric, source = LANGUAGE_VASSAL)
 
 	// Remove traits
@@ -250,14 +247,9 @@
 		antag_hud.show_to(target)
 		hud.show_to(antag_hud.target)
 
-/datum/antagonist/vassal/proc/setup_monitor(mob/target)
-	QDEL_NULL(monitor)
-	if(QDELETED(master?.owner?.current) || QDELETED(master.tracker))
-		return
-
-	monitor = target.AddComponent(/datum/component/team_monitor, REF(master))
-	monitor.add_to_tracking_network(master.tracker.tracking_beacon)
-	monitor.show_hud(target)
+/datum/antagonist/vassal/proc/on_moved(mob/living/source)
+	SIGNAL_HANDLER
+	master.point_arrow(src, source)
 
 /datum/antagonist/vassal/proc/on_examine(datum/source, mob/examiner, list/examine_text)
 	SIGNAL_HANDLER
@@ -309,11 +301,13 @@
 	vassal_hud.infodisplay += vitae_display
 	vassal_hud.show_hud(vassal_hud.hud_version)
 	UnregisterSignal(owner.current, COMSIG_MOB_HUD_CREATED)
+	master.point_arrow(src, owner.current)
 	update_hud()
 
 /datum/antagonist/vassal/proc/on_life(datum/source, seconds_per_tick, times_fired)
 	SIGNAL_HANDLER
 	var/mob/living/current = owner.current
+	master.point_arrow(src, current)
 	if(QDELETED(current) || current.stat != CONSCIOUS)
 		return
 	// a full pool runs dry in 25 minutes

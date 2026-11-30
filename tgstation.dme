@@ -4179,6 +4179,7 @@
 #include "code\modules\antagonists\vampire\powers\thaumaturgy\cauldron_of_blood.dm"
 #include "code\modules\antagonists\vampire\powers\thaumaturgy\thaumaturgy.dm"
 #include "code\modules\antagonists\vampire\powers\thaumaturgy\theft_of_vitae.dm"
+#include "code\modules\antagonists\vampire\vassals\datum_thrall.dm"
 #include "code\modules\antagonists\vampire\vassals\datum_vassal.dm"
 #include "code\modules\antagonists\vampire\vassals\powers\distress.dm"
 #include "code\modules\antagonists\vampire\vassals\powers\recuperate.dm"

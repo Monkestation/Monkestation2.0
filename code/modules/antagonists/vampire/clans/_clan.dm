@@ -30,6 +30,9 @@
 	/// Unique antag HUD icon of this clan, if any.
 	var/antag_hud_icon
 
+	/// How many drinks of another vampire's blood it takes to make a member of this clan their thrall.
+	var/drinks_to_thrall = 3
+
 	/// Multiplier on every humanity gain and loss.
 	var/humanity_change_mult = 1
 

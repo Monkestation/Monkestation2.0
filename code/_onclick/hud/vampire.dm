@@ -8,6 +8,31 @@
 ///Maptext define for Vampire HUDs
 #define FORMAT_VAMPIRE_HUD_TEXT(valuecolor, value) MAPTEXT("<div align='center' valign='middle' style='position:relative; top:0px; left:6px'><font color='[valuecolor]'>[round(value,1)]</font></div>")
 
+/// Points a vassal or thrall back at their master.
+/atom/movable/screen/arrow/vampire_master
+	color = "#960000"
+
+/// Same maths as the team monitor arrows: turn toward `target`, fade out as `origin` gets close, gray on another z.
+/atom/movable/screen/arrow/vampire_master/proc/aim_at(turf/target, turf/origin)
+	var/same_z = target.z == origin.z
+	color = same_z ? initial(color) : "#808080"
+	var/new_alpha = 240
+	if(same_z)
+		switch(get_dist(target, origin))
+			if(0)
+				new_alpha = 0
+			if(1)
+				new_alpha = 60
+			if(2)
+				new_alpha = 100
+			if(3)
+				new_alpha = 150
+	var/matrix/rotation = matrix()
+	rotation.Scale(1.5)
+	rotation.Translate(0, -20)
+	rotation.Turn(get_angle(target, origin))
+	animate(src, alpha = new_alpha, transform = rotation, time = 0.2 SECONDS)
+
 /atom/movable/screen/vampire
 	icon = 'icons/mob/actions/actions_vampire.dmi'
 	mouse_over_pointer = MOUSE_HAND_POINTER

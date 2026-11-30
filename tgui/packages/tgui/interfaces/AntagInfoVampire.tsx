@@ -748,6 +748,25 @@ const VampireGuide = () => {
                 </Box>{' '}
                 implant can break the bond.
               </Box>
+              <br />
+              <Box bold>Thralls</Box>
+              <Box fontSize="13px">
+                Share Blood also works on another vampire, binding them as your{' '}
+                <Box inline className="vamp-kindred">
+                  thrall
+                </Box>
+                . One in torpor or with a stake in their chest has to be held,
+                and gets no choice. Any other vampire has to agree, and does not
+                need to be held. Tremere need only two drinks. You can only have
+                one thrall, a thrall cannot take thralls of its own, and binding
+                one costs you humanity.
+                <br />
+                <br />A thrall keeps its clan and powers, but cannot hurt you or
+                use a power on you. After ten minutes out of your sight it can
+                fight the bond for a minute. Your Final Death frees it.
+                Mindshields do nothing. You cannot diablerize your own thrall.
+                Other vampires still can.
+              </Box>
             </Box>
           )}
         </Stack.Item>

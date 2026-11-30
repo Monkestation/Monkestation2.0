@@ -301,7 +301,7 @@
 		lines += span_cultlarge("Black veins of stolen souls run through [target.p_their()] aura. A diablerist!")
 	if(target.has_status_effect(/datum/status_effect/frenzy))
 		lines += span_warning("[target.p_Their()] aura ripples and thrashes, barely held together.")
-	if(target.has_status_effect(/datum/status_effect/blood_bond) && !IS_VASSAL(target))
+	if(target.has_status_effect(/datum/status_effect/blood_bond) && !IS_VASSAL(target) && !IS_VAMPIRE_THRALL(target))
 		lines += span_warning("Fresh vampire blood moves through [target.p_them()].")
 	vampiredatum_power.my_clan?.auspex_read_extras(target, lines)
 	if(!length(lines))

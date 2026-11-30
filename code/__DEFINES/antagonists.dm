@@ -307,6 +307,7 @@ GLOBAL_LIST_INIT(ai_employers, list(
 #define IS_VAMPIRE(mob) (mob?.mind?.has_antag_datum(/datum/antagonist/vampire))
 /// Checks if the given mob is a vassal
 #define IS_VASSAL(mob) (mob?.mind?.has_antag_datum(/datum/antagonist/vassal))
+#define IS_VAMPIRE_THRALL(mob) (mob?.mind?.has_antag_datum(/datum/antagonist/vampire_thrall))
 
 /// Checks if the given mob is a wizard
 #define IS_WIZARD(mob) (mob?.mind?.has_antag_datum(/datum/antagonist/wizard))
