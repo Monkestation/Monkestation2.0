@@ -1,6 +1,6 @@
 SUBSYSTEM_DEF(lighting)
 	name = "Lighting"
-	wait = 1
+	wait = 2
 	dependencies = list(
 		/datum/controller/subsystem/atoms,
 		/datum/controller/subsystem/mapping,
@@ -35,10 +35,7 @@ SUBSYSTEM_DEF(lighting)
 			for(var/turf/area_turf as anything in zlevel_turfs)
 				if(area_turf.space_lit)
 					continue
-				var/atom/movable/lighting_object/existing_object = area_turf.lighting_object
-				if(!QDELETED(existing_object) && existing_object.affected_turf == area_turf)
-					continue
-				new /atom/movable/lighting_object(area_turf)
+				new /datum/lighting_object(area_turf)
 			CHECK_TICK
 		CHECK_TICK
 
@@ -108,7 +105,7 @@ SUBSYSTEM_DEF(lighting)
 	while(i < length(queue)) //we don't use for loop here because i cannot be changed during an iteration
 		i += 1
 
-		var/atom/movable/lighting_object/O = queue[i]
+		var/datum/lighting_object/O = queue[i]
 		if(QDELETED(O))
 			continue
 		O.update()
@@ -129,13 +126,3 @@ SUBSYSTEM_DEF(lighting)
 /datum/controller/subsystem/lighting/Recover()
 	initialized = SSlighting.initialized
 	..()
-
-/// Takes a list of turfs in, and sets up static lighting for them as needed.
-/// Exactly what it says on the tin.
-/datum/controller/subsystem/lighting/proc/setup_static_lighting_if_needed(list/turfs)
-	for(var/turf/unlit as anything in turfs)
-		if(unlit.space_lit)
-			continue
-		var/area/loc_area = unlit.loc
-		if(loc_area.static_lighting)
-			unlit.lighting_build_overlay()

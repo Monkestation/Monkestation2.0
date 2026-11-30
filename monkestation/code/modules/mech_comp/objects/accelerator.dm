@@ -44,7 +44,7 @@
 						return
 					if(ismob(AM) && !isliving(AM))
 						continue
-					if(iseffect(AM) || AM.anchored)
+					if(iseffect(AM))
 						continue
 					yeet(AM)
 					CHECK_TICK
