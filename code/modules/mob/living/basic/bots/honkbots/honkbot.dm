@@ -23,6 +23,7 @@
 		HONKBOT_VOICED_HONK_SAD = 'sound/misc/sadtrombone.ogg',
 	)
 	stun_sound = 'sound/items/airhorn/AirHorn.ogg'
+	stun_stamina_damage = STAMINA_MAX
 	baton_type = /obj/item/bikehorn/airhorn
 	cuff_type = /obj/item/restraints/handcuffs/cable/zipties/fake
 
