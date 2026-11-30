@@ -8,6 +8,7 @@
 	discipline_types = list(
 		/datum/discipline/auspex/malkavian,
 		/datum/discipline/celerity,
+		/datum/discipline/dementation,
 		/datum/discipline/dominate,
 		/datum/discipline/fortitude,
 		/datum/discipline/obtenebration,

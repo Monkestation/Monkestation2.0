@@ -14,7 +14,7 @@
 	discipline_types = list(
 		/datum/discipline/auspex/malkavian,
 		/datum/discipline/obfuscate,
-		/datum/discipline/dominate,
+		/datum/discipline/dementation,
 	)
 
 	COOLDOWN_DECLARE(revelation_cooldown)

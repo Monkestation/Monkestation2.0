@@ -57,6 +57,16 @@
 	mood_change = -6
 	timeout = 2 MINUTES
 
+/datum/mood_event/passion_joy
+	description = span_nicegreen("Something whispered, and everything was suddenly so funny.")
+	mood_change = 4
+	timeout = 3 MINUTES
+
+/datum/mood_event/passion_sorrow
+	description = span_boldwarning("Something whispered, and every sad thing I own came crashing back.")
+	mood_change = -6
+	timeout = 3 MINUTES
+
 /datum/mood_event/blood_bond
 	description = span_awe("I had the sweetest drink. I want more...")
 	mood_change = 4
