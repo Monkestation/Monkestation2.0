@@ -9,7 +9,7 @@
 	power_explanation = "Click a spot within 15 tiles to immediately dash toward it, breaking any passive pull on you.\n\
 		Cannot be used while lying down, in zero gravity, or while aggressively grabbed.\n\
 		Anyone you pass next to during the dash is spun around and knocked down.\n\
-		Higher levels lengthen the knockdown and shorten the cooldown, at a higher blood cost."
+		Higher levels lengthen the knockdown and shorten the cooldown a little, at a higher blood cost."
 	vampire_power_flags = BP_AM_TOGGLE
 	vampire_check_flags = BP_CANT_USE_IN_TORPOR | BP_CANT_USE_IN_FRENZY | BP_CANT_USE_WHILE_STAKED | BP_CANT_USE_WHILE_INCAPACITATED | BP_CANT_USE_WHILE_UNCONSCIOUS
 	vitaecost = 15
@@ -21,12 +21,12 @@
 
 /datum/action/cooldown/vampire/targeted/haste/two
 	vitaecost = 30
-	cooldown_time = 6 SECONDS
+	cooldown_time = 10 SECONDS
 	level_current = 2
 
 /datum/action/cooldown/vampire/targeted/haste/three
 	vitaecost = 45
-	cooldown_time = 2 SECONDS
+	cooldown_time = 10 SECONDS
 	level_current = 3
 
 /datum/action/cooldown/vampire/targeted/haste/can_use()

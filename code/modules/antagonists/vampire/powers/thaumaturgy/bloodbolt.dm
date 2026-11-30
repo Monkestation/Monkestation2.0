@@ -1,17 +1,17 @@
 /datum/action/cooldown/vampire/targeted/bloodbolt
 	name = "Thaumaturgy: Blood Bolt"
-	desc = "Hurl a bolt of scalding blood that burns, drains, and knocks a victim out cold."
+	desc = "Hurl a bolt of scalding blood that burns and drains a victim."
 	button_icon_state = "power_bloodbolt"
 	active_background_icon_state = "tremere_power_plat_on"
 	base_background_icon_state = "tremere_power_plat_off"
 	power_explanation = "Fires a fast bolt of boiling blood at a target.\n\
-		On a living victim, it deals heavy burn damage, drains 50 blood, and knocks them unconscious for 3 seconds.\n\
+		On a living victim, it deals heavy burn damage, and drains 50 blood. It reaches as far as you can see on screen.\n\
 		Hitting an airlock forces it open; hitting a locker blasts it open. Blocked by holy wards."
 	vampire_power_flags = NONE
 	vampire_check_flags = BP_CANT_USE_IN_TORPOR | BP_CANT_USE_WHILE_STAKED | BP_CANT_USE_IN_FRENZY | BP_CANT_USE_WHILE_INCAPACITATED | BP_CANT_USE_WHILE_UNCONSCIOUS
 	vitaecost = 75
 	cooldown_time = 60 SECONDS
-	target_range = 80 // Sniper :)
+	target_range = 7
 	power_activates_immediately = FALSE
 	prefire_message = "Aim your Blood Bolt."
 	ranged_mousepointer = 'icons/effects/mouse_pointers/vampire_bloodbolt.dmi'
@@ -68,7 +68,6 @@
 		living_target.blood_volume = max(living_target.blood_volume - 50, 0)
 		living_target.emote("scream")
 		living_target.set_jitter_if_lower(6 SECONDS)
-		living_target.Unconscious(3 SECONDS)
 		living_target.visible_message(span_danger("[living_target]'s wounds spray boiling blood!"), span_userdanger("Your blood boils inside your veins!"))
 		qdel(src)
 		return BULLET_ACT_HIT

@@ -56,7 +56,7 @@
 /datum/action/cooldown/vampire/fortitude/three
 	vitaecost = 30
 	constant_vitaecost = 3
-	resistance = 0.4
+	resistance = 0.6
 	pierce = TRUE
 	push = TRUE
 	dismember = TRUE
@@ -64,7 +64,7 @@
 /datum/action/cooldown/vampire/fortitude/four
 	vitaecost = 20
 	constant_vitaecost = 4
-	resistance = 0.3
+	resistance = 0.6
 	pierce = TRUE
 	push = TRUE
 	dismember = TRUE
