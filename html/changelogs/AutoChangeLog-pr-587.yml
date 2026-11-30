@@ -1,0 +1,4 @@
+author: "Longestarmlonglaw"
+delete-after: True
+changes:
+  - bugfix: "fixed nanite emp acts not respecting protection from advanced emp shield/voltalic cyberheart."
