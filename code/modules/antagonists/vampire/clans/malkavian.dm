@@ -5,11 +5,12 @@
 	name = CLAN_MALKAVIAN
 	description = "Malkavians are the brood of Malkav and one of the great vampiric clans. They are deranged vampires, afflicted with the insanity of their Antediluvian progenitor.\n\n\
 		Members of the clan have assumed the roles of seers and oracles among Kindred and kine, eerie figures bound by strange compulsions and the ability to perceive what others cannot.\n\n\
-		They are also notorious pranksters whose 'jokes' range from silly to sadistic. Against all odds, however, the children of Malkav are among the oldest surviving vampiric lineages."
+		They are also notorious pranksters whose 'jokes' range from silly to sadistic. Against all odds, however, the children of Malkav are among the oldest surviving vampiric lineages.\n\n\
+		A Malkavian sees through walls, suffers permanent hallucinations, and can step through Phobetor tears. Their prophecies burst out at random, and only Blush of Life keeps them quiet."
 	join_icon_state = "malkavian"
 	joinable_clan = TRUE
 	default_humanity = 8
-	join_description = "Shattered seers plagued by visions and fractured speech, privy to truths no sane mind can bear. They slip through Phobetor tears, rifts in space only they can see."
+	join_description = "Shattered seers plagued by visions and fractured speech, privy to truths no sane mind can bear. They slip through Phobetor tears, rifts in space only they can see, and their sight pierces walls. Their prophecies spill out unbidden, unless Blush of Life holds their tongue."
 	discipline_types = list(
 		/datum/discipline/auspex/malkavian,
 		/datum/discipline/obfuscate,

@@ -11,5 +11,5 @@
 	discipline_types = list(
 		/datum/discipline/celerity,
 		/datum/discipline/potence/brujah,
-		/datum/discipline/presence,
+		/datum/discipline/presence/brujah,
 	)

@@ -4,7 +4,7 @@
 	button_icon_state = "power_human"
 	power_explanation = "Mimics mortal biology so closely that health analyzers and casual inspection cannot tell you from the living.\n\
 		While active, you gain a mortal genetic sequence, show full blood on scans, and hide your pale pallor, though deeper marks of low humanity still show.\n\
-		Most vampiric traits and all passive healing are suspended while Blush of Life is active.\n\
+		Most vampiric traits and all passive healing are suspended while Blush of Life is active. For a Malkavian, that includes the random prophecies.\n\
 		Deactivating it restores your undead nature and purges any diseases or mutations you caught while feigning life."
 	vampire_power_flags = BP_AM_TOGGLE | BP_AM_STATIC_COOLDOWN | BP_AM_COSTLESS_UNCONSCIOUS
 	vampire_check_flags = BP_CANT_USE_IN_FRENZY | BP_CANT_USE_IN_TORPOR | BP_CANT_USE_WHILE_STAKED | BP_ALLOW_WHILE_SILVER_CUFFED

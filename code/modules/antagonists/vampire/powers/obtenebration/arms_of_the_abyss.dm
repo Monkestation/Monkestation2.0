@@ -7,8 +7,8 @@
 	button_icon_state = "abyssal_call"
 	power_explanation = "Click someone in view who is standing in the dark. A shadowy arm rises under them and follows them through the dark for a second, then grabs them.\n\
 		Getting into the light before it grabs leaves it behind.\n\
-		Anyone it grabs is heavily slowed for 5 seconds, but can still act.\n\
-		The grip holds through your own blows, but breaks if anyone else hurts them or they step into the light."
+		Anyone it grabs is rooted in place for 3.5 seconds, but can still act.\n\
+		The grip holds through your own blows, but breaks if anyone else hurts them or light reaches them, such as from a flashlight."
 	vampire_check_flags = BP_CANT_USE_IN_TORPOR | BP_CANT_USE_IN_FRENZY | BP_CANT_USE_WHILE_STAKED | BP_CANT_USE_WHILE_INCAPACITATED | BP_CANT_USE_WHILE_UNCONSCIOUS
 	vitaecost = 40
 	cooldown_time = 20 SECONDS
@@ -90,7 +90,7 @@
 /datum/status_effect/abyssal_grasp
 	id = "abyssal_grasp"
 	status_type = STATUS_EFFECT_REFRESH
-	duration = 5 SECONDS
+	duration = 3.5 SECONDS
 	tick_interval = 0.2 SECONDS
 	alert_type = null
 	var/datum/weakref/caster_ref
@@ -100,7 +100,7 @@
 	return ..()
 
 /datum/status_effect/abyssal_grasp/on_apply()
-	owner.add_movespeed_modifier(/datum/movespeed_modifier/status_effect/abyssal_grasp)
+	ADD_TRAIT(owner, TRAIT_IMMOBILIZED, TRAIT_STATUS_EFFECT(id))
 	owner.AddElement(/datum/element/relay_attackers)
 	RegisterSignal(owner, COMSIG_ATOM_WAS_ATTACKED, PROC_REF(on_attacked))
 	owner.add_filter(ABYSSAL_GRASP_FILTER, 3, outline_filter(size = 1, color = "#000000"))
@@ -111,7 +111,7 @@
 	return TRUE
 
 /datum/status_effect/abyssal_grasp/on_remove()
-	owner.remove_movespeed_modifier(/datum/movespeed_modifier/status_effect/abyssal_grasp)
+	REMOVE_TRAIT(owner, TRAIT_IMMOBILIZED, TRAIT_STATUS_EFFECT(id))
 	UnregisterSignal(owner, COMSIG_ATOM_WAS_ATTACKED)
 	animate(owner.get_filter(ABYSSAL_GRASP_FILTER))
 	owner.remove_filter(ABYSSAL_GRASP_FILTER)
@@ -131,8 +131,5 @@
 		return
 	to_chat(owner, span_notice("The pain jolts you free of the shadows!"))
 	qdel(src)
-
-/datum/movespeed_modifier/status_effect/abyssal_grasp
-	multiplicative_slowdown = 2
 
 #undef ABYSSAL_GRASP_FILTER

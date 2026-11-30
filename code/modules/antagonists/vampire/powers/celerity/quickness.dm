@@ -3,7 +3,7 @@
 	desc = "Channel supernatural reflexes into your bare hands for unerring unarmed strikes."
 	button_icon_state = "power_exactitude"
 	power_explanation = "Toggle to strike with supernatural precision. Requires bare hands; putting on gloves ends it.\n\
-		In combat mode, your unarmed blows never miss, and swinging at empty space automatically strikes an adjacent living target."
+		In combat mode, your unarmed blows never miss, come twice as fast, and swinging at empty space automatically strikes an adjacent living target."
 	vampire_power_flags = BP_AM_TOGGLE
 	vampire_check_flags = BP_CANT_USE_IN_TORPOR | BP_CANT_USE_IN_FRENZY | BP_CANT_USE_WHILE_STAKED | BP_CANT_USE_WHILE_INCAPACITATED | BP_CANT_USE_WHILE_UNCONSCIOUS
 	cooldown_time = 30 SECONDS
@@ -41,6 +41,7 @@
 	if(isliving(target) && target != source)
 		var/mob/living/living_target = target
 		if(living_target.stat != DEAD) // don't focus on dead targets
+			source.changeNext_move(CLICK_CD_MELEE * 0.5)
 			return NONE
 
 	for(var/mob/living/to_attack in oview(1, source))
@@ -48,7 +49,7 @@
 			continue
 		source.face_atom(to_attack)
 		to_attack.attack_hand(source, modifiers)
-		source.changeNext_move(CLICK_CD_MELEE)
+		source.changeNext_move(CLICK_CD_MELEE * 0.5)
 		return COMPONENT_CANCEL_ATTACK_CHAIN
 
 

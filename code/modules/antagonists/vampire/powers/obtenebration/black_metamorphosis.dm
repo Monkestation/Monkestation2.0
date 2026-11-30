@@ -3,12 +3,12 @@
 
 /datum/action/cooldown/vampire/black_metamorphosis
 	name = "Black Metamorphosis"
-	desc = "Wear nullspace like armor. Your fists drag the breath out of whoever they hit, and the people watching start to panic."
+	desc = "Wear nullspace like armor. Your fists snuff out the lights on whoever they hit, and the people watching start to panic."
 	button_icon = 'icons/mob/actions/actions_darkspawn.dmi'
 	button_icon_state = "shadow_skin"
 	power_explanation = "Toggle a fighting form wreathed in living shadow.\n\
-		While active, you shrug off batons and severe wounds; standing in the dark also reduces brute and burn damage by 30%.\n\
-		Your punches also choke the target, though never enough to knock them out on their own.\n\
+		While active, you shrug off batons and severe wounds; standing in the dark also reduces brute and burn damage by 20%.\n\
+		Your punches eat the lights the target is carrying, such as flashlights and headlamps, permanently.\n\
 		Mortals who can see you within 4 tiles are filled with dread: they shake, stutter, and their vision blurs."
 	vampire_power_flags = BP_AM_TOGGLE
 	vampire_check_flags = BP_CANT_USE_IN_TORPOR | BP_CANT_USE_IN_FRENZY | BP_CANT_USE_WHILE_STAKED | BP_CANT_USE_WHILE_UNCONSCIOUS
@@ -18,6 +18,7 @@
 	costs_double_in_light = TRUE
 	/// How far the dread reaches, in tiles.
 	var/dread_range = 4
+	var/obj/item/lasombra_light_eater/light_eater
 	var/static/list/traits_to_give = list(
 		TRAIT_BATON_RESISTANCE,
 		TRAIT_HARDLY_WOUNDED,
@@ -27,6 +28,7 @@
 	. = ..()
 	var/mob/living/user = owner
 	user.add_traits(traits_to_give, REF(src))
+	light_eater = new
 	RegisterSignal(user, COMSIG_HUMAN_PUNCHED, PROC_REF(on_punch))
 	RegisterSignal(user, COMSIG_MOB_APPLY_DAMAGE_MODIFIERS, PROC_REF(on_damage_modifiers))
 	user.add_shared_particles(/particles/lasombra_shadow/dense)
@@ -45,6 +47,7 @@
 /datum/action/cooldown/vampire/black_metamorphosis/deactivate_power()
 	var/mob/living/user = owner
 	user.remove_traits(traits_to_give, REF(src))
+	QDEL_NULL(light_eater)
 	UnregisterSignal(user, list(COMSIG_HUMAN_PUNCHED, COMSIG_MOB_APPLY_DAMAGE_MODIFIERS))
 	user.remove_shared_particles(/particles/lasombra_shadow/dense)
 	animate(user.get_filter(METAMORPHOSIS_SHADOW))
@@ -62,18 +65,24 @@
 
 /datum/action/cooldown/vampire/black_metamorphosis/proc/on_punch(mob/living/carbon/human/source, mob/living/carbon/human/target, damage)
 	SIGNAL_HANDLER
-	var/choke = min(10, 40 - target.getOxyLoss())
-	if(choke <= 0)
+	if(!light_eater)
 		return
-	target.adjustOxyLoss(choke)
-	to_chat(target, span_warning("Shadow forces its way down your throat!"), type = MESSAGE_TYPE_COMBAT)
+	SEND_SIGNAL(light_eater, COMSIG_LIGHT_EATER_EAT, target, light_eater)
 
 /datum/action/cooldown/vampire/black_metamorphosis/proc/on_damage_modifiers(mob/living/source, list/damage_mods, damage_amount, damagetype, def_zone, sharpness, attack_direction, obj/item/attacking_item)
 	SIGNAL_HANDLER
 	if(damagetype != BRUTE && damagetype != BURN)
 		return
 	if(is_obtenebration_dark(get_turf(source)))
-		damage_mods += 0.7
+		damage_mods += 0.8
+
+/obj/item/lasombra_light_eater
+	name = "abyss"
+	item_flags = ABSTRACT | DROPDEL
+
+/obj/item/lasombra_light_eater/Initialize(mapload)
+	. = ..()
+	AddElement(/datum/element/light_eater)
 
 /datum/status_effect/lasombra_dread
 	id = "lasombra_dread"

@@ -10,6 +10,7 @@
 	power_explanation = "A Brujah's brutal evolution of Brawn.\n\
 		Your strength is always with you: you carry bodies faster, and dragging someone lying down doesn't slow you.\n\
 		Activate to empower your next 3 punches for 6 seconds. Each one deals extra damage and shoves the target away. Punching a cyborg overloads it, which ends the burst.\n\
+		For 6 seconds, even after the punches run out, you take 20% less brute and 10% less burn damage, and being hurt doesn't slow you down.\n\
 		While empowered, a harm-intent punch shatters tables, grilles, girders, and windoors. Breaking structures costs extra blood, ends the burst, and can lengthen your cooldown.\n\
 		At level 2, you carry bodies even faster, people in your grip struggle to escape, and you can smash unbolted airlocks.\n\
 		At level 3, activating breaks you free of restraints, grabs, and lockers. Empowered punches shove farther, bash open welded or locked lockers, smash bolted airlocks, and burn other Kindred instead of bruising them. Right-click an airlock with an empty hand to pry it open.\n\
@@ -33,6 +34,13 @@
 /datum/action/cooldown/vampire/brawn/brash/five
 	level_current = 5
 	vampire_check_flags = parent_type::vampire_check_flags | BP_ALLOW_WHILE_SILVER_CUFFED
+
+/datum/action/cooldown/vampire/brawn/brash/activate_power()
+	. = ..()
+	if(!currently_active)
+		return
+	var/mob/living/living_owner = owner
+	living_owner.apply_status_effect(/datum/status_effect/brash_fury)
 
 /datum/action/cooldown/vampire/brawn/brash/deactivate_power()
 	if(!currently_active)
@@ -171,3 +179,31 @@
 	owner.do_attack_animation(wall)
 	wall.dismantle_wall(1)
 	finish_smash(cost, reinforced ? 20 SECONDS : 15 SECONDS)
+
+/// The tanky half of Brash. Runs its full length even after the punches are spent.
+/datum/status_effect/brash_fury
+	id = "brash_fury"
+	status_type = STATUS_EFFECT_REFRESH
+	duration = 6 SECONDS
+	tick_interval = STATUS_EFFECT_NO_TICK
+	alert_type = null
+
+/datum/status_effect/brash_fury/on_apply()
+	RegisterSignal(owner, COMSIG_MOB_APPLY_DAMAGE_MODIFIERS, PROC_REF(on_damage_modifiers))
+	owner.add_movespeed_mod_immunities(id, /datum/movespeed_modifier/damage_slowdown)
+	return TRUE
+
+/datum/status_effect/brash_fury/on_remove()
+	UnregisterSignal(owner, COMSIG_MOB_APPLY_DAMAGE_MODIFIERS)
+	owner.remove_movespeed_mod_immunities(id, /datum/movespeed_modifier/damage_slowdown)
+
+/datum/status_effect/brash_fury/proc/on_damage_modifiers(mob/living/source, list/damage_mods, damage_amount, damagetype, def_zone, sharpness, attack_direction, obj/item/attacking_item)
+	SIGNAL_HANDLER
+	switch(damagetype)
+		if(BRUTE)
+			damage_mods += 0.8
+		if(BURN)
+			damage_mods += 0.9
+
+/datum/status_effect/brash_fury/get_examine_text()
+	return span_warning("[owner.p_Their()] veins are black and swollen with blood, and [owner.p_they()] [owner.p_are()] shrugging off blows.")

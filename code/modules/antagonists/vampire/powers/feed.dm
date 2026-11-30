@@ -8,9 +8,9 @@
 	desc = "Drain blood from a humanoid or mouse."
 	button_icon_state = "power_feed"
 	power_explanation = "Activate Feed and click someone beside you to drink their blood.\n\
-		Feeding calmly entrances your prey first; when you release them, they forget the bite and who fed on them.\n\
+		Feeding calmly entrances your prey first; when you release them, they forget the bite and who fed on them. It only works on someone who isn't fighting back: not on a target who is knocked down, stunned, or in your grip.\n\
 		In a pinch, you can also feed on mice, though their blood is meager.\n\
-		<b>Combat Feeding:</b> Aggressively grab someone in combat mode and use Feed to skip the entrance and bite right away. This briefly stuns them, leaves them fully aware of what happened, and is obvious to anyone nearby; an unrestrained victim will shove you off after you drink a little.\n\
+		<b>Combat Feeding:</b> Aggressively grab someone in combat mode and use Feed to skip the entrance and bite right away. This briefly stuns them, leaves them fully aware of what happened, and is obvious to anyone nearby. It's a short, strong bite: an unrestrained victim shoves you off after you drink a good amount.\n\
 		<b>Diablerie:</b> Draining another vampire dry consumes their soul, granting you two-thirds of their Ranks at a steep cost to your humanity."
 	vampire_power_flags = BP_AM_TOGGLE | BP_AM_STATIC_COOLDOWN
 	vampire_check_flags = BP_CANT_USE_IN_TORPOR | BP_CANT_USE_WHILE_STAKED | BP_CANT_USE_WHILE_INCAPACITATED | BP_CANT_USE_WHILE_UNCONSCIOUS
@@ -158,6 +158,13 @@
 			owner.balloon_alert(owner, "must combat feed on kindred!")
 			deactivate_power()
 			return
+
+		// shoved, lunged or grabbed mid-fight counts as a fight, so no free calm bite out of it
+		if(feed_target.stat == CONSCIOUS && !IS_VASSAL(feed_target) && !HAS_TRAIT(feed_target, TRAIT_RESTRAINED) && !feed_target.has_status_effect(/datum/status_effect/mesmerized))
+			if(feed_target.body_position != STANDING_UP || feed_target.IsStun() || feed_target.IsKnockdown() || feed_target.IsParalyzed() || (owner.pulling == feed_target && owner.grab_state >= GRAB_AGGRESSIVE))
+				owner.balloon_alert(owner, "they're fighting back, combat feed!")
+				deactivate_power()
+				return
 
 		if(!IS_VASSAL(feed_target)) // Vassals don't need all this shit.
 			owner.balloon_alert(owner, "mesmerizing [feed_target]...")
@@ -529,10 +536,6 @@
 	if(feed_fatal)
 		feed_amount *= 1.5
 
-	// But, if we are in combat we want to get them some time to react.
-	if(!silent_feed)
-		feed_amount *= 0.3
-
 	var/blood_to_take = min(feed_amount * mult, target.blood_volume)
 
 	// Remove target's blood
@@ -581,7 +584,7 @@
 	blood_taken += blood_to_take
 
 	// If we are on combat feed, we only want it to take a bit and then stop. Except if they are not conscious or if they're restrained.
-	if(!silent_feed && blood_taken >= 60 && target.stat <= SOFT_CRIT && !HAS_TRAIT(target, TRAIT_RESTRAINED))
+	if(!silent_feed && blood_taken >= 100 && target.stat <= SOFT_CRIT && !HAS_TRAIT(target, TRAIT_RESTRAINED))
 
 		playsound(target, 'sound/items/weapons/cqchit2.ogg', 80)
 
@@ -596,7 +599,6 @@
 		owner.Move(target_shove_turf, shove_dir)
 
 		target.SetStun(0 SECONDS)
-		living_owner.Stun(1 SECONDS)
 
 		owner.balloon_alert(owner, "[target] breaks free!")
 		deactivate_power()

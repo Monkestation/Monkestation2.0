@@ -66,7 +66,7 @@
 			final_block_chance = 0
 	// monster hunter trick weapons will halve the block chance
 	else if(istype(hitby, /obj/item/melee/trick_weapon))
-		final_block_chance -= 50
+		final_block_chance /= 2
 	. = ..()
 	if(!.)
 		return
