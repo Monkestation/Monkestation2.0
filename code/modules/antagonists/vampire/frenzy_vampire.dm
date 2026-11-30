@@ -58,7 +58,7 @@
 	vampiredatum.disable_all_powers(forced = TRUE)
 	vampiredatum.adjust_humanity(-2)
 	to_chat(carbon_owner, span_userdanger(span_reallybig("BLOOD! YOU NEED BLOOD NOW!")))
-	to_chat(carbon_owner, span_notice("Frenzy seizes you: your grabs turn aggressive on contact, stuns and shoves cannot stop you, and the hunger burns your flesh. Only Feed and Trespass will answer you until you drink your fill."))
+	to_chat(carbon_owner, span_notice("Frenzy seizes you: your grabs turn aggressive on contact, stuns and shoves cannot stop you, and the hunger burns your flesh. Only [vampiredatum.my_clan?.frenzy_powers_text || /datum/vampire_clan::frenzy_powers_text] will answer you until you drink your fill."))
 	carbon_owner.balloon_alert(carbon_owner, "you enter a frenzy!")
 	carbon_owner.playsound_local(null, 'sound/effects/vampires/rage_increase.ogg', 100, FALSE, pressure_affected = FALSE)
 

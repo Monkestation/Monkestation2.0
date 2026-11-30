@@ -30,6 +30,15 @@
 	/// Unique antag HUD icon of this clan, if any.
 	var/antag_hud_icon
 
+	/// Multiplier on every humanity gain and loss.
+	var/humanity_change_mult = 1
+
+	/// Shown when feeding on a player whose blood doesn't count toward rank.
+	var/rank_blood_warning = "This blood will sustain you, but it will not help you grow."
+
+	/// Which powers still answer in a frenzy, as shown in the frenzy chat message.
+	var/frenzy_powers_text = "Feed and Trespass"
+
 /**
  * Starting Humanity score, some clans are closer to the beast, some closer to humanity.
  * We start out at null and set it in new because we want a fall back to the global default if none is set.
@@ -91,6 +100,14 @@
  */
 /datum/vampire_clan/proc/on_exit_torpor()
 	return
+
+/// Whether this clan's members can still use `power` in a frenzy. Those cost nothing until vitae climbs back to 250.
+/datum/vampire_clan/proc/usable_in_frenzy(datum/action/cooldown/vampire/power)
+	return FALSE
+
+/// Whether blood from `target` counts toward this clan's rank progress.
+/datum/vampire_clan/proc/blood_counts_toward_rank(mob/living/target)
+	return TRUE
 
 /// What level a vassal's Brawn burst hits at. Most clans don't lend their vassals any extra strength.
 /datum/vampire_clan/proc/vassal_brawn_level()

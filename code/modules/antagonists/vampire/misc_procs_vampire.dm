@@ -107,9 +107,8 @@
  * Adds the blush of life power at 9 or above
  */
 /datum/antagonist/vampire/proc/adjust_humanity(count, silent = FALSE)
-	// Step one: Toreadors have doubled gains and losses
-	if(istype(my_clan, /datum/vampire_clan/toreador))
-		count = count * 2
+	if(my_clan)
+		count *= my_clan.humanity_change_mult
 
 	// No-op if nothing to change
 	if(count == 0)

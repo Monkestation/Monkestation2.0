@@ -467,7 +467,7 @@ const VampireGuide = () => {
               <Box inline className="vamp-blood">
                 vitae
               </Box>{' '}
-              drops below 25, you lose control and fall into a{' '}
+              drops below 25 (75 for a Brujah), you lose control and fall into a{' '}
               <Box inline className="vamp-beast">
                 Frenzy
               </Box>
@@ -477,7 +477,7 @@ const VampireGuide = () => {
               </Box>{' '}
               takes the wheel: hunger burns your flesh from within, your grabs
               turn aggressive on contact, and only Feed and Trespass will answer
-              you.
+              you (a Brujah also keeps Brash and Predatory Lunge).
               <br />
               <br />
               You are terrifying in a{' '}

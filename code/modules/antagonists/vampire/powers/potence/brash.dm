@@ -16,6 +16,7 @@
 		At level 3, activating breaks you free of restraints, grabs, and lockers. Empowered punches shove farther, bash open welded or locked lockers, smash bolted airlocks, and burn other Kindred instead of bruising them. Right-click an airlock with an empty hand to pry it open.\n\
 		At level 4, you can tear through normal walls and windows, and break silver handcuffs.\n\
 		At level 5, you can tear through reinforced walls and windows.\n\
+		Brash still works in a frenzy, and costs nothing until you have fed back up to 250 vitae.\n\
 		Higher levels increase the extra damage."
 	damage_coefficient = 1.3
 	/// Cooldown the structure we just broke asks for. The burst's own cooldown wins if it's longer.

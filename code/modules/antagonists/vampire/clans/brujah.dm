@@ -7,9 +7,17 @@
 	default_humanity = 8
 	joinable_clan = TRUE
 	antag_hud_icon = "brujah"
-	join_description = "Rebels and street-fighters who still carry embers of their lost lineage as warrior-scholars. Long split from the Camarilla, they trust strength and competence over titles."
+	join_description = "Rebels and street-fighters who still carry embers of their lost lineage as warrior-scholars. Long split from the Camarilla, they trust strength and competence over titles. Their Beast wakes at 75 vitae, but their fists stay theirs in a frenzy."
+	frenzy_powers_text = "Feed, Trespass, Brash, and Predatory Lunge"
 	discipline_types = list(
 		/datum/discipline/celerity,
 		/datum/discipline/potence/brujah,
 		/datum/discipline/presence/brujah,
 	)
+
+/datum/vampire_clan/brujah/New(datum/antagonist/vampire/owner_datum)
+	. = ..()
+	vampiredatum.frenzy_threshold = 75
+
+/datum/vampire_clan/brujah/usable_in_frenzy(datum/action/cooldown/vampire/power)
+	return istype(power, /datum/action/cooldown/vampire/brawn/brash) || istype(power, /datum/action/cooldown/vampire/targeted/lunge)

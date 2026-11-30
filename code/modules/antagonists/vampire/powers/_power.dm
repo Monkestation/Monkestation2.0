@@ -150,13 +150,21 @@
 		return base_cost * 2
 	return base_cost
 
+/// Frenzy waives costs, except for a clan's frenzy powers once the vampire has fed back up to 250 vitae.
+/datum/action/cooldown/vampire/proc/free_in_frenzy()
+	if(!HAS_TRAIT(owner, TRAIT_FRENZY))
+		return FALSE
+	if(vampiredatum_power?.my_clan?.usable_in_frenzy(src))
+		return vampiredatum_power.current_vitae < 250
+	return TRUE
+
 /// Can we afford `cost` (before the light tax)? Defaults to the power's own activation cost.
 /datum/action/cooldown/vampire/proc/can_pay_cost(cost = vitaecost)
 	if(QDELETED(owner))
 		return FALSE
 
 	// Have enough blood? Vampires in a Frenzy don't need to pay them
-	if(HAS_TRAIT(owner, TRAIT_FRENZY))
+	if(free_in_frenzy())
 		return TRUE
 	if(get_vitae() < get_vitaecost(cost))
 		owner.balloon_alert(owner, "not enough blood!")
@@ -183,7 +191,7 @@
 		to_chat(carbon_owner, span_warning("Not while you're in Torpor."))
 		return FALSE
 	// Frenzy?
-	if((vampire_check_flags & BP_CANT_USE_IN_FRENZY) && HAS_TRAIT(carbon_owner, TRAIT_FRENZY))
+	if((vampire_check_flags & BP_CANT_USE_IN_FRENZY) && HAS_TRAIT(carbon_owner, TRAIT_FRENZY) && !vampiredatum_power?.my_clan?.usable_in_frenzy(src))
 		to_chat(carbon_owner, span_warning("You cannot use powers while in a Frenzy!"))
 		return FALSE
 	// Stake?
@@ -216,7 +224,7 @@
 		return
 
 	// Vampires in a Frenzy don't have enough Blood to pay it, so just don't.
-	if(!HAS_TRAIT(owner, TRAIT_FRENZY))
+	if(!free_in_frenzy())
 		vampiredatum_power.current_vitae -= get_vitaecost(cost)
 		vampiredatum_power.update_hud()
 

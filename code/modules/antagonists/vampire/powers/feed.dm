@@ -151,6 +151,9 @@
 	target_was_dead = feed_target.stat == DEAD
 	target_died = FALSE
 
+	if(feed_target.client && vampiredatum_power.my_clan && !vampiredatum_power.my_clan.blood_counts_toward_rank(feed_target))
+		to_chat(owner, span_warning(vampiredatum_power.my_clan.rank_blood_warning))
+
 	if(!(living_owner.istate & ISTATE_HARM))
 
 		// Don't allow normal feed on vamps. It's too easy and feels unfair.
@@ -563,7 +566,7 @@
 	var/vitae_absorbed = blood_to_take * 4
 
 	/// Tracking of the vitae goal
-	if(target.client && !HAS_MIND_TRAIT(target, TRAIT_VAMPIRE_ALIGNED) && !target.mind?.has_antag_datum(/datum/antagonist/changeling))
+	if(target.client && !HAS_MIND_TRAIT(target, TRAIT_VAMPIRE_ALIGNED) && !target.mind?.has_antag_datum(/datum/antagonist/changeling) && (!vampiredatum_power.my_clan || vampiredatum_power.my_clan.blood_counts_toward_rank(target)))
 		vampiredatum_power.vitae_goal_progress += vitae_absorbed
 
 	vampiredatum_power.adjust_blood_volume(vitae_absorbed)
