@@ -201,7 +201,6 @@
 		if (EXPLODE_LIGHT)
 			adjustBruteLoss(50)
 
-// MONKESTATION EDIT ADDITION START
 // This on purpose does not call parent, do not make it call parent, we literally use NOTHING from our parents, we're fine.
 /mob/living/simple_animal/hostile/megafauna/Life(seconds_per_tick, times_fired)
 	if(AIStatus != AI_IDLE)
@@ -234,12 +233,11 @@
 	COOLDOWN_START(src, rawr_cooldown, 3 SECONDS)
 
 /mob/living/simple_animal/hostile/megafauna/proc/warn_players(list/targets)
-	playsound(src, rawr_sound, 100, extrarange = 5, falloff_distance = (vision_range + 2))
+	playsound(src, rawr_sound, 100, extrarange = 5, falloff_distance = min(vision_range + 2, SOUND_RANGE + 4))
 	if(prob(0.1))
 		visible_message(span_userdanger("[src] roars loudly, visibly being annoyed with your presence!"))
 		return
 	visible_message(span_userdanger("[src] roars loudly!"))
-// MONKESTATION EDIT ADDITION END
 
 /// Sets/adds the next time the megafauna can use a melee or ranged attack, in deciseconds. It is a list to allow using named args. Use the ignore_staggered var if youre setting the cooldown to ranged_cooldown_time.
 /mob/living/simple_animal/hostile/megafauna/proc/update_cooldowns(list/cooldown_updates, ignore_staggered = FALSE)
