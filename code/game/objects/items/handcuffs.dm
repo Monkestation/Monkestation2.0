@@ -184,7 +184,7 @@
 	if(previous_damage_left > warn_threshold && damage_until_shatter <= warn_threshold)
 		source.visible_message(span_warning("\The [src] around [source]'s wrists start to crack!"))
 		source.balloon_alert_to_viewers("cuffs crack from damage!")
-		playsound(source, SFX_SHATTER, vol = 45, vary = TRUE)
+		playsound(source, 'sound/effects/wounds/crack2.ogg', vol = 40, vary = TRUE)
 
 /obj/item/restraints/handcuffs/silver/apply_cuffs(mob/living/carbon/target, mob/user, dispense = FALSE)
 	. = ..()
