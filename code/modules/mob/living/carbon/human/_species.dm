@@ -949,6 +949,9 @@ GLOBAL_LIST_EMPTY(features_by_species)
 	return
 
 /datum/species/proc/can_equip(obj/item/I, slot, disable_warning, mob/living/carbon/human/H, bypass_equip_delay_self = FALSE, ignore_equipped = FALSE)
+	if(slot != ITEM_SLOT_HANDS && HAS_TRAIT_FROM(I, TRAIT_NODROP, IMPLANT_TRAIT) && H.get_held_index_of_item(I))
+		return FALSE
+
 	if(no_equip_flags & slot)
 		if(!I.species_exception || !is_type_in_list(src, I.species_exception))
 			return FALSE

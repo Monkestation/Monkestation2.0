@@ -69,17 +69,20 @@
 
 /obj/item/organ/internal/cyberimp/brain/anti_drop/emp_act(severity)
 	. = ..()
-	if(!owner || . & EMP_PROTECT_SELF)
+	if(!owner || !active || . & EMP_PROTECT_SELF)
 		return
 	var/range = severity ? 10 : 5
-	var/atom/throw_target
-	if(active)
-		release_items()
-	for(var/obj/item/stored_item as anything in stored_items)
-		throw_target = pick(oview(range))
-		stored_item.throw_at(throw_target, range, 2)
-		to_chat(owner, span_warning("Your [owner.get_held_index_name(owner.get_held_index_of_item(stored_item))] spasms and throws the [stored_item.name]!"))
-	stored_items = list()
+	var/list/items_to_throw = stored_items.Copy()
+	active = FALSE
+	release_items()
+	for(var/obj/item/stored_item as anything in items_to_throw)
+		var/hand_name = owner.get_held_index_name(owner.get_held_index_of_item(stored_item))
+		if(!owner.dropItemToGround(stored_item) || QDELETED(stored_item))
+			continue
+		var/list/throw_targets = oview(range, owner)
+		if(length(throw_targets))
+			stored_item.throw_at(pick(throw_targets), range, 2)
+		to_chat(owner, span_warning("Your [hand_name] spasms and throws the [stored_item.name]!"))
 
 
 /obj/item/organ/internal/cyberimp/brain/anti_drop/proc/release_items()
