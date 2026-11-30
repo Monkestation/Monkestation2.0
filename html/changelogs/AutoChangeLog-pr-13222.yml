@@ -1,0 +1,4 @@
+author: "EnterTheJake"
+delete-after: True
+changes:
+  - balance: "slime mutation toxin no longer works on skin touch."

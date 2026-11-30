@@ -105,8 +105,12 @@ SUBSYSTEM_DEF(gamemode)
 	/// Is storyteller secret or not
 	var/secret_storyteller = FALSE
 
+	var/alist/antag_poll_declines = alist()
+
 	/// List of new player minds we currently want to give our roundstart antag to
 	var/list/roundstart_antag_minds = list()
+	/// ckey -> list of antag flags that player was asked about this round and didn't say yes to. They are left out of later prompted rolls for those antags.
+	var/list/unanswered_antag_prompts = list()
 
 	/// Do we allow magic events to trigger
 //	var/allow_magic = FALSE
@@ -223,7 +227,7 @@ SUBSYSTEM_DEF(gamemode)
 		var/datum/job/player_role = player.mind?.assigned_role
 		if(player_role)
 			points += player_role.antag_capacity_points
-	return ANTAG_CAP_FLAT + max(points - (ANTAG_CAP_FLAT + 5), 1)
+	return max(points * ANTAG_CAP_LOWPOP_MULT, points - ANTAG_CAP_OFFSET)
 
 /// Return the total point value of active antags
 /datum/controller/subsystem/gamemode/proc/get_antag_count()
@@ -249,6 +253,14 @@ SUBSYSTEM_DEF(gamemode)
 /datum/controller/subsystem/gamemode/proc/can_inject_antags()
 	return (get_antag_cap() > get_antag_count())
 
+/datum/controller/subsystem/gamemode/proc/remove_recent_decliners(list/candidates)
+	. = list()
+	for(var/mob/candidate as anything in candidates)
+		var/declined_at = antag_poll_declines[candidate.ckey]
+		if(declined_at && world.time < declined_at + ANTAG_DECLINE_COOLDOWN)
+			continue
+		. += candidate
+
 /// Gets candidates for antagonist roles.
 /datum/controller/subsystem/gamemode/proc/get_candidates(role, job_ban, observers, ready_newplayers, living_players, required_time, inherit_required_time = TRUE, \
 														midround_antag_pref, no_antags = TRUE, list/restricted_roles, list/required_roles, list/candidate_pool)
@@ -270,6 +282,8 @@ SUBSYSTEM_DEF(gamemode)
 				candidate_candidates += player
 			else if(living_players && isliving(player))
 				if(!ishuman(player) && !isAI(player))
+					continue
+				if(player.client?.is_afk())
 					continue
 				// I split these checks up to make the code more readable ~Lucy
 				var/is_on_station = is_station_level(player.z)
@@ -317,6 +331,12 @@ SUBSYSTEM_DEF(gamemode)
 
 /// Gets the correct popcount, returning READY people if roundstart, and active people if not.
 /datum/controller/subsystem/gamemode/proc/get_correct_popcount()
+	if(!SSticker.HasRoundStarted())
+		. = 0
+		for(var/mob/dead/new_player/player as anything in GLOB.new_player_list)
+			if(player.ready == PLAYER_READY_TO_PLAY)
+				.++
+		return .
 	update_crew_infos()
 	return active_players
 

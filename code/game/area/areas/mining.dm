@@ -2,7 +2,7 @@
 /area/mine
 	icon = 'icons/area/areas_station.dmi'
 	icon_state = "mining"
-	has_gravity = STANDARD_GRAVITY
+	default_gravity = STANDARD_GRAVITY
 	area_flags = VALID_TERRITORY | CULT_PERMITTED
 	area_flags_mapping = UNIQUE_AREA | FLORA_ALLOWED
 	ambient_buzz = 'sound/ambience/lavaland/magma.ogg'
@@ -129,7 +129,7 @@
 /area/lavaland
 	icon = 'icons/area/areas_station.dmi'
 	icon_state = "mining"
-	has_gravity = STANDARD_GRAVITY
+	default_gravity = STANDARD_GRAVITY
 	flags_1 = NONE
 	area_flags = VALID_TERRITORY
 	area_flags_mapping = UNIQUE_AREA | FLORA_ALLOWED
@@ -190,7 +190,7 @@
 /area/icemoon
 	icon = 'icons/area/areas_station.dmi'
 	icon_state = "mining"
-	has_gravity = STANDARD_GRAVITY
+	default_gravity = STANDARD_GRAVITY
 	flags_1 = NONE
 	area_flags = NONE
 	area_flags_mapping = UNIQUE_AREA | FLORA_ALLOWED
@@ -229,14 +229,10 @@
 	. = ..()
 	// this area SOMETIMES does map generation. Often it doesn't at all
 	// so it SHOULD NOT be used with the genturf turf type, as it is not always replaced
-	// one navmap bake covers every round, so the bake always assumes the forest showed up
-	#ifndef NAVMAP_BAKE_GENERATION
-	if(!HAS_TRAIT(SSstation, STATION_TRAIT_FORESTED))
-		return
-	#endif
-	map_generator = /datum/map_generator/cave_generator/icemoon/surface/forested
-	// flip this on, the generator has already disabled dangerous fauna
-	area_flags_mapping = MOB_SPAWN_ALLOWED | FLORA_ALLOWED
+	if(HAS_TRAIT(SSstation, STATION_TRAIT_FORESTED))
+		map_generator = /datum/map_generator/cave_generator/icemoon/surface/forested
+		// flip this on, the generator has already disabled dangerous fauna
+		area_flags_mapping = MOB_SPAWN_ALLOWED | FLORA_ALLOWED
 
 /area/icemoon/surface/outdoors/always_forested
 	icon_state = "forest"
