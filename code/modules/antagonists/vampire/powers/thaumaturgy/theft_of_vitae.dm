@@ -141,7 +141,7 @@
 		)
 
 	//Vampire heals at a steady rate over the duration of the spell regardless of the victim's state
-	vampire.heal_overall_damage(brute = 0.5, burn = 0.5, stamina = 5)
+	vampire.heal_overall_damage(brute = 0.5, burn = 0.5)
 
 	spell.vampiredatum_power.adjust_blood_volume(blood_drain * seconds_between_ticks * 2) // Vampires get double the blood drained because of balance
 	//Weird beam visuals if it isn't redrawn due to the beam sending players into crit
