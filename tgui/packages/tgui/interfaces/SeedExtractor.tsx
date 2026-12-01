@@ -1,5 +1,7 @@
+import '../styles/interfaces/SeedExtractor.scss';
+
 import { sortBy } from 'es-toolkit';
-import { useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Box,
   Button,
@@ -9,16 +11,28 @@ import {
   NoticeBox,
   ProgressBar,
   Section,
+  Stack,
   Table,
   Tooltip,
 } from 'tgui-core/components';
-import { createSearch } from 'tgui-core/string';
 
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
 
+const ROW_HEIGHT = 36;
+const OVERSCAN = 5;
+
+enum SortField {
+  Name = 'name',
+  Potency = 'potency',
+  Yield = 'yield',
+  Endurance = 'endurance',
+  Lifespan = 'lifespan',
+  Maturation = 'maturation',
+  Production = 'production',
+}
+
 type TraitData = {
-  path: string;
   name: string;
   icon: string;
   description: string;
@@ -29,336 +43,391 @@ type ReagentData = {
   rate: number;
 };
 
-type SeedData = {
-  key: string;
-  amount: number;
+type VarietyData = {
   name: string;
-  lifespan: number;
-  endurance: number;
-  maturation: number;
-  production: number;
-  yield: number;
-  potency: number;
   icon: string;
   icon_state: string;
+  traits: number[];
+  reagents: ReagentData[];
   volume_mod: number;
   volume_units: number;
-  traits: string[];
-  reagents: ReagentData[];
   mutatelist: string[];
   grind_results: string[];
   juice_results: string[];
-  distill_reagent: string;
+  distill_reagent: string | null;
+};
+
+type PileRow = [
+  id: number,
+  variety: number,
+  amount: number,
+  potency: number,
+  plantYield: number,
+  endurance: number,
+  lifespan: number,
+  maturation: number,
+  production: number,
+];
+
+type Pile = {
+  id: number;
+  variety: VarietyData;
+  name: string;
+  amount: number;
+  potency: number;
+  yield: number;
+  endurance: number;
+  lifespan: number;
+  maturation: number;
+  production: number;
 };
 
 type SeedExtractorData = {
   // Dynamic
-  seeds: SeedData[];
+  piles: PileRow[];
   // Static
+  varieties: Record<string, VarietyData>;
   trait_db: TraitData[];
   cycle_seconds: number;
 };
 
+const STAT_COLUMNS = [
+  {
+    field: SortField.Potency,
+    label: 'PTN',
+    tooltip: () =>
+      'Potency: Determines product mass, reagent volume and strength of effects.',
+  },
+  {
+    field: SortField.Yield,
+    label: 'YLD',
+    tooltip: () =>
+      'Yield: The number of products gathered in a single harvest.',
+  },
+  {
+    field: SortField.Endurance,
+    label: 'END',
+    tooltip: () =>
+      'Endurance: The health pool of the plant that delays death. Improves quality of resulting food & drinks.',
+  },
+  {
+    field: SortField.Lifespan,
+    label: 'LFS',
+    tooltip: (cycleSeconds: number) =>
+      `Lifespan: The age at which the plant starts decaying, in ${cycleSeconds} second long cycles. Improves quality of resulting food & drinks.`,
+  },
+  {
+    field: SortField.Maturation,
+    label: 'MTR',
+    tooltip: (cycleSeconds: number) =>
+      `Maturation: The age required for the first harvest, in ${cycleSeconds} second long cycles.`,
+  },
+  {
+    field: SortField.Production,
+    label: 'PRD',
+    tooltip: (cycleSeconds: number) =>
+      `Production: The period of product regrowth, in ${cycleSeconds} second long cycles.`,
+  },
+];
+
 export const SeedExtractor = (props) => {
-  const { act, data } = useBackend<SeedExtractorData>();
+  const { data } = useBackend<SeedExtractorData>();
+  const { varieties, trait_db, cycle_seconds } = data;
   const [searchText, setSearchText] = useState('');
-  const [sortField, setSortField] = useState('name');
-  const [action, toggleAction] = useState(true);
-  const search = createSearch(searchText, (item: SeedData) =>
-    createSearchableString(item),
-  );
-  const seeds_filtered = useMemo(
-    () => (searchText.length > 0 ? data.seeds.filter(search) : data.seeds),
-    [searchText, search, data.seeds],
-  );
-  const seeds_sorted = useMemo(
+  const [sortField, setSortField] = useState(SortField.Name);
+  const [scrapping, setScrapping] = useState(false);
+  const [firstRow, setFirstRow] = useState(0);
+  const [viewportHeight, setViewportHeight] = useState(0);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) {
+      return;
+    }
+    const observer = new ResizeObserver(() =>
+      setViewportHeight(list.clientHeight),
+    );
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, []);
+
+  // a full update can lag behind a data-only one, so a pile may point at a
+  // variety we haven't received yet
+  const piles = useMemo(
     () =>
-      sortBy(seeds_filtered || [], [
-        (item: SeedData) => item[sortField as keyof SeedData],
-      ]),
-    [seeds_filtered],
+      data.piles.flatMap(
+        ([
+          id,
+          varietyId,
+          amount,
+          potency,
+          plantYield,
+          endurance,
+          lifespan,
+          maturation,
+          production,
+        ]): Pile[] => {
+          const variety = varieties[varietyId];
+          if (!variety) {
+            return [];
+          }
+          return [
+            {
+              id,
+              variety,
+              name: variety.name,
+              amount,
+              potency,
+              yield: plantYield,
+              endurance,
+              lifespan,
+              maturation,
+              production,
+            },
+          ];
+        },
+      ),
+    [data.piles, varieties],
   );
 
-  const seeds = useMemo(() => {
-    if (sortField !== 'name') {
-      return seeds_sorted.toReversed();
-    } else {
-      return seeds_sorted;
+  const filtered = useMemo(() => {
+    const needle = searchText.trim().toLowerCase();
+    if (!needle) {
+      return piles;
     }
-  }, [sortField, seeds_sorted]);
+    const matching = new Set(
+      Object.values(varieties).filter((variety) =>
+        createSearchableString(variety).includes(needle),
+      ),
+    );
+    return piles.filter((pile) => matching.has(pile.variety));
+  }, [piles, varieties, searchText]);
+
+  const sorted = useMemo(() => {
+    if (sortField === SortField.Name) {
+      return sortBy(filtered, [(pile) => pile.name]);
+    }
+    return sortBy(filtered, [(pile) => pile[sortField]]).toReversed();
+  }, [filtered, sortField]);
+
+  const start = Math.max(0, Math.min(firstRow, sorted.length) - OVERSCAN);
+  const end = Math.min(
+    sorted.length,
+    start + Math.ceil(viewportHeight / ROW_HEIGHT) + OVERSCAN * 2,
+  );
 
   return (
     <Window width={800} height={500}>
-      <Window.Content scrollable>
-        <Section>
-          <Table>
-            <Table.Row header>
-              <Table.Cell colSpan={3} px={1} py={2}>
-                <Input
-                  autoFocus
-                  placeholder="Search..."
-                  value={searchText}
-                  onChange={setSearchText}
-                  fluid
-                  expensive
-                />
-              </Table.Cell>
-              <Table.Cell collapsing p={1}>
-                <Tooltip
-                  content={
-                    'Potency: Determines product mass, reagent volume and strength of effects.'
-                  }
-                >
-                  <Box
-                    style={{ cursor: 'pointer' }}
-                    onClick={(e) => setSortField('potency')}
+      <Window.Content>
+        <Stack fill vertical>
+          <Stack.Item grow>
+            <Section
+              fill
+              scrollable
+              ref={listRef}
+              onScroll={() =>
+                setFirstRow(
+                  Math.floor((listRef.current?.scrollTop ?? 0) / ROW_HEIGHT),
+                )
+              }
+            >
+              <div className="SeedExtractor__header SeedExtractor__grid">
+                <div className="SeedExtractor__search">
+                  <Input
+                    autoFocus
+                    placeholder="Search..."
+                    value={searchText}
+                    onChange={setSearchText}
+                    fluid
+                    expensive
+                  />
+                </div>
+                {STAT_COLUMNS.map((column) => (
+                  <Tooltip
+                    key={column.field}
+                    content={column.tooltip(cycle_seconds)}
                   >
-                    PTN
-                  </Box>
-                </Tooltip>
-              </Table.Cell>
-              <Table.Cell collapsing p={1}>
-                <Tooltip
-                  content={
-                    'Yield: The number of products gathered in a single harvest.'
-                  }
-                >
-                  <Box
-                    style={{ cursor: 'pointer' }}
-                    onClick={(e) => setSortField('yield')}
-                  >
-                    YLD
-                  </Box>
-                </Tooltip>
-              </Table.Cell>
-              <Table.Cell collapsing p={1}>
-                <Tooltip
-                  content={
-                    'Endurance: The health pool of the plant that delays death. Improves quality of resulting food & drinks.'
-                  }
-                >
-                  <Box
-                    style={{ cursor: 'pointer' }}
-                    onClick={(e) => setSortField('endurance')}
-                  >
-                    END
-                  </Box>
-                </Tooltip>
-              </Table.Cell>
-              <Table.Cell collapsing p={1}>
-                <Tooltip
-                  content={`Lifespan: The age at which the plant starts decaying, in ${data.cycle_seconds} second long cycles. Improves quality of resulting food & drinks.`}
-                >
-                  <Box
-                    style={{ cursor: 'pointer' }}
-                    onClick={(e) => setSortField('lifespan')}
-                  >
-                    LFS
-                  </Box>
-                </Tooltip>
-              </Table.Cell>
-              <Table.Cell collapsing p={1}>
-                <Tooltip
-                  content={`Maturation: The age required for the first harvest, in ${data.cycle_seconds} second long cycles.`}
-                >
-                  <Box
-                    style={{ cursor: 'pointer' }}
-                    onClick={(e) => setSortField('maturation')}
-                  >
-                    MTR
-                  </Box>
-                </Tooltip>
-              </Table.Cell>
-              <Table.Cell collapsing p={1}>
-                <Tooltip
-                  content={`Production: The period of product regrowth, in ${data.cycle_seconds} second long cycles.`}
-                >
-                  <Box
-                    style={{ cursor: 'pointer' }}
-                    onClick={(e) => setSortField('production')}
-                  >
-                    PRD
-                  </Box>
-                </Tooltip>
-              </Table.Cell>
-              <Table.Cell collapsing p={1} textAlign="right">
-                {sortField !== 'name' && (
-                  <Tooltip content="Reset sorting">
+                    <Box
+                      className="SeedExtractor__sort"
+                      onClick={() => setSortField(column.field)}
+                    >
+                      {column.label}
+                    </Box>
+                  </Tooltip>
+                ))}
+                <div className="SeedExtractor__actions">
+                  {sortField !== SortField.Name && (
+                    <Tooltip content="Reset sorting">
+                      <Button
+                        color="transparent"
+                        icon="refresh"
+                        onClick={() => setSortField(SortField.Name)}
+                      />
+                    </Tooltip>
+                  )}
+                  <Tooltip content={scrapping ? 'Take seeds' : 'Scrap seeds'}>
                     <Button
-                      color="transparent"
-                      icon="refresh"
-                      onClick={(e) => setSortField('name')}
+                      icon={scrapping ? 'eject' : 'trash'}
+                      color={scrapping ? '' : 'bad'}
+                      onClick={() => setScrapping(!scrapping)}
                     />
                   </Tooltip>
-                )}
-                <Box align="right" />
-              </Table.Cell>
-              <Table.Cell collapsing p={1} textAlign="right">
-                <Tooltip content={action ? 'Scrap seeds' : 'Take seeds'}>
-                  <Button
-                    icon={action ? 'trash' : 'eject'}
-                    color={action ? 'bad' : ''}
-                    onClick={(e) => toggleAction(!action)}
-                  />
-                </Tooltip>
-              </Table.Cell>
-            </Table.Row>
-            {seeds.length > 0 &&
-              seeds.map((item) => (
-                <Table.Row
-                  key={item.key}
-                  style={{ borderTop: '2px solid #222' }}
+                </div>
+              </div>
+              <div
+                className="SeedExtractor__body"
+                style={{ height: sorted.length * ROW_HEIGHT }}
+              >
+                <div
+                  className="SeedExtractor__rows"
+                  style={{ transform: `translateY(${start * ROW_HEIGHT}px)` }}
                 >
-                  <Table.Cell collapsing>
-                    <DmIcon
-                      mb={-2}
-                      icon={item.icon}
-                      icon_state={item.icon_state}
-                      fallback={<Icon mr={1} name="spinner" spin />}
-                      height={'32px'}
-                      width={'32px'}
+                  {sorted.slice(start, end).map((pile) => (
+                    <SeedRow
+                      key={pile.id}
+                      pile={pile}
+                      trait_db={trait_db}
+                      scrapping={scrapping}
                     />
-                  </Table.Cell>
-                  <Table.Cell py={0.5} px={1}>
-                    {`${item.amount}x ${item.name}`}
-                  </Table.Cell>
-                  <Table.Cell py={0.5} px={1} collapsing textAlign={'right'}>
-                    {item.traits?.map((trait) => (
-                      <TraitTooltip
-                        key=""
-                        path={trait}
-                        trait_db={data.trait_db}
-                      />
-                    ))}
-                    {!!item.mutatelist.length && (
-                      <Tooltip
-                        content={`Mutates into: ${item.mutatelist.join(', ')}`}
-                      >
-                        <Icon name="dna" m={0.5} />
-                      </Tooltip>
-                    )}
-                    {item.reagents.length > 0 && (
-                      <Tooltip
-                        content={
-                          <ReagentTooltip
-                            reagents={item.reagents}
-                            grind_results={item.grind_results}
-                            potency={item.potency}
-                            volume_mod={item.volume_mod}
-                            volume_units={item.volume_units}
-                          />
-                        }
-                      >
-                        <Icon name="blender" m={0.5} />
-                      </Tooltip>
-                    )}
-                    {!!item.juice_results && (
-                      <Tooltip
-                        content={`Juicing result: ${item.juice_results.join(', ')}`}
-                      >
-                        <Icon name="glass-water" m={0.5} />
-                      </Tooltip>
-                    )}
-                    {!!item.distill_reagent && (
-                      <Tooltip
-                        content={`Ferments into: ${item.distill_reagent}`}
-                      >
-                        <Icon name="wine-bottle" m={0.5} />
-                      </Tooltip>
-                    )}
-                  </Table.Cell>
-                  <Table.Cell px={1} collapsing>
-                    <Level value={item.potency} max={100} />
-                  </Table.Cell>
-                  <Table.Cell py={0.5} px={1} collapsing>
-                    <Level value={item.yield} max={10} />
-                  </Table.Cell>
-                  <Table.Cell py={0.5} px={1} collapsing>
-                    <Level value={item.endurance} max={100} />
-                  </Table.Cell>
-                  <Table.Cell py={0.5} px={1} collapsing>
-                    <Level value={item.lifespan} max={100} />
-                  </Table.Cell>
-                  <Table.Cell py={0.5} px={1} collapsing>
-                    <Box textAlign="center">{item.maturation}</Box>
-                  </Table.Cell>
-                  <Table.Cell py={0.5} px={1} collapsing>
-                    <Box textAlign="center">{item.production}</Box>
-                  </Table.Cell>
-                  <Table.Cell
-                    py={0.5}
-                    px={1}
-                    collapsing
-                    colSpan={2}
-                    textAlign="right"
-                  >
-                    {action ? (
-                      <Button
-                        icon="eject"
-                        content="Take"
-                        onClick={() =>
-                          act('take', {
-                            item: item.key,
-                          })
-                        }
-                      />
-                    ) : (
-                      <Button
-                        icon="trash"
-                        content="Scrap"
-                        color="bad"
-                        onClick={() =>
-                          act('scrap', {
-                            item: item.key,
-                          })
-                        }
-                      />
-                    )}
-                  </Table.Cell>
-                </Table.Row>
-              ))}
-          </Table>
-          {seeds.length === 0 && (
-            <NoticeBox m={1} p={1}>
-              No seeds found.
-            </NoticeBox>
-          )}
-        </Section>
+                  ))}
+                </div>
+              </div>
+              {sorted.length === 0 && (
+                <NoticeBox m={1} p={1}>
+                  No seeds found.
+                </NoticeBox>
+              )}
+            </Section>
+          </Stack.Item>
+        </Stack>
       </Window.Content>
     </Window>
   );
 };
 
-export const Level = (props) => {
+type SeedRowProps = {
+  pile: Pile;
+  trait_db: TraitData[];
+  scrapping: boolean;
+};
+
+const SeedRow = memo((props: SeedRowProps) => {
+  const { pile, trait_db, scrapping } = props;
+  const { variety } = pile;
+  const { act } = useBackend();
+
+  return (
+    <div
+      className="SeedExtractor__row SeedExtractor__grid"
+      style={{ height: ROW_HEIGHT }}
+    >
+      <DmIcon
+        icon={variety.icon}
+        icon_state={variety.icon_state}
+        fallback={<Icon name="spinner" spin />}
+        height="32px"
+        width="32px"
+      />
+      <div className="SeedExtractor__name">{`${pile.amount}x ${pile.name}`}</div>
+      <div className="SeedExtractor__traits">
+        {variety.traits.map((trait) => (
+          <TraitTooltip key={trait} trait={trait_db[trait]} />
+        ))}
+        {!!variety.mutatelist.length && (
+          <Tooltip content={`Mutates into: ${variety.mutatelist.join(', ')}`}>
+            <Icon name="dna" m={0.5} />
+          </Tooltip>
+        )}
+        {variety.reagents.length > 0 && (
+          <Tooltip
+            content={
+              <ReagentTooltip
+                reagents={variety.reagents}
+                grind_results={variety.grind_results}
+                potency={pile.potency}
+                volume_mod={variety.volume_mod}
+                volume_units={variety.volume_units}
+              />
+            }
+          >
+            <Icon name="blender" m={0.5} />
+          </Tooltip>
+        )}
+        {variety.juice_results.length > 0 && (
+          <Tooltip
+            content={`Juicing result: ${variety.juice_results.join(', ')}`}
+          >
+            <Icon name="glass-water" m={0.5} />
+          </Tooltip>
+        )}
+        {!!variety.distill_reagent && (
+          <Tooltip content={`Ferments into: ${variety.distill_reagent}`}>
+            <Icon name="wine-bottle" m={0.5} />
+          </Tooltip>
+        )}
+      </div>
+      <Level value={pile.potency} max={100} />
+      <Level value={pile.yield} max={10} />
+      <Level value={pile.endurance} max={100} />
+      <Level value={pile.lifespan} max={100} />
+      <Box textAlign="center">{pile.maturation}</Box>
+      <Box textAlign="center">{pile.production}</Box>
+      <div className="SeedExtractor__actions">
+        {scrapping ? (
+          <Button
+            icon="trash"
+            color="bad"
+            onClick={() => act('scrap', { item: pile.id })}
+          >
+            Scrap
+          </Button>
+        ) : (
+          <Button icon="eject" onClick={() => act('take', { item: pile.id })}>
+            Take
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+});
+
+type LevelProps = {
+  value: number;
+  max: number;
+};
+
+const Level = (props: LevelProps) => {
+  const { value, max } = props;
   return (
     <ProgressBar
-      value={props.value}
-      maxValue={props.max}
-      ranges={
-        props.reverse
-          ? {
-              good: [0, props.max * 0.2],
-              average: [props.max * 0.2, props.max * 0.6],
-              bad: [props.max * 0.6, props.max],
-            }
-          : {
-              bad: [0, props.max * 0.2],
-              good: [props.max * 0.8, props.max],
-            }
-      }
+      value={value}
+      maxValue={max}
+      ranges={{
+        bad: [0, max * 0.2],
+        good: [max * 0.8, max],
+      }}
     >
       <span
         style={{
           textShadow: '1px 1px 0 black',
         }}
       >
-        {props.value}
+        {value}
       </span>
     </ProgressBar>
   );
 };
 
-export const ReagentTooltip = (props) => {
+type ReagentTooltipProps = {
+  reagents: ReagentData[];
+  grind_results: string[];
+  potency: number;
+  volume_mod: number;
+  volume_units: number;
+};
+
+const ReagentTooltip = (props: ReagentTooltipProps) => {
   let rate_total = 0;
   props.reagents.forEach((reagent) => {
     rate_total += reagent.rate;
@@ -384,7 +453,7 @@ export const ReagentTooltip = (props) => {
       <Table.Row header>
         <Table.Cell colSpan={3}>Reagents on grind:</Table.Cell>
       </Table.Row>
-      {props.reagents?.map((reagent, i) => (
+      {props.reagents.map((reagent, i) => (
         <Table.Row key={i}>
           <Table.Cell>{reagent.name}</Table.Cell>
           <Table.Cell py={0.5} pl={2} textAlign={'right'}>
@@ -415,7 +484,7 @@ export const ReagentTooltip = (props) => {
         </Table.Cell>
         <Table.Cell />
       </Table.Row>
-      {!!props.grind_results?.length && (
+      {!!props.grind_results.length && (
         <>
           <Table.Row>
             <Table.Cell colSpan={3} style={{ borderTop: '1px dotted gray' }} />
@@ -425,7 +494,7 @@ export const ReagentTooltip = (props) => {
               Nutriments turn into:
             </Table.Cell>
           </Table.Row>
-          {props.grind_results?.map((reagent, i) => (
+          {props.grind_results.map((reagent, i) => (
             <Table.Row key={i}>
               <Table.Cell colSpan={3}>{reagent}</Table.Cell>
             </Table.Row>
@@ -436,10 +505,8 @@ export const ReagentTooltip = (props) => {
   );
 };
 
-export const TraitTooltip = (props) => {
-  const trait = props.trait_db.find((t) => {
-    return t.path === props.path;
-  });
+const TraitTooltip = (props: { trait: TraitData | undefined }) => {
+  const { trait } = props;
   if (!trait) {
     return;
   }
@@ -447,22 +514,12 @@ export const TraitTooltip = (props) => {
     <Tooltip
       content={
         <Table>
-          {!!props.grafting && (
-            <Table.Row>
-              <Table.Cell pb={1}>Graft gains the following trait:</Table.Cell>
-            </Table.Row>
-          )}
           <Table.Row header>
             <Table.Cell>
               <Icon name={trait.icon} mr={1} />
               {trait.name}
             </Table.Cell>
           </Table.Row>
-          {!!props.removable && (
-            <Table.Row>
-              <Table.Cell pb={1}>Removable trait.</Table.Cell>
-            </Table.Row>
-          )}
           {!!trait.description && (
             <Table.Row>
               <Table.Cell>{trait.description}</Table.Cell>
@@ -471,14 +528,14 @@ export const TraitTooltip = (props) => {
         </Table>
       }
     >
-      <Icon name={props.grafting ? 'scissors' : trait.icon} m={0.5} />
+      <Icon name={trait.icon} m={0.5} />
     </Tooltip>
   );
 };
 
-const createSearchableString = (seedData: SeedData): string => {
-  const reagentNames = seedData.reagents
+const createSearchableString = (variety: VarietyData): string => {
+  const reagentNames = variety.reagents
     .map((reagent) => reagent.name)
     .join(' ');
-  return `${seedData.name} ${reagentNames}`;
+  return `${variety.name} ${reagentNames}`.toLowerCase();
 };
