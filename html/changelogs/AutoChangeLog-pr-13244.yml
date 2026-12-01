@@ -1,0 +1,5 @@
+author: "Tractor-Maam"
+delete-after: True
+changes:
+  - map: "added blast doors to the Blueshift Supermatter Exhaust Tank, allowing it to be vented to space."
+  - map: "the Blueshift Supermatter Exhaust Tank's air injector is now maxed out instead of at 50 L/S by default."
