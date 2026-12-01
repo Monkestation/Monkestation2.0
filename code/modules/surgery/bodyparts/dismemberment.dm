@@ -473,10 +473,14 @@
 			continue
 		if(!cause_wound_of_type_and_severity(WOUND_SLASH, limb, WOUND_SEVERITY_CRITICAL))
 			apply_damage(blade.force, BRUTE, limb)
-	var/cut_text = severed ? "slices off" : "slashes open"
-	var/self_cut_text = severed ? "slice off" : "slash open"
-	visible_message(span_danger("[cutter] [cut_text] [src]'s [limb_text] with [blade]!"), span_userdanger("[cutter] [cut_text] your [limb_text] with [blade]!"), ignored_mobs = cutter)
-	to_chat(cutter, span_danger("You [self_cut_text] [src]'s [limb_text] with [blade]!"))
+	if(severed && (BODY_ZONE_HEAD in zones))
+		visible_message(span_bolddanger("[cutter]'s [blade.name] cleaves clean through [src]'s neck, and [p_their()] head hits the floor before [p_their()] body does!"), span_userdanger("[cutter]'s [blade.name] cleaves clean through your neck!"), ignored_mobs = cutter)
+		to_chat(cutter, span_bolddanger("Your [blade.name] cleaves clean through [src]'s neck, and [p_their()] head hits the floor before [p_their()] body does!"))
+	else
+		var/cut_text = severed ? "slices off" : "slashes open"
+		var/self_cut_text = severed ? "slice off" : "slash open"
+		visible_message(span_danger("[cutter] [cut_text] [src]'s [limb_text] with [blade]!"), span_userdanger("[cutter] [cut_text] your [limb_text] with [blade]!"), ignored_mobs = cutter)
+		to_chat(cutter, span_danger("You [self_cut_text] [src]'s [limb_text] with [blade]!"))
 	log_combat(cutter, src, "[severed ? "dismembered" : "slashed"] the [limb_text] of", blade)
 	return TRUE
 

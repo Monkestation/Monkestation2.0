@@ -40,8 +40,8 @@
 
 /datum/uplink_item/melees/doublesword
 	name = "Double-Bladed Energy Sword"
-	desc = "The double-bladed energy sword does slightly more damage than a standard energy sword and can deflect energy projectiles, \
-			but requires two hands to wield. Bullets get past it more often, though anyone trying to tackle its wielder had better not miss. \
+	desc = "The double-bladed energy sword does slightly more damage than a standard energy sword and requires two hands to wield. \
+			It excels at deflecting lasers and other energy weapons, but bullets get past it more often. Anyone trying to tackle its wielder had better not miss. \
 			The grip is difficult to handle and cannot be operated by hulks, and its ridges make it impossible to hold with sticky glue."
 	item = /obj/item/dualsaber
 	cost = 13

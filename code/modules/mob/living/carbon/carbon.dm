@@ -55,7 +55,7 @@
 		var/mob/living/carbon/blocker = hit_atom
 		var/obj/item/blade = blocker.get_parrying_blade()
 		if(blade)
-			var/roll = rand(-3, 3) + THROWN_BODY_TACKLE_SKILL - blocker.get_tackle_defense(blade)
+			var/roll = rand(-3, 3) + TACKLE_IMPACT - blocker.get_tackle_defense(blade)
 			if(roll <= -2 && blade_cut_limbs(blocker, blade, sever = roll <= -5, zones = list(BODY_ZONE_L_LEG, BODY_ZONE_R_LEG)))
 				fly_past(blocker, throwingdatum)
 				return

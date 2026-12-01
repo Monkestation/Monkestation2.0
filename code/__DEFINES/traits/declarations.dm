@@ -1389,7 +1389,7 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 /// Makes a character harder to knock over with a tackle
 #define TRAIT_TACKLING_STURDY_DEFENDER "tackling_sturdy_defender"
 
-/// Energy blades can't block this mob. Given briefly to tacklers and thrown bodies, who roll against the blade instead
+/// Energy blades can't block this mob. Given briefly to tacklers and thrown bodies, which skip the block check and roll on the tackle table against the blade instead
 #define TRAIT_UNBLOCKABLE_BY_ENERGY_BLADES "unblockable_by_energy_blades"
 
 /// Is runechat for this atom/movable currently disabled, regardless of prefs or anything?
