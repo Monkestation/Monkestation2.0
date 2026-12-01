@@ -93,6 +93,7 @@ export const DmTarget = new Juke.Target({
   ],
   inputs: [
     '_maps/map_files/generic/**',
+    'bastionstation/**',
     'maps/**/*.dm',
     'code/**',
     'html/**',
