@@ -1482,9 +1482,17 @@
 2026-11-30:
   Absolucy:
   - bugfix: Fixed a small error related to megafauna roaring.
+  - balance: Antag rolls now favor players who haven't been antag recently, instead
+      of the old antag rep. Back-to-back antag rounds are much rarer.
+  - balance: Latejoin antag chance now depends on how recently you were antag.
+  - bugfix: Antag prompts nobody accepts no longer retry every few minutes, and ignoring
+      one stops more prompts for that antag that round.
+  - bugfix: The roundstart antag roll before spawn now counts ready players, so it
+      picks the full number of antags.
   EnterTheJake:
   - bugfix: 'fix: Losing a limb disabled by a wound no longer leaves you with a phantom
       limb.'
+  - balance: slime mutation toxin no longer works on skin touch.
   Longestarmlonglaw:
   - bugfix: fixed nanite emp acts not respecting protection from advanced emp shield/voltalic
       cyberheart.

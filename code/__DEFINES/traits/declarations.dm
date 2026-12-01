@@ -176,8 +176,6 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 #define TRAIT_RESISTCOLD "resist_cold"
 #define TRAIT_RESISTHIGHPRESSURE "resist_high_pressure"
 #define TRAIT_RESISTLOWPRESSURE "resist_low_pressure"
-/// Prevents natural body temperature stabilization effects. Direct temperature changes still work.
-#define TRAIT_THERMAL_STASIS "thermal_stasis"
 /// This human is immune to the effects of being exploded. (ex_act)
 #define TRAIT_BOMBIMMUNE "bomb_immunity"
 /// This mob won't get gibbed by nukes going off
@@ -1424,6 +1422,8 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 
 ///this trait hides most visible fluff and interactions of happiness, likely temporarily.
 #define TRAIT_MOB_HIDE_HAPPINESS "mob_hide_happiness"
+/// Trait given to mobs that have the basic eating element
+#define TRAIT_MOB_EATER "mob_eater"
 ///trait determines if this mob can breed given by /datum/component/breeding
 #define TRAIT_MOB_BREEDER "mob_breeder"
 /// Trait given to mobs that we do not want to mindswap

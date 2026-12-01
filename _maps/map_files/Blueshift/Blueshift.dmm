@@ -1,4 +1,17 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"aab" = (
+/obj/machinery/door/poddoor{
+	id = "smexhaust"
+	},
+/turf/open/floor/engine/vacuum,
+/area/station/maintenance/department/engineering/atmos_aux_port)
+"aac" = (
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
+	dir = 8;
+	volume_rate = 200
+	},
+/turf/open/floor/engine/vacuum,
+/area/station/maintenance/department/engineering/atmos_aux_port)
 "aad" = (
 /obj/structure/table,
 /obj/item/soap,
@@ -12,6 +25,21 @@
 	},
 /turf/open/floor/iron/kitchen,
 /area/station/security/prison/mess)
+"aae" = (
+/obj/machinery/camera/autoname/directional/north,
+/turf/open/floor/engine/vacuum,
+/area/station/maintenance/department/engineering/atmos_aux_port)
+"aaf" = (
+/obj/effect/turf_decal/stripes{
+	dir = 6
+	},
+/obj/structure/sign/directions/ptl/directional/south,
+/obj/machinery/button/door/directional/east{
+	id = "smexhaust";
+	name = "Output Release Control"
+	},
+/turf/open/floor/engine,
+/area/station/engineering/supermatter/room)
 "aal" = (
 /turf/open/floor/iron/stairs{
 	dir = 1
@@ -45040,12 +45068,6 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/carpet/grimey,
 /area/station/command/heads_quarters/captain)
-"iFA" = (
-/obj/machinery/atmospherics/components/unary/outlet_injector/on{
-	dir = 8
-	},
-/turf/open/floor/engine/vacuum,
-/area/station/maintenance/department/engineering/atmos_aux_port)
 "iFJ" = (
 /obj/structure/cable,
 /obj/machinery/power/apc/auto_name/directional/west,
@@ -103484,13 +103506,6 @@
 /obj/structure/cable,
 /turf/open/floor/iron,
 /area/station/engineering/atmos/test_chambers)
-"tQy" = (
-/obj/effect/turf_decal/stripes{
-	dir = 6
-	},
-/obj/structure/sign/directions/ptl/directional/south,
-/turf/open/floor/engine,
-/area/station/engineering/supermatter/room)
 "tQA" = (
 /obj/structure/disposalpipe/segment,
 /turf/open/floor/iron,
@@ -160335,7 +160350,7 @@ jzs
 jzs
 vVE
 dLQ
-tQy
+aaf
 jJU
 iKg
 iQY
@@ -161104,8 +161119,8 @@ aar
 jrA
 fZI
 jrA
-aar
-iFA
+aae
+aac
 aar
 jJU
 jJU
@@ -161362,7 +161377,7 @@ jrA
 xJH
 jrA
 aar
-hUy
+aar
 aar
 jJU
 ifV
@@ -161618,9 +161633,9 @@ jrA
 jrA
 fZI
 jrA
-jrA
-jrA
-jrA
+aab
+aab
+aab
 jJU
 eFF
 eFF
