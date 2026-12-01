@@ -251,7 +251,7 @@
 	name = "black clipboard"
 	icon_state = "clipboard_black"
 	inhand_icon_state = "clipboard_black"
-	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT, /datum/material/iron = HALF_SHEET_MATERIAL_AMOUNT)
+	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 1.5)
 
 /obj/item/clipboard/white
 	name = "white clipboard"
