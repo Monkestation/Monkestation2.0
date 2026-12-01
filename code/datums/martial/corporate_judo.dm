@@ -24,7 +24,7 @@
 
 /obj/item/storage/belt/security/blueshield/corpjudo/Initialize(mapload)
 	. = ..()
-	style = new /datum/martial_art/corpjudo
+	AddComponent(/datum/component/martial_art_giver, /datum/martial_art/corpjudo)
 	atom_storage.max_slots = 3
 	atom_storage.remove_all()
 	atom_storage.set_holdable(list(
@@ -50,20 +50,6 @@
 	))
 	PopulateContents()
 
-/obj/item/storage/belt/security/blueshield/corpjudo/Destroy()
-	. = ..()
-	QDEL_NULL(style)
-
-/obj/item/storage/belt/security/blueshield/corpjudo/equipped(mob/living/user, slot)
-	. = ..()
-	if(!QDELETED(style) && ishuman(user) && slot & ITEM_SLOT_BELT)
-		style.teach(user, TRUE)
-
-/obj/item/storage/belt/security/blueshield/corpjudo/dropped(mob/living/user)
-	. = ..()
-	if(!QDELETED(style) && ishuman(user) && user.get_item_by_slot(ITEM_SLOT_BELT) == src)
-		style.remove(user)
-
 ///
 // MARTIAL ART STYLE
 ///
@@ -74,12 +60,12 @@
 	max_streak_length = 12
 	combo_timer = 3.5  SECONDS
 
-	var/datum/action/jigotai/jigotai = new()
-	var/datum/action/cooldown/golden_bolt/bolt = new()
+	VAR_PRIVATE/datum/action/jigotai/jigotai
+	VAR_PRIVATE/datum/action/cooldown/golden_bolt/bolt
 
 	help_verb = /mob/living/carbon/human/proc/judo_help
 
-	var/list/combo_moves = list(
+	var/static/list/combo_moves = list(
 		"DG" = PROC_REF(discombobulate),
 		"HD" = PROC_REF(eye_poke),
 		"GD" = PROC_REF(judo_throw),
@@ -88,21 +74,31 @@
 		"EDEGDDGEDDGE" = PROC_REF(golden_blast),
 	)
 
-/datum/martial_art/corpjudo/teach(mob/living/owner, make_temporary=FALSE)
+/datum/martial_art/corpjudo/New()
 	. = ..()
-	if(.)
-		to_chat(owner, span_userdanger("You suddenly feel like you could negotiate with gravity itself... well at least your Boss."))
-		owner.apply_status_effect(/datum/status_effect/weapon_lock)
-		jigotai.Grant(owner)
-		bolt.Grant(owner)
+	jigotai = new(src)
+	bolt = new(src)
 
-/datum/martial_art/corpjudo/remove(mob/living/owner)
+/datum/martial_art/corpjudo/Destroy()
+	jigotai = null
+	bolt = null
+	combo_moves = null
+	return ..()
+
+/datum/martial_art/corpjudo/activate_style(mob/living/new_holder)
 	. = ..()
-	owner.remove_status_effect(/datum/status_effect/weapon_lock)
-	jigotai.Remove(owner)
-	bolt.Remove(owner)
-	if(.)
-		to_chat(owner, span_userdanger("As the belt leaves your waist, the secrets of Judo vanish like quarterly profits."))
+	new_holder.apply_status_effect(/datum/status_effect/weapon_lock)
+	jigotai.Grant(new_holder)
+	bolt.Grant(new_holder)
+	to_chat(new_holder, span_userdanger("You suddenly feel like you could negotiate with gravity itself... well at least your Boss."))
+
+/datum/martial_art/corpjudo/deactivate_style(mob/living/remove_from)
+	reset_streak(null, FALSE)
+	remove_from.remove_status_effect(/datum/status_effect/weapon_lock)
+	jigotai?.Remove(remove_from)
+	bolt?.Remove(remove_from)
+	to_chat(remove_from, span_userdanger("As you abandon your fighting style, the secrets of Judo vanish like quarterly profits."))
+	return ..()
 
 /mob/living/carbon/human/proc/judo_help()
 	set name = "Recall Teachings"
@@ -122,15 +118,6 @@
 	teach_msg += span_notice("Golden Blast") + ": " + span_memo("Help Disarm Help-Grab Disarm Disarm-Grab Help Disarm-Disarm Grab Help.") + " An absurdly intricate fighting move to demonstrate your mastery of the Judo arts. Hits opponent with golden energy. Knocks them down heavily causing confusion, exhaustion, balance loss."
 	to_chat(usr, teach_msg.Join("\n"))
 
-/datum/martial_art/corpjudo/Destroy()
-	if(holder)
-		var/mob/living/owner = holder.resolve()
-		if(owner)
-			remove(owner) // Clean up the martial art effects from the owner
-	combo_moves = null
-	QDEL_NULL(jigotai)
-	return ..()
-
 ///
 // MARTIAL ART STYLE: ABILITIES
 ///
@@ -146,10 +133,14 @@
 
 /datum/martial_art/corpjudo/proc/eye_poke(mob/living/attacker, mob/living/defender)
 	reset_streak(defender)
-	//if(defender.is_eyes_covered())
-	//	to_chat(attacker, span_warning("[defender] has [defender.p_their()] eyes covered."))
-	//	return MARTIAL_ATTACK_FAIL
-	defender.visible_message("<span class='warning'>[attacker] jabs [defender] in [attacker.p_their()] eyes!</span>", \
+	if(defender.is_eyes_covered())
+		defender.visible_message("<span class='warning'>[attacker] slams [attacker.p_their()] palm in [defender] face!</span>", \
+						"<span class='userdanger'>[attacker] palms you in the face!</span>")
+		defender.apply_damage(10, BRUTE)
+		playsound(get_turf(attacker), 'sound/items/weapons/slap.ogg', 40, TRUE, -1)
+		log_combat(attacker, defender, "Melee attacked with martial-art [src] : Eye Poke")
+		return MARTIAL_ATTACK_SUCCESS
+	defender.visible_message("<span class='warning'>[attacker] jabs [defender] in [defender.p_their()] eyes!</span>", \
 						"<span class='userdanger'>[attacker] jabs you in the eyes!</span>")
 	playsound(get_turf(attacker), 'sound/items/weapons/whip.ogg', 40, TRUE, -1)
 	defender.apply_damage(10, BRUTE)
@@ -269,31 +260,28 @@
 
 /datum/martial_art/corpjudo/proc/combo_refresh()
 	// Since combo is continuing, refresh our timer sorta like DMC.
-	if(timerid)
-		deltimer(timerid)
 	if (display_combos)
-		var/mob/living/holder_living = holder.resolve()
-		timerid = addtimer(CALLBACK(src, PROC_REF(reset_streak), null, FALSE), combo_timer, TIMER_UNIQUE | TIMER_STOPPABLE)
-		holder_living?.hud_used?.combo_display.update_icon_state(streak, combo_timer - 2 SECONDS)
+		timerid = addtimer(CALLBACK(src, PROC_REF(reset_streak), null, FALSE), combo_timer, TIMER_UNIQUE | TIMER_STOPPABLE | TIMER_OVERRIDE)
+		combo_display?.update_icon_state(streak, combo_timer - 2 SECONDS)
 
 /datum/martial_art/corpjudo/proc/check_streak(mob/living/attacker, mob/living/defender)
 	if(length(streak) < MIN_COMBO)
 		combo_refresh()
 		return MARTIAL_ATTACK_INVALID
-	else
-		var/combo_action = combo_moves[streak] // Check for exact matches and fires ability.
-		if(combo_action)
-			return call(src, combo_action)(attacker, defender)
 
-		for(var/combo in combo_moves) // Check for partial combos so we can refresh our timer.
-			if(length(streak) < length(combo) && copytext(combo, 1, (length(streak) + 1)) == streak)
-				combo_refresh()
-				return MARTIAL_ATTACK_INVALID
+	var/combo_action = combo_moves[streak] // Check for exact matches and fires ability.
+	if(combo_action)
+		return call(src, combo_action)(attacker, defender)
 
-		var/last_move = copytext(streak, -1, 0) // Not building to a valid combo reset and carry over combo breaking move.
-		reset_streak(defender)
-		add_to_streak(last_move, defender)
-		return MARTIAL_ATTACK_INVALID
+	for(var/combo in combo_moves) // Check for partial combos so we can refresh our timer.
+		if(length(streak) < length(combo) && copytext(combo, 1, (length(streak) + 1)) == streak)
+			combo_refresh()
+			return MARTIAL_ATTACK_INVALID
+
+	var/last_move = copytext(streak, -1, 0) // Not building to a valid combo reset and carry over combo breaking move.
+	reset_streak(defender)
+	add_to_streak(last_move, defender)
+	return MARTIAL_ATTACK_INVALID
 
 #undef MIN_COMBO
 
@@ -312,8 +300,13 @@
 	//RegisterSignal(owner, COMSIG_ATOM_ATTACKBY, PROC_REF(on_attackby))
 
 /datum/action/jigotai/Remove(mob/remove_from)
-	..()
 	deactivate(remove_from)
+	return ..()
+
+/datum/action/jigotai/update_status_on_signal(datum/source)
+	. = ..()
+	if(active && !IsAvailable())
+		deactivate(owner)
 
 /datum/action/jigotai/Trigger(trigger_flags)
 	if(active) // Can deactivate while stunned and what not.
@@ -333,15 +326,12 @@
 	RegisterSignal(owner, COMSIG_ATOM_CAN_BE_PULLED, PROC_REF(grab_attempted))
 
 /datum/action/jigotai/proc/deactivate(mob/deactivate_from)
-	var/mob/deactivater = deactivate_from
-	if(!istype(deactivate_from))
-		deactivater = owner
-
-	if(active)
-		deactivate_from.visible_message(span_danger("[deactivate_from] drops their defensive stance."), "<b><i>You lose your defensive stance.</i></b>")
+	if(!active)
+		return
 
 	active = FALSE
-	UnregisterSignal(deactivater, list(COMSIG_LIVING_CHECK_BLOCK, COMSIG_MOVABLE_PRE_MOVE, COMSIG_ATOM_CAN_BE_PULLED))
+	UnregisterSignal(deactivate_from, list(COMSIG_LIVING_CHECK_BLOCK, COMSIG_MOVABLE_PRE_MOVE, COMSIG_ATOM_CAN_BE_PULLED))
+	deactivate_from.visible_message(span_danger("[deactivate_from] drops [deactivate_from.p_their()] defensive stance."), "<b><i>You lose your defensive stance.</i></b>")
 
 /datum/action/jigotai/proc/check_block(mob/living/carbon/human/source,
 	atom/movable/hitby,
@@ -404,10 +394,12 @@
 
 	if(QDELETED(defender) || QDELETED(attacker))
 		return
-	var/datum/martial_art/corpjudo/judo_user = astype(defender.mind?.martial_art)
-	if(QDELETED(judo_user))
+	var/datum/martial_art/corpjudo/martial_art = target
+	if(QDELETED(martial_art) || !martial_art.active)
 		return
-	judo_user.judo_throw(defender, attacker)
+	if(owner != defender || !IsAvailable())
+		return
+	martial_art.judo_throw(defender, attacker)
 
 ///datum/action/jigotai/proc/on_attackby(mob/living/carbon/human/carp_user, obj/item/melee/touch_attack/touch_weapon, mob/attacker, params)
 //	SIGNAL_HANDLER //Used if we want to counter touch_attack weapons and even cause them to be applied to attacker. Hold for now
@@ -425,14 +417,21 @@
 
 //COMSIG_PROJECTILE_FIRER_BEFORE_FIRE
 /datum/action/cooldown/golden_bolt/Grant(mob/grant_to)
+	if(grant_to == owner)
+		return
 	. = ..()
-	if(!isnull(owner))
+	if(owner)
 		RegisterSignal(owner, COMSIG_PROJECTILE_FIRER_BEFORE_FIRE, PROC_REF(activate_cooldown))
 
 /datum/action/cooldown/golden_bolt/Remove(mob/remove_from)
-	. = ..()
 	UnregisterSignal(remove_from, COMSIG_PROJECTILE_FIRER_BEFORE_FIRE)
 	clear_hand_bolt()
+	return ..()
+
+/datum/action/cooldown/golden_bolt/update_status_on_signal(datum/source)
+	. = ..()
+	if(hand_bolt && !IsAvailable())
+		clear_hand_bolt()
 
 /datum/action/cooldown/golden_bolt/proc/clear_hand_bolt()
 	SIGNAL_HANDLER
