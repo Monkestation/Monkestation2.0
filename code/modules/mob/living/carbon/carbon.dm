@@ -51,16 +51,18 @@
 
 /mob/living/carbon/throw_impact(atom/hit_atom, datum/thrownthing/throwingdatum)
 	var/thrown_body = throwingdatum.thrower != src && !throwingdatum.gentle
-	if(thrown_body)
-		ADD_TRAIT(src, TRAIT_THROWN_BODY, REF(src))
-	. = ..()
-	REMOVE_TRAIT(src, TRAIT_THROWN_BODY, REF(src))
-	if(thrown_body && . == SUCCESSFUL_BLOCK && isliving(hit_atom))
-		var/mob/living/blocker = hit_atom
+	if(thrown_body && iscarbon(hit_atom))
+		var/mob/living/carbon/blocker = hit_atom
 		var/obj/item/blade = blocker.get_parrying_blade()
-		if(blade && blade_cut_limbs(blocker, blade, legs = TRUE))
-			fly_past(blocker, throwingdatum)
-			return
+		if(blade)
+			var/roll = rand(-3, 3) + THROWN_BODY_TACKLE_SKILL - blocker.get_tackle_defense(blade)
+			if(roll <= -2 && blade_cut_limbs(blocker, blade, sever = roll <= -5, legs = TRUE))
+				fly_past(blocker, throwingdatum)
+				return
+	if(thrown_body)
+		ADD_TRAIT(src, TRAIT_UNBLOCKABLE_BY_ENERGY_BLADES, REF(src))
+	. = ..()
+	REMOVE_TRAIT(src, TRAIT_UNBLOCKABLE_BY_ENERGY_BLADES, REF(src))
 	if(HAS_TRAIT(src, TRAIT_IMPACTIMMUNE))
 		return
 	var/hurt = TRUE

@@ -285,72 +285,8 @@
  * are better at taking people down, like the bruiser and rocket gloves, while the dolphin gloves have a malus in exchange for better mobility.
 */
 /datum/component/tackler/proc/rollTackle(mob/living/carbon/target, obj/item/defending_blade)
-	var/defense_mod = 0
+	var/defense_mod = target.get_tackle_defense(defending_blade)
 	var/attack_mod = 0
-
-	// DE-FENSE
-
-	// Drunks are easier to knock off balance
-	var/target_drunkenness = target.get_drunk_amount()
-	if(target_drunkenness > 60)
-		defense_mod -= 3
-	else if(target_drunkenness > 30)
-		defense_mod -= 1
-
-	if(HAS_TRAIT(target, TRAIT_CLUMSY))
-		defense_mod -= 2
-	if(HAS_TRAIT(target, TRAIT_FAT)) // chonkers are harder to knock over
-		defense_mod += 1
-	if(HAS_TRAIT(target, TRAIT_GRABWEAKNESS))
-		defense_mod -= 2
-//	if(HAS_TRAIT(target, TRAIT_DWARF)) // MONKESTATION EDIT OLD
-	if(HAS_TRAIT(target, TRAIT_DWARF) && !HAS_TRAIT(target, TRAIT_STABLE_DWARF)) // MONKESTATION EDIT NEW
-		defense_mod -= 2
-	if(HAS_TRAIT(target, TRAIT_GIANT))
-		defense_mod += 2
-	if(target.get_organic_health() < 50)
-		defense_mod -= 1
-	if(HAS_TRAIT(target, TRAIT_TACKLING_STURDY_DEFENDER))
-		defense_mod += 4
-	if(defending_blade)
-		defense_mod += istype(defending_blade, /obj/item/dualsaber) ? 5 : 3
-
-	var/leg_wounds = 0 // -1 defense per 2 leg wounds
-	for(var/i in target.all_wounds)
-		var/datum/wound/iterwound = i
-		if((iterwound.limb.body_zone in list(BODY_ZONE_L_LEG, BODY_ZONE_R_LEG)))
-			leg_wounds++
-	defense_mod -= round(leg_wounds * 0.5)
-
-	if(ishuman(target))
-		var/mob/living/carbon/human/tackle_target = target
-
-		if(isnull(tackle_target.wear_suit) && isnull(tackle_target.w_uniform)) // who honestly puts all of their effort into tackling a naked guy?
-			defense_mod += 2
-		if(tackle_target.mob_negates_gravity())
-			defense_mod += 1
-		if(tackle_target.is_shove_knockdown_blocked()) // riot armor and such
-			defense_mod += 5
-		if(tackle_target.is_holding_item_of_type(/obj/item/shield))
-			defense_mod += 2
-
-
-		var/obj/item/organ/external/tail/lizard/el_tail = tackle_target.get_organ_slot(ORGAN_SLOT_EXTERNAL_TAIL)
-		if(HAS_TRAIT(tackle_target, TRAIT_TACKLING_TAILED_DEFENDER) && !el_tail)
-			defense_mod -= 1
-		if(el_tail && (el_tail.wag_flags & WAG_WAGGING)) // lizard tail wagging is robust and can swat away assailants!
-			defense_mod += 1
-
-		if(istype(tackle_target.wear_suit, /obj/item/clothing/suit/hooded/cultrobes/eldritch/blade))
-			defense_mod += 8
-		if(istype(tackle_target.wear_suit, /obj/item/clothing/suit/hooded/cultrobes/eldritch/rust))
-			var/obj/item/clothing/suit/hooded/cultrobes/eldritch/rust/rust_robes = tackle_target.wear_suit
-			if(rust_robes.rusted)
-				defense_mod += 10
-
-		var/obj/item/organ/internal/cyberimp/chest/spine/potential_spine = tackle_target.get_organ_slot(ORGAN_SLOT_SPINAL)
-		if(istype(potential_spine))
-			defense_mod += potential_spine.strength_bonus
 
 	// OF-FENSE
 	var/mob/living/carbon/sacker = parent
@@ -390,6 +326,74 @@
 
 	var/r = rand(-3, 3) - defense_mod + attack_mod + skill_mod
 	return r
+
+/// Returns how hard we are to knock over with a tackle, see [rollTackle()][/datum/component/tackler/proc/rollTackle]
+/mob/living/carbon/proc/get_tackle_defense(obj/item/defending_blade)
+	var/defense_mod = 0
+
+	// Drunks are easier to knock off balance
+	var/drunkenness = get_drunk_amount()
+	if(drunkenness > 60)
+		defense_mod -= 3
+	else if(drunkenness > 30)
+		defense_mod -= 1
+
+	if(HAS_TRAIT(src, TRAIT_CLUMSY))
+		defense_mod -= 2
+	if(HAS_TRAIT(src, TRAIT_FAT)) // chonkers are harder to knock over
+		defense_mod += 1
+	if(HAS_TRAIT(src, TRAIT_GRABWEAKNESS))
+		defense_mod -= 2
+//	if(HAS_TRAIT(src, TRAIT_DWARF)) // MONKESTATION EDIT OLD
+	if(HAS_TRAIT(src, TRAIT_DWARF) && !HAS_TRAIT(src, TRAIT_STABLE_DWARF)) // MONKESTATION EDIT NEW
+		defense_mod -= 2
+	if(HAS_TRAIT(src, TRAIT_GIANT))
+		defense_mod += 2
+	if(get_organic_health() < 50)
+		defense_mod -= 1
+	if(HAS_TRAIT(src, TRAIT_TACKLING_STURDY_DEFENDER))
+		defense_mod += 4
+	if(defending_blade)
+		defense_mod += istype(defending_blade, /obj/item/dualsaber) ? 5 : 3
+
+	var/leg_wounds = 0 // -1 defense per 2 leg wounds
+	for(var/i in all_wounds)
+		var/datum/wound/iterwound = i
+		if((iterwound.limb.body_zone in list(BODY_ZONE_L_LEG, BODY_ZONE_R_LEG)))
+			leg_wounds++
+	defense_mod -= round(leg_wounds * 0.5)
+
+	if(ishuman(src))
+		var/mob/living/carbon/human/tackle_target = src
+
+		if(isnull(tackle_target.wear_suit) && isnull(tackle_target.w_uniform)) // who honestly puts all of their effort into tackling a naked guy?
+			defense_mod += 2
+		if(tackle_target.mob_negates_gravity())
+			defense_mod += 1
+		if(tackle_target.is_shove_knockdown_blocked()) // riot armor and such
+			defense_mod += 5
+		if(tackle_target.is_holding_item_of_type(/obj/item/shield))
+			defense_mod += 2
+
+
+		var/obj/item/organ/external/tail/lizard/el_tail = tackle_target.get_organ_slot(ORGAN_SLOT_EXTERNAL_TAIL)
+		if(HAS_TRAIT(tackle_target, TRAIT_TACKLING_TAILED_DEFENDER) && !el_tail)
+			defense_mod -= 1
+		if(el_tail && (el_tail.wag_flags & WAG_WAGGING)) // lizard tail wagging is robust and can swat away assailants!
+			defense_mod += 1
+
+		if(istype(tackle_target.wear_suit, /obj/item/clothing/suit/hooded/cultrobes/eldritch/blade))
+			defense_mod += 8
+		if(istype(tackle_target.wear_suit, /obj/item/clothing/suit/hooded/cultrobes/eldritch/rust))
+			var/obj/item/clothing/suit/hooded/cultrobes/eldritch/rust/rust_robes = tackle_target.wear_suit
+			if(rust_robes.rusted)
+				defense_mod += 10
+
+		var/obj/item/organ/internal/cyberimp/chest/spine/potential_spine = tackle_target.get_organ_slot(ORGAN_SLOT_SPINAL)
+		if(istype(potential_spine))
+			defense_mod += potential_spine.strength_bonus
+
+	return defense_mod
 
 
 /**

@@ -163,9 +163,9 @@
 			final_block_chance -= 25 //We aren't AS good at blocking physical projectiles, like ballistics and thermals
 
 	if(attack_type == LEAP_ATTACK)
-		final_block_chance = HAS_TRAIT(hitby, TRAIT_UNBLOCKABLE_BY_ENERGY_BLADES) ? 0 : ENERGY_BLADE_LEAP_BLOCK_CHANCE
-	else if(attack_type == THROWN_PROJECTILE_ATTACK && HAS_TRAIT(hitby, TRAIT_THROWN_BODY))
-		final_block_chance = ENERGY_BLADE_THROWN_BODY_BLOCK_CHANCE
+		final_block_chance = ENERGY_BLADE_LEAP_BLOCK_CHANCE
+	if(hitby && HAS_TRAIT(hitby, TRAIT_UNBLOCKABLE_BY_ENERGY_BLADES))
+		final_block_chance = 0
 
 	return ..()
 
