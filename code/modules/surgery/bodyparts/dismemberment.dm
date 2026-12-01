@@ -463,16 +463,15 @@
 	if(!length(limbs))
 		return FALSE
 	var/list/limb_names = list()
-	for(var/obj/item/bodypart/limb as anything in limbs)
-		limb_names += limb.plaintext_zone
-	var/limb_text = english_list(limb_names)
 	var/severed = FALSE
 	for(var/obj/item/bodypart/limb as anything in limbs)
+		limb_names += limb.plaintext_zone
 		if(sever && limb.dismember(wounding_type = WOUND_SLASH))
 			severed = TRUE
 			continue
 		if(!cause_wound_of_type_and_severity(WOUND_SLASH, limb, WOUND_SEVERITY_CRITICAL))
 			apply_damage(blade.force, BRUTE, limb)
+	var/limb_text = english_list(limb_names)
 	if(severed && (BODY_ZONE_HEAD in zones))
 		visible_message(span_bolddanger("[cutter]'s [blade.name] cleaves clean through [src]'s neck, and [p_their()] head hits the floor before [p_their()] body does!"), span_userdanger("[cutter]'s [blade.name] cleaves clean through your neck!"), ignored_mobs = cutter)
 		to_chat(cutter, span_bolddanger("Your [blade.name] cleaves clean through [src]'s neck, and [p_their()] head hits the floor before [p_their()] body does!"))

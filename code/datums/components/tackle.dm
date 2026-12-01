@@ -361,11 +361,11 @@
 		defense_mod += 5
 	if(defending_blade)
 		defense_mod += istype(defending_blade, /obj/item/dualsaber) ? 6 : 3
-	if(defending_blade && get_organ_by_type(/obj/item/organ/internal/cyberimp/chest/dualwield))
-		for(var/obj/item/second_blade as anything in get_held_items_of_typelist(list(/obj/item/melee/energy/sword)))
-			if(second_blade != defending_blade && second_blade.get_sharpness())
-				defense_mod += 3
-				break
+		if(get_organ_by_type(/obj/item/organ/internal/cyberimp/chest/dualwield))
+			for(var/obj/item/melee/energy/sword/second_blade in held_items)
+				if(second_blade != defending_blade && second_blade.get_sharpness())
+					defense_mod += 3
+					break
 
 	var/leg_wounds = 0 // -1 defense per 2 leg wounds
 	for(var/i in all_wounds)

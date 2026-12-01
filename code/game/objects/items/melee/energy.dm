@@ -257,7 +257,7 @@
 
 	if(attack_type == LEAP_ATTACK)
 		final_block_chance = ENERGY_BLADE_LEAP_BLOCK_CHANCE
-	if(hitby && HAS_TRAIT(hitby, TRAIT_UNBLOCKABLE_BY_ENERGY_BLADES))
+	if(HAS_TRAIT(hitby, TRAIT_UNBLOCKABLE_BY_ENERGY_BLADES))
 		final_block_chance = 0
 
 	return ..()
