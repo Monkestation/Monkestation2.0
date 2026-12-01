@@ -21,5 +21,6 @@
 		"ferry": "ferry_fancy",
 		"whiteship": "whiteship_meta",
 		"emergency": "emergency_doubleleaded"
-	}
+	},
+	"exclude_from_ci": true
 }

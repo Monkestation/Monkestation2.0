@@ -1,4 +1,0 @@
-author: "HIDgamer"
-delete-after: True
-changes:
-  - bugfix: "Cassette decks accept SoundCloud set links and short links"
