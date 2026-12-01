@@ -64,10 +64,9 @@
 
 	return ..()
 
-/obj/item/folder/biscuit/attackby(obj/item/weapon, mob/user, params)
-	if (is_type_in_typecache(weapon, folder_insertables) && !crack_check(user))
-		return
-
+/obj/item/folder/biscuit/interact_with_insertables(obj/item/interacting_with, mob/living/user)
+	if(!crack_check(user))
+		return ITEM_INTERACT_BLOCKING
 	return ..()
 
 /obj/item/folder/biscuit/attack_self(mob/user)
