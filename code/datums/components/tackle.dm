@@ -352,7 +352,7 @@
 	if(get_organic_health() < 50)
 		defense_mod -= 1
 	if(HAS_TRAIT(src, TRAIT_TACKLING_STURDY_DEFENDER))
-		defense_mod += 4
+		defense_mod += 5
 	if(defending_blade)
 		defense_mod += istype(defending_blade, /obj/item/dualsaber) ? 5 : 3
 
