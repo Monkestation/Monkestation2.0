@@ -113,6 +113,10 @@
 monkestation end */
 
 /obj/machinery/satellite/meteor_shield/toggle(user)
+	if(!active && (obj_flags & EMAGGED) && !is_station_level(z))
+		if(user)
+			balloon_alert(user, "too far from the station!")
+		return FALSE
 	if(!..(user))
 		return FALSE
 	if(obj_flags & EMAGGED)
@@ -127,6 +131,9 @@ monkestation end */
 /obj/machinery/satellite/meteor_shield/emag_act(mob/user, obj/item/card/emag/emag_card)
 	if(obj_flags & EMAGGED)
 		balloon_alert(user, "already emagged!")
+		return FALSE
+	if(!is_station_level(z))
+		balloon_alert(user, "too far from the station!")
 		return FALSE
 	if(!COOLDOWN_FINISHED(src, shared_emag_cooldown))
 		balloon_alert(user, "on cooldown!")
