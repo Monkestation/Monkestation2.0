@@ -452,9 +452,13 @@
 	new_head_owner.update_body()
 	new_head_owner.update_damage_overlays()
 
-/// Cuts our active arm, or the other one if it's gone, or our legs if legs is set. Returns FALSE if there was nothing to cut.
-/mob/living/carbon/proc/blade_cut_limbs(mob/living/cutter, obj/item/blade, sever = TRUE, legs = FALSE)
-	var/list/limbs = legs ? list(get_bodypart(BODY_ZONE_L_LEG), get_bodypart(BODY_ZONE_R_LEG)) : list(get_active_hand() || get_bodypart(BODY_ZONE_L_ARM) || get_bodypart(BODY_ZONE_R_ARM))
+/// Cuts the limbs in the given zones, or our active arm (the other one if it's gone) if none are given. Returns FALSE if there was nothing to cut.
+/mob/living/carbon/proc/blade_cut_limbs(mob/living/cutter, obj/item/blade, sever = TRUE, list/zones)
+	var/list/limbs = list()
+	for(var/zone in zones)
+		limbs += get_bodypart(zone)
+	if(!zones)
+		limbs += get_active_hand() || get_bodypart(BODY_ZONE_L_ARM) || get_bodypart(BODY_ZONE_R_ARM)
 	list_clear_nulls(limbs)
 	if(!length(limbs))
 		return FALSE

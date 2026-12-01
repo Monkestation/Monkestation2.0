@@ -139,6 +139,7 @@
  * Check [rollTackle()][/datum/component/tackler/proc/rollTackle] for a more thorough explanation on the modifiers at play.
  *
  * Then, we figure out what effect we want, and we get to work! Note that with standard gripper gloves and no modifiers, the range of rolls is (-3, 3). The results are as follows, based on what we rolled:
+ * * -inf to -9: If the target holds an energy blade, the tackler loses their head and flies past them. Frail or cursed tacklers always do, whatever they roll
  * * -inf to -5: Seriously botched tackle, tackler suffers a concussion, brute damage, and a 3 second paralyze, target suffers nothing. If the target holds an energy blade, the tackler loses an arm instead and flies past them
  * * -4 to -2: weak tackle, tackler gets 3 second knockdown, target gets shove slowdown but is otherwise fine. If the target holds an energy blade, the tackler gets their arm slashed open and flies past them
  * * -1 to 0: decent tackle, tackler gets up a bit quicker than the target
@@ -185,6 +186,11 @@
 
 		if (ishuman(target))
 			target.set_staggered_if_lower(STAGGERED_SLOWDOWN_LENGTH)
+		return COMPONENT_MOVABLE_IMPACT_FLIP_HITPUSH
+
+	if(defending_blade && (roll <= -9 || HAS_TRAIT(user, TRAIT_EASILY_WOUNDED) || HAS_TRAIT(user, TRAIT_CURSED)) && user.blade_cut_limbs(target, defending_blade, zones = list(BODY_ZONE_HEAD)))
+		tackling = TRUE
+		user.fly_past(target, tackle)
 		return COMPONENT_MOVABLE_IMPACT_FLIP_HITPUSH
 
 	switch(roll)
@@ -354,7 +360,12 @@
 	if(HAS_TRAIT(src, TRAIT_TACKLING_STURDY_DEFENDER))
 		defense_mod += 5
 	if(defending_blade)
-		defense_mod += istype(defending_blade, /obj/item/dualsaber) ? 5 : 3
+		defense_mod += istype(defending_blade, /obj/item/dualsaber) ? 6 : 3
+	if(defending_blade && get_organ_by_type(/obj/item/organ/internal/cyberimp/chest/dualwield))
+		for(var/obj/item/second_blade as anything in get_held_items_of_typelist(list(/obj/item/melee/energy/sword)))
+			if(second_blade != defending_blade && second_blade.get_sharpness())
+				defense_mod += 3
+				break
 
 	var/leg_wounds = 0 // -1 defense per 2 leg wounds
 	for(var/i in all_wounds)
