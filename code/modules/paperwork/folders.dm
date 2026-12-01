@@ -105,6 +105,8 @@
 	return paper_overlay
 
 /obj/item/folder/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	if(burn_paper_product_attackby_check(tool, user))
+		return ITEM_INTERACT_SUCCESS
 	if(is_type_in_typecache(tool, folder_insertables))
 		return interact_with_insertables(tool, user)
 	if(tool.tool_behaviour == TOOL_KNIFE || tool.tool_behaviour == TOOL_WIRECUTTER)
