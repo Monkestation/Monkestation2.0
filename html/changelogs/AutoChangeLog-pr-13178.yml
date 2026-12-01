@@ -1,8 +1,0 @@
-author: "EuSouAFazer, dragomagol, Ghommie"
-delete-after: True
-changes:
-  - rscadd: "The gateway is back, leading to a beach where you can fish and relax."
-  - image: "New sand and coastline sprites."
-  - map: "Updated every beach to the new coastline."
-  - config: "Added GATEWAY_DELAYS_BY_ID to set the gateway delay of specific away missions."
-  - server: "ROUNDSTART_AWAY and TheBeach need to be enabled in the server config."

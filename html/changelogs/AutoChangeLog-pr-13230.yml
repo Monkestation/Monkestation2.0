@@ -1,7 +1,0 @@
-author: "AitorLogedo, Ben10Omintrix"
-delete-after: True
-changes:
-  - bugfix: "lobstrosities, goldgrubs and gutlunch warriors listen to pet commands again"
-  - bugfix: "lobstrosities fish when told to, fish on their own when hungry and drag off loose arms to eat them again"
-  - bugfix: "wild bees move into empty hives again"
-  - qol: "you can feed animals directly from your hand by clicking them with their food"
