@@ -1,0 +1,4 @@
+author: "Longestarmlonglaw"
+delete-after: True
+changes:
+  - qol: "debug chemdispenser has a reagent search feature"
