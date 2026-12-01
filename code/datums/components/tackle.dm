@@ -139,8 +139,8 @@
  * Check [rollTackle()][/datum/component/tackler/proc/rollTackle] for a more thorough explanation on the modifiers at play.
  *
  * Then, we figure out what effect we want, and we get to work! Note that with standard gripper gloves and no modifiers, the range of rolls is (-3, 3). The results are as follows, based on what we rolled:
- * * -inf to -5: Seriously botched tackle, tackler suffers a concussion, brute damage, and a 3 second paralyze, target suffers nothing. If the target holds an energy blade, the tackler loses their active arm instead of the concussion and brute damage
- * * -4 to -2: weak tackle, tackler gets 3 second knockdown, target gets shove slowdown but is otherwise fine. If the target holds an energy blade, the tackler's active arm is critically slashed
+ * * -inf to -5: Seriously botched tackle, tackler suffers a concussion, brute damage, and a 3 second paralyze, target suffers nothing. If the target holds an energy blade, the tackler loses an arm instead and flies past them
+ * * -4 to -2: weak tackle, tackler gets 3 second knockdown, target gets shove slowdown but is otherwise fine. If the target holds an energy blade, the tackler gets their arm slashed open and flies past them
  * * -1 to 0: decent tackle, tackler gets up a bit quicker than the target
  * * 1: solid tackle, tackler has more of an advantage getting up quicker
  * * 2 to 4: expert tackle, tackler has sizeable advantage and lands on their feet with a free passive grab
@@ -166,11 +166,7 @@
 	var/mob/living/carbon/human/S = user
 	var/tackle_word = "tackle" //If cat, "pounce" instead of "tackle".
 
-	var/obj/item/defending_blade
-	for(var/obj/item/blade as anything in target.get_held_items_of_typelist(list(/obj/item/melee/energy/sword, /obj/item/dualsaber)))
-		if(blade.get_sharpness())
-			defending_blade = blade
-			break
+	var/obj/item/defending_blade = target.get_parrying_blade()
 
 	var/roll = rollTackle(target, defending_blade)
 	tackling = FALSE
@@ -195,6 +191,8 @@
 		if(-INFINITY to -5)
 			user.Paralyze(3 SECONDS)
 			if(defending_blade && user.blade_cut_limbs(target, defending_blade))
+				tackling = TRUE
+				user.fly_past(target, tackle)
 				return COMPONENT_MOVABLE_IMPACT_FLIP_HITPUSH
 
 			user.visible_message(span_danger("[user] botches [user.p_their()] [tackle_word] and slams [user.p_their()] head into [target], knocking [user.p_them()]self silly!"), span_userdanger("You botch your [tackle_word] and slam your head into [target], knocking yourself silly!"), ignored_mobs = target)
@@ -206,14 +204,17 @@
 			user.gain_trauma(/datum/brain_trauma/mild/concussion)
 
 		if(-4 to -2) // glancing blow at best
+			user.Knockdown(30)
+			if(defending_blade && user.blade_cut_limbs(target, defending_blade, sever = FALSE))
+				tackling = TRUE
+				user.fly_past(target, tackle)
+				return COMPONENT_MOVABLE_IMPACT_FLIP_HITPUSH
+
 			user.visible_message(span_warning("[user] lands a weak [tackle_word] on [target], briefly knocking [target.p_them()] off-balance!"), span_userdanger("You land a weak [tackle_word] on [target], briefly knocking [target.p_them()] off-balance!"), ignored_mobs = target)
 			to_chat(target, span_userdanger("[user] lands a weak [tackle_word] on you, briefly knocking you off-balance!"))
 
-			user.Knockdown(30)
 			if(ishuman(target))
 				target.set_staggered_if_lower(STAGGERED_SLOWDOWN_LENGTH * 2)
-			if(defending_blade)
-				user.blade_cut_limbs(target, defending_blade, sever = FALSE)
 
 		if(-1 to 0) // decent hit, both parties are about equally inconvenienced
 			user.visible_message(span_warning("[user] lands a passable [tackle_word] on [target], sending them both tumbling!"), span_userdanger("You land a passable [tackle_word] on [target], sending you both tumbling!"), ignored_mobs = target)

@@ -42,12 +42,25 @@
 			return ITEM_INTERACT_SUCCESS
 	return .
 
+/// Keeps us flying through whatever we just hit, at the same speed, for the rest of the throw
+/mob/living/carbon/proc/fly_past(atom/hit_atom, datum/thrownthing/flight)
+	var/fly_dir = get_dir(flight.starting_turf, hit_atom) || flight.init_dir
+	var/range = max(flight.maxrange - flight.dist_travelled, 1)
+	forceMove(get_turf(hit_atom))
+	addtimer(CALLBACK(src, TYPE_PROC_REF(/atom/movable, throw_at), get_ranged_target_turf(hit_atom, fly_dir, range), range, flight.speed, flight.thrower, FALSE), 1)
+
 /mob/living/carbon/throw_impact(atom/hit_atom, datum/thrownthing/throwingdatum)
 	var/thrown_body = throwingdatum.thrower != src && !throwingdatum.gentle
 	if(thrown_body)
 		ADD_TRAIT(src, TRAIT_THROWN_BODY, REF(src))
 	. = ..()
 	REMOVE_TRAIT(src, TRAIT_THROWN_BODY, REF(src))
+	if(thrown_body && . == SUCCESSFUL_BLOCK && isliving(hit_atom))
+		var/mob/living/blocker = hit_atom
+		var/obj/item/blade = blocker.get_parrying_blade()
+		if(blade && blade_cut_limbs(blocker, blade, legs = TRUE))
+			fly_past(blocker, throwingdatum)
+			return
 	if(HAS_TRAIT(src, TRAIT_IMPACTIMMUNE))
 		return
 	var/hurt = TRUE

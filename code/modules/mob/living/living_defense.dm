@@ -705,6 +705,12 @@
 	ricocheting_projectile.set_angle(new_angle_s)
 	return TRUE
 
+/// Returns a sharp energy blade we're holding, which cuts anyone who leaps or gets thrown into us badly
+/mob/living/proc/get_parrying_blade()
+	for(var/obj/item/blade as anything in get_held_items_of_typelist(list(/obj/item/melee/energy/sword, /obj/item/dualsaber)))
+		if(blade.get_sharpness())
+			return blade
+
 /mob/living/proc/check_block(atom/hit_by, damage, attack_text = "the attack", attack_type = MELEE_ATTACK, armour_penetration = 0, damage_type = BRUTE)
 	if(SEND_SIGNAL(src, COMSIG_LIVING_CHECK_BLOCK, hit_by, damage, attack_text, attack_type, armour_penetration, damage_type) & SUCCESSFUL_BLOCK)
 		return SUCCESSFUL_BLOCK

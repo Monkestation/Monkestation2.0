@@ -260,10 +260,7 @@
 	else if(attack_type == THROWN_PROJECTILE_ATTACK && HAS_TRAIT(hitby, TRAIT_THROWN_BODY))
 		final_block_chance = ENERGY_BLADE_THROWN_BODY_BLOCK_CHANCE
 
-	. = ..()
-	if(. && get_sharpness() && iscarbon(hitby) && HAS_TRAIT(hitby, TRAIT_THROWN_BODY))
-		var/mob/living/carbon/thrown_body = hitby
-		thrown_body.blade_cut_limbs(owner, src)
+	return ..()
 
 /obj/item/melee/energy/sword/cyborg
 	name = "cyborg energy sword"
