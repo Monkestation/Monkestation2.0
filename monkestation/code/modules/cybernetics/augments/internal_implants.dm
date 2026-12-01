@@ -54,6 +54,7 @@
 			to_chat(owner, span_notice("You are not holding any items, your hands relax..."))
 			active = FALSE
 			return
+		RegisterSignal(owner, COMSIG_HUMAN_EQUIPPING_ITEM, PROC_REF(on_equipping_item))
 		for(var/obj/item/held_item as anything in owner.get_held_items())
 			if (held_item.type in ANTI_DROP_BLACKLIST())
 				to_chat(owner, span_notice("You can't seem to get a good grip on the [held_item]."))
@@ -86,6 +87,8 @@
 
 
 /obj/item/organ/internal/cyberimp/brain/anti_drop/proc/release_items()
+	if(owner)
+		UnregisterSignal(owner, COMSIG_HUMAN_EQUIPPING_ITEM)
 	for(var/obj/item/stored_item as anything in stored_items)
 		REMOVE_TRAIT(stored_item, TRAIT_NODROP, IMPLANT_TRAIT)
 		UnregisterSignal(stored_item, COMSIG_ITEM_DROPPED)
@@ -102,6 +105,11 @@
 	REMOVE_TRAIT(source, TRAIT_NODROP, IMPLANT_TRAIT)
 	UnregisterSignal(source, COMSIG_ITEM_DROPPED)
 	stored_items -= source
+
+/obj/item/organ/internal/cyberimp/brain/anti_drop/proc/on_equipping_item(mob/living/carbon/human/source, obj/item/equip_target, slot)
+	SIGNAL_HANDLER
+	if(slot != ITEM_SLOT_HANDS && (equip_target in stored_items))
+		return COMPONENT_BLOCK_EQUIP
 
 /obj/item/organ/internal/cyberimp/brain/anti_drop/syndicate
 	name = "contraband anti-drop implant"
