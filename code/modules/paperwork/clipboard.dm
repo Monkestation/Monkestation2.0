@@ -140,7 +140,7 @@
 		return tool.interact_with_atom(src, user)
 
 	if(top_paper)
-		top_paper.item_interaction(user, user.get_active_held_item())
+		top_paper.attackby(tool, user)
 		update_appearance()
 		return ITEM_INTERACT_SUCCESS
 
