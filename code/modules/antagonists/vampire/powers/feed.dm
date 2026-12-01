@@ -9,7 +9,7 @@
 	button_icon_state = "power_feed"
 	power_explanation = "Activate Feed and click someone beside you to drink their blood.\n\
 		Feeding calmly entrances your prey first; when you release them, they forget the bite and who fed on them. It only works on someone who isn't fighting back: not on a target who is knocked down, stunned, or in your grip.\n\
-		In a pinch, you can also feed on mice, though their blood is meager.\n\
+		In a pinch, you can also feed on mice, though their blood is meager. Blood from other kindred, vassals, and changelings still restores your vitae, but does not count toward your next Rank.\n\
 		<b>Combat Feeding:</b> Aggressively grab someone in combat mode and use Feed to skip the entrance and bite right away. This briefly stuns them, leaves them fully aware of what happened, and is obvious to anyone nearby. It's a short, strong bite: an unrestrained victim shoves you off after you drink a good amount.\n\
 		<b>Diablerie:</b> Draining another vampire dry consumes their soul, granting you two-thirds of their Ranks at a steep cost to your humanity."
 	vampire_power_flags = BP_AM_TOGGLE | BP_AM_STATIC_COOLDOWN
@@ -331,6 +331,10 @@
 
 		// Normally removed traits are done. Now we give the victim a lil something to remember us by.
 		feed_target.apply_status_effect(/datum/status_effect/feed_marked)
+
+		if(feed_target.mind?.has_antag_datum(/datum/antagonist/changeling))
+			to_chat(owner, span_warning("Something is wrong with [feed_target]'s blood: it tastes foul and false. It will sustain you, but it will not count toward your next Rank."))
+			owner.balloon_alert(owner, "false blood! no rank progress!")
 	else
 		owner.balloon_alert(owner, "combat feed requires aggressive grab!")
 		deactivate_power()
@@ -398,7 +402,9 @@
 	handle_feeding(feed_target, feed_strength_mult)
 
 	// Mood events
-	if(vampiredatum_power.my_clan?.blood_drink_type == VAMPIRE_DRINK_SNOBBY && !feed_target.mind) // Snobby
+	if(feed_target.mind?.has_antag_datum(/datum/antagonist/changeling))
+		user.add_mood_event("drankblood", /datum/mood_event/drankblood_false)
+	else if(vampiredatum_power.my_clan?.blood_drink_type == VAMPIRE_DRINK_SNOBBY && !feed_target.mind) // Snobby
 		user.add_mood_event("drankblood", /datum/mood_event/drankblood_bad)
 	else if(feed_target.stat == DEAD) // Dead
 		user.add_mood_event("drankblood", /datum/mood_event/drankblood_dead)

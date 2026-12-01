@@ -18,6 +18,11 @@
 	mood_change = -7
 	timeout = 8 MINUTES
 
+/datum/mood_event/drankblood_false
+	description = span_boldwarning("I drank foul, false blood. Whatever that was, it was not mortal.")
+	mood_change = -4
+	timeout = 5 MINUTES
+
 /datum/mood_event/drankkilled
 	description = span_boldwarning("I drained a mortal to death. I feel... inhuman.")
 	mood_change = -15

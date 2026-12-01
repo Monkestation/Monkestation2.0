@@ -54,6 +54,7 @@
 	msg += span_cultlarge("This is your Vitae.")
 	msg += span_cult("Your pool of vampiric blood. It fuels every power you use and keeps your body whole.")
 	msg += span_cult("\n<b>Drink enough blood from living, sentient prey to earn your next Rank.</b>")
+	msg += span_cult("Blood from other kindred, vassals, and changelings sustains you, but does not count toward your Rank.")
 	msg += span_cult("Your healing scales with your vitae, peaking at [BS_BLOOD_VOLUME_MAX_REGEN].")
 
 	var/bloodlevel
