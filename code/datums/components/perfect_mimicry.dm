@@ -44,7 +44,6 @@
 	var/list/datum/action/blocked_actions
 	// What is allowed to be mimicked. Allowing everything is extremely dangerous.
 	var/static/list/allowed_objects = typecacheof(list(
-		//obj/item/storage/backpack,
 		/obj/item/trash,
 		/obj/item/disk/nuclear,
 		/obj/item/pen,
@@ -430,7 +429,7 @@
 	mimicked_object.say(speech_args[SPEECH_MESSAGE], speech_args[SPEECH_BUBBLE_TYPE], \
 	speech_args[SPEECH_SPANS], speech_args[SPEECH_SANITIZE], speech_args[SPEECH_LANGUAGE], \
 	speech_args[SPEECH_IGNORE_SPAM], speech_args[SPEECH_FORCED], speech_args[SPEECH_FILTERPROOF], \
-	speech_args[SPEECH_RANGE], speech_args[SPEECH_SAYMODE])
+	speech_args[SPEECH_RANGE], speech_args[SPEECH_SAYMODE], sanitize = FALSE)
 
 	speech_args[SPEECH_MESSAGE] = ""
 
@@ -702,6 +701,11 @@
 	if(!istype(target, /datum/component/perfect_mimicry))
 		qdel(src)
 		return
+
+/datum/action/cooldown/mimic/update_status_on_signal(datum/source)
+	. = ..()
+	if(owner?.click_intercept == src && !IsAvailable())
+		unset_click_ability(owner, refund_cooldown = FALSE)
 
 /datum/action/cooldown/mimic/proc/update_disguise_state(disguised)
 	if(owner?.click_intercept == src && !IsAvailable())
