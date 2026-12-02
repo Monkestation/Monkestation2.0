@@ -9,7 +9,7 @@
 	projectile_type = /obj/projectile/beam/laser/hitscan
 	fire_sound = 'sound/items/weapons/lasercannonfire.ogg'
 	firing_effect_type = null
-	delay = 1 SECONDS // The Allstar SC-1B waits 1 second between shots on both its modes. The Only reason this is here is the old Allstar cannon by nightknight had a 1 second delay on it's hitscan mode. The other cannons have no delay.
+	delay = 1 SECONDS // The Allstar SC-1B waits 1 second between shots on both its modes. The only reason this is here is the old Allstar cannon by nightknight had a 1 second delay on its hitscan mode. The other cannons have no delay.
 
 /// Accelerator shot for the Allstar SC-1B, with the same fire delay as its hitscan mode
 /obj/item/ammo_casing/energy/laser/accelerator/cannon

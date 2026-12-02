@@ -18,7 +18,6 @@
 	icon_state = "lasercannon"
 	inhand_icon_state = null
 	worn_icon_state = null
-	w_class = WEIGHT_CLASS_BULKY
 	force = 10
 	weapon_weight = WEAPON_HEAVY
 	slot_flags = ITEM_SLOT_BACK | ITEM_SLOT_SUITSTORE
@@ -30,6 +29,7 @@
 	name = "\improper Allstar SC-1B laser cannon"
 	desc = "An advanced energy-based laser cannon that fires heavily concentrated beams of light which pass through glass and thin metal."
 	ammo_type = list(/obj/item/ammo_casing/energy/laser/hitscan, /obj/item/ammo_casing/energy/laser/accelerator/cannon)
+
 /obj/item/gun/energy/laser/cannon/accelerator
 	name = "accelerator laser cannon"
 	desc = "An advanced laser cannon that does more damage the farther away the target is." //Findable in space ruins
