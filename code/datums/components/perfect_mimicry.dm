@@ -91,6 +91,28 @@
 		/obj/item/megaphone,
 		/obj/item/geiger_counter,
 		/obj/item/gps,
+		/obj/item/retractor,
+		/obj/item/hemostat,
+		/obj/item/cautery,
+		/obj/item/surgicaldrill,
+		/obj/item/scalpel,
+		/obj/item/circular_saw,
+		/obj/item/bonesetter,
+		/obj/item/surgical_drapes,
+		/obj/item/blood_filter,
+		/obj/item/healthanalyzer,
+		/obj/item/breathing_bag,
+		/obj/item/reagent_containers/cup/bottle,
+		/obj/item/clothing/gloves/color,
+		/obj/item/clothing/gloves/fingerless,
+		/obj/item/clothing/gloves/butler,
+		/obj/item/clothing/gloves/maid,
+		/obj/item/clothing/glasses/monocle,
+		/obj/item/clothing/glasses/blindfold,
+		/obj/item/stamp,
+		/obj/item/spess_knife,
+		/obj/item/reagent_containers/medipen,
+		/obj/item/toy/plush,
 	))
 	// What is blocked. Used when using the whitelist blocks a problematic subtype.
 	var/static/list/blocked_objects = typecacheof(list(
@@ -125,6 +147,38 @@
 		/obj/item/gps/security,
 		/obj/item/gps/visible_debug,
 		/obj/item/gps/pai,
+		/obj/item/retractor/augment,
+		/obj/item/hemostat/augment,
+		/obj/item/cautery/augment,
+		/obj/item/surgicaldrill/augment,
+		/obj/item/scalpel/augment,
+		/obj/item/circular_saw/augment,
+		/obj/item/retractor/cyborg,
+		/obj/item/hemostat/cyborg,
+		/obj/item/cautery/cyborg,
+		/obj/item/surgicaldrill/cyborg,
+		/obj/item/scalpel/cyborg,
+		/obj/item/circular_saw/cyborg,
+		/obj/item/bonesetter/cyborg,
+		/obj/item/surgical_drapes/cyborg,
+		/obj/item/healthanalyzer/cyborg,
+		/obj/item/clothing/gloves/color/black,
+		/obj/item/clothing/gloves/color/yellow,
+		/obj/item/clothing/gloves/color/fyellow,
+		/obj/item/stamp/head,
+		/obj/item/stamp/qm,
+		/obj/item/stamp/centcom,
+		/obj/item/stamp/syndicate,
+		/obj/item/reagent_containers/medipen/ancient,
+		/obj/item/toy/plush/carpplushie/dehy_carp,
+		/obj/item/toy/plush/ratplush,
+		/obj/item/toy/plush/narplush,
+		/obj/item/toy/plush/argemia,
+		/obj/item/toy/plush/admin/aster,
+		/obj/item/toy/plush/admin/jackary,
+		/obj/item/toy/plush/admin/wolfnaster,
+		/obj/item/toy/plush/lobotomy/yuri,
+		/obj/item/toy/plush/shrimp,
 	))
 	// Traits applied to mob during disguise.
 	var/list/applied_mob_traits = list(
@@ -609,6 +663,10 @@
 				box_item.atom_storage.remove_all(update_storage = FALSE)
 				for(var/obj/item/contained_item in contents)
 					qdel(contained_item, TRUE)
+		if(istype(new_item, /obj/item/toy/plush))
+			var/obj/item/toy/plush/plush = new_item
+			plush.scorned = list()
+			plush.scorned_by = list()
 		if(new_item.uses_integrity) // Mimicked items can break easier.
 			var/weight_multiplier = max(1, new_item.w_class)
 			var/adjusted_integrity = 5 + (weight_multiplier * INTEGRITY_PER_WCLASS)
@@ -685,6 +743,10 @@
 		mimic.remove_traits(applied_mob_traits, REF(src))
 	if(mimicked_object.atom_storage)
 		mimicked_object.atom_storage.remove_all(mimicked_object.drop_location())
+	if(istype(mimicked_object, /obj/item/toy/plush))
+		var/obj/item/toy/plush/plush = mimicked_object
+		if(!QDELETED(plush.grenade))
+			plush.grenade.forceMove(plush.drop_location())
 	var/atom/reagent_holder = mimicked_object
 	if(reagent_holder?.reagents?.total_volume > 0)
 		var/turf/splash_zone = get_turf(reagent_holder)
