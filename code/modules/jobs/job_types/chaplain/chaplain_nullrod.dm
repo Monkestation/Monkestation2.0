@@ -49,7 +49,9 @@
 
 /// Callback for subtype picker, invoked when the chaplain picks a new nullrod
 /obj/item/nullrod/proc/on_holy_weapon_picked(obj/item/nullrod/new_holy_weapon, mob/living/picker)
-	new_holy_weapon.on_selected(src, picker)
+	// Some nullrod variants aren't nullrod subtypes
+	if(istype(new_holy_weapon))
+		new_holy_weapon.on_selected(src, picker)
 	GLOB.holy_weapon_type = new_holy_weapon.type
 	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_NULLROD_PICKED)
 	SSblackbox.record_feedback("tally", "chaplain_weapon", 1, "[new_holy_weapon.name]")
@@ -432,13 +434,14 @@
 /obj/item/nullrod/chainsaw/on_selected(obj/item/nullrod/old_weapon, mob/living/picker)
 	if(!iscarbon(picker))
 		return
+	to_chat(picker, span_warning("[src] takes the place of your arm!"))
 	var/obj/item/bodypart/active = picker.get_active_hand()
 	var/mob/living/carbon/new_hero = picker
 	new_hero.make_item_prosthetic(src, active.body_zone)
 
 /obj/item/nullrod/chainsaw/equipped(mob/living/carbon/user, slot, initial)
 	. = ..()
-	if(!iscarbon(user))
+	if(!iscarbon(user) || HAS_TRAIT_FROM(src, TRAIT_NODROP, HAND_REPLACEMENT_TRAIT))
 		return
 	if(!(slot & ITEM_SLOT_HANDS))
 		return

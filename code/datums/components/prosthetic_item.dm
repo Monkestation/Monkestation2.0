@@ -107,11 +107,10 @@
 	SIGNAL_HANDLER
 
 	UnregisterSignal(owner, list(COMSIG_MOB_ITEM_ATTACK, COMSIG_LIVING_UNARMED_ATTACK))
+	// drop_limb() deletes pseudoparts once it's done, deleting it here leaves drop_limb() without an owner
+	UnregisterSignal(item_limb, COMSIG_MOVABLE_MOVED)
 	if(item_limb.loc == owner)
 		item_limb.forceMove(owner.drop_location())
-	if(QDELING(parent))
-		return
-	qdel(parent) // which nulls all the references and signals
 
 /// Attacking with the fake limb (the item) can cause it to fall off, which in turn will result in the real limb being deleted.
 /datum/component/item_as_prosthetic_limb/proc/pop_limb(mob/living/source, ...)
@@ -136,6 +135,9 @@
  * Returns the created pseudopart
  */
 /mob/living/carbon/proc/make_item_prosthetic(obj/item/some_thing, target_zone = BODY_ZONE_R_ARM, fall_prob = 0)
+	if(HAS_TRAIT_FROM(some_thing, TRAIT_NODROP, HAND_REPLACEMENT_TRAIT))
+		CRASH("make_item_prosthetic given an item that is already a prosthetic limb!")
+
 	var/obj/item/bodypart/existing = get_bodypart(target_zone)
 	existing?.drop_limb(special = TRUE)
 
