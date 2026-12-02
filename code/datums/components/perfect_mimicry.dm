@@ -419,6 +419,21 @@
 
 	addtimer(CALLBACK(src, PROC_REF(on_object_qdel), source), 1)
 
+/datum/component/perfect_mimicry/proc/handle_emote(mob/living/source, key, params, type_override, intentional)
+	SIGNAL_HANDLER
+
+	if(key != "me")
+		return
+	if(QDELETED(mimicked_object))
+		return COMPONENT_CANT_EMOTE
+	if(!params)
+		return COMPONENT_CANT_EMOTE
+	if(source.client)
+		source.log_message(params, LOG_EMOTE)
+
+	mimicked_object.manual_emote(params, log_emote = FALSE)
+	return COMPONENT_CANT_EMOTE
+
 /datum/component/perfect_mimicry/proc/handle_speech(datum/source, list/speech_args)
 	SIGNAL_HANDLER
 
@@ -630,6 +645,7 @@
 	show_disguise_healthdoll()
 	mimic.flags_2 |= IGNORE_STORAGE_INVENTORY_2
 	RegisterSignal(mimic, COMSIG_MOB_SAY, PROC_REF(handle_speech))
+	RegisterSignal(mimic, COMSIG_MOB_PRE_EMOTED,PROC_REF(handle_emote))
 	RegisterSignal(mimic, COMSIG_MOB_STATCHANGE, PROC_REF(on_stat_change))
 	RegisterSignal(mimic, COMSIG_KB_LIVING_ITEM_PIXEL_SHIFT_DOWN, PROC_REF(item_pixel_shift_down))
 	RegisterSignal(mimic, COMSIG_KB_LIVING_ITEM_PIXEL_SHIFT_UP, PROC_REF(item_pixel_shift_up))
@@ -659,6 +675,7 @@
 	mimic.flags_2 &= ~IGNORE_STORAGE_INVENTORY_2
 	UnregisterSignal(mimic, list(
 		COMSIG_MOB_SAY,
+		COMSIG_MOB_PRE_EMOTED,
 		COMSIG_MOB_STATCHANGE,
 		COMSIG_KB_LIVING_ITEM_PIXEL_SHIFT_DOWN,
 		COMSIG_KB_LIVING_ITEM_PIXEL_SHIFT_UP
