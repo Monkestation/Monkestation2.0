@@ -2831,3 +2831,20 @@ GLOBAL_LIST_EMPTY(fire_appearances)
 	if(HAS_TRAIT(src, TRAIT_ANALGESIA) && !force)
 		return
 	INVOKE_ASYNC(src, PROC_REF(emote), "scream")
+
+/**
+ * Passively recharges one random, not-full power cell anywhere on this mob.
+ * Args:
+ * - fraction: Share of the cell's max charge to give it, above 0 and up to 1.
+ * Returns: The cell that was charged, or null if nothing needed charging.
+ */
+/mob/living/proc/recharge_random_cell(fraction)
+	var/list/batteries = list()
+	for(var/obj/item/stock_parts/power_store/cell/cell in get_all_contents())
+		if(cell.used_charge())
+			batteries += cell
+	if(!length(batteries))
+		return null
+	var/obj/item/stock_parts/power_store/cell/to_charge = pick(batteries)
+	to_charge.passive_recharge(to_charge.maxcharge * fraction)
+	return to_charge

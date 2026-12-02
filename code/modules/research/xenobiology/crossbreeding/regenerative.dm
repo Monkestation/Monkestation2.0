@@ -94,14 +94,9 @@ Regenerative extracts:
 	effect_desc = "Rapidly heals the target and fully recharges a single item on the target. Provides shock immunity while active."
 
 /obj/item/slimecross/regenerative/yellow/core_effect(mob/living/target, mob/user)
-	var/list/batteries = list()
-	for(var/obj/item/stock_parts/power_store/cell/C in target.get_all_contents())
-		if(C.charge < C.maxcharge)
-			batteries += C
-	if(batteries.len)
-		var/obj/item/stock_parts/power_store/cell/ToCharge = pick(batteries)
-		ToCharge.charge = ToCharge.maxcharge
-		to_chat(target, span_notice("You feel a strange electrical pulse, and one of your electrical items was recharged."))
+	var/obj/item/stock_parts/power_store/cell/charged = target.recharge_random_cell(1)
+	if(charged)
+		to_chat(target, span_notice("You feel a strange electrical pulse, and your [charged.get_host_name()] was recharged ([round(charged.percent())]%)."))
 
 /obj/item/slimecross/regenerative/darkpurple
 	slime_type = /datum/slime_type/darkpurple
