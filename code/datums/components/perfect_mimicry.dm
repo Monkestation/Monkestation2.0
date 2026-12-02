@@ -33,9 +33,10 @@
 	// The maximum amount the disguise can be shifted.
 	var/maximum_pixel_shift = 16
 
-	// Actions given by perfect mimicry
+	// Actions given by perfect mimicry and not blocked when disguised
 	var/list/mimic_action_types = list(
 		/datum/action/cooldown/mimic/mimic_object,
+		/datum/action/cooldown/mimic/launch_self,
 	)
 	// Actions managed by this component
 	var/list/managed_actions = list()
@@ -344,7 +345,7 @@
 /datum/component/perfect_mimicry/proc/on_user_move(obj/moved_source, mob/user_moving, direction)
 	SIGNAL_HANDLER
 
-	if(!isturf(moved_source.loc))
+	if(!isturf(moved_source.loc) || moved_source.throwing)
 		return COMSIG_BLOCK_RELAYMOVE
 	if(shifting)
 		if(QDELETED(src))
@@ -521,6 +522,31 @@
 		to_chat(mimic, span_notice("You cannot mimic objects while ventcrawling."))
 		return FALSE
 	return TRUE
+
+/datum/component/perfect_mimicry/proc/can_launch_self(atom/launch_target)
+	var/mob/living/mimic = parent
+	if(QDELETED(mimicked_object))
+		return FALSE
+	if(mimicked_object.throwing || mimicked_object.anchored)
+		to_chat(mimic, span_notice("You cannot launch yourself when you are already thrown or anchored."))
+		return FALSE
+	if(QDELETED(launch_target) || istype(launch_target, /atom/movable/screen))
+		return FALSE
+
+	var/turf/target_turf = get_turf(launch_target)
+	var/turf/source_turf = get_turf(mimicked_object)
+	if(!target_turf || !source_turf || target_turf.z != source_turf.z)
+		return FALSE
+
+	if(isturf(mimicked_object.loc))
+		return TRUE
+
+	if(ismob(mimicked_object.loc))
+		var/mob/holder = mimicked_object.loc
+		if(isturf(holder.loc) && holder.get_held_index_of_item(mimicked_object))
+			return TRUE
+
+	return FALSE
 
 /// Proc to duplicate setup and handle edge cases for the mimic's disguise.
 /datum/component/perfect_mimicry/proc/handle_mimic_target(obj/mimic_target)
@@ -739,3 +765,59 @@
 		desc = initial(desc)
 
 	return ..()
+
+/datum/action/cooldown/mimic/launch_self
+	name = "Hurl Self"
+	desc = "Hurl yourself toward a targeted location without breaking your disguise."
+
+	click_to_activate = TRUE
+	cooldown_time = 5 SECONDS
+	ranged_mousepointer = 'icons/effects/mouse_pointers/supplypod_target.dmi'
+
+/datum/action/cooldown/mimic/launch_self/IsAvailable(feedback = FALSE)
+	var/datum/component/perfect_mimicry/mimic_component = target
+	if(!istype(mimic_component) || QDELETED(mimic_component))
+		return FALSE
+
+	if(QDELETED(mimic_component.mimicked_object))
+		return FALSE
+
+	return ..()
+
+/datum/action/cooldown/mimic/launch_self/PreActivate(atom/launch_target)
+	var/datum/component/perfect_mimicry/mimic_component = target
+
+	if(!istype(mimic_component) || QDELETED(mimic_component))
+		return FALSE
+	if(!mimic_component.can_launch_self(launch_target))
+		return FALSE
+
+	return ..()
+
+/datum/action/cooldown/mimic/launch_self/Activate(atom/launch_target)
+	var/datum/component/perfect_mimicry/mimic_component = target
+	if(!istype(mimic_component) || QDELETED(mimic_component))
+		return FALSE
+
+	var/obj/disguise = mimic_component.mimicked_object
+	if(QDELETED(disguise))
+		return FALSE
+
+	if(MOVE_FORCE_DEFAULT < (disguise.move_resist * MOVE_FORCE_THROW_RATIO) || disguise.move_resist == INFINITY)
+		to_chat(owner, span_warning("Your current form is too heavy to launch yourself."))
+		return FALSE
+
+	if(ismob(disguise.loc))
+		var/mob/holder = disguise.loc
+		if(!holder.dropItemToGround(disguise, silent = TRUE))
+			to_chat(owner, span_warning("You are being gripped too tightly to launch yourself."))
+			return FALSE
+
+	if(QDELETED(disguise) || !isturf(disguise.loc))
+		return FALSE
+
+	if(!disguise.safe_throw_at(launch_target, disguise.throw_range, max(1, disguise.throw_speed), thrower = null, spin = TRUE, force = MOVE_FORCE_DEFAULT))
+		return FALSE
+
+	StartCooldown()
+	return TRUE
