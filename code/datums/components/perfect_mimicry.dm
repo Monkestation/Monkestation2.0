@@ -113,6 +113,12 @@
 		/obj/item/spess_knife,
 		/obj/item/reagent_containers/medipen,
 		/obj/item/toy/plush,
+		/obj/item/knife/combat,
+		/obj/item/knife/throwing,
+		/obj/item/throwing_star,
+		/obj/item/hatchet,
+		/obj/item/spear,
+		/obj/item/stake,
 	))
 	// What is blocked. Used when using the whitelist blocks a problematic subtype.
 	var/static/list/blocked_objects = typecacheof(list(
@@ -179,6 +185,9 @@
 		/obj/item/toy/plush/admin/wolfnaster,
 		/obj/item/toy/plush/lobotomy/yuri,
 		/obj/item/toy/plush/shrimp,
+		/obj/item/knife/combat/cyborg,
+		/obj/item/spear/explosive,
+		/obj/item/spear/grey_tide,
 	))
 	// Traits applied to mob during disguise.
 	var/list/applied_mob_traits = list(
@@ -611,9 +620,17 @@
 
 	if(ismob(mimicked_object.loc))
 		var/mob/holder = mimicked_object.loc
-		if(isturf(holder.loc) && holder.get_held_index_of_item(mimicked_object))
+		if(!isturf(holder.loc))
+			return FALSE
+
+		if(holder.get_held_index_of_item(mimicked_object))
 			return TRUE
 
+		if(isitem(mimicked_object))
+			var/obj/item/disguise = mimicked_object
+			var/datum/embedding/embed = disguise.get_embed()
+			if(embed?.owner == holder)
+				return TRUE
 	return FALSE
 
 /// Proc to duplicate setup and handle edge cases for the mimic's disguise.
@@ -892,7 +909,25 @@
 
 	if(ismob(disguise.loc))
 		var/mob/holder = disguise.loc
-		if(!holder.dropItemToGround(disguise, silent = TRUE))
+		var/datum/embedding/embed
+		if(isitem(disguise))
+			var/obj/item/item_disguise = disguise
+			embed = item_disguise.get_embed()
+
+		if(embed?.owner == holder)
+			holder.visible_message(
+				span_danger("[disguise] tears itself free from [holder]'s [embed.owner_limb.plaintext_zone]!"),
+				span_userdanger("[disguise] tears itself free from your [embed.owner_limb.plaintext_zone]!"),
+			)
+
+			if(!embed.is_harmless())
+				embed.damaging_removal_effect(1)
+
+			// Removal damage may have already severed the limb.
+			if(!QDELETED(embed) && embed.owner == holder)
+				embed.remove_embedding()
+
+		else if(!holder.dropItemToGround(disguise, silent = TRUE))
 			to_chat(owner, span_warning("You are being gripped too tightly to launch yourself."))
 			return FALSE
 
