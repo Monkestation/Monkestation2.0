@@ -1,0 +1,22 @@
+2026-12-01:
+  AitorLogedo, Ben10Omintrix:
+  - bugfix: lobstrosities, goldgrubs and gutlunch warriors listen to pet commands
+      again
+  - bugfix: lobstrosities fish when told to, fish on their own when hungry and drag
+      off loose arms to eat them again
+  - bugfix: wild bees move into empty hives again
+  - qol: you can feed animals directly from your hand by clicking them with their
+      food
+  EuSouAFazer, dragomagol, Ghommie:
+  - rscadd: The gateway is back, leading to a beach where you can fish and relax.
+  - image: New sand and coastline sprites.
+  - map: Updated every beach to the new coastline.
+  - config: Added GATEWAY_DELAYS_BY_ID to set the gateway delay of specific away missions.
+  - server: ROUNDSTART_AWAY and TheBeach need to be enabled in the server config.
+  Longestarmlonglaw:
+  - qol: debug chemdispenser has a reagent search feature
+  Tractor-Maam:
+  - map: added blast doors to the Blueshift Supermatter Exhaust Tank, allowing it
+      to be vented to space.
+  - map: the Blueshift Supermatter Exhaust Tank's air injector is now maxed out instead
+      of at 50 L/S by default.

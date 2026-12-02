@@ -25,6 +25,7 @@
 	if(!isliving(target))
 		return ELEMENT_INCOMPATIBLE
 
+	ADD_TRAIT(target, TRAIT_MOB_EATER, REF(src))
 	src.heal_amt = heal_amt
 	src.damage_amount = damage_amount
 	src.damage_type = damage_type
@@ -32,17 +33,35 @@
 	src.add_to_contents = add_to_contents
 	src.food_types = food_types
 
-	//this lets players eat
+	RegisterSignal(target, COMSIG_ATOM_ITEM_INTERACTION, PROC_REF(try_feed))
 	RegisterSignal(target, COMSIG_LIVING_UNARMED_ATTACK, PROC_REF(on_unarm_attack))
 	//this lets ai eat. yes, i'm serious
 	RegisterSignal(target, COMSIG_HOSTILE_PRE_ATTACKINGTARGET, PROC_REF(on_pre_attackingtarget))
 
 /datum/element/basic_eating/Detach(datum/target)
-	UnregisterSignal(target, list(COMSIG_LIVING_UNARMED_ATTACK, COMSIG_HOSTILE_PRE_ATTACKINGTARGET))
+	REMOVE_TRAIT(target, TRAIT_MOB_EATER, REF(src))
+
+	UnregisterSignal(target, list(
+		COMSIG_LIVING_UNARMED_ATTACK,
+		COMSIG_ATOM_ITEM_INTERACTION,
+		COMSIG_HOSTILE_PRE_ATTACKINGTARGET,
+	))
 	return ..()
+
+/datum/element/basic_eating/proc/try_feed(atom/source, mob/living/user, atom/possible_food)
+	SIGNAL_HANDLER
+	if((user.istate & ISTATE_HARM) || !is_type_in_list(possible_food, food_types))
+		return NONE
+	var/mob/living/living_source = source
+	if(living_source.stat == DEAD || IS_UNCONSCIOUS(living_source))
+		return NONE
+	return try_eating(source, possible_food, user) ? ITEM_INTERACT_SUCCESS : NONE
 
 /datum/element/basic_eating/proc/on_unarm_attack(mob/living/eater, atom/target, proximity, modifiers)
 	SIGNAL_HANDLER
+	if(!proximity)
+		return NONE
+
 	if(try_eating(eater, target))
 		return COMPONENT_CANCEL_ATTACK_CHAIN
 	return NONE

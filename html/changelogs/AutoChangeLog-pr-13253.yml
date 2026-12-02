@@ -1,0 +1,5 @@
+author: "AitorLogedo"
+delete-after: True
+changes:
+  - balance: "Watchers and other temperature projectiles no longer stop your body temperature from recovering."
+  - rscdel: "Removed the thermally destabilized status effect."
