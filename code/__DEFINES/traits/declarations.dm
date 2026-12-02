@@ -176,8 +176,6 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 #define TRAIT_RESISTCOLD "resist_cold"
 #define TRAIT_RESISTHIGHPRESSURE "resist_high_pressure"
 #define TRAIT_RESISTLOWPRESSURE "resist_low_pressure"
-/// Prevents natural body temperature stabilization effects. Direct temperature changes still work.
-#define TRAIT_THERMAL_STASIS "thermal_stasis"
 /// This human is immune to the effects of being exploded. (ex_act)
 #define TRAIT_BOMBIMMUNE "bomb_immunity"
 /// This mob won't get gibbed by nukes going off
@@ -1420,6 +1418,8 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 
 ///this trait hides most visible fluff and interactions of happiness, likely temporarily.
 #define TRAIT_MOB_HIDE_HAPPINESS "mob_hide_happiness"
+/// Trait given to mobs that have the basic eating element
+#define TRAIT_MOB_EATER "mob_eater"
 ///trait determines if this mob can breed given by /datum/component/breeding
 #define TRAIT_MOB_BREEDER "mob_breeder"
 /// Trait given to mobs that we do not want to mindswap
@@ -1643,9 +1643,6 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 /// Apply this trait to mobs which can "buckle" to cyborgs
 #define TRAIT_CAN_MOUNT_CYBORGS "can_mount_cyborgs"
 
-/// Mob gets far less severe negative moodlets from seeing death / blood
-#define TRAIT_DESENSITIZED "desensitized"
-
 /// Turf is one that ai mobs will generally avoid pathing through
 /// Doesn't need to be applied to any turfs that override can_cross_safely
 #define TRAIT_AI_AVOID_TURF "warning_turf"
@@ -1654,4 +1651,8 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 ///Attached to objects currently on tables and such, allowing them to walk on other objects without the climbing delay
 #define TRAIT_ON_CLIMBABLE "on_climbable"
 
+/// Mob is artificially spawned rather than being created through more natural means - applied to monkey cubes and such
+#define TRAIT_SPAWNED_MOB "spawned_mob"
 
+/// Makes the owner desensetized to death, but happy whenever someone gets blown to pieces (as a sacrifice to the necropolis) unless its another worshipper
+#define TRAIT_NECROPOLIS_WORSHIP "necropolis_worship"

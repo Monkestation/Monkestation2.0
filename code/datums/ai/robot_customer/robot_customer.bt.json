@@ -21,7 +21,7 @@
 						"behavior": "/datum/bt_node/ai_behavior/move_to_target",
 						"vars": {
 							"target_key": "BB_CUSTOMER_EXIT_PORTAL",
-							"required_dist": 0
+							"required_dist": 1
 						}
 					},
 					{

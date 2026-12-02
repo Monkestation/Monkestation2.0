@@ -46,7 +46,10 @@
 	AddElement(/datum/element/death_drops, death_drops)
 	add_traits(list(TRAIT_LAVA_IMMUNE, TRAIT_ASHSTORM_IMMUNE), INNATE_TRAIT)
 	AddElement(/datum/element/footstep, FOOTSTEP_OBJ_ROBOT, 1, -6, sound_vary = TRUE)
-	AddComponent(/datum/component/tameable, food_types = list(/obj/item/stack/ore), tame_chance = 100, bonus_tame_chance = 5)
+	var/list/food_types = string_list(list(/obj/item/stack/ore))
+	AddComponent(/datum/component/tameable, food_types = food_types, tame_chance = 100, bonus_tame_chance = 5)
+	RegisterSignal(src, COMSIG_MOB_PRE_EAT, PROC_REF(on_pre_eat))
+	RegisterSignal(src, COMSIG_MOB_ATE, PROC_REF(on_eat))
 
 	var/datum/action/cooldown/mob_cooldown/minedrone/toggle_light/toggle_light_action = new(src)
 	var/datum/action/cooldown/mob_cooldown/minedrone/toggle_meson_vision/toggle_meson_vision_action = new(src)
@@ -125,6 +128,17 @@
 	if(istype(attack_target, /obj/item/stack/ore))
 		var/obj/item/target_ore = attack_target
 		target_ore.forceMove(src)
+
+// ore we bump into is collected, not eaten, and ore fed by hand gets stored
+/mob/living/basic/mining_drone/proc/on_pre_eat(datum/source, atom/food, mob/feeder)
+	SIGNAL_HANDLER
+	if(isnull(feeder))
+		return COMSIG_MOB_CANCEL_EAT
+
+/mob/living/basic/mining_drone/proc/on_eat(atom/source, atom/movable/food, mob/feeder)
+	SIGNAL_HANDLER
+	food.forceMove(src)
+	return COMSIG_MOB_TERMINATE_EAT
 
 /mob/living/basic/mining_drone/proc/drop_ore()
 	to_chat(src, span_notice("You dump your stored ore."))
