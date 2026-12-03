@@ -162,22 +162,28 @@
 
 	to_chat(usr, boxed_message(msg.Join("\n")))
 
-/// Update Blood Counter + Rank Counter
-/datum/antagonist/vampire/proc/update_hud()
+/// Updates just the blood counter.
+/datum/antagonist/vampire/proc/update_vitae_hud()
+	if(!blood_display)
+		return
 	var/valuecolor
 	switch(current_vitae)
 		if(0 to 200)
 			valuecolor = "#560808"
-		if(201 to 300)
+		if(200 to 300)
 			valuecolor = "#a32a2a"
-		if(301 to 500)
+		if(300 to 500)
 			valuecolor = "#d55c5c"
-		if(501 to 700)	// This isn't janky, a tiny bit lenience is baked in.
+		if(500 to 700)
 			valuecolor = "#ffc2c2"
-		if(701 to INFINITY)
+		if(700 to INFINITY)
 			valuecolor = "#ffffff"
 
-	blood_display?.maptext = FORMAT_VAMPIRE_HUD_TEXT(valuecolor, current_vitae)
+	blood_display.maptext = FORMAT_VAMPIRE_HUD_TEXT(valuecolor, current_vitae)
+
+/// Update Blood Counter + Rank Counter + Humanity Counter
+/datum/antagonist/vampire/proc/update_hud()
+	update_vitae_hud()
 
 	if(vamprank_display)
 		if(vampire_level_unspent > 0)
@@ -195,7 +201,7 @@
 				humanityvaluecolor = "#a71c1c"
 			if(4 to 5)
 				humanityvaluecolor = "#db4646"
-			if(6 to 8)	// same here
+			if(6 to 8)
 				humanityvaluecolor = "#e8adad"
 			if(9 to 10)
 				humanityvaluecolor = "#ffffff"

@@ -845,7 +845,7 @@ GLOBAL_LIST_EMPTY(all_vampires)
 		return
 	var/blood_volume = round(reagents[blood_reagent], 0.1)
 	if(blood_volume > 0)
-		adjust_blood_volume(blood_volume)
+		adjust_vitae(blood_volume)
 
 /datum/antagonist/vampire/proc/on_login()
 	SIGNAL_HANDLER

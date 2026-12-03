@@ -140,7 +140,7 @@
 	// Mice
 	if(ismouse(feed_target))
 		to_chat(owner, span_warning("You recoil at the taste of a lesser lifeform."))
-		vampiredatum_power.adjust_blood_volume(FEED_BLOOD_FROM_MICE)
+		vampiredatum_power.adjust_vitae(FEED_BLOOD_FROM_MICE)
 		power_activated_sucessfully()
 		feed_target.death()
 		return
@@ -574,12 +574,12 @@
 	if(target.client && !HAS_MIND_TRAIT(target, TRAIT_VAMPIRE_ALIGNED) && !target.mind?.has_antag_datum(/datum/antagonist/changeling) && (!vampiredatum_power.my_clan || vampiredatum_power.my_clan.blood_counts_toward_rank(target)))
 		vampiredatum_power.vitae_goal_progress += vitae_absorbed
 
-	vampiredatum_power.adjust_blood_volume(vitae_absorbed)
+	vampiredatum_power.adjust_vitae(vitae_absorbed)
 
 	// Diablerie takes vitae directly
 	var/datum/antagonist/vampire/vampire_target = IS_VAMPIRE(target)
 	if(vampire_target)
-		vampire_target.adjust_blood_volume(- (blood_to_take * 4))
+		vampire_target.adjust_vitae(- (blood_to_take * 4))
 
 	// Transfer the target's reagents into the vampire's blood
 	if(target.reagents?.total_volume)

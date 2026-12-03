@@ -243,7 +243,7 @@
 	target.blood_volume = min(target.blood_volume + round(amount, 0.1), BLOOD_VOLUME_MAX_LETHAL)
 
 	var/datum/antagonist/vampire/vampiredatum = IS_VAMPIRE(src)
-	vampiredatum?.adjust_blood_volume(-amount)
+	vampiredatum?.adjust_vitae(-amount)
 
 	return TRUE
 

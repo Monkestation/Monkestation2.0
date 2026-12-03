@@ -40,7 +40,7 @@
 
 		var/datum/antagonist/vampire/vampire = IS_VAMPIRE(organ_owner)
 		if(vampire)
-			vampire.adjust_blood_volume(-3 * seconds_per_tick)
+			vampire.adjust_vitae(-3 * seconds_per_tick)
 		else
 			organ_owner.blood_volume = max(organ_owner.blood_volume - (3 * seconds_per_tick), 0)
 

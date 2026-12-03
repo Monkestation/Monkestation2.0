@@ -9,7 +9,7 @@
 	if(current_vitae < OOZELING_MIN_REVIVE_BLOOD_THRESHOLD)
 		to_chat(core.brainmob, span_warning("You do not have enough vitae to reform your body on your own!"), type = MESSAGE_TYPE_WARNING)
 		return
-	adjust_blood_volume(-OOZELING_MIN_REVIVE_BLOOD_THRESHOLD * 0.5)
+	adjust_vitae(-OOZELING_MIN_REVIVE_BLOOD_THRESHOLD * 0.5)
 	to_chat(core.brainmob, span_cult("Your vitae begins pulling your body back together. You will rise again soon, faster inside a coffin or in an ally's hands."), type = MESSAGE_TYPE_INFO)
 	new /datum/vampire_oozeling_reviver(src, core)
 
@@ -33,7 +33,7 @@
 	var/obj/item/organ/internal/brain/slime/core
 	/// Progress ticker used for reviving.
 	var/oozeling_revival_progress = OOZELING_VAMPIRE_REVIVE_TIME
-	/// The last world.time where we processed.
+	/// The last REALTIMEOFDAY where we processed.
 	var/last_process
 	/// Cooldown for sending a chat message to the oozeling player how long until they revive.
 	COOLDOWN_DECLARE(reminder_cooldown)
@@ -41,7 +41,7 @@
 /datum/vampire_oozeling_reviver/New(datum/antagonist/vampire/vampire, obj/item/organ/internal/brain/slime/core)
 	src.vampire = vampire
 	src.core = core
-	src.last_process = world.time
+	src.last_process = REALTIMEOFDAY
 	RegisterSignal(core, COMSIG_QDELETING, PROC_REF(delete_self))
 	RegisterSignal(vampire.owner, COMSIG_OOZELING_REVIVED, PROC_REF(delete_self))
 	START_PROCESSING(SSfastprocess, src)
@@ -77,8 +77,8 @@
 	if(QDELETED(core) || !core.core_ejected || vampire.final_death)
 		delete_self()
 		return
-	oozeling_revival_progress -= (world.time - last_process) * progress_multiplier()
-	last_process = world.time
+	oozeling_revival_progress -= (REALTIMEOFDAY - last_process) * progress_multiplier()
+	last_process = REALTIMEOFDAY
 	if(oozeling_revival_progress <= 0)
 		vampire.oozeling_self_revive(core)
 		delete_self()

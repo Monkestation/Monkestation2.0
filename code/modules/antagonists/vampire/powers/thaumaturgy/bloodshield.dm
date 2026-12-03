@@ -79,4 +79,4 @@
 		stamina_damage = baton.stamina_damage
 	if(damage > 0 || stamina_damage > 0)
 		var/datum/antagonist/vampire/vampire = IS_VAMPIRE(owner)
-		vampire?.adjust_blood_volume(-15)
+		vampire?.adjust_vitae(-15)

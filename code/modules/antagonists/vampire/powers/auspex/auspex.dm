@@ -291,8 +291,7 @@
 		if(get_vitae() < 10)
 			examine_list += span_warning("You're too hungry to focus on [target.p_their()] aura.")
 			return
-		vampiredatum_power.current_vitae -= 10
-		vampiredatum_power.update_hud()
+		vampiredatum_power.adjust_vitae(-10)
 	LAZYSET(read_targets, REF(target), world.time)
 
 	var/list/lines = list()

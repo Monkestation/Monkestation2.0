@@ -178,7 +178,7 @@
 	if(!(target in buckled_mobs) || vampiredatum.current_vitae < RACK_TEACH_COST)
 		return FALSE
 
-	vampiredatum.adjust_blood_volume(-RACK_TEACH_COST)
+	vampiredatum.adjust_vitae(-RACK_TEACH_COST)
 	vassaldatum.teach_power(discipline.vassal_power)
 	to_chat(target, span_cult("[user] carves the secrets of [discipline.name] into your flesh. You can now use [initial(discipline.vassal_power.name)]."))
 	to_chat(user, span_notice("You teach [target] [initial(discipline.vassal_power.name)]."))

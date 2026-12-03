@@ -225,8 +225,7 @@
 
 	// Vampires in a Frenzy don't have enough Blood to pay it, so just don't.
 	if(!free_in_frenzy())
-		vampiredatum_power.current_vitae -= get_vitaecost(cost)
-		vampiredatum_power.update_hud()
+		vampiredatum_power.adjust_vitae(-get_vitaecost(cost))
 
 /datum/action/cooldown/vampire/proc/activate_power()
 	currently_active = TRUE
@@ -260,7 +259,7 @@
 	if((vampire_power_flags & BP_AM_COSTLESS_UNCONSCIOUS) && owner.stat != CONSCIOUS)
 		return TRUE
 	else if(vampiredatum_power)
-		vampiredatum_power.adjust_blood_volume(-get_vitaecost(constant_vitaecost))
+		vampiredatum_power.adjust_vitae(-get_vitaecost(constant_vitaecost))
 	else
 		vassaldatum_power?.adjust_vitae(-get_vitaecost(constant_vitaecost))
 	return TRUE
