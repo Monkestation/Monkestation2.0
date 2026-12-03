@@ -9,7 +9,7 @@
 	button_icon_state = "power_feed"
 	power_explanation = "Activate Feed and click someone beside you to drink their blood.\n\
 		Feeding calmly entrances your prey first; when you release them, they forget the bite and who fed on them. It only works on someone who isn't fighting back: not on a target who is knocked down, stunned, or in your grip.\n\
-		In a pinch, you can also feed on mice, though their blood is meager. Blood from other kindred, vassals, and changelings still restores your vitae, but does not count toward your next Rank.\n\
+		In a pinch, you can also feed on mice, though their blood is meager. Blood from other kindred, other vampires' vassals, and changelings still restores your vitae, but does not count toward your next Rank. Your own vassals' blood counts, but only a little at a time: once a vassal's blood is spent, it takes a while before it helps you grow again.\n\
 		<b>Combat Feeding:</b> Aggressively grab someone in combat mode and use Feed to skip the entrance and bite right away. This briefly stuns them, leaves them fully aware of what happened, and is obvious to anyone nearby. It's a short, strong bite: an unrestrained victim shoves you off after you drink a good amount.\n\
 		<b>Diablerie:</b> Draining another vampire dry consumes their soul, granting you two-thirds of their Ranks at a steep cost to your humanity."
 	vampire_power_flags = BP_AM_TOGGLE | BP_AM_STATIC_COOLDOWN
@@ -156,6 +156,10 @@
 
 	if(feed_target.client && vampiredatum_power.my_clan && !vampiredatum_power.my_clan.blood_counts_toward_rank(feed_target))
 		to_chat(owner, span_warning(vampiredatum_power.my_clan.rank_blood_warning))
+
+	var/datum/antagonist/vassal/our_vassal = get_own_vassal(feed_target)
+	if(our_vassal && !our_vassal.rank_vitae_left && !COOLDOWN_FINISHED(our_vassal, rank_vitae_refill))
+		to_chat(owner, span_warning("[feed_target]'s blood is spent. It will sustain you, but it won't help you grow for another [DisplayTimeText(COOLDOWN_TIMELEFT(our_vassal, rank_vitae_refill), 60)]."))
 
 	if(!(living_owner.istate & ISTATE_HARM))
 
@@ -462,6 +466,10 @@
 	var/datum/antagonist/vampire_thrall/thrall = IS_VAMPIRE_THRALL(target)
 	return thrall?.regnant == vampiredatum_power
 
+/datum/action/cooldown/vampire/targeted/feed/proc/get_own_vassal(mob/living/target)
+	var/datum/antagonist/vassal/vassal = IS_VASSAL(target)
+	return vassal?.master == vampiredatum_power ? vassal : null
+
 /// We assume the target is a vampire.
 /datum/action/cooldown/vampire/targeted/feed/proc/diablerie(mob/living/poor_sap)
 	var/datum/antagonist/vampire/victim = IS_VAMPIRE(poor_sap)
@@ -571,8 +579,15 @@
 	var/vitae_absorbed = blood_to_take * 4
 
 	/// Tracking of the vitae goal
-	if(target.client && !HAS_MIND_TRAIT(target, TRAIT_VAMPIRE_ALIGNED) && !target.mind?.has_antag_datum(/datum/antagonist/changeling) && (!vampiredatum_power.my_clan || vampiredatum_power.my_clan.blood_counts_toward_rank(target)))
-		vampiredatum_power.vitae_goal_progress += vitae_absorbed
+	if(target.client && !target.mind?.has_antag_datum(/datum/antagonist/changeling) && (!vampiredatum_power.my_clan || vampiredatum_power.my_clan.blood_counts_toward_rank(target)))
+		var/datum/antagonist/vassal/our_vassal = get_own_vassal(target)
+		if(our_vassal)
+			var/rank_vitae = our_vassal.take_rank_vitae(vitae_absorbed)
+			vampiredatum_power.vitae_goal_progress += rank_vitae
+			if(rank_vitae && !our_vassal.rank_vitae_left)
+				owner.balloon_alert(owner, "[target]'s blood is spent!")
+		else if(!HAS_MIND_TRAIT(target, TRAIT_VAMPIRE_ALIGNED))
+			vampiredatum_power.vitae_goal_progress += vitae_absorbed
 
 	vampiredatum_power.adjust_vitae(vitae_absorbed)
 

@@ -404,8 +404,9 @@ const VampireGuide = () => {
               Drink enough blood from living, sentient prey to fill your vitae
               goal, then sleep in a coffin to claim your next Rank. Click the
               blood meter on your HUD to track your progress. Blood from other
-              kindred, vassals, and changelings still restores your vitae, but
-              does not count toward your Rank.
+              kindred, other vampires' vassals, and changelings still restores
+              your vitae, but does not count toward your Rank. Your own vassals'
+              blood counts only a little at a time.
               <br />
               <br />
               Each Rank deepens your curse:

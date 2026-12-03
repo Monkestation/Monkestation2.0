@@ -28,6 +28,10 @@
 	var/datum/action/cooldown/vampire/taught_power
 	/// The `vassal2` mark that vampires and vassals outside our master's household see on us.
 	var/datum/weakref/outsider_hud_ref
+	/// How much more of our blood counts toward our master's next Rank before it's spent.
+	var/rank_vitae_left = VASSAL_RANK_VITAE_CAP
+	/// Once our blood is spent, it counts toward Rank again when this finishes.
+	COOLDOWN_DECLARE(rank_vitae_refill)
 
 /datum/antagonist/vassal/Destroy()
 	QDEL_NULL(outsider_hud_ref)
@@ -295,6 +299,15 @@
 /datum/antagonist/vassal/proc/adjust_vitae(amount)
 	vitae = clamp(vitae + amount, 0, VASSAL_VITAE_MAX)
 	update_hud()
+
+/// Spends up to `amount` of our Rank allowance, returning how much of it counts.
+/datum/antagonist/vassal/proc/take_rank_vitae(amount)
+	if(!rank_vitae_left && COOLDOWN_FINISHED(src, rank_vitae_refill))
+		rank_vitae_left = VASSAL_RANK_VITAE_CAP
+	. = min(amount, rank_vitae_left)
+	rank_vitae_left -= .
+	if(. && !rank_vitae_left)
+		COOLDOWN_START(src, rank_vitae_refill, 15 MINUTES)
 
 /datum/antagonist/vassal/proc/on_hud_created(datum/source)
 	SIGNAL_HANDLER
