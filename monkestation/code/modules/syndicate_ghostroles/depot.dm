@@ -2,6 +2,7 @@
 
 /obj/effect/mob_spawn/ghost_role/human/lavaland_syndicate/depot_syndicate
 	name = "Syndicate Depot Worker"
+	desc = "A heavily-reinforced cryogenics sleeper proudly bearing the colours of the Syndicate Coalition. You can see someone inside through the frosted ballistic glass."
 	prompt_name = "a syndicate depot worker"
 	you_are_text = "You are a depot worker, employed at a Syndicate depot."
 	flavour_text = "Produce and move supplies for Syndicate bases in the region, as well as ensure they are safely evacuated should they be lost. Do not let the base fall into enemy hands!"
@@ -11,12 +12,12 @@
 
 /datum/outfit/syndicate_empty/depot
 	name = "Syndicate Depot Technician"
+	id_trim = /datum/id_trim/chameleon/operative/facility
 	suit = /obj/item/clothing/suit/hazardvest
 	back = /obj/item/storage/backpack
 	head = /obj/item/clothing/head/utility/hardhat
 	l_pocket = /obj/item/gun/ballistic/automatic/pistol
 	r_pocket = /obj/item/flashlight
-	box = /obj/item/storage/box/survival/syndie
 
 /obj/effect/mob_spawn/ghost_role/human/lavaland_syndicate/depot_syndicate/guard
 	name = "Syndicate Depot Guard"
@@ -46,7 +47,7 @@
 
 /datum/outfit/syndicate_empty/depot/quartermaster
 	name = "Syndicate Depot Quartermaster"
-	id_trim = /datum/id_trim/chameleon/operative/nuke_leader //extra access, including opening EVA storage
+	id_trim = /datum/id_trim/chameleon/operative/facility/leader //extra access, including opening EVA storage
 	uniform = /obj/item/clothing/under/syndicate/sniper
 	ears = /obj/item/radio/headset/syndicate/alt/leader
 	suit = /obj/item/clothing/suit/armor/vest/capcarapace/syndicate
@@ -59,7 +60,6 @@
 	l_pocket = /obj/item/melee/energy/sword/saber
 	r_pocket = /obj/item/flashlight/lantern/syndicate
 	mask = /obj/item/clothing/mask/chameleon //under ANY OTHER CIRCUMSTANCE i'd make it a gps one, but this place is also the safe evacuation zone for any surviving space outpost operatives after a self-destruct event
-	l_hand = /obj/item/gun/ballistic/automatic/pistol/aps
 
 //ruin areas
 
@@ -106,10 +106,10 @@
 //misc things; fluff, stun-capable turrets
 
 /obj/machinery/porta_turret/syndicate/depot
-	name = "depot turret"
 	desc = "A ballistic machine-gun auto-turret. This one has had one of its barrels replaced with a taser."
 	stun_projectile = /obj/projectile/energy/electrode
 	stun_projectile_sound = 'sound/items/weapons/taser.ogg'
+	req_access = list(ACCESS_SYNDICATE_FACILITY)
 
 //shipbreaking features
 /obj/machinery/computer/shipbreaker/syndicate_depot

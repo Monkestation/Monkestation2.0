@@ -29,7 +29,7 @@ GLOBAL_LIST_EMPTY(initalized_ocean_areas)
 	base_lighting_alpha = 0
 
 /area/ruin/ocean
-	has_gravity = TRUE
+	default_gravity = STANDARD_GRAVITY
 
 /area/ruin/ocean/listening_outpost
 	area_flags = NONE
@@ -62,7 +62,6 @@ GLOBAL_LIST_EMPTY(initalized_ocean_areas)
 
 /turf/open/floor/plating/ocean
 	plane = FLOOR_PLANE
-	layer = TURF_LAYER
 	force_no_gravity = FALSE
 	gender = PLURAL
 	name = "ocean sand"
