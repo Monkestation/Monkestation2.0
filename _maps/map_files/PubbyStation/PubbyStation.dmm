@@ -145,6 +145,14 @@
 /obj/effect/turf_decal/stripes/line,
 /turf/open/floor/engine,
 /area/station/science/lab)
+"aar" = (
+/obj/item/mmi,
+/obj/item/mmi,
+/obj/item/mmi,
+/obj/structure/table,
+/obj/machinery/posialert/directional/east,
+/turf/open/floor/iron/white,
+/area/station/science/robotics/lab)
 "aas" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4{
 	dir = 4
@@ -17560,13 +17568,6 @@
 	dir = 8;
 	name = "Robotics Operating Computer"
 	},
-/turf/open/floor/iron/white,
-/area/station/science/robotics/lab)
-"btd" = (
-/obj/item/mmi,
-/obj/item/mmi,
-/obj/item/mmi,
-/obj/structure/table,
 /turf/open/floor/iron/white,
 /area/station/science/robotics/lab)
 "btf" = (
@@ -94504,7 +94505,7 @@ iJH
 iZG
 bqk
 brC
-btd
+aar
 bkt
 bod
 bxt

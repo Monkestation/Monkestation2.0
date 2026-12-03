@@ -1,4 +1,29 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"aaa" = (
+/obj/structure/railing{
+	dir = 4
+	},
+/obj/machinery/vending/robotics,
+/turf/open/floor/iron,
+/area/station/science/robotics/mechbay)
+"aab" = (
+/obj/effect/turf_decal/tile/blue{
+	dir = 8
+	},
+/obj/effect/turf_decal/tile/purple{
+	dir = 4
+	},
+/obj/machinery/camera/directional/west{
+	c_tag = "Upper Central Primary Hallway - Science"
+	},
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
+/obj/structure/disposalpipe/segment,
+/obj/effect/turf_decal/bot,
+/turf/open/floor/iron/dark/corner{
+	dir = 1
+	},
+/area/station/hallway/primary/central/aft)
 "aal" = (
 /obj/effect/turf_decal/lunar_sand/plating,
 /obj/effect/decal/cleanable/dirt,
@@ -21980,12 +22005,6 @@
 /obj/effect/spawner/random/bureaucracy/stamp,
 /turf/open/floor/iron,
 /area/station/maintenance/fore/lesser)
-"gBr" = (
-/obj/structure/railing{
-	dir = 4
-	},
-/turf/open/floor/iron,
-/area/station/science/robotics/mechbay)
 "gBy" = (
 /obj/effect/spawner/random/structure/table_or_rack,
 /obj/effect/spawner/random/entertainment/drugs,
@@ -48455,25 +48474,6 @@
 /obj/machinery/light/cold/directional/south,
 /turf/open/floor/iron/dark,
 /area/station/command/bridge)
-"ohU" = (
-/obj/effect/turf_decal/tile/blue{
-	dir = 8
-	},
-/obj/effect/turf_decal/tile/purple{
-	dir = 4
-	},
-/obj/machinery/camera/directional/west{
-	c_tag = "Upper Central Primary Hallway - Science"
-	},
-/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
-/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
-/obj/structure/disposalpipe/segment,
-/obj/machinery/vending/robotics,
-/obj/effect/turf_decal/bot,
-/turf/open/floor/iron/dark/corner{
-	dir = 1
-	},
-/area/station/hallway/primary/central/aft)
 "oii" = (
 /obj/effect/turf_decal/tile/yellow/opposingcorners,
 /obj/structure/sign/directions/evac/directional/south{
@@ -111016,7 +111016,7 @@ ebD
 iAX
 aAK
 wov
-gBr
+aaa
 olR
 olR
 uyw
@@ -175006,7 +175006,7 @@ srf
 yhz
 jSR
 iwk
-ohU
+aab
 oos
 oos
 fYX
