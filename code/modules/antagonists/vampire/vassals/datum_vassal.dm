@@ -26,6 +26,12 @@
 	var/atom/movable/screen/vampire/vassal_vitae/vitae_display
 	/// The one power our master taught us on the rack, if any.
 	var/datum/action/cooldown/vampire/taught_power
+	/// The `vassal2` mark that vampires and vassals outside our master's household see on us.
+	var/datum/weakref/outsider_hud_ref
+
+/datum/antagonist/vassal/Destroy()
+	QDEL_NULL(outsider_hud_ref)
+	return ..()
 
 /datum/antagonist/vassal/antag_panel_data()
 	return "Master: [master.owner.name]"
@@ -35,7 +41,7 @@
 	var/mob/living/current_mob = mob_override || owner.current
 
 	RegisterSignal(current_mob, COMSIG_ATOM_EXAMINE, PROC_REF(on_examine))
-	RegisterSignals(current_mob, list(COMSIG_MOB_LOGIN, COMSIG_MOVABLE_Z_CHANGED), PROC_REF(on_login))
+	RegisterSignal(current_mob, COMSIG_MOB_EXAMINING, PROC_REF(on_examining))
 	RegisterSignal(current_mob, COMSIG_MOB_UPDATE_SIGHT, PROC_REF(on_update_sight))
 	RegisterSignal(current_mob, COMSIG_LIVING_LIFE, PROC_REF(on_life))
 	RegisterSignal(current_mob, COMSIG_MOVABLE_HEAR, PROC_REF(handle_hearing))
@@ -64,8 +70,7 @@
 
 	UnregisterSignal(current_mob, list(
 		COMSIG_ATOM_EXAMINE,
-		COMSIG_MOB_LOGIN,
-		COMSIG_MOVABLE_Z_CHANGED,
+		COMSIG_MOB_EXAMINING,
 		COMSIG_MOB_UPDATE_SIGHT,
 		COMSIG_LIVING_LIFE,
 		COMSIG_MOVABLE_HEAR,
@@ -89,12 +94,11 @@
 	current_mob.faction -= FACTION_VAMPIRE
 
 /datum/antagonist/vassal/on_gain()
+	ADD_TRAIT(owner, TRAIT_VAMPIRE_ALIGNED, REF(src))
 	. = ..()
 	if(!master)
 		owner.remove_antag_datum(src)
 		CRASH("[owner.current] was vassilized without a master!")
-
-	ADD_TRAIT(owner, TRAIT_VAMPIRE_ALIGNED, REF(src))
 
 	vampire_team = master.vampire_team
 	vampire_team.add_member(owner)
@@ -142,9 +146,6 @@
 		power.Remove(old_body)
 		power.Grant(new_body)
 
-/datum/antagonist/vassal/after_body_transfer(mob/living/old_body, mob/living/new_body)
-	addtimer(CALLBACK(src, TYPE_PROC_REF(/datum/antagonist, add_team_hud), new_body), 0.5 SECONDS, TIMER_OVERRIDE | TIMER_UNIQUE) //i don't trust this to not act weird
-
 /datum/antagonist/vassal/greet()
 	var/mob/living/living_vassal = owner.current
 	var/mob/living/living_master = master.owner.current
@@ -186,12 +187,6 @@
 	owner.remove_antag_datum(/datum/antagonist/vassal)
 	return COMPONENT_MINDSHIELD_DECONVERTED
 
-/datum/antagonist/vassal/proc/on_login()
-	SIGNAL_HANDLER
-	var/mob/living/current = owner.current
-	if(!QDELETED(current))
-		addtimer(CALLBACK(src, TYPE_PROC_REF(/datum/antagonist, add_team_hud), current), 0.5 SECONDS, TIMER_OVERRIDE | TIMER_UNIQUE) //i don't trust this to not act weird
-
 /datum/antagonist/vassal/admin_add(datum/mind/new_owner, mob/admin)
 	var/list/datum/mind/possible_vampires = list()
 
@@ -225,27 +220,23 @@
 
 /datum/antagonist/vassal/add_team_hud(mob/target)
 	QDEL_NULL(team_hud_ref)
-
-	var/datum/atom_hud/alternate_appearance/basic/has_antagonist/hud = target.add_alt_appearance(
-		/datum/atom_hud/alternate_appearance/basic/has_antagonist,
+	QDEL_NULL(outsider_hud_ref)
+	team_hud_ref = WEAKREF(target.add_alt_appearance(
+		/datum/atom_hud/alternate_appearance/basic/vampire/vassal,
 		"antag_team_hud_[REF(src)]",
 		hud_image_on(target),
-	)
-	team_hud_ref = WEAKREF(hud)
-
-	var/list/mob/living/mob_list = list()
-	for(var/datum/antagonist/antag as anything in GLOB.antagonists)
-		if(!istype(antag, /datum/antagonist/vampire) && !istype(antag, /datum/antagonist/vassal))
-			continue
-		var/mob/living/current = antag.owner?.current
-		if(!QDELETED(current))
-			mob_list |= current
-
-	for (var/datum/atom_hud/alternate_appearance/basic/has_antagonist/antag_hud as anything in GLOB.has_antagonist_huds)
-		if(!(antag_hud.target in mob_list))
-			continue
-		antag_hud.show_to(target)
-		hud.show_to(antag_hud.target)
+		master,
+		TRUE,
+	))
+	var/image/outsider_image = hud_image_on(target)
+	outsider_image.icon_state = "vassal2"
+	outsider_hud_ref = WEAKREF(target.add_alt_appearance(
+		/datum/atom_hud/alternate_appearance/basic/vampire/vassal,
+		"vassal_outsider_hud_[REF(src)]",
+		outsider_image,
+		master,
+		FALSE,
+	))
 
 /datum/antagonist/vassal/proc/on_moved(mob/living/source)
 	SIGNAL_HANDLER
@@ -260,9 +251,20 @@
 	if(src in vampiredatum?.vassals)
 		text += span_cult("<EM>This is your vassal!</EM>")
 		examine_text += text
-	else if(vampiredatum || (master && master.humanity < VAMPIRE_LOW_HUMANITY && IS_VAMPIRE_HUNTER(examiner)) || IS_VASSAL(examiner))
+	else if(master.is_household_ally(examiner))
+		text += span_cult("<EM>This is a vassal of [master.return_full_name()], whose household you're allied with.</EM>")
+		examine_text += text
+	else if(HAS_MIND_TRAIT(examiner, TRAIT_VAMPIRE_ALIGNED) || (master.humanity < VAMPIRE_LOW_HUMANITY && IS_VAMPIRE_HUNTER(examiner)))
 		text += span_cult("<EM>This is [master.return_full_name()]'s vassal.</EM>")
 		examine_text += text
+
+/datum/antagonist/vassal/proc/on_examining(mob/source, atom/target, list/examine_strings)
+	SIGNAL_HANDLER
+	if(!isliving(target))
+		return
+	var/mob/living/living_target = target
+	if(!HAS_MIND_TRAIT(living_target, TRAIT_VAMPIRE_ALIGNED) && master.is_household_ally(living_target))
+		examine_strings += span_cult("<EM>This is an ally of your household.</EM>")
 
 // Vassals get night vision, so they can at least somewhat be useful to their masters in dark areas without revealing themselves with a flashlight or something.
 // The night vision is weaker than true night vision like a vampire has, but it's still better than mesons.

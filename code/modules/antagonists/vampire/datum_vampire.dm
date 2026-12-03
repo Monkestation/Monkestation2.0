@@ -193,9 +193,9 @@ GLOBAL_LIST_EMPTY(all_vampires)
 /datum/antagonist/vampire/apply_innate_effects(mob/living/mob_override)
 	. = ..()
 	var/mob/living/current_mob = mob_override || owner.current
-	RegisterSignals(current_mob, list(COMSIG_MOB_LOGIN, COMSIG_MOVABLE_Z_CHANGED), PROC_REF(on_login))
 	RegisterSignal(current_mob, COMSIG_LIVING_LIFE, PROC_REF(life_tick))
 	RegisterSignal(current_mob, COMSIG_ATOM_EXAMINE, PROC_REF(on_examine))
+	RegisterSignal(current_mob, COMSIG_MOB_EXAMINING, PROC_REF(on_examining))
 	RegisterSignal(current_mob, COMSIG_ATOM_AFTER_EXPOSE_REAGENTS, PROC_REF(after_expose_reagents))
 	RegisterSignal(current_mob, COMSIG_LIVING_DEATH, PROC_REF(on_death))
 	RegisterSignal(current_mob, COMSIG_MOVABLE_MOVED, PROC_REF(on_moved))
@@ -250,10 +250,9 @@ GLOBAL_LIST_EMPTY(all_vampires)
 	. = ..()
 	var/mob/living/current_mob = mob_override || owner.current
 	UnregisterSignal(current_mob, list(
-		COMSIG_MOB_LOGIN,
-		COMSIG_MOVABLE_Z_CHANGED,
 		COMSIG_LIVING_LIFE,
 		COMSIG_ATOM_EXAMINE,
+		COMSIG_MOB_EXAMINING,
 		COMSIG_ATOM_AFTER_EXPOSE_REAGENTS,
 		COMSIG_LIVING_DEATH,
 		COMSIG_MOVABLE_MOVED,
@@ -329,14 +328,13 @@ GLOBAL_LIST_EMPTY(all_vampires)
 		.["Humanity Add"] = CALLBACK(src, PROC_REF(adjust_humanity), 1, FALSE)
 
 /datum/antagonist/vampire/on_gain()
+	ADD_TRAIT(owner, TRAIT_VAMPIRE_ALIGNED, REF(src)) // needs to be BEFORE parent call!!!!
 	. = ..()
-	ADD_TRAIT(owner, TRAIT_VAMPIRE_ALIGNED, REF(src))
 
 	RegisterSignal(SSdcs, COMSIG_GLOB_MONSTER_HUNTER_QUERY, PROC_REF(query_for_monster_hunter))
 	RegisterSignal(src, COMSIG_VAMPIRE_TRACK_HUMANITY_GAIN, PROC_REF(on_track_humanity_gain_signal))
 	RegisterSignal(owner, COMSIG_OOZELING_CORE_EJECTED, PROC_REF(on_oozeling_core_ejected))
 	RegisterSignal(owner, COMSIG_OOZELING_REVIVED, PROC_REF(on_oozeling_revive))
-	RegisterSignals(owner, list(COMSIG_ANTAGONIST_GAINED, COMSIG_ANTAGONIST_REMOVED), PROC_REF(on_login))
 
 	owner.teach_crafting_recipe(list(
 		/datum/crafting_recipe/vassalrack,
@@ -377,8 +375,6 @@ GLOBAL_LIST_EMPTY(all_vampires)
 	UnregisterSignal(owner, list(
 		COMSIG_OOZELING_CORE_EJECTED,
 		COMSIG_OOZELING_REVIVED,
-		COMSIG_ANTAGONIST_GAINED,
-		COMSIG_ANTAGONIST_REMOVED,
 	))
 
 	owner.forget_crafting_recipe(list(
@@ -417,9 +413,6 @@ GLOBAL_LIST_EMPTY(all_vampires)
 	// Vampire Traits
 	old_body?.remove_traits(vampire_traits + always_traits, TRAIT_VAMPIRE)
 	new_body.add_traits(vampire_traits + always_traits, TRAIT_VAMPIRE)
-
-/datum/antagonist/vampire/after_body_transfer(mob/living/old_body, mob/living/new_body)
-	addtimer(CALLBACK(src, TYPE_PROC_REF(/datum/antagonist, add_team_hud), new_body), 0.5 SECONDS, TIMER_OVERRIDE | TIMER_UNIQUE) //i don't trust this to not act weird
 
 /datum/antagonist/vampire/greet()
 	if(silent)
@@ -649,32 +642,38 @@ GLOBAL_LIST_EMPTY(all_vampires)
 	info_button_ref = WEAKREF(info_button)
 	return info_button
 
-/datum/antagonist/vampire/add_team_hud(mob/target, antag_to_check, passed_hud_keys)
+/datum/antagonist/vampire/add_team_hud(mob/target)
 	antag_hud_name = my_clan?.antag_hud_icon || initial(antag_hud_name)
-
 	QDEL_NULL(team_hud_ref)
-
-	var/datum/atom_hud/alternate_appearance/basic/has_antagonist/hud = target.add_alt_appearance(
-		/datum/atom_hud/alternate_appearance/basic/has_antagonist,
+	team_hud_ref = WEAKREF(target.add_alt_appearance(
+		/datum/atom_hud/alternate_appearance/basic/vampire,
 		"antag_team_hud_[REF(src)]",
 		hud_image_on(target),
-	)
-	team_hud_ref = WEAKREF(hud)
+		src,
+	))
 
-	var/list/mob/living/mob_list = list()
-	for(var/datum/antagonist/antag as anything in GLOB.antagonists)
-		if(!istype(antag, /datum/antagonist/vampire) && !istype(antag, /datum/antagonist/vassal))
-			continue
-		var/mob/living/current = antag.owner?.current
-		if(!QDELETED(current))
-			mob_list |= current
+/// Our mind and our vassals' minds.
+/datum/antagonist/vampire/proc/household_minds() as /list
+	. = list(owner)
+	for(var/datum/antagonist/vassal/vassal as anything in vassals)
+		. += vassal.owner
 
-	for (var/datum/atom_hud/alternate_appearance/basic/has_antagonist/antag_hud as anything in GLOB.has_antagonist_huds)
-		if(!(antag_hud.target in mob_list))
-			continue
-		antag_hud.show_to(target)
-		hud.show_to(antag_hud.target)
-
+/// Whether `viewer` is outside our household, but enslaved to someone in it or on an antag team with them.
+/datum/antagonist/vampire/proc/is_household_ally(mob/viewer)
+	var/datum/mind/viewer_mind = viewer?.mind
+	if(!viewer_mind)
+		return FALSE
+	var/list/datum/mind/household = household_minds()
+	if(viewer_mind in household)
+		return FALSE
+	var/mob/living/viewer_master = viewer_mind.enslaved_to?.resolve()
+	if(viewer_master?.mind in household)
+		return TRUE
+	for(var/datum/antagonist/viewer_antag as anything in viewer_mind.antag_datums)
+		var/datum/team/viewer_team = viewer_antag.get_team()
+		if(viewer_team && length(viewer_team.members & household))
+			return TRUE
+	return FALSE
 
 /**
  * Every vampire has 3 starting objective categories:
@@ -752,6 +751,11 @@ GLOBAL_LIST_EMPTY(all_vampires)
 		examine_text += text
 		return
 
+	if(is_household_ally(examiner))
+		text += span_cult("<EM>This is [return_full_name()], whose household you're allied with.</EM>")
+		examine_text += text
+		return
+
 	if(HAS_MIND_TRAIT(examiner, TRAIT_VAMPIRE_ALIGNED))
 
 		if(my_clan)
@@ -762,6 +766,14 @@ GLOBAL_LIST_EMPTY(all_vampires)
 			text += span_cult("<EM>[return_full_name()], a clanless caitiff.</EM>")
 
 		examine_text += text
+
+/datum/antagonist/vampire/proc/on_examining(mob/source, atom/target, list/examine_strings)
+	SIGNAL_HANDLER
+	if(!isliving(target))
+		return
+	var/mob/living/living_target = target
+	if(!HAS_MIND_TRAIT(living_target, TRAIT_VAMPIRE_ALIGNED) && is_household_ally(living_target))
+		examine_strings += span_cult("<EM>This is an ally of your household.</EM>")
 
 /// Low humanity shows on the skin, unless every body part is covered. Rock bottom shows from across the room.
 /datum/antagonist/vampire/proc/is_deathly_pale(mob/examiner)
@@ -846,12 +858,6 @@ GLOBAL_LIST_EMPTY(all_vampires)
 	var/blood_volume = round(reagents[blood_reagent], 0.1)
 	if(blood_volume > 0)
 		adjust_vitae(blood_volume)
-
-/datum/antagonist/vampire/proc/on_login()
-	SIGNAL_HANDLER
-	var/mob/living/current = owner.current
-	if(!QDELETED(current))
-		addtimer(CALLBACK(src, TYPE_PROC_REF(/datum/antagonist, add_team_hud), current), 0.5 SECONDS, TIMER_OVERRIDE | TIMER_UNIQUE) //i don't trust this to not act weird
 
 /datum/antagonist/vampire/proc/on_update_sight(mob/user)
 	SIGNAL_HANDLER
