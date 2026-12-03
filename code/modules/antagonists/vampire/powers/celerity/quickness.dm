@@ -44,8 +44,11 @@
 			source.changeNext_move(CLICK_CD_MELEE * 0.5)
 			return NONE
 
+	var/list/datum/mind/household = vampiredatum_power.household_minds()
 	for(var/mob/living/to_attack in oview(1, source))
 		if(to_attack.stat == DEAD || to_attack.invisibility > source.see_invisible)
+			continue
+		if((to_attack.mind in household) || vampiredatum_power.is_household_ally(to_attack))
 			continue
 		source.face_atom(to_attack)
 		to_attack.attack_hand(source, modifiers)
