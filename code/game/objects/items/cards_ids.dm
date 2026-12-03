@@ -1500,7 +1500,7 @@
 	name = "agent card"
 	desc = "A highly advanced chameleon ID card. Touch this card on another ID card or player to choose which accesses to copy. Has special magnetic properties which force it to the front of wallets."
 	trim = /datum/id_trim/chameleon
-	wildcard_slots = WILDCARD_LIMIT_CHAMELEON
+	wildcard_slots = WILDCARD_LIMIT_SYNDICATE
 	action_slots = ALL
 
 	/// Have we set a custom name and job assignment, or will we use what we're given when we chameleon change?
@@ -1650,6 +1650,7 @@
 		var/list/tgui_region_data = SSid_access.all_region_access_tgui
 		for(var/region in SSid_access.station_regions)
 			regions += tgui_region_data[region]
+		regions += tgui_region_data[REGION_SYNDICATE]
 
 	data["accesses"] = regions
 	data["ourAccess"] = access
@@ -1824,7 +1825,6 @@
 /obj/item/card/id/advanced/chameleon/black
 	icon_state = "card_black"
 	assigned_icon_state = "assigned_syndicate"
-	wildcard_slots = WILDCARD_LIMIT_GOLD
 
 /obj/item/card/id/advanced/engioutpost
 	registered_name = "George 'Plastic' Miller"

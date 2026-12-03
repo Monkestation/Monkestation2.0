@@ -20,3 +20,14 @@
       to be vented to space.
   - map: the Blueshift Supermatter Exhaust Tank's air injector is now maxed out instead
       of at 50 L/S by default.
+2026-12-02:
+  Absolucy:
+  - rscadd: Bloom lighting is back, fully configurable now!
+  AitorLogedo:
+  - balance: Space ninjas no longer feel bad when they see someone die.
+  - balance: Beepsky and ED209 take two hits to stamcrit you again instead of paralyzing
+      in one.
+  - balance: Honkbots stamcrit in one hit instead of paralyzing.
+  - balance: Watchers and other temperature projectiles no longer stop your body temperature
+      from recovering.
+  - rscdel: Removed the thermally destabilized status effect.

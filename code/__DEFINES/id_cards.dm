@@ -28,7 +28,7 @@
 #define WILDCARD_LIMIT_CENTCOM list(WILDCARD_NAME_CENTCOM = list(limit = -1, usage = list()))
 /// Wildcard slot define for Prisoner orange cards. No wildcard slots.
 #define WILDCARD_LIMIT_PRISONER list()
-/// Wildcard slot define for Chameleon/Agent ID grey cards. Can hold 3 common, 1 command and 1 captain access.
+/// Wildcard slot define for the detective's Undercover ID. Can hold infinite common and command accesses and 5 captain accesses.
 #define WILDCARD_LIMIT_CHAMELEON list( \
 	WILDCARD_NAME_COMMON = list(limit = -1, usage = list()), \
 	WILDCARD_NAME_COMMAND = list(limit = -1, usage = list()), \
