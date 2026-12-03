@@ -3,8 +3,8 @@
 #define CM_COLOR_SATURATION 2
 #define CM_COLOR_LUMINANCE 3
 
-#define CM_COLOR_SAT_MAX 90 // 90% saturation is the default ceiling
-#define CM_COLOR_LUM_MIN 40 // 40% luminosity is the default floor
+#define CM_LASER_SAT_MAX 90 // 90% saturation is the default ceiling
+#define CM_LASER_LUM_MIN 40 // 40% luminosity is the default floor
 #define CM_COLOR_LUM_MIN_GREY 35 // 35% luminosity for greys
 #define CM_COLOR_LUM_MAX_DARK_RANGE 45 // 45% luminosity for dark blues/reds/violets
 
@@ -35,7 +35,7 @@
 	var/luminance = hsl_color[CM_COLOR_LUMINANCE]
 
 	// Cap the saturation at 90%
-	saturation = min(saturation, CM_COLOR_SAT_MAX)
+	saturation = min(saturation, CM_LASER_SAT_MAX)
 
 	// Now clamp the luminance according to the hue
 	var/processed_luminance
@@ -46,7 +46,7 @@
 	else if(CM_COLOR_HUE_RANGE_UPPER > hue > CM_COLOR_HUE_RANGE_LOWER)
 		processed_luminance = min(luminance, CM_COLOR_LUM_MAX_DARK_RANGE) // colors in the deep reds/blues/violets range will have a slightly higher luminance floor than the default
 	else
-		processed_luminance = max(luminance, CM_COLOR_LUM_MIN) // everything else gets the default floor
+		processed_luminance = max(luminance, CM_LASER_LUM_MIN) // everything else gets the default floor
 
 	// Convert it back to a hex
 	return rgb(hue, saturation*sat_shift, processed_luminance*lum_shift, space = COLORSPACE_HSL)
@@ -55,8 +55,8 @@
 #undef CM_COLOR_SATURATION
 #undef CM_COLOR_LUMINANCE
 
-#undef CM_COLOR_SAT_MAX
-#undef CM_COLOR_LUM_MIN
+#undef CM_LASER_SAT_MAX
+#undef CM_LASER_LUM_MIN
 #undef CM_COLOR_LUM_MIN_GREY
 #undef CM_COLOR_LUM_MAX_DARK_RANGE
 
