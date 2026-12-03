@@ -54,6 +54,9 @@
 			//Random events (vomiting etc)
 			handle_random_events(seconds_per_tick, times_fired)
 
+		if(QDELETED(src))
+			return
+
 		//Handle temperature/pressure differences between body and environment
 		var/datum/gas_mixture/environment = loc.return_air()
 		if(environment)
