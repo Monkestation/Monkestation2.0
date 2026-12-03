@@ -41,6 +41,7 @@
 	to_chat(new_vampire, "[info_text]")
 	new_vampire.update_body(0)
 	RegisterSignal(new_vampire, COMSIG_MOB_APPLY_DAMAGE_MODIFIERS, PROC_REF(damage_weakness))
+	RegisterSignal(new_vampire, COMSIG_LIVING_LIFE, PROC_REF(on_life))
 	if(new_vampire.hud_used)
 		on_hud_created(new_vampire)
 	else
@@ -48,11 +49,14 @@
 
 /datum/species/lesser_vampire/on_species_loss(mob/living/carbon/human/C, datum/species/new_species, pref_load)
 	. = ..()
-	UnregisterSignal(C, COMSIG_MOB_APPLY_DAMAGE_MODIFIERS)
+	UnregisterSignal(C, list(
+		COMSIG_MOB_APPLY_DAMAGE_MODIFIERS,
+		COMSIG_LIVING_LIFE,
+	))
 	QDEL_NULL(blood_display)
 
-/datum/species/lesser_vampire/spec_life(mob/living/carbon/human/vampire, seconds_per_tick, times_fired)
-	. = ..()
+/datum/species/lesser_vampire/proc/on_life(mob/living/carbon/human/vampire, seconds_per_tick, times_fired)
+	SIGNAL_HANDLER
 	if(istype(vampire.loc, /obj/structure/closet/crate/coffin))
 		vampire.heal_overall_damage(brute = 2 * seconds_per_tick, burn = 2 * seconds_per_tick, required_bodytype = BODYTYPE_ORGANIC)
 		vampire.adjustToxLoss(-2 * seconds_per_tick)
