@@ -768,7 +768,7 @@
 	if(!(interaction_flags_machine & INTERACT_MACHINE_ALLOW_SILICON) && !isAdminGhostAI(user))
 		return FALSE
 	if(!(ROLE_SYNDICATE in user.faction))
-		if((ACCESS_SYNDICATE in req_access) || (ACCESS_SYNDICATE_LEADER in req_access) || (ACCESS_SYNDICATE in req_one_access) || (ACCESS_SYNDICATE_LEADER in req_one_access))
+		if(requires_syndicate_access())
 			return FALSE
 		if((onSyndieBase() && loc != user))
 			return FALSE

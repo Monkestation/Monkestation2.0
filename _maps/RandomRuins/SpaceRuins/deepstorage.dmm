@@ -1405,13 +1405,14 @@
 	req_access = list("syndicate")
 	},
 /obj/machinery/turretid{
+	ailock = 1;
 	control_area = "/area/ruin/space/has_grav/deepstorage";
 	dir = 1;
 	icon_state = "control_kill";
 	lethal = 1;
 	name = "Base turret controls";
 	pixel_y = 30;
-	req_access = list("syndicate")
+	req_access = list("syndicate_facility")
 	},
 /obj/item/paper_bin{
 	pixel_x = -7;
@@ -1646,7 +1647,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/pink/visible{
 	dir = 4
 	},
-/obj/effect/spawner/structure/window/reinforced/plasma,
+/obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
 /turf/open/floor/plating,
 /area/ruin/space/has_grav/deepstorage/power)
 "fC" = (
@@ -1700,7 +1701,7 @@
 /turf/open/floor/iron,
 /area/ruin/space/has_grav/deepstorage/power)
 "fK" = (
-/obj/effect/spawner/structure/window/reinforced/plasma,
+/obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
 /turf/open/floor/plating,
 /area/ruin/space/has_grav/deepstorage/power)
 "fL" = (
@@ -1751,7 +1752,8 @@
 	dir = 4
 	},
 /obj/machinery/porta_turret/syndicate/energy{
-	dir = 2
+	dir = 2;
+	req_access = list("syndicate_facility")
 	},
 /obj/effect/turf_decal/bot_red/left,
 /turf/open/floor/iron,
@@ -2142,12 +2144,13 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/green/visible{
 	dir = 4
 	},
-/obj/effect/spawner/structure/window/reinforced/plasma,
+/obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
 /turf/open/floor/plating,
 /area/ruin/space/has_grav/deepstorage/power)
 "hE" = (
 /obj/machinery/porta_turret/syndicate/energy{
-	dir = 4
+	dir = 4;
+	req_access = list("syndicate_facility")
 	},
 /turf/closed/wall/r_wall/syndicate/nodiagonal,
 /area/ruin/space/has_grav/deepstorage/armory)
@@ -2523,7 +2526,8 @@
 	dir = 1
 	},
 /obj/machinery/porta_turret/syndicate/energy{
-	dir = 2
+	dir = 2;
+	req_access = list("syndicate_facility")
 	},
 /obj/effect/turf_decal/bot_red/right,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
@@ -2758,7 +2762,8 @@
 	dir = 4
 	},
 /obj/machinery/porta_turret/syndicate/energy{
-	dir = 4
+	dir = 4;
+	req_access = list("syndicate_facility")
 	},
 /obj/effect/turf_decal/bot_red/left,
 /turf/open/floor/iron/dark,
@@ -2791,7 +2796,8 @@
 /area/ruin/space/has_grav/deepstorage/pharmacy)
 "rz" = (
 /obj/machinery/porta_turret/syndicate/energy{
-	dir = 8
+	dir = 8;
+	req_access = list("syndicate_facility")
 	},
 /obj/effect/turf_decal/bot_red/left,
 /turf/open/floor/iron/dark,
@@ -3744,13 +3750,14 @@
 	dir = 1
 	},
 /obj/machinery/turretid{
+	ailock = 1;
 	control_area = "/area/ruin/space/has_grav/deepstorage/crusher";
 	dir = 1;
 	icon_state = "control_kill";
 	lethal = 1;
 	name = "self-destruct turret controls";
 	pixel_y = 30;
-	req_access = list("syndicate")
+	req_access = list("syndicate_facility")
 	},
 /turf/open/floor/iron,
 /area/ruin/space/has_grav/deepstorage)
