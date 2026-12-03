@@ -684,10 +684,15 @@ GLOBAL_LIST_EMPTY(all_vampires)
 /datum/antagonist/vampire/forge_objectives()
 	var/datum/objective/vampire/extra_objective
 
-	if(prob(80))
+	if(prob(20))
+		var/datum/objective/vampire/ego/department_vassal/department_objective = new
+		department_objective.owner = owner
+		if(department_objective.pick_department())
+			extra_objective = department_objective
+		else
+			qdel(department_objective)
+	if(!extra_objective)
 		extra_objective = new /datum/objective/vampire/ego/vassals
-	else
-		extra_objective = new /datum/objective/vampire/ego/department_vassal
 
 	extra_objective.owner = owner
 	objectives += extra_objective

@@ -50,7 +50,6 @@
 	)
 
 /datum/objective/vampire/ego/department_vassal/New()
-	target_department = pick(possible_departments)
 	target_amount = 1
 	return ..()
 
@@ -58,33 +57,47 @@
 	explanation_text = "[initial(explanation_text)] Convert a crew member from the [target_department] department into your vassal."
 	return ..()
 
-/datum/objective/vampire/ego/department_vassal/proc/get_vassal_occupations()
-	var/datum/antagonist/vampire/vampire_datum = owner.has_antag_datum(/datum/antagonist/vampire)
-	if(!length(vampire_datum?.vassals))
+/// Picks a department with at least 2 living crew we could actually vassalize. Returns FALSE if none qualify.
+/datum/objective/vampire/ego/department_vassal/proc/pick_department()
+	var/list/candidates_per_department = list()
+	for(var/mob/living/carbon/crew in GLOB.alive_player_list)
+		var/datum/job/crew_job = crew.mind?.assigned_role
+		if(!crew_job || crew.mind == owner)
+			continue
+		if(HAS_TRAIT(crew, TRAIT_MINDSHIELD) || HAS_MIND_TRAIT(crew, TRAIT_UNCONVERTABLE))
+			continue
+		for(var/department, department_flag in possible_departments)
+			if(crew_job.departments_bitflags & department_flag)
+				candidates_per_department[department]++
+
+	var/list/viable_departments = list()
+	for(var/department, candidate_amt in candidates_per_department)
+		if(candidate_amt >= 2)
+			viable_departments += department
+	if(!length(viable_departments))
 		return FALSE
 
+	target_department = pick(viable_departments)
+	update_explanation_text()
+	return TRUE
+
+/datum/objective/vampire/ego/department_vassal/proc/get_vassal_occupations()
+	var/datum/antagonist/vampire/vampire_datum = owner.has_antag_datum(/datum/antagonist/vampire)
 	var/list/all_vassal_jobs = list()
-	for(var/datum/antagonist/vassal/vassal_datum in vampire_datum.vassals)
-		if(!vassal_datum.owner)
-			continue
-
+	for(var/datum/antagonist/vassal/vassal_datum in vampire_datum?.vassals)
 		var/datum/mind/vassal_mind = vassal_datum.owner
-
-		// Mind Assigned
-		if(vassal_mind.assigned_role)
-			all_vassal_jobs += vassal_mind.assigned_role
-			continue
-		// Mob Assigned
-		if(vassal_mind.current?.job)
-			all_vassal_jobs += SSjob.GetJob(vassal_mind.current.job)
-			continue
-		// PDA Assigned
-		if(ishuman(vassal_mind.current))
-			var/mob/living/carbon/human/human_vassal = vassal_mind.current
-			all_vassal_jobs += SSjob.GetJob(human_vassal.get_assignment())
-			continue
-
+		if(vassal_mind)
+			all_vassal_jobs += get_id_job(vassal_mind.current) || vassal_mind.assigned_role
 	return all_vassal_jobs
+
+/// The job on the vassal's own ID card. A job change at the HoP only touches the card, the mind keeps the job they joined as.
+/datum/objective/vampire/ego/department_vassal/proc/get_id_job(mob/living/vassal)
+	if(!isliving(vassal))
+		return null
+	var/obj/item/card/id/id_card = vassal.get_idcard(hand_first = FALSE)
+	if(id_card?.registered_name != vassal.real_name)
+		return null
+	return astype(id_card.trim, /datum/id_trim/job)?.job
 
 /datum/objective/vampire/ego/department_vassal/check_completion()
 	var/list/vassal_jobs = get_vassal_occupations()
