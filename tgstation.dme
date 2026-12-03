@@ -1178,6 +1178,7 @@
 #include "code\datums\ai\generic_decorators\check_rider_stat.dm"
 #include "code\datums\ai\generic_decorators\container_attackable.dm"
 #include "code\datums\ai\generic_decorators\do_once.dm"
+#include "code\datums\ai\generic_decorators\has_nearby_client.dm"
 #include "code\datums\ai\generic_decorators\is_at_distance.dm"
 #include "code\datums\ai\generic_decorators\is_dragging.dm"
 #include "code\datums\ai\generic_decorators\is_grabbing_target.dm"
