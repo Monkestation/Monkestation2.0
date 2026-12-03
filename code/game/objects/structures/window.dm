@@ -924,8 +924,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/reinforced/titanium/spawner, 0
 
 /obj/structure/window/reinforced/survival_pod
 	name = "pod window"
-	icon = 'icons/obj/mining_zones/survival_pod.dmi'
-	icon_state = "pwindow"
+	icon_state = "plastitanium_window"
 	glass_type = /obj/item/stack/sheet/plastitaniumglass
 	glass_material_datum = /datum/material/alloy/plastitaniumglass
 
@@ -1067,8 +1066,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/reinforced/survival_pod/spawne
 /obj/structure/window/bronze
 	name = "brass window"
 	desc = "A paper-thin pane of translucent yet reinforced brass. Nevermind, this is just weak bronze!"
-	icon = 'icons/obj/smooth_structures/clockwork_window.dmi'
-	icon_state = "clockwork_window_single"
+	icon_state = "clockworkwindow"
 	glass_type = /obj/item/stack/sheet/bronze
 	uses_color = FALSE
 
