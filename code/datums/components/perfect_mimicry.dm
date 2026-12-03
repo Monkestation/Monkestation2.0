@@ -710,7 +710,8 @@
 		if(new_item.uses_integrity) // Mimicked items can break easier.
 			var/weight_multiplier = max(1, new_item.w_class)
 			var/adjusted_integrity = 5 + (weight_multiplier * INTEGRITY_PER_WCLASS)
-			new_item.modify_max_integrity(clamp(adjusted_integrity, 10, 60))
+			new_item.modify_max_integrity(clamp(adjusted_integrity, 10, 60), can_break = FALSE)
+			new_item.update_integrity(new_item.max_integrity)
 		var/atom/made_item = new_item
 		if(made_item.reagents)
 			made_item.reagents.clear_reagents()
