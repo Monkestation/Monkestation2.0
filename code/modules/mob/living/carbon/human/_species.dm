@@ -1780,16 +1780,13 @@ GLOBAL_LIST_EMPTY(features_by_species)
 	if(istype(humi.loc, /obj/machinery/cryo_cell))
 		return
 
-	// Thermal stasis stops all natural body temperature changes, only direct changes work
-	var/thermal_stasis = HAS_TRAIT(humi, TRAIT_THERMAL_STASIS)
-
 	// Only stabilise core temp when alive and not in statis
-	if(humi.stat != DEAD && !HAS_TRAIT(humi, TRAIT_STASIS) && !HAS_TRAIT(humi, TRAIT_COLD_BLOODED) && !thermal_stasis)
+	if(humi.stat != DEAD && !HAS_TRAIT(humi, TRAIT_STASIS) && !HAS_TRAIT(humi, TRAIT_COLD_BLOODED))
 		body_temperature_core(humi, seconds_per_tick, times_fired)
 
 	// Dead bodies cool down to the room no matter what they wear, like other carbons do.
 	// Without this the core of an insulated corpse never loses heat, the skin just gets it back from the core every tick.
-	else if(humi.stat == DEAD && !humi.on_fire && !thermal_stasis)
+	else if(humi.stat == DEAD && !humi.on_fire)
 		var/area_temp = humi.get_temperature(humi.loc?.return_air())
 		if(area_temp < humi.bodytemperature)
 			humi.adjust_bodytemperature(area_temp - humi.bodytemperature, use_insulation = FALSE, use_steps = TRUE)
@@ -1797,8 +1794,7 @@ GLOBAL_LIST_EMPTY(features_by_species)
 			humi.adjust_coretemperature(max((area_temp - humi.coretemperature) / BODYTEMP_COLD_DIVISOR, BODYTEMP_COOLING_MAX), area_temp)
 
 	// These do run in statis
-	if(!thermal_stasis)
-		body_temperature_skin(humi, seconds_per_tick, times_fired)
+	body_temperature_skin(humi, seconds_per_tick, times_fired)
 	body_temperature_alerts(humi, seconds_per_tick, times_fired)
 
 	// Do not cause more damage in statis
