@@ -6,8 +6,8 @@
 	var/list/blacklist_mobs
 	///sound to play when stunning
 	var/stun_sound
-	///time to stun the target for
-	var/stun_timer
+	///stamina damage per hit
+	var/stamina_damage
 	///time it takes for us to handcuff the target
 	var/handcuff_timer
 	///callback after we have stunned someone
@@ -23,9 +23,9 @@
 
 /datum/component/stun_n_cuff/Initialize(list/blacklist_mobs = list(),
 	stun_sound = 'sound/items/weapons/egloves.ogg',
-	stun_timer = 8 SECONDS,
+	stamina_damage = 60,
 	handcuff_timer = 4 SECONDS,
-	stun_cooldown_timer = 10 SECONDS,
+	stun_cooldown_timer = 2 SECONDS,
 	handcuff_type = /obj/item/restraints/handcuffs/cable/zipties/used,
 	post_stun_callback,
 	post_arrest_callback,
@@ -35,7 +35,7 @@
 
 	src.blacklist_mobs = blacklist_mobs
 	src.stun_sound = stun_sound
-	src.stun_timer = stun_timer
+	src.stamina_damage = stamina_damage
 	src.handcuff_timer = handcuff_timer
 	src.handcuff_type = handcuff_type
 	src.stun_cooldown_timer = stun_cooldown_timer
@@ -88,7 +88,13 @@
 	if(!COOLDOWN_FINISHED(src, stun_cooldown))
 		return
 	playsound(parent, stun_sound, 50, TRUE)
-	human_target.Paralyze(stun_timer)
+	COOLDOWN_START(src, stun_cooldown, stun_cooldown_timer)
+	if(human_target.check_block(parent, 0, "\the [parent]", MELEE_ATTACK))
+		return
+	if(HAS_TRAIT(human_target, TRAIT_BATON_RESISTANCE))
+		human_target.stamina.adjust(-stamina_damage * 0.5)
+	else
+		human_target.stamina.adjust(-stamina_damage)
 	human_target.set_stutter(40 SECONDS)
 	log_combat(parent, human_target, "honked")
 
@@ -96,5 +102,4 @@
 		span_danger("[parent] stuns [human_target]!"), \
 		span_userdanger("[parent] stuns you!"), \
 	)
-	COOLDOWN_START(src, stun_cooldown, stun_cooldown_timer)
 	post_stun_callback?.Invoke(human_target)

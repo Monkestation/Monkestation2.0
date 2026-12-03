@@ -12,6 +12,7 @@
 	dir = 4;
 	name = "Syndicate Ship Turret";
 	on = 0;
+	req_access = list("syndicate_facility");
 	shot_delay = 10
 	},
 /turf/closed/wall/r_wall/syndicate/hull/nodiagonal,
@@ -168,13 +169,14 @@
 /area/ruin/space/has_grav/syndicate_forgotten_ship)
 "aG" = (
 /obj/machinery/turretid{
+	ailock = 1;
 	control_area = "/area/ruin/space/has_grav/syndicate_forgotten_ship";
 	enabled = 0;
 	icon_state = "control_kill";
 	lethal = 1;
 	name = "Ship turret control panel";
 	pixel_y = 32;
-	req_access = list("syndicate")
+	req_access = list("syndicate_facility")
 	},
 /turf/open/floor/mineral/plastitanium/red,
 /area/ruin/space/has_grav/syndicate_forgotten_ship)
@@ -704,6 +706,7 @@
 	dir = 4;
 	name = "Syndicate Ship Turret";
 	on = 0;
+	req_access = list("syndicate_facility");
 	shot_delay = 10
 	},
 /turf/closed/wall/r_wall/syndicate/hull,

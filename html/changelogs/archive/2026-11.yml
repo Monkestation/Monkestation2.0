@@ -1474,3 +1474,47 @@
   - rscadd: Added Borer inhand sprites
   - rscadd: Scangates can now search for borers infestation or borer eggs on a person
       belongings
+  timothymtorres:
+  - bugfix: Space, solars and the ordnance bomb site no longer have gravity from the
+      station's generator. Bring magboots for EVA.
+2026-11-29:
+  AitorLogedo:
+  - bugfix: Walking over lava on a catwalk no longer dries you out.
+  - bugfix: Medbots no longer walk off in the middle of healing you.
+  - bugfix: tourist bots no longer get stuck next to the venue portal when another
+      bot is standing on it
+  EnterTheJake:
+  - bugfix: Lizards with digitigrade legs can now wear chameleon shoes and agent no-slips.
+  Longestarmlonglaw:
+  - balance: Pulse projectiles now have high armor penetration. They also move extremely
+      quickly.
+  - balance: Pulse slugs do 40 damage and have an AP of 30.
+  - balance: X-ray lasers now do 20 damage instead of 15.
+  - balance: Smoothbore disablers no longer are inaccurate, and do 45 damage and move
+      twice as fast. They still struggle to harm anything with armor.
+  Needicla:
+  - bugfix: Typing in the OPFOR panel or a nanite program's text setting no longer
+      spams the logs with every letter typed.
+2026-11-30:
+  Absolucy:
+  - bugfix: Fixed a small error related to megafauna roaring.
+  - balance: Antag rolls now favor players who haven't been antag recently, instead
+      of the old antag rep. Back-to-back antag rounds are much rarer.
+  - balance: Latejoin antag chance now depends on how recently you were antag.
+  - bugfix: Antag prompts nobody accepts no longer retry every few minutes, and ignoring
+      one stops more prompts for that antag that round.
+  - bugfix: The roundstart antag roll before spawn now counts ready players, so it
+      picks the full number of antags.
+  EnterTheJake:
+  - bugfix: 'fix: Losing a limb disabled by a wound no longer leaves you with a phantom
+      limb.'
+  - balance: slime mutation toxin no longer works on skin touch.
+  Longestarmlonglaw:
+  - bugfix: fixed nanite emp acts not respecting protection from advanced emp shield/voltalic
+      cyberheart.
+  Needicla:
+  - bugfix: Paradox clones no longer make the original's (and their own) limbs fall
+      off when they spawn.
+  - bugfix: IPCs can no longer become obese from eating extremely nutritious food.
+  SirNightKnight:
+  - balance: reduced taser charge up to 1 second from 1.5 seconds.
