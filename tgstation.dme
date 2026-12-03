@@ -4187,6 +4187,7 @@
 #include "code\modules\antagonists\vampire\powers\thaumaturgy\theft_of_vitae.dm"
 #include "code\modules\antagonists\vampire\vassals\datum_thrall.dm"
 #include "code\modules\antagonists\vampire\vassals\datum_vassal.dm"
+#include "code\modules\antagonists\vampire\vassals\favorite_withdrawal.dm"
 #include "code\modules\antagonists\vampire\vassals\powers\distress.dm"
 #include "code\modules\antagonists\vampire\vassals\powers\recuperate.dm"
 #include "code\modules\antagonists\venus_human_trap\venus_human_trap.dm"

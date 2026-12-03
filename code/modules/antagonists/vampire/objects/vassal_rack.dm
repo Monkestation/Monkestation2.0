@@ -1,4 +1,5 @@
 #define RACK_TEACH_COST 150
+#define RACK_FAVORITE_CHOICE "Favorite"
 
 /obj/structure/vampire/vassalrack
 	name = "vassalization rack"
@@ -11,9 +12,9 @@
 	buckle_lying = 180
 	ghost_desc = "This is a vassalization rack. Vampires strap victims to it to hold them still, and teach their vassals some of their power here."
 	vampire_desc = "This is a vassalization rack. Drag a victim onto it to hold them still for Share Blood; right-click the rack to release them.\n\
-		Strap one of your own vassals in and click the rack to teach them a lesser power from one of your disciplines for 150 blood."
+		Strap one of your own vassals in and click the rack to teach them a lesser power from one of your disciplines, or to make them your favorite, for 150 blood each."
 	vassal_desc = "This is a vassalization rack, where your master holds victims still to share their blood.\n\
-		Help your master bring prey here and keep them bound. Your master can also strap you in to teach you a fraction of their power."
+		Help your master bring prey here and keep them bound. Your master can also strap you in to teach you a fraction of their power, or to name you their favorite."
 	curator_desc = "A vassalization rack used by vampires to restrain crew members while forcing them to drink tainted blood.\n\
 		They often bind or cuff their victims first, leaving a window to intervene before the bond takes hold."
 
@@ -135,12 +136,18 @@
 /obj/structure/vampire/vassalrack/proc/pick_discipline(mob/living/user, datum/antagonist/vampire/vampiredatum, mob/living/carbon/target)
 	var/datum/antagonist/vassal/vassaldatum = IS_VASSAL(target)
 	var/list/radial_display = list()
+	if(!vassaldatum.favorite && !vampiredatum.favorite_vassal)
+		var/datum/radial_menu_choice/favorite_option = new
+		favorite_option.image = image(icon = 'icons/mob/huds/vampire.dmi', icon_state = "vassal6")
+		favorite_option.info = "[span_boldnotice("Favorite")]\n[span_cult("Make [target] your favorite vassal. They resist mindshields, hold more of your blood, and can learn stronger powers, but they suffer for your clan's curse and wither without your blood.")]"
+		radial_display[RACK_FAVORITE_CHOICE] = favorite_option
 	for(var/datum/discipline/discipline as anything in vampiredatum.owned_disciplines)
-		if(!discipline.vassal_power || discipline.level < 2 || vassaldatum.taught_power?.type == discipline.vassal_power)
+		var/datum/action/cooldown/vampire/power_type = discipline.vassal_power_for(vassaldatum)
+		if(!power_type || discipline.level < 2 || vassaldatum.taught_power?.type == power_type)
 			continue
 		var/datum/radial_menu_choice/option = new
 		option.image = image(icon = 'icons/mob/actions/actions_vampire_disciplines.dmi', icon_state = discipline.icon_state)
-		option.info = "[span_boldnotice(discipline.name)]\n[span_cult(initial(discipline.vassal_power.desc))]"
+		option.info = "[span_boldnotice(discipline.name)]\n[span_cult(initial(power_type.desc))]"
 		radial_display[discipline.name] = option
 
 	if(!length(radial_display))
@@ -149,6 +156,9 @@
 
 	var/choice = show_radial_menu(user, src, radial_display, require_near = TRUE)
 	if(!choice)
+		return
+	if(choice == RACK_FAVORITE_CHOICE)
+		make_favorite(user, target)
 		return
 	for(var/datum/discipline/discipline as anything in vampiredatum.owned_disciplines)
 		if(discipline.name == choice)
@@ -159,12 +169,12 @@
 /obj/structure/vampire/vassalrack/proc/teach_discipline(mob/living/user, mob/living/carbon/target, datum/discipline/discipline)
 	var/datum/antagonist/vampire/vampiredatum = IS_VAMPIRE(user)
 	var/datum/antagonist/vassal/vassaldatum = IS_VASSAL(target)
-	if(!vampiredatum || vassaldatum?.master != vampiredatum || !discipline.vassal_power)
+	if(!vampiredatum || vassaldatum?.master != vampiredatum || !discipline.vassal_power_for(vassaldatum))
 		return FALSE
 	if(discipline.level < 2)
 		balloon_alert(user, "you don't know [discipline.name]!")
 		return FALSE
-	if(vassaldatum.taught_power?.type == discipline.vassal_power)
+	if(vassaldatum.taught_power?.type == discipline.vassal_power_for(vassaldatum))
 		balloon_alert(user, "[target.p_they()] already know[target.p_s()] it!")
 		return FALSE
 	if(vampiredatum.current_vitae < RACK_TEACH_COST)
@@ -175,13 +185,39 @@
 	if(!do_after(user, 5 SECONDS, target, interaction_key = DOAFTER_SOURCE_PERSUASION_RACK))
 		balloon_alert(user, "interrupted!")
 		return FALSE
-	if(!(target in buckled_mobs) || vampiredatum.current_vitae < RACK_TEACH_COST)
+	if(!(target in buckled_mobs) || vampiredatum.current_vitae < RACK_TEACH_COST || QDELETED(vassaldatum) || vassaldatum.master != vampiredatum)
+		return FALSE
+
+	var/datum/action/cooldown/vampire/power_type = discipline.vassal_power_for(vassaldatum)
+	vampiredatum.adjust_vitae(-RACK_TEACH_COST)
+	vassaldatum.teach_power(power_type)
+	to_chat(target, span_cult("[user] carves the secrets of [discipline.name] into your flesh. You can now use [initial(power_type.name)]."))
+	to_chat(user, span_notice("You teach [target] [initial(power_type.name)]."))
+	return TRUE
+
+/// Everything after the radial pick, same as teaching.
+/obj/structure/vampire/vassalrack/proc/make_favorite(mob/living/user, mob/living/carbon/target)
+	var/datum/antagonist/vampire/vampiredatum = IS_VAMPIRE(user)
+	var/datum/antagonist/vassal/vassaldatum = IS_VASSAL(target)
+	if(!vampiredatum || vassaldatum?.master != vampiredatum)
+		return FALSE
+	if(vassaldatum.favorite || vampiredatum.favorite_vassal)
+		balloon_alert(user, "you already have a favorite!")
+		return FALSE
+	if(vampiredatum.current_vitae < RACK_TEACH_COST)
+		balloon_alert(user, "not enough blood!")
+		return FALSE
+
+	user.balloon_alert_to_viewers("carves bloody runes...", "choosing a favorite...")
+	if(!do_after(user, 5 SECONDS, target, interaction_key = DOAFTER_SOURCE_PERSUASION_RACK))
+		balloon_alert(user, "interrupted!")
+		return FALSE
+	if(!(target in buckled_mobs) || vampiredatum.current_vitae < RACK_TEACH_COST || QDELETED(vassaldatum) || vassaldatum.master != vampiredatum || vampiredatum.favorite_vassal)
 		return FALSE
 
 	vampiredatum.adjust_vitae(-RACK_TEACH_COST)
-	vassaldatum.teach_power(discipline.vassal_power)
-	to_chat(target, span_cult("[user] carves the secrets of [discipline.name] into your flesh. You can now use [initial(discipline.vassal_power.name)]."))
-	to_chat(user, span_notice("You teach [target] [initial(discipline.vassal_power.name)]."))
+	vassaldatum.make_favorite()
 	return TRUE
 
+#undef RACK_FAVORITE_CHOICE
 #undef RACK_TEACH_COST

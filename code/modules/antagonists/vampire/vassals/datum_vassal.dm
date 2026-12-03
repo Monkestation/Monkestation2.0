@@ -22,6 +22,12 @@
 
 	/// The master's blood in us. Every vassal power spends it, and only the master can refill it.
 	var/vitae = VASSAL_VITAE_MAX
+	/// The most vitae we can hold.
+	var/max_vitae = VASSAL_VITAE_MAX
+	/// Whether we're our master's favorite.
+	var/favorite = FALSE
+	/// When each power we've been taught was last used, by type, so swapping one out and back doesn't reset its cooldown.
+	var/list/taught_power_cooldowns = list()
 	/// Vitae display HUD
 	var/atom/movable/screen/vampire/vassal_vitae/vitae_display
 	/// The one power our master taught us on the rack, if any.
@@ -34,6 +40,8 @@
 	COOLDOWN_DECLARE(rank_vitae_refill)
 
 /datum/antagonist/vassal/Destroy()
+	if(master?.favorite_vassal == src)
+		master.favorite_vassal = null
 	QDEL_NULL(outsider_hud_ref)
 	return ..()
 
@@ -55,6 +63,8 @@
 
 	// HUD
 	add_team_hud(current_mob)
+	if(favorite)
+		apply_favorite_effects(current_mob)
 
 	master.point_arrow(src, current_mob)
 	current_mob.grant_language(/datum/language/vampiric, source = LANGUAGE_VASSAL)
@@ -83,6 +93,8 @@
 	))
 	current_mob.update_sight()
 	current_mob.clear_mood_event("vassal")
+	if(favorite)
+		remove_favorite_effects(current_mob)
 
 	if(current_mob.hud_used)
 		current_mob.hud_used.infodisplay -= vitae_display
@@ -126,6 +138,8 @@
 
 /datum/antagonist/vassal/on_removal()
 	REMOVE_TRAIT(owner, TRAIT_VAMPIRE_ALIGNED, REF(src))
+	if(master?.favorite_vassal == src)
+		master.favorite_vassal = null
 
 	if(owner.special_role == "Vassal")
 		owner.special_role = null
@@ -184,6 +198,12 @@
 	// Alert master
 	if(master.owner)
 		to_chat(master.owner, span_cultbold("You feel the bond with your vassal [owner.name] has somehow been broken!"))
+
+/datum/antagonist/vassal/pre_mindshield(mob/implanter, mob/living/mob_override)
+	if(!favorite)
+		return ..()
+	owner.current.log_message("resisted a mindshield from [key_name(implanter)] as a favorite vassal", LOG_ATTACK, color="#960000")
+	return COMPONENT_MINDSHIELD_RESISTED
 
 /datum/antagonist/vassal/on_mindshield(mob/implanter, mob/living/mob_override)
 	var/mob/living/target = mob_override || owner.current
@@ -253,7 +273,7 @@
 
 	var/datum/antagonist/vampire/vampiredatum = IS_VAMPIRE(examiner)
 	if(src in vampiredatum?.vassals)
-		text += span_cult("<EM>This is your vassal!</EM>")
+		text += span_cult("<EM>This is your [favorite ? "favorite " : ""]vassal!</EM>")
 		examine_text += text
 	else if(master.is_household_ally(examiner))
 		text += span_cult("<EM>This is a vassal of [master.return_full_name()], whose household you're allied with.</EM>")
@@ -292,13 +312,52 @@
 /// Swaps out whatever the rack taught us last time.
 /datum/antagonist/vassal/proc/teach_power(power_type)
 	if(taught_power)
+		taught_power_cooldowns[taught_power.type] = taught_power.next_use_time
 		remove_power(taught_power)
 	taught_power = new power_type
+	taught_power.next_use_time = max(taught_power.next_use_time, taught_power_cooldowns[power_type])
 	grant_power(taught_power)
 
-/datum/antagonist/vassal/proc/adjust_vitae(amount)
-	vitae = clamp(vitae + amount, 0, VASSAL_VITAE_MAX)
+/// Makes us our master's favorite.
+/datum/antagonist/vassal/proc/make_favorite()
+	favorite = TRUE
+	master.favorite_vassal = src
+	max_vitae = FAVORITE_VASSAL_VITAE_MAX
+	antag_hud_name = "vassal6"
+	var/mob/living/body = owner.current
+	add_team_hud(body)
+	apply_favorite_effects(body)
 	update_hud()
+	to_chat(body, span_cultlarge("[master.owner.name] has made you [master.owner.current.p_their()] favorite. Your blood runs deeper, and so does the master's hold on you."))
+	to_chat(master.owner.current, span_cultbold("[body] is now your favorite vassal."))
+	body.log_message("has been made [master.owner.name]'s favorite vassal", LOG_ATTACK, color="#960000")
+
+/// Everything the favorite status puts on a body, so it moves with us when we change bodies.
+/datum/antagonist/vassal/proc/apply_favorite_effects(mob/living/body)
+	if(ishuman(body))
+		var/mob/living/carbon/human/human_body = body
+		human_body.physiology?.stamina_mod *= FAVORITE_VASSAL_STAMINA_RESIST
+	master.my_clan?.apply_favorite_effects(body)
+	update_withdrawal(body)
+
+/datum/antagonist/vassal/proc/remove_favorite_effects(mob/living/body)
+	if(ishuman(body))
+		var/mob/living/carbon/human/human_body = body
+		human_body.physiology?.stamina_mod /= FAVORITE_VASSAL_STAMINA_RESIST
+	master.my_clan?.remove_favorite_effects(body)
+	body.remove_status_effect(/datum/status_effect/vitae_withdrawal)
+
+/datum/antagonist/vassal/proc/update_withdrawal(mob/living/body)
+	if(vitae <= 0)
+		body.apply_status_effect(/datum/status_effect/vitae_withdrawal)
+	else
+		body.remove_status_effect(/datum/status_effect/vitae_withdrawal)
+
+/datum/antagonist/vassal/proc/adjust_vitae(amount)
+	vitae = clamp(vitae + amount, 0, max_vitae)
+	update_hud()
+	if(favorite && !QDELETED(owner.current))
+		update_withdrawal(owner.current)
 
 /// Spends up to `amount` of our Rank allowance, returning how much of it counts.
 /datum/antagonist/vassal/proc/take_rank_vitae(amount)
@@ -323,22 +382,26 @@
 	SIGNAL_HANDLER
 	var/mob/living/current = owner.current
 	master.point_arrow(src, current)
-	if(QDELETED(current) || current.stat != CONSCIOUS)
+	if(QDELETED(current) || current.stat == DEAD)
 		return
-	// a full pool runs dry in 25 minutes
-	adjust_vitae(-VASSAL_VITAE_MAX / (25 MINUTES / (1 SECONDS)) * seconds_per_tick)
+	// a full pool runs dry in 25 minutes, asleep or not
+	var/drain_mult = (favorite && master.my_clan?.favorite_drain_mult(current)) || 1
+	adjust_vitae(-VASSAL_VITAE_MAX / (25 MINUTES / (1 SECONDS)) * seconds_per_tick * drain_mult)
+	if(current.stat != CONSCIOUS)
+		return
 	var/mob/living/master_body = master.owner.current
 	if(QDELETED(master_body))
 		return
 	time_away_from_master += (world.time - last_life_tick)
 	last_life_tick = world.time
+	var/loneliness_mult = (favorite && master.my_clan?.favorite_loneliness_mult) || 1
 	if(CAN_THEY_SEE(master_body, current))
 		time_away_from_master = 0
 		current.add_mood_event("vassal", /datum/mood_event/vassal_happy)
-	else if(time_away_from_master >= 25 MINUTES)
+	else if(time_away_from_master >= 25 MINUTES * loneliness_mult)
 		current.add_mood_event("vassal", /datum/mood_event/vassal_away_severe)
 		current.set_jitter_if_lower(5 SECONDS)
-	else if(time_away_from_master >= 5 MINUTES)
+	else if(time_away_from_master >= 5 MINUTES * loneliness_mult)
 		current.add_mood_event("vassal", /datum/mood_event/vassal_away)
 	else
 		current.clear_mood_event("vassal")

@@ -20,6 +20,29 @@
 /datum/vampire_clan/lasombra/remove_effects(mob/living/body)
 	REMOVE_TRAIT(body, TRAIT_NO_MIRROR_REFLECTION, REF(src))
 
+/datum/vampire_clan/lasombra/apply_favorite_effects(mob/living/body)
+	ADD_TRAIT(body, TRAIT_NO_MIRROR_REFLECTION, REF(src))
+	RegisterSignal(body, COMSIG_ATOM_EXAMINE_MORE, PROC_REF(on_favorite_examine_more))
+
+/datum/vampire_clan/lasombra/remove_favorite_effects(mob/living/body)
+	REMOVE_TRAIT(body, TRAIT_NO_MIRROR_REFLECTION, REF(src))
+	UnregisterSignal(body, COMSIG_ATOM_EXAMINE_MORE)
+
+/datum/vampire_clan/lasombra/proc/on_favorite_examine_more(mob/living/source, mob/user, list/examine_list)
+	SIGNAL_HANDLER
+	if(get_dist(source, user) > 2)
+		return
+	var/turf/source_turf = get_turf(source)
+	if(source_turf && GET_SIMPLE_LUMCOUNT(source_turf) <= SHADOW_SPECIES_LIGHT_THRESHOLD)
+		return
+	examine_list += span_warning("[source.p_Their()] shadow doesn't quite match [source.p_them()].")
+
+/datum/vampire_clan/lasombra/favorite_drain_mult(mob/living/body)
+	var/turf/body_turf = get_turf(body)
+	if(body_turf && GET_SIMPLE_LUMCOUNT(body_turf) > SHADOW_SPECIES_BRIGHT_LIGHT)
+		return 2
+	return ..()
+
 // empower minion: the master lends up to 3 dots of their own potence
 /datum/vampire_clan/lasombra/vassal_brawn_level()
 	var/datum/discipline/potence/potence = locate() in vampiredatum.owned_disciplines

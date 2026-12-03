@@ -14,3 +14,4 @@
 		),
 	)
 	vassal_power = /datum/action/cooldown/vampire/unseen_presence
+	favorite_vassal_power = /datum/action/cooldown/vampire/unseen_presence/two

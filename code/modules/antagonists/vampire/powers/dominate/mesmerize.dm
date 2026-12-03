@@ -206,7 +206,7 @@
 
 /datum/status_effect/mesmerized/on_creation(mob/living/new_owner, mob/living/caster, duration)
 	src.caster = caster
-	src.duration = duration
+	src.duration = HAS_TRAIT(new_owner, TRAIT_VAMPIRE_OBEDIENT) ? duration * 2 : duration
 	return ..()
 
 /datum/status_effect/mesmerized/on_apply()

@@ -8,6 +8,7 @@
 	joinable_clan = TRUE
 	join_description = "Born from an order of mortal warlocks, the Tremere wield the closely guarded art of Thaumaturgy, bending blood itself into sorcery. Their blood is easy to bind, and two drinks from another vampire make a Tremere a thrall."
 	drinks_to_thrall = 2
+	favorite_loneliness_mult = 0.4
 	discipline_types = list(
 		/datum/discipline/dominate,
 		/datum/discipline/auspex,

@@ -18,6 +18,7 @@
 		),
 	)
 	vassal_power = /datum/action/cooldown/vampire/targeted/entrancement
+	favorite_vassal_power = /datum/action/cooldown/vampire/targeted/summon
 
 /datum/discipline/presence/brujah
 	level_abilities = alist(

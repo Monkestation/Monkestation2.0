@@ -32,7 +32,9 @@
 		owner.balloon_alert(owner, "[carbon_target] is mindless!")
 		return FALSE
 
-	if(HAS_MIND_TRAIT(carbon_target, TRAIT_VAMPIRE_ALIGNED) || HAS_MIND_TRAIT(carbon_target, TRAIT_UNCONVERTABLE) || IS_CURATOR(carbon_target))
+	var/datum/antagonist/vassal/target_vassal = IS_VASSAL(carbon_target)
+	var/obedient = HAS_TRAIT(carbon_target, TRAIT_VAMPIRE_OBEDIENT) && !(owner.mind in target_vassal.master.household_minds())
+	if((HAS_MIND_TRAIT(carbon_target, TRAIT_VAMPIRE_ALIGNED) && !obedient) || HAS_MIND_TRAIT(carbon_target, TRAIT_UNCONVERTABLE) || IS_CURATOR(carbon_target))
 		owner.balloon_alert(owner, "immune to your presence!")
 		return FALSE
 
@@ -78,6 +80,8 @@
 		duration = set_duration
 		if(HAS_TRAIT_NOT_FROM(new_owner, TRAIT_MINDSHIELD, NANITES_TRAIT)) // no you can't make everyone immune to this with nanites
 			duration /= 2
+		if(HAS_TRAIT(new_owner, TRAIT_VAMPIRE_OBEDIENT))
+			duration *= 2
 	return ..()
 
 /datum/status_effect/entranced/on_apply()

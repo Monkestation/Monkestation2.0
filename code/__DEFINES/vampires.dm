@@ -22,6 +22,10 @@
 #define DIABLERIE_DIVISOR 1.5
 /// Amount of vitae drunk from another player required to level up.
 #define VITAE_GOAL_STANDARD 250
+/// The most vitae a favorite vassal can hold.
+#define FAVORITE_VASSAL_VITAE_MAX 250
+/// Stamina damage multiplier for a favorite vassal. Vampires get 0.75.
+#define FAVORITE_VASSAL_STAMINA_RESIST 0.85
 /// How much vitae from one of their own vassals counts toward a vampire's next Rank before that vassal's blood is spent for a while.
 #define VASSAL_RANK_VITAE_CAP 125
 

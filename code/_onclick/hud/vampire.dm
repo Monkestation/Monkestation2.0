@@ -224,11 +224,11 @@
 	msg += span_cultlarge("This is your master's blood.")
 	msg += span_cult("Every one of your powers spends it, except calling for help. It slowly drains away on its own.")
 	msg += span_cult("Only [vassaldatum.master.owner.name] can refill it by sharing [vassaldatum.master.owner.current.p_their()] blood with you.")
-	msg += span_cultlarge("\n<b>You have [round(vassaldatum.vitae)] of [VASSAL_VITAE_MAX] left.</b>")
+	msg += span_cultlarge("\n<b>You have [round(vassaldatum.vitae)] of [vassaldatum.max_vitae] left.</b>")
 	to_chat(owner_mob, boxed_message(msg.Join("\n")))
 
 /datum/antagonist/vassal/proc/update_hud()
-	vitae_display?.maptext = FORMAT_VAMPIRE_HUD_TEXT(vitae > VASSAL_VITAE_MAX / 3 ? "#ffffff" : "#a32a2a", vitae)
+	vitae_display?.maptext = FORMAT_VAMPIRE_HUD_TEXT(vitae > max_vitae / 3 ? "#ffffff" : "#a32a2a", vitae)
 
 /// 1 tile up
 #undef UI_HUMANITY_DISPLAY

@@ -24,6 +24,7 @@ type VampireInformation = {
   powers: PowerInfo[];
   vassal_count: number;
   max_vassals: number;
+  favorite_vassal: string | null;
   objectives: Objective[];
   can_change_objective: BooleanLike;
 };
@@ -98,7 +99,13 @@ const VampireIntroduction = (props: {
   setTab: React.Dispatch<SetStateAction<InfoTab>>;
 }) => {
   const { data } = useBackend<VampireInformation>();
-  const { objectives, vassal_count, max_vassals, can_change_objective } = data;
+  const {
+    objectives,
+    vassal_count,
+    max_vassals,
+    favorite_vassal,
+    can_change_objective,
+  } = data;
   return (
     <Stack vertical fill>
       <Stack.Item grow maxHeight="220px">
@@ -125,6 +132,7 @@ const VampireIntroduction = (props: {
         >
           Vassals: {vassal_count} / {max_vassals}
         </Box>
+        {!!favorite_vassal && <Box mb={1}>Favorite: {favorite_vassal}</Box>}
       </Stack.Item>
       <Stack.Item textAlign="center">
         <Button

@@ -39,6 +39,7 @@
 		),
 	)
 	vassal_power = /datum/action/cooldown/vampire/auspex
+	favorite_vassal_power = /datum/action/cooldown/vampire/auspex/two
 
 /datum/discipline/auspex/toreador
 	level_abilities = alist(
@@ -332,7 +333,7 @@
 		if(get_vitae() < 10)
 			examine_list += span_warning("You're too hungry to focus on [target.p_their()] aura.")
 			return
-		vampiredatum_power.adjust_vitae(-10)
+		pay_cost(10)
 	LAZYSET(read_targets, REF(target), world.time)
 
 	var/list/lines = list()
@@ -343,7 +344,7 @@
 		lines += span_warning("[target.p_Their()] aura ripples and thrashes, barely held together.")
 	if(target.has_status_effect(/datum/status_effect/blood_bond) && !IS_VASSAL(target) && !IS_VAMPIRE_THRALL(target))
 		lines += span_warning("Fresh vampire blood moves through [target.p_them()].")
-	vampiredatum_power.my_clan?.auspex_read_extras(target, lines)
+	vampiredatum_power?.my_clan?.auspex_read_extras(target, lines)
 	if(!length(lines))
 		if(target_vampire)
 			lines += span_notice("A cold, quiet undead aura.")

@@ -146,7 +146,7 @@
 	if(!costs_double_in_light)
 		return base_cost
 	var/turf/owner_turf = get_turf(owner)
-	if(owner_turf?.get_lumcount() > SHADOW_SPECIES_BRIGHT_LIGHT)
+	if(owner_turf && GET_SIMPLE_LUMCOUNT(owner_turf) > SHADOW_SPECIES_BRIGHT_LIGHT)
 		return base_cost * 2
 	return base_cost
 

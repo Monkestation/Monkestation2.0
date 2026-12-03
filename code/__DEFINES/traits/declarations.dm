@@ -1560,6 +1560,8 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 /// The user is "vampire aligned" - i.e a vampire or vassal.
 /// Basically just check for `HAS_MIND_TRAIT(user, TRAIT_VAMPIRE_ALIGNED)` instead of `IS_VAMPIRE(user) || IS_VASSAL(user)`
 #define TRAIT_VAMPIRE_ALIGNED "vampire_aligned"
+/// Entrancement works on this vampire-aligned mob, and it and Mesmerize last twice as long, unless the caster is in their household.
+#define TRAIT_VAMPIRE_OBEDIENT "vampire_obedient"
 
 // /datum/mind
 /// Indicates that the user has been removed from the crew manifest. Used to track if multiple antags have removed the same person.

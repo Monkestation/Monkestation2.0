@@ -10,3 +10,4 @@
 		4 = list(/datum/action/cooldown/vampire/targeted/haste/three, /datum/action/cooldown/vampire/exactitude),
 	)
 	vassal_power = /datum/action/cooldown/vampire/targeted/haste
+	favorite_vassal_power = /datum/action/cooldown/vampire/targeted/haste/two

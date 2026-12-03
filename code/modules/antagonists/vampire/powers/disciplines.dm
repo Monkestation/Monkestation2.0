@@ -12,6 +12,8 @@
 
 	/// The power a master can teach their vassal on the rack. Null means this one can't be taught.
 	var/datum/action/cooldown/vampire/vassal_power = null
+	/// What a favorite vassal learns instead of `vassal_power`, once we know this discipline at level 2.
+	var/datum/action/cooldown/vampire/favorite_vassal_power = null
 
 	// Backend shit
 	///What level the user has in this Discipline. In case we want to add persistant effects to having a discipline.
@@ -20,6 +22,12 @@
 	var/mob/living/carbon/human/owner
 	/// The owner's vampire datum
 	var/datum/antagonist/vampire/vampiredatum_discipline
+
+/// The power the rack can teach `vassal` from this discipline, if any.
+/datum/discipline/proc/vassal_power_for(datum/antagonist/vassal/vassal)
+	if(vassal.favorite && favorite_vassal_power && level >= 3)
+		return favorite_vassal_power
+	return vassal_power
 
 /datum/discipline/Destroy()
 	vampiredatum_discipline = null

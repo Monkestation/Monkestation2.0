@@ -70,6 +70,8 @@ GLOBAL_LIST_EMPTY(all_vampires)
 
 	/// Vassals under my control. Periodically remove the dead ones.
 	var/list/datum/antagonist/vassal/vassals = list()
+	/// The one vassal we've marked as our favorite, if any. It's also in `vassals`.
+	var/datum/antagonist/vassal/favorite_vassal
 	/// The vampire we hold in thrall, if any. Never more than one.
 	var/list/datum/antagonist/vampire_thrall/thralls = list()
 	/// Minds that already earned us a free rank from being bonded, so freeing and re-bonding one can't farm levels.
@@ -384,7 +386,7 @@ GLOBAL_LIST_EMPTY(all_vampires)
 		/datum/crafting_recipe/meatcoffin,
 	))
 
-	free_thralls()
+	free_all_vassals()
 	owner.remove_antag_datum(/datum/antagonist/vampire_thrall)
 
 	clear_powers_and_stats()
@@ -452,6 +454,7 @@ GLOBAL_LIST_EMPTY(all_vampires)
 	return list(
 		"vassal_count" = count_vassals(),
 		"max_vassals" = max_vampire_vassals(),
+		"favorite_vassal" = favorite_vassal?.owner.name,
 	)
 
 /datum/antagonist/vampire/ui_static_data(mob/user)
@@ -515,6 +518,8 @@ GLOBAL_LIST_EMPTY(all_vampires)
 		for(var/datum/antagonist/vassal/vassal in vassals)
 			vassal_minds += vassal.owner
 		report += printplayerlist(vassal_minds)
+		if(favorite_vassal)
+			report += "[favorite_vassal.owner.name] was their favorite."
 
 	if(objectives_complete)
 		report += span_greentext(span_big("The [name] was successful!"))

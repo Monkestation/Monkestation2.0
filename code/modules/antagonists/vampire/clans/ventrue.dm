@@ -39,5 +39,11 @@
 	. = ..()
 	to_chat(vampiredatum.owner.current, span_notice("Only the blood of [prey_department] crew will deepen your power."))
 
+/datum/vampire_clan/ventrue/apply_favorite_effects(mob/living/body)
+	ADD_TRAIT(body, TRAIT_VAMPIRE_OBEDIENT, REF(src))
+
+/datum/vampire_clan/ventrue/remove_favorite_effects(mob/living/body)
+	REMOVE_TRAIT(body, TRAIT_VAMPIRE_OBEDIENT, REF(src))
+
 /datum/vampire_clan/ventrue/blood_counts_toward_rank(mob/living/target)
 	return target.mind?.assigned_role?.departments_bitflags & possible_departments[prey_department]

@@ -20,6 +20,12 @@
 /datum/vampire_clan/toreador/remove_effects(mob/living/body)
 	UnregisterSignal(body, COMSIG_LIVING_APPRAISE_ART)
 
+/datum/vampire_clan/toreador/apply_favorite_effects(mob/living/body)
+	RegisterSignal(body, COMSIG_LIVING_APPRAISE_ART, PROC_REF(on_appraise_art))
+
+/datum/vampire_clan/toreador/remove_favorite_effects(mob/living/body)
+	UnregisterSignal(body, COMSIG_LIVING_APPRAISE_ART)
+
 /datum/vampire_clan/toreador/proc/on_appraise_art(mob/living/source, atom/art_piece)
 	SIGNAL_HANDLER
 	to_chat(source, span_awe("[art_piece] is so beautiful... you cannot look away."))

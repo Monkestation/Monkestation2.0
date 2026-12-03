@@ -4,6 +4,7 @@
 		Every power but Shadow Play costs double while you stand in bright light."
 	icon_state = "visceratika"
 	vassal_power = /datum/action/cooldown/vampire/shadow_play
+	favorite_vassal_power = /datum/action/cooldown/vampire/shadow_play/two
 
 	level_abilities = alist(
 		1 = list(/datum/action/cooldown/vampire/shadow_play),

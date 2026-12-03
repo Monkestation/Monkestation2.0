@@ -39,6 +39,9 @@
 	/// Shown when feeding on a player whose blood doesn't count toward rank.
 	var/rank_blood_warning = "This blood will sustain you, but it will not help you grow."
 
+	/// Multiplier on how long a favorite vassal can be away from us before it starts to hurt.
+	var/favorite_loneliness_mult = 1
+
 	/// Which powers still answer in a frenzy, as shown in the frenzy chat message.
 	var/frenzy_powers_text = "Feed and Trespass"
 
@@ -114,6 +117,17 @@
 
 /// What level a vassal's Brawn burst hits at. Most clans don't lend their vassals any extra strength.
 /datum/vampire_clan/proc/vassal_brawn_level()
+	return 1
+
+/// What a favorite vassal puts up with from this clan's blood. Called on every body the favorite wears.
+/datum/vampire_clan/proc/apply_favorite_effects(mob/living/body)
+	return
+
+/datum/vampire_clan/proc/remove_favorite_effects(mob/living/body)
+	return
+
+/// How many times faster a favorite vassal's vitae drains right now.
+/datum/vampire_clan/proc/favorite_drain_mult(mob/living/body)
 	return 1
 
 /// Extra lines this clan sees when it reads someone's aura closely with Heightened Senses.

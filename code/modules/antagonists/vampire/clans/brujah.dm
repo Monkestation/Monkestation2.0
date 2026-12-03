@@ -19,5 +19,11 @@
 	. = ..()
 	vampiredatum.frenzy_threshold = 75
 
+/datum/vampire_clan/brujah/apply_favorite_effects(mob/living/body)
+	ADD_TRAIT(body, TRAIT_NOGUNS, REF(src))
+
+/datum/vampire_clan/brujah/remove_favorite_effects(mob/living/body)
+	REMOVE_TRAIT(body, TRAIT_NOGUNS, REF(src))
+
 /datum/vampire_clan/brujah/usable_in_frenzy(datum/action/cooldown/vampire/power)
 	return istype(power, /datum/action/cooldown/vampire/brawn/brash) || istype(power, /datum/action/cooldown/vampire/targeted/lunge)

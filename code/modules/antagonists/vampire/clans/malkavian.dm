@@ -18,6 +18,12 @@
 	)
 
 	COOLDOWN_DECLARE(revelation_cooldown)
+	/// The fear our favorite vassal was given, kept so we only cure that one and not a phobia they chose themselves.
+	var/datum/brain_trauma/mild/phobia/favorite_phobia
+
+/datum/vampire_clan/malkavian/Destroy(force)
+	favorite_phobia = null
+	return ..()
 
 /datum/vampire_clan/malkavian/New(datum/antagonist/vampire/owner_datum)
 	. = ..()
@@ -41,6 +47,14 @@
 
 	REMOVE_TRAIT(body, TRAIT_XRAY_VISION, TRAIT_VAMPIRE)
 	body.update_sight()
+
+/datum/vampire_clan/malkavian/apply_favorite_effects(mob/living/body)
+	if(iscarbon(body))
+		var/mob/living/carbon/carbon_body = body
+		favorite_phobia = carbon_body.gain_trauma(/datum/brain_trauma/mild/phobia, TRAUMA_RESILIENCE_ABSOLUTE)
+
+/datum/vampire_clan/malkavian/remove_favorite_effects(mob/living/body)
+	QDEL_NULL(favorite_phobia)
 
 /datum/vampire_clan/malkavian/handle_clan_life()
 	. = ..()

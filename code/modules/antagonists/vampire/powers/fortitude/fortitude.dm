@@ -10,6 +10,7 @@
 		4 = list(/datum/action/cooldown/vampire/fortitude/four),
 	)
 	vassal_power = /datum/action/cooldown/vampire/fortitude
+	favorite_vassal_power = /datum/action/cooldown/vampire/fortitude/two
 
 /**
  *	FORTITUDE
