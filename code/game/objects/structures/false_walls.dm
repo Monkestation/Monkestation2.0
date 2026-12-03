@@ -19,6 +19,8 @@
 	var/walltype = /turf/closed/wall
 	var/girder_type = /obj/structure/girder/displaced
 	var/opening = FALSE
+	var/fake_icon
+	var/open_base
 
 	var/turf/closed/wall/real_wall
 
@@ -33,6 +35,7 @@
 	name = real_wall.name
 	max_integrity = real_wall.max_integrity
 	icon = real_wall.icon
+	fake_icon = real_wall.icon
 	icon_state = real_wall.icon_state
 	base_icon_state = real_wall.base_icon_state
 	smoothing_flags = real_wall.smoothing_flags
@@ -92,10 +95,26 @@
 		QUEUE_SMOOTH(src)
 
 /obj/structure/falsewall/update_icon_state()
+	var/state
 	if(opening)
-		icon_state = "fwall_[density ? "opening" : "closing"]"
+		state = density ? "opening" : "closing"
+	else if(!density)
+		state = "open"
+	if(!state)
+		icon = fake_icon
+		icon_state = "[base_icon_state]-[smoothing_junction]"
 		return ..()
-	icon_state = density ? "[base_icon_state]-[smoothing_junction]" : "fwall_open"
+	var/list/candidates = list(
+		list('icons/turf/walls/false_walls.dmi', "[open_base || base_icon_state]-[state]"),
+		list(fake_icon, "[base_icon_state]-[state]"),
+		list(fake_icon, "fwall_[state]"),
+		list(fake_icon, "fwall_open"),
+	)
+	for(var/list/candidate as anything in candidates)
+		if(icon_exists(candidate[1], candidate[2]))
+			icon = candidate[1]
+			icon_state = candidate[2]
+			break
 	return ..()
 
 /obj/structure/falsewall/tool_act(mob/living/user, obj/item/tool, list/modifiers)
@@ -251,6 +270,7 @@
 /obj/structure/falsewall/bamboo
 	mineral = /obj/item/stack/sheet/mineral/bamboo
 	walltype = /turf/closed/wall/mineral/bamboo
+	open_base = "bamboo_wall"
 
 /obj/structure/falsewall/iron
 	mineral = /obj/item/stack/rods
@@ -287,6 +307,7 @@
 
 /obj/structure/falsewall/material
 	walltype = /turf/closed/wall/material
+	open_base = "material_wall"
 	material_flags = MATERIAL_EFFECTS | MATERIAL_ADD_PREFIX | MATERIAL_COLOR | MATERIAL_AFFECT_STATISTICS
 
 /obj/structure/falsewall/material/deconstruct(disassembled = TRUE)
