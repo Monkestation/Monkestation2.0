@@ -40,6 +40,7 @@
 	var/glass_color_blend_to_ratio
 	///Do we use random coloration
 	var/uses_color = TRUE
+	var/on_sill
 
 /datum/armor/structure_window
 	melee = 50
@@ -92,6 +93,7 @@
 		if(mapload && fulltile)
 			new /obj/structure/window_sill(get_turf(src))
 	//monkestation edit end
+	update_sill_look()
 
 /obj/structure/window/examine(mob/user)
 	. = ..()
@@ -118,6 +120,40 @@
 			qdel(src)
 			return TRUE
 	return FALSE
+
+/obj/structure/window/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change = TRUE)
+	. = ..()
+	update_sill_look()
+
+// full tile windows have a version for a window sill, where the sill shows around it, and one for bare floor
+GLOBAL_LIST_INIT(window_sill_icons, list(
+	'icons/obj/structures/window/window.dmi' = list(null, 'icons/obj/structures/window/window_nosill.dmi'),
+	'icons/obj/structures/window/reinforced_window.dmi' = list(null, 'icons/obj/structures/window/reinforced_window_nosill.dmi'),
+	'icons/obj/smooth_structures/shuttle_window.dmi' = list('icons/obj/smooth_structures/shuttle_window_sill.dmi', null),
+	'icons/obj/smooth_structures/plastitanium_window.dmi' = list('icons/obj/smooth_structures/plastitanium_window_sill.dmi', null),
+	'icons/obj/smooth_structures/pod_window.dmi' = list('icons/obj/smooth_structures/pod_window_sill.dmi', null),
+	'icons/obj/smooth_structures/cult_window.dmi' = list('icons/obj/smooth_structures/cult_window_sill.dmi', null),
+	'icons/obj/smooth_structures/tinted_window.dmi' = list('icons/obj/smooth_structures/tinted_window_sill.dmi', null),
+	'icons/obj/smooth_structures/rice_window.dmi' = list('icons/obj/smooth_structures/rice_window_sill.dmi', null),
+	'icons/obj/smooth_structures/clockwork_window.dmi' = list('icons/obj/smooth_structures/clockwork_window_sill.dmi', null),
+))
+
+/obj/structure/window/proc/update_sill_look()
+	if(!fulltile || !(flags_1 & INITIALIZED_1))
+		return
+	var/list/variants = GLOB.window_sill_icons[initial(icon)]
+	if(!variants)
+		return
+	var/has_sill = FALSE
+	if(isturf(loc))
+		for(var/obj/structure/window_sill/sill in loc)
+			if(!QDELETED(sill))
+				has_sill = TRUE
+				break
+	if(has_sill == on_sill)
+		return
+	on_sill = has_sill
+	icon = variants[on_sill ? 1 : 2] || initial(icon)
 
 /obj/structure/window/narsie_act()
 	var/atom/place = loc
@@ -1034,7 +1070,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/reinforced/survival_pod/spawne
 	icon = 'icons/obj/smooth_structures/clockwork_window.dmi'
 	icon_state = "clockwork_window_single"
 	glass_type = /obj/item/stack/sheet/bronze
-	//uses_color // monkestation edit
+	uses_color = FALSE
 
 /obj/structure/window/bronze/unanchored
 	anchored = FALSE

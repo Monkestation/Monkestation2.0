@@ -4,6 +4,8 @@ GLOBAL_LIST_INIT(sheets_to_window_types, zebra_typecacheof(list(
 	/obj/item/stack/sheet/plasmaglass = /obj/structure/window/plasma/fulltile,
 	/obj/item/stack/sheet/plasmarglass = /obj/structure/window/reinforced/plasma/fulltile,
 	/obj/item/stack/sheet/plastitaniumglass = /obj/structure/window/reinforced/plasma/plastitanium,
+	/obj/item/stack/sheet/titaniumglass = /obj/structure/window/reinforced/shuttle,
+	/obj/item/stack/sheet/runed_metal = /obj/structure/window/cult/fulltile,
 	/obj/item/stack/sheet/bronze = /obj/structure/window/bronze/fulltile,
 	/obj/item/stack/rods = /obj/structure/grille/window_sill,
 )))
@@ -25,6 +27,18 @@ GLOBAL_LIST_INIT(sheets_to_window_types, zebra_typecacheof(list(
 	. = ..()
 	AddElement(/datum/element/climbable)
 	AddElement(/datum/element/elevation, pixel_shift = 12)
+	for(var/obj/structure/window/window in loc)
+		window.update_sill_look()
+	for(var/obj/structure/grille/window_sill/grille in loc)
+		grille.update_sill_look()
+
+/obj/structure/window_sill/Destroy()
+	var/turf/old_loc = loc
+	. = ..()
+	for(var/obj/structure/window/window in old_loc)
+		window.update_sill_look()
+	for(var/obj/structure/grille/window_sill/grille in old_loc)
+		grille.update_sill_look()
 
 /obj/structure/window_sill/wrench_act(mob/living/user, obj/item/tool)
 	. = ..()
@@ -69,6 +83,9 @@ GLOBAL_LIST_INIT(sheets_to_window_types, zebra_typecacheof(list(
 	var/obj/structure/window_type = GLOB.sheets_to_window_types[stack.type]
 	if(!window_type)
 		return ..()
+	if(istype(stack, /obj/item/stack/sheet/runed_metal) && !IS_CULTIST(user))
+		to_chat(user, span_warning("Only one with forbidden knowledge could hope to work this metal..."))
+		return
 	var/turf/our_turf = get_turf(src)
 	if(our_turf.is_blocked_turf(
 		exclude_mobs = TRUE,
@@ -135,6 +152,45 @@ GLOBAL_LIST_INIT(sheets_to_window_types, zebra_typecacheof(list(
 	canSmoothWith = SMOOTH_GROUP_GRILLE + SMOOTH_GROUP_AIRLOCK + SMOOTH_GROUP_WALLS
 	smoothing_flags = SMOOTH_BITMASK
 	smoothing_groups = SMOOTH_GROUP_GRILLE
+
+/obj/structure/grille/window_sill
+	var/on_sill
+
+/obj/structure/grille/window_sill/Initialize(mapload)
+	. = ..()
+	update_sill_look()
+
+/obj/structure/grille/window_sill/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change = TRUE)
+	. = ..()
+	update_sill_look()
+
+// without a window sill under it, it looks and acts like a plain grille
+/obj/structure/grille/window_sill/proc/update_sill_look()
+	if(!(flags_1 & INITIALIZED_1))
+		return
+	var/has_sill = FALSE
+	if(isturf(loc))
+		for(var/obj/structure/window_sill/sill in loc)
+			if(!QDELETED(sill))
+				has_sill = TRUE
+				break
+	if(has_sill == on_sill)
+		return
+	on_sill = has_sill
+	if(on_sill)
+		icon = initial(icon)
+		smoothing_flags |= SMOOTH_BITMASK
+		smoothing_groups = initial(smoothing_groups)
+		SET_SMOOTHING_GROUPS(smoothing_groups)
+		icon_state = "[base_icon_state]-0"
+		QUEUE_SMOOTH(src)
+	else
+		icon = /obj/structure/grille::icon
+		SSicon_smooth.remove_from_queues(src)
+		smoothing_flags &= ~SMOOTH_BITMASK
+		smoothing_groups = null
+		icon_state = /obj/structure/grille::icon_state
+	QUEUE_SMOOTH_NEIGHBORS(src)
 
 /obj/structure/grille/window_sill/atom_break()
 	. = ..()
