@@ -339,7 +339,7 @@ GLOBAL_LIST_EMPTY(all_vampires)
 	RegisterSignal(owner, COMSIG_OOZELING_REVIVED, PROC_REF(on_oozeling_revive))
 
 	owner.teach_crafting_recipe(list(
-		/datum/crafting_recipe/vassalrack,
+		/datum/crafting_recipe/ominous_rack,
 		/datum/crafting_recipe/candelabrum,
 		/datum/crafting_recipe/bloodthrone,
 		/datum/crafting_recipe/meatcoffin,
@@ -368,7 +368,7 @@ GLOBAL_LIST_EMPTY(all_vampires)
 #ifdef VAMPIRE_TESTING
 	var/turf/user_loc = get_turf(owner.current)
 	new /obj/structure/closet/crate/coffin(user_loc)
-	new /obj/structure/vampire/vassalrack(user_loc)
+	new /obj/structure/vampire/ominous_rack(user_loc)
 #endif
 
 /datum/antagonist/vampire/on_removal()
@@ -380,7 +380,7 @@ GLOBAL_LIST_EMPTY(all_vampires)
 	))
 
 	owner.forget_crafting_recipe(list(
-		/datum/crafting_recipe/vassalrack,
+		/datum/crafting_recipe/ominous_rack,
 		/datum/crafting_recipe/candelabrum,
 		/datum/crafting_recipe/bloodthrone,
 		/datum/crafting_recipe/meatcoffin,

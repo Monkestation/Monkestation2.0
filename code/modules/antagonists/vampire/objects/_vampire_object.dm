@@ -66,7 +66,7 @@
 			to_chat(user, span_warning("You can only secure this structure inside your haven: [vampiredatum.vampire_haven_area]."))
 			return FALSE
 
-		/// Radial menu for securing your Persuasion rack in place.
+		/// Radial menu for securing your structure in place.
 		to_chat(user, span_notice("Secure \the [src] here?"))
 		var/list/secure_options = list(
 			"Yes" = image(icon = 'icons/hud/radial.dmi', icon_state = "radial_yes"),

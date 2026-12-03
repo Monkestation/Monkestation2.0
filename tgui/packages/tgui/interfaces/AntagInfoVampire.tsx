@@ -617,7 +617,7 @@ const VampireGuide = () => {
                 it somewhere <i>truly hidden</i> and close yourself inside to
                 claim the room. Once claimed, you can secure structures like the{' '}
                 <Box inline className="vamp-kindred">
-                  Vassalization Rack
+                  Ominous Rack
                 </Box>{' '}
                 or{' '}
                 <Box inline className="vamp-blood-dark">
@@ -643,7 +643,7 @@ const VampireGuide = () => {
               </Box>
               <br />
               <Box className="vamp-kindred" bold>
-                Vassalization Rack
+                Ominous Rack
               </Box>
               <Box fontSize="13px">
                 Holds a victim still so you can share your blood with them.
@@ -651,9 +651,10 @@ const VampireGuide = () => {
                 <Box inline className="vamp-kindred">
                   vassals
                 </Box>{' '}
-                and click the rack to teach them a lesser version of one of your
-                disciplines: Auspex, Celerity, Fortitude, or Obfuscate. A vassal
-                can hold one taught power at a time, and teaching costs{' '}
+                and click the rack to teach them a lesser version of a
+                discipline you know at level 2 or higher. A vassal can hold one
+                taught power at a time, so a new lesson replaces the old one.
+                You can also name one vassal your favorite here. Each costs{' '}
                 <Box inline className="vamp-blood">
                   150 blood
                 </Box>

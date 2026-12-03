@@ -1,6 +1,6 @@
-/datum/crafting_recipe/vassalrack
-	name = "Vassalization Rack"
-	result = /obj/structure/vampire/vassalrack
+/datum/crafting_recipe/ominous_rack
+	name = "Ominous Rack"
+	result = /obj/structure/vampire/ominous_rack
 	time = 5 SECONDS
 
 	reqs = list(

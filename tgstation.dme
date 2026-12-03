@@ -4142,7 +4142,7 @@
 #include "code\modules\antagonists\vampire\objects\blood_throne.dm"
 #include "code\modules\antagonists\vampire\objects\candelabrum.dm"
 #include "code\modules\antagonists\vampire\objects\hunter_gear.dm"
-#include "code\modules\antagonists\vampire\objects\vassal_rack.dm"
+#include "code\modules\antagonists\vampire\objects\ominous_rack.dm"
 #include "code\modules\antagonists\vampire\powers\_power.dm"
 #include "code\modules\antagonists\vampire\powers\_targeted.dm"
 #include "code\modules\antagonists\vampire\powers\blush_of_life.dm"
