@@ -31,3 +31,113 @@
   - balance: Watchers and other temperature projectiles no longer stop your body temperature
       from recovering.
   - rscdel: Removed the thermally destabilized status effect.
+2026-12-03:
+  Absolucy:
+  - rscadd: (timothymtorres) Added new weather types for rain and sandstorms. Rain
+      now uses a reagent that gets exposed to the turfs, mobs, and objects. There
+      is also a thunder strike setting you can apply to any weather.
+  - rscadd: (timothymtorres) Hydro trays and soil will now add reagents to their trays
+      when exposed to a chemical reaction. (weather, shower, chem spills, foam grenades,
+      etc.)
+  - rscadd: (timothymtorres) Weather temperature now affects weather reagents and
+      mobs body temperature.
+  - balance: (timothymtorres) Snowstorm temperature calculations were tweaked to allow
+      universal weather temperature effects.
+  - rscadd: (timothymtorres) Add rare chance of thunder strikes during ash storms
+      on lavaland
+  - rscadd: (timothymtorres) Thunder from weather will now smelt any mining ores it
+      hits.
+  - sound: (timothymtorres) Added weather sounds from TGMC for rain and sirens (attributed
+      to Cuboos and IFartInUrGeneralDirection )
+  - image: (timothymtorres) Added weather images from TGMC for rain and sand storms
+      (attributed to Novaepee and Bimmer)
+  - admin: (timothymtorres) Admins can now control more weather related options when
+      running weather events. The weather admin verbs have been moved to their own
+      "Weather" category under the Admin tab.
+  - sound: (Melbert) Snowstorms now have sounds associated.
+  - bugfix: (Sealed101) mechs are now snow storm immune
+  - rscadd: (Time-Green) Adds a Forever Storm planetary station trait! Sometimes,
+      the storm never stops. Stay inside or get some coffee and warm clothes
+  - rscadd: '(Melbert) Weather anomalies, in four variants: Rain, snow, sand, and
+      the rare lightning storm.'
+  - rscadd: (Melbert) Reactive Weather Armor
+  - rscadd: (CoiledLamb, Jacquerel) Adds mining weather radio
+  - rscadd: (Melbert) Adds doppler radar towers to Lavaland and the Icemoon. These
+      towers ensure weather radios have accurate readings.
+  - rscadd: (Melbert) Adding a weather anomaly core to a radar tower upgrades it,
+      giving you control of weather - allowing you to cancel storms or even spawn
+      a weather event of your choice. However, the core will expire after use, requiring
+      replacement.
+  - rscadd: (Melbert) You can construct radar towers with plasteel. Even on the station.
+      Yes, you can summon weather onto the station.
+  - refactor: (SmArtKar) Rain and ash storms have been refactored to use particles
+      rather than overlays
+  - qol: (SmArtKar) Particle weather can now be disabled in favor of old weather.
+      !!! AMD GPU USERS NEED TO SWITCH TO OLD WEATHER TO FIX THE LAG!!!
+  - rscadd: (LemonInTheDark) Space parallax now works through cameras and other "external
+      maps"
+  - rscadd: (LemonInTheDark) Cameras and friends will no longer be incorrectly culled/shrunk
+      when displaying a z level other then your own.
+  - bugfix: two weathers on the same level can't hit the same mob twice anymore
+  Absolucy, grungussuss:
+  - sound: Added a new unique sound effect (by grungussuss) for the "Follow Suit"
+      Monster Hunter spell.
+  AitorLogedo:
+  - bugfix: Mice and rats only chew cables when someone is around instead of munching
+      through maint all round.
+  - bugfix: Watchers no longer shoot you from off screen.
+  - balance: Watchers keep a bit closer to their target.
+  EnterTheJake:
+  - rscadd: Traitors now spawn with a syndicate radio implant.
+  - balance: Sleeping Carp has been reworked around style. Wearing martial arts or
+      carp clothing and keeping your hands free lets you deflect projectiles and dodge
+      melee attacks, while armor, held items and lying down make you worse at both.
+  - balance: Sleeping Carp no longer has a cooldown or stamina cost on deflecting
+      projectiles.
+  - balance: Gnashing Teeth is now a Punch Grab wrist wrench that disarms your target.
+      The new Kraken Wrack (Grab Punch) knees them in the stomach, silencing and briefly
+      stunning them.
+  - balance: Sleeping Carp no longer replaces your normal punch, which now always
+      lands, and your grabs are harder to break.
+  - balance: The Sleeping Carp scroll now comes in a 15 TC kit with a gi, sandals
+      and a strange bandana.
+  - balance: Syndicate body armor counts toward your carp style and its armor doesn't
+      hold you back.
+  - rscadd: Added the strange bandana, which lets you eat raw fish.
+  - qol: Recall Teachings now shows your current dodge and deflect chance.
+  - image: Ported the strange bandana sprite from tgstation.
+  - bugfix: Nuclear operatives who were traitors earlier no longer have their telecrystals
+      and team discounts sent to their old traitor uplink.
+  - bugfix: Opening a different kind of uplink later in the same session, like a nuke
+      ops uplink after a traitor one, now shows its full shop instead of only the
+      items both share.
+  - rscadd: Added Syndicate Facility access. Every Syndicate facility's turrets and
+      turret controls now use it, and Syndicate ghost roles, operatives and contractors
+      start with it.
+  - balance: Agent cards can hold unlimited wildcard accesses and can copy Syndicate
+      accesses.
+  - bugfix: Syndicate ghost roles no longer get shot by their own base's turrets.
+  - bugfix: Syndicate Leader access now has a name and can be copied with an agent
+      card.
+  - bugfix: Station AIs can no longer control machinery locked behind any Syndicate
+      access.
+  - spellcheck: Renamed the Survivalist Bunker to Syndicate Bunker.
+  - bugfix: Meteor shield satellites can no longer be emagged or switched on while
+      emagged when they aren't on the station's z-level, so they can't summon a Dark
+      Matt-eor from off-station.
+  KingkumaArt, san7890, SmArtKar:
+  - image: Resprited mi-gos to not use plagiarized art from CDDA, they also face the
+      direction they move now
+  - rscadd: Very rare hatsune mi-go variant, friendly, gold slime spawnable and drops
+      a keyboard synth on death
+  - bugfix: Fixed a potential server crash caused by mi-gos dodging
+  Longestarmlonglaw:
+  - bugfix: Clown ops using reinforcements now actually brings in a clown op reinforcment
+      instead of a nuke op one
+  - bugfix: fixed antidrop implants not throwing things when emp'ed
+  - bugfix: Fix being able to equip certain items when they are held by an anti drop
+      implant.
+  Tractor-Maam:
+  - map: standardizes robotics across all maps to contain a RoboTech and Positronic
+      Alert Console.
+  - map: Lead Poisoning Station also gets a RoboDrobe.
