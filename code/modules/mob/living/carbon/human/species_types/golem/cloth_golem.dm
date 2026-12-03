@@ -37,9 +37,11 @@
 /datum/species/golem/cloth/on_species_gain(mob/living/carbon/C, datum/species/old_species)
 	..()
 	ADD_TRAIT(C, TRAIT_HOLY, SPECIES_TRAIT)
+	RegisterSignal(C, COMSIG_LIVING_LIFE, PROC_REF(on_life))
 
 /datum/species/golem/cloth/on_species_loss(mob/living/carbon/C)
 	REMOVE_TRAIT(C, TRAIT_HOLY, SPECIES_TRAIT)
+	UnregisterSignal(C, COMSIG_LIVING_LIFE)
 	..()
 
 /datum/species/golem/cloth/check_roundstart_eligible()
@@ -53,10 +55,12 @@
 	var/golem_name = "[pharaoh_name] \Roman[rand(1,99)]"
 	return golem_name
 
-/datum/species/golem/cloth/spec_life(mob/living/carbon/human/H)
+/datum/species/golem/cloth/proc/on_life(mob/living/carbon/human/H, seconds_per_tick, times_fired)
+	SIGNAL_HANDLER
+	if(HAS_TRAIT(H, TRAIT_STASIS))
+		return
 	if(H.fire_stacks < 1)
 		H.adjust_fire_stacks(1) //always prone to burning
-	..()
 
 /datum/species/golem/cloth/spec_death(gibbed, mob/living/carbon/human/H)
 	if(gibbed)
