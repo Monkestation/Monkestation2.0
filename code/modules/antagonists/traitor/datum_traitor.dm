@@ -69,6 +69,9 @@
 
 	if(give_uplink)
 		owner.give_uplink(silent = TRUE, antag_datum = src)
+		var/obj/item/implant/radio/syndicate/syndicate_radio = new
+		if(!syndicate_radio.implant(owner.current, silent = TRUE))
+			qdel(syndicate_radio)
 	generate_replacement_codes()
 
 	var/datum/component/uplink/uplink = owner.find_syndicate_uplink()

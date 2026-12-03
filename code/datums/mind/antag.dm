@@ -240,14 +240,16 @@
 	for(var/datum/antagonist/antag as anything in antag_datums)
 		antag.update_static_data(current)
 
-/datum/mind/proc/find_syndicate_uplink(check_unlocked)
-	var/list/L = current.get_all_contents()
-	for (var/i in L)
-		var/atom/movable/I = i
-		var/datum/component/uplink/found_uplink = I.GetComponent(/datum/component/uplink)
+/datum/mind/proc/find_syndicate_uplink(check_unlocked, preferred_flag)
+	var/datum/component/uplink/fallback_uplink
+	for(var/atom/movable/thing as anything in current.get_all_contents())
+		var/datum/component/uplink/found_uplink = thing.GetComponent(/datum/component/uplink)
 		if(!found_uplink || (check_unlocked && found_uplink.locked))
 			continue
-		return found_uplink
+		if(!preferred_flag || (found_uplink.uplink_handler.uplink_flag & preferred_flag))
+			return found_uplink
+		fallback_uplink ||= found_uplink
+	return fallback_uplink
 
 /**
 * Checks to see if the mind has an accessible uplink (their own, if they are a traitor; any unlocked uplink otherwise),
