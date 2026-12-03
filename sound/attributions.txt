@@ -186,4 +186,6 @@ sound/music/boombox/bubblegum-pop.ogg by Seth_makes_sounds -- https://freesound.
 
 sound/mobs/humanoids/shadow/shadow_wail.ogg -- https://freesound.org/people/Robinhood76/sounds/585631/ -- License: Attribution 4.0
 
+sound/effects/siren.ogg -- siren.wav by IFartInUrGeneralDirection -- https://freesound.org/s/46092/ -- License: Attribution 4.0
+
 sound/effects/magic/phase_in_magick.ogg by grungussuss (https://github.com/grungussuss)
