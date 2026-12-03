@@ -3,19 +3,42 @@
 	discipline_explanation = "Potence is the Discipline of monstrous physical strength. Beyond its powers, advancing it doubles the unarmed damage you gain with each Rank."
 	icon_state = "potence"
 
-	// Lists of abilities granted per level
-	level_1 = list(/datum/action/cooldown/vampire/brawn, /datum/action/cooldown/vampire/targeted/lunge)
-	level_2 = list(/datum/action/cooldown/vampire/brawn/two, /datum/action/cooldown/vampire/targeted/lunge/two)
-	level_3 = list(/datum/action/cooldown/vampire/brawn/three, /datum/action/cooldown/vampire/targeted/lunge/three)
-	level_4 = list(/datum/action/cooldown/vampire/brawn/four, /datum/action/cooldown/vampire/targeted/lunge/four)
-	level_5 = list(/datum/action/cooldown/vampire/brawn/five, /datum/action/cooldown/vampire/targeted/lunge/four, /datum/action/cooldown/vampire/targeted/earthshock)
+	level_abilities = alist(
+		1 = list(/datum/action/cooldown/vampire/brawn, /datum/action/cooldown/vampire/targeted/lunge),
+		2 = list(/datum/action/cooldown/vampire/brawn/two, /datum/action/cooldown/vampire/targeted/lunge/two),
+		3 = list(/datum/action/cooldown/vampire/brawn/three, /datum/action/cooldown/vampire/targeted/lunge/three),
+		4 = list(/datum/action/cooldown/vampire/brawn/four, /datum/action/cooldown/vampire/targeted/lunge/four),
+		5 = list(
+			/datum/action/cooldown/vampire/brawn/five,
+			/datum/action/cooldown/vampire/targeted/lunge/four,
+			/datum/action/cooldown/vampire/targeted/earthshock,
+		),
+	)
 
 /datum/discipline/potence/brujah
-	level_1 = list(/datum/action/cooldown/vampire/brawn/brash, /datum/action/cooldown/vampire/targeted/lunge)
-	level_2 = list(/datum/action/cooldown/vampire/brawn/brash/two, /datum/action/cooldown/vampire/targeted/lunge/two, /datum/action/cooldown/vampire/targeted/leaps_and_bounds)
-	level_3 = list(/datum/action/cooldown/vampire/brawn/brash/three, /datum/action/cooldown/vampire/targeted/lunge/three, /datum/action/cooldown/vampire/targeted/leaps_and_bounds)
-	level_4 = list(/datum/action/cooldown/vampire/brawn/brash/four, /datum/action/cooldown/vampire/targeted/lunge/four, /datum/action/cooldown/vampire/targeted/leaps_and_bounds)
-	level_5 = list(/datum/action/cooldown/vampire/brawn/brash/five, /datum/action/cooldown/vampire/targeted/lunge/four, /datum/action/cooldown/vampire/targeted/leaps_and_bounds)
+	level_abilities = alist(
+		1 = list(/datum/action/cooldown/vampire/brawn/brash, /datum/action/cooldown/vampire/targeted/lunge),
+		2 = list(
+			/datum/action/cooldown/vampire/brawn/brash/two,
+			/datum/action/cooldown/vampire/targeted/lunge/two,
+			/datum/action/cooldown/vampire/targeted/leaps_and_bounds,
+		),
+		3 = list(
+			/datum/action/cooldown/vampire/brawn/brash/three,
+			/datum/action/cooldown/vampire/targeted/lunge/three,
+			/datum/action/cooldown/vampire/targeted/leaps_and_bounds,
+		),
+		4 = list(
+			/datum/action/cooldown/vampire/brawn/brash/four,
+			/datum/action/cooldown/vampire/targeted/lunge/four,
+			/datum/action/cooldown/vampire/targeted/leaps_and_bounds,
+		),
+		5 = list(
+			/datum/action/cooldown/vampire/brawn/brash/five,
+			/datum/action/cooldown/vampire/targeted/lunge/four,
+			/datum/action/cooldown/vampire/targeted/leaps_and_bounds,
+		),
+	)
 
 /datum/discipline/potence/level_up(datum/antagonist/vampire/vampiredatum)
 	. = ..()

@@ -7,12 +7,8 @@
 	///Icon for this Discipline
 	var/icon_state = "error"
 
-	// Lists of abilities granted per level. Set to null if unused.
-	var/list/level_1 = null	// Level 1
-	var/list/level_2 = null	// Level 2
-	var/list/level_3 = null	// Level 3
-	var/list/level_4 = null	// Level 4
-	var/list/level_5 = null	// Level 5
+	/// Powers granted at each level, keyed 1 to 5. A level missing from here can't be reached.
+	var/alist/level_abilities
 
 	/// The power a master can teach their vassal on the rack. Null means this one can't be taught.
 	var/datum/action/cooldown/vampire/vassal_power = null
@@ -48,21 +44,7 @@
 	if(what_level == "next")
 		what_level = level + 1
 
-	switch(what_level)
-		if(1)				// 0, null, do not change
-			return null
-		if(2)
-			return level_1
-		if(3)
-			return level_2
-		if(4)
-			return level_3
-		if(5)
-			return level_4
-		if(6)
-			return level_5
-		else
-			return null
+	return level_abilities[what_level - 1]
 
 /// Can't go over 5 even if you define more
 /datum/discipline/proc/level_up(datum/antagonist/vampire/vampiredatum)

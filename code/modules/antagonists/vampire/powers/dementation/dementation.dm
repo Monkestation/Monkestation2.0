@@ -4,11 +4,28 @@
 		The Malkavians are its masters, and the rest of the Kindred pretend not to be afraid of that."
 	icon_state = "dementation"
 
-	level_1 = list(/datum/action/cooldown/vampire/targeted/dementation/passion)
-	level_2 = list(/datum/action/cooldown/vampire/targeted/dementation/passion, /datum/action/cooldown/vampire/targeted/dementation/the_haunting)
-	level_3 = list(/datum/action/cooldown/vampire/targeted/dementation/passion, /datum/action/cooldown/vampire/targeted/dementation/the_haunting, /datum/action/cooldown/vampire/targeted/dementation/eyes_of_chaos)
-	level_4 = list(/datum/action/cooldown/vampire/targeted/dementation/passion, /datum/action/cooldown/vampire/targeted/dementation/the_haunting, /datum/action/cooldown/vampire/targeted/dementation/eyes_of_chaos, /datum/action/cooldown/vampire/voice_of_madness)
-	level_5 = list(/datum/action/cooldown/vampire/targeted/dementation/passion, /datum/action/cooldown/vampire/targeted/dementation/the_haunting, /datum/action/cooldown/vampire/targeted/dementation/eyes_of_chaos, /datum/action/cooldown/vampire/voice_of_madness, /datum/action/cooldown/vampire/targeted/dementation/total_insanity)
+	level_abilities = alist(
+		1 = list(/datum/action/cooldown/vampire/targeted/dementation/passion),
+		2 = list(/datum/action/cooldown/vampire/targeted/dementation/passion, /datum/action/cooldown/vampire/targeted/dementation/the_haunting),
+		3 = list(
+			/datum/action/cooldown/vampire/targeted/dementation/passion,
+			/datum/action/cooldown/vampire/targeted/dementation/the_haunting,
+			/datum/action/cooldown/vampire/targeted/dementation/eyes_of_chaos,
+		),
+		4 = list(
+			/datum/action/cooldown/vampire/targeted/dementation/passion,
+			/datum/action/cooldown/vampire/targeted/dementation/the_haunting,
+			/datum/action/cooldown/vampire/targeted/dementation/eyes_of_chaos,
+			/datum/action/cooldown/vampire/voice_of_madness,
+		),
+		5 = list(
+			/datum/action/cooldown/vampire/targeted/dementation/passion,
+			/datum/action/cooldown/vampire/targeted/dementation/the_haunting,
+			/datum/action/cooldown/vampire/targeted/dementation/eyes_of_chaos,
+			/datum/action/cooldown/vampire/voice_of_madness,
+			/datum/action/cooldown/vampire/targeted/dementation/total_insanity,
+		),
+	)
 
 /// Whether a mind power from Dementation can touch this mob at all. Silent, callers say why.
 /proc/dementation_can_affect(mob/living/target)

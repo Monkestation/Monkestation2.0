@@ -22,20 +22,61 @@
 		The Malkavians especially have a bond with it, being seers at heart."
 	icon_state = "auspex"
 
-	// Lists of abilities granted per level
-	level_1 = list(/datum/action/cooldown/vampire/auspex)
-	level_2 = list(/datum/action/cooldown/vampire/auspex/two)
-	level_3 = list(/datum/action/cooldown/vampire/auspex/three, /datum/action/cooldown/vampire/targeted/spirits_touch)
-	level_4 = list(/datum/action/cooldown/vampire/auspex/four, /datum/action/cooldown/vampire/targeted/spirits_touch, /datum/action/cooldown/vampire/telepathy)
-	level_5 = list(/datum/action/cooldown/vampire/auspex/four, /datum/action/cooldown/vampire/targeted/spirits_touch, /datum/action/cooldown/vampire/telepathy, /datum/action/cooldown/vampire/psychic_projection)
+	level_abilities = alist(
+		1 = list(/datum/action/cooldown/vampire/auspex),
+		2 = list(/datum/action/cooldown/vampire/auspex/two),
+		3 = list(/datum/action/cooldown/vampire/auspex/three, /datum/action/cooldown/vampire/targeted/spirits_touch),
+		4 = list(
+			/datum/action/cooldown/vampire/auspex/four,
+			/datum/action/cooldown/vampire/targeted/spirits_touch,
+			/datum/action/cooldown/vampire/telepathy,
+		),
+		5 = list(
+			/datum/action/cooldown/vampire/auspex/four,
+			/datum/action/cooldown/vampire/targeted/spirits_touch,
+			/datum/action/cooldown/vampire/telepathy,
+			/datum/action/cooldown/vampire/psychic_projection,
+		),
+	)
 	vassal_power = /datum/action/cooldown/vampire/auspex
 
 /datum/discipline/auspex/toreador
-	level_4 = list(/datum/action/cooldown/vampire/auspex/four, /datum/action/cooldown/vampire/targeted/spirits_touch, /datum/action/cooldown/vampire/telepathy, /datum/action/cooldown/vampire/targeted/soul_painting)
-	level_5 = list(/datum/action/cooldown/vampire/auspex/four, /datum/action/cooldown/vampire/targeted/spirits_touch, /datum/action/cooldown/vampire/telepathy, /datum/action/cooldown/vampire/targeted/soul_painting, /datum/action/cooldown/vampire/psychic_projection)
+	level_abilities = alist(
+		1 = list(/datum/action/cooldown/vampire/auspex),
+		2 = list(/datum/action/cooldown/vampire/auspex/two),
+		3 = list(/datum/action/cooldown/vampire/auspex/three, /datum/action/cooldown/vampire/targeted/spirits_touch),
+		4 = list(
+			/datum/action/cooldown/vampire/auspex/four,
+			/datum/action/cooldown/vampire/targeted/spirits_touch,
+			/datum/action/cooldown/vampire/telepathy,
+			/datum/action/cooldown/vampire/targeted/soul_painting,
+		),
+		5 = list(
+			/datum/action/cooldown/vampire/auspex/four,
+			/datum/action/cooldown/vampire/targeted/spirits_touch,
+			/datum/action/cooldown/vampire/telepathy,
+			/datum/action/cooldown/vampire/targeted/soul_painting,
+			/datum/action/cooldown/vampire/psychic_projection,
+		),
+	)
 
 /datum/discipline/auspex/malkavian
-	level_5 = list(/datum/action/cooldown/vampire/auspex/four, /datum/action/cooldown/vampire/targeted/spirits_touch, /datum/action/cooldown/vampire/telepathy, /datum/action/cooldown/vampire/astral_projection)
+	level_abilities = alist(
+		1 = list(/datum/action/cooldown/vampire/auspex),
+		2 = list(/datum/action/cooldown/vampire/auspex/two),
+		3 = list(/datum/action/cooldown/vampire/auspex/three, /datum/action/cooldown/vampire/targeted/spirits_touch),
+		4 = list(
+			/datum/action/cooldown/vampire/auspex/four,
+			/datum/action/cooldown/vampire/targeted/spirits_touch,
+			/datum/action/cooldown/vampire/telepathy,
+		),
+		5 = list(
+			/datum/action/cooldown/vampire/auspex/four,
+			/datum/action/cooldown/vampire/targeted/spirits_touch,
+			/datum/action/cooldown/vampire/telepathy,
+			/datum/action/cooldown/vampire/astral_projection,
+		),
+	)
 
 /datum/action/cooldown/vampire/auspex
 	name = "Heightened Senses"

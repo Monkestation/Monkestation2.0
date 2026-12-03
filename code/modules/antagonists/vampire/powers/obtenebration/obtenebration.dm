@@ -5,11 +5,28 @@
 	icon_state = "visceratika"
 	vassal_power = /datum/action/cooldown/vampire/shadow_play
 
-	level_1 = list(/datum/action/cooldown/vampire/shadow_play)
-	level_2 = list(/datum/action/cooldown/vampire/shadow_play/two, /datum/action/cooldown/vampire/targeted/shroud_of_night)
-	level_3 = list(/datum/action/cooldown/vampire/shadow_play/three, /datum/action/cooldown/vampire/targeted/shroud_of_night, /datum/action/cooldown/vampire/targeted/arms_of_the_abyss)
-	level_4 = list(/datum/action/cooldown/vampire/shadow_play/four, /datum/action/cooldown/vampire/targeted/shroud_of_night, /datum/action/cooldown/vampire/targeted/arms_of_the_abyss, /datum/action/cooldown/vampire/black_metamorphosis)
-	level_5 = list(/datum/action/cooldown/vampire/shadow_play/five, /datum/action/cooldown/vampire/targeted/shroud_of_night, /datum/action/cooldown/vampire/targeted/arms_of_the_abyss, /datum/action/cooldown/vampire/black_metamorphosis, /datum/action/cooldown/vampire/tenebrous_form)
+	level_abilities = alist(
+		1 = list(/datum/action/cooldown/vampire/shadow_play),
+		2 = list(/datum/action/cooldown/vampire/shadow_play/two, /datum/action/cooldown/vampire/targeted/shroud_of_night),
+		3 = list(
+			/datum/action/cooldown/vampire/shadow_play/three,
+			/datum/action/cooldown/vampire/targeted/shroud_of_night,
+			/datum/action/cooldown/vampire/targeted/arms_of_the_abyss,
+		),
+		4 = list(
+			/datum/action/cooldown/vampire/shadow_play/four,
+			/datum/action/cooldown/vampire/targeted/shroud_of_night,
+			/datum/action/cooldown/vampire/targeted/arms_of_the_abyss,
+			/datum/action/cooldown/vampire/black_metamorphosis,
+		),
+		5 = list(
+			/datum/action/cooldown/vampire/shadow_play/five,
+			/datum/action/cooldown/vampire/targeted/shroud_of_night,
+			/datum/action/cooldown/vampire/targeted/arms_of_the_abyss,
+			/datum/action/cooldown/vampire/black_metamorphosis,
+			/datum/action/cooldown/vampire/tenebrous_form,
+		),
+	)
 
 /// Whether a tile is dark enough for Obtenebration. Uses get_lumcount, since that one counts negative lights.
 /proc/is_obtenebration_dark(turf/target)

@@ -3,12 +3,12 @@
 	discipline_explanation = "Fortitude is a Discipline that grants Kindred unearthly toughness."
 	icon_state = "fortitude"
 
-	// Lists of abilities granted per level
-	level_1 = list(/datum/action/cooldown/vampire/fortitude)
-	level_2 = list(/datum/action/cooldown/vampire/fortitude/two)
-	level_3 = list(/datum/action/cooldown/vampire/fortitude/three)
-	level_4 = list(/datum/action/cooldown/vampire/fortitude/four)
-	level_5 = null
+	level_abilities = alist(
+		1 = list(/datum/action/cooldown/vampire/fortitude),
+		2 = list(/datum/action/cooldown/vampire/fortitude/two),
+		3 = list(/datum/action/cooldown/vampire/fortitude/three),
+		4 = list(/datum/action/cooldown/vampire/fortitude/four),
+	)
 	vassal_power = /datum/action/cooldown/vampire/fortitude
 
 /**
