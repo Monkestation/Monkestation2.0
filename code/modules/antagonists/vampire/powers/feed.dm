@@ -44,6 +44,8 @@
 	COOLDOWN_DECLARE(release_grace)
 	/// Has the bite actually started, as opposed to still mesmerizing them?
 	var/currently_feeding = FALSE
+	/// Were we frenzied when we started feeding? Frenzied feeds don't give the victim regen.
+	var/started_frenzied = FALSE
 	/// Did we complete the thirster objective this drain?
 	/// We won't give a bad moodlet for dead bodies if so.
 	var/completing_thirster = FALSE
@@ -150,6 +152,7 @@
 	currently_feeding = FALSE
 	target_was_dead = feed_target.stat == DEAD
 	target_died = FALSE
+	started_frenzied = HAS_TRAIT(owner, TRAIT_FRENZY)
 
 	if(feed_target.client && vampiredatum_power.my_clan && !vampiredatum_power.my_clan.blood_counts_toward_rank(feed_target))
 		to_chat(owner, span_warning(vampiredatum_power.my_clan.rank_blood_warning))
@@ -328,6 +331,7 @@
 
 		owner.add_traits(list(TRAIT_IMMOBILIZED, TRAIT_MUTE, TRAIT_HANDS_BLOCKED), REF(src))
 		feed_target.add_traits(list(TRAIT_IMMOBILIZED, TRAIT_MUTE, TRAIT_HANDS_BLOCKED), REF(src))
+		feed_target.remove_status_effect(/datum/status_effect/feed_regen)
 
 		// Normally removed traits are done. Now we give the victim a lil something to remember us by.
 		feed_target.apply_status_effect(/datum/status_effect/feed_marked)
@@ -493,6 +497,9 @@
 			animate(owner, 0.2 SECONDS, pixel_x = 0, pixel_y = 0)
 			animate(feed_target, 0.2 SECONDS, pixel_x = 0, pixel_y = 0)
 
+			if(!started_frenzied && !HAS_TRAIT(owner, TRAIT_FRENZY))
+				feed_target.apply_status_effect(/datum/status_effect/feed_regen)
+
 			log_combat(owner, feed_target, "fed on blood [silent_feed ? "silently" : "aggressively"]", addition = "(and took [blood_taken] blood)")
 
 			to_chat(owner, span_notice("You slowly release [feed_target]."))
@@ -518,26 +525,10 @@
 					to_chat(owner, span_userdanger("No way will [feed_target.p_they()] survive that..."))
 					vampiredatum_power.adjust_humanity(-1)
 
-/*
-		if(iscarbon(feed_target))
-			var/mob/living/carbon/carbon_target = feed_target
-			// More/less humanity adds/deducts bleedy.
-			switch(vampiredatum_power.humanity)
-				if(0 to 2)
-					carbon_target.bleed(BLEED_CRITICAL)
-				if(3 to 4)
-					carbon_target.bleed(BLEED_DEEP_WOUND)
-				if(5 to 6)
-					carbon_target.bleed(BLEED_CUT)
-				if(7 to 8)
-					carbon_target.bleed(BLEED_SURFACE)
-				if(9 to 10)
-					carbon_target.bleed(BLEED_SCRATCH)
-*/
-
 	feed_fatal = FALSE
 	target_was_dead = FALSE
 	target_died = FALSE
+	started_frenzied = FALSE
 	completing_thirster = FALSE
 
 	target_ref = null
@@ -559,8 +550,8 @@
 	target.blood_volume -= blood_to_take
 
 	// Shift body temperature (toward target's temp, by volume taken)
-	// ((vamp_blood_volume * vamp_temp) + (target_blood_volume * target_temp)) / (vamp_blood_volume + blood_to_take)
-	// owner.bodytemperature = ((vampiredatum_power.current_vitae * owner.bodytemperature) + (blood_to_take * target.bodytemperature)) / (vampiredatum_power.current_vitae + blood_to_take)
+	if(blood_to_take > 0)
+		owner.adjust_bodytemperature(blood_to_take * (target.bodytemperature - owner.bodytemperature) / (vampiredatum_power.current_vitae + blood_to_take))
 
 	// Penalty for dead blood(at least it's still human, right?)
 	if(target.stat == DEAD)
@@ -654,3 +645,27 @@
 	SIGNAL_HANDLER
 	if(isobserver(user) || (get_dist(user, owner) <= 3 && !user.is_nearsighted_currently()))
 		examine_list += span_warning("There are two strange punctures on [owner.p_their()] neck.")
+
+// Status effect given to (still living) mobs after a vampire feeds on them
+/datum/status_effect/feed_regen
+	id = "feed_regen"
+	duration = 1 MINUTES
+	status_type = STATUS_EFFECT_REFRESH
+	alert_type = null
+	processing_speed = STATUS_EFFECT_PRIORITY
+
+/datum/status_effect/feed_regen/on_apply()
+	if(owner.stat == DEAD || HAS_TRAIT(owner, TRAIT_NOBLOOD) || owner.blood_volume > BLOOD_VOLUME_SAFE)
+		return FALSE
+	return TRUE
+
+/datum/status_effect/feed_regen/tick(seconds_between_ticks)
+	if(owner.stat == DEAD || owner.blood_volume > BLOOD_VOLUME_SAFE)
+		qdel(src)
+		return
+	if(owner.stat != CONSCIOUS || owner.getOxyLoss() >= 40)
+		if(owner.health <= owner.crit_threshold)
+			owner.adjustOxyLoss(-5 * seconds_between_ticks)
+		else
+			owner.adjustOxyLoss(-2 * seconds_between_ticks)
+	owner.blood_volume += 2 * seconds_between_ticks
