@@ -25,6 +25,7 @@
 		TRAIT_MUTANT_COLORS,
 		TRAIT_MUTANT_COLORS_SECONDARY,
 		TRAIT_NO_HUSK,
+		TRAIT_NOFAT,
 	)
 
 	mutant_organs = list(
