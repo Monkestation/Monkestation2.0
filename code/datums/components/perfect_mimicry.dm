@@ -392,6 +392,11 @@
 	SIGNAL_HANDLER
 	return spoofed_flags | EXAMINE_RESISTANCE_OVERRIDE
 
+/datum/component/perfect_mimicry/proc/stop_mob_shifting()
+	SIGNAL_HANDLER
+
+	return COMSIG_KB_ACTIVATED // Stops the normal pixel shifting from activating
+
 /datum/component/perfect_mimicry/proc/item_pixel_shift_down()
 	SIGNAL_HANDLER
 
@@ -453,6 +458,18 @@
 	if(user?.istate & (ISTATE_HARM))
 		return ITEM_INTERACT_SKIP_TO_ATTACK
 	return NONE
+
+/// Ensures special items like clothing are destroyed when their integrity reaches 0
+/datum/component/perfect_mimicry/proc/on_object_destruction(obj/source, damage_flag)
+	SIGNAL_HANDLER
+
+	if(source != mimicked_object || QDELETED(source))
+		return
+
+	if(istype(source, /obj/item/clothing))
+		var/obj/item/clothing/clothing = source
+		if(clothing.damaged_clothes == CLOTHING_SHREDDED)
+			QDEL_IN(clothing, 1) // To allow trait clean up code like glasses.
 
 /datum/component/perfect_mimicry/proc/transder_damage(datum/source, damage_amount, damage_type, damage_flag, sound_effect, attack_dir, armour_penetration)
 	SIGNAL_HANDLER
@@ -680,6 +697,12 @@
 				box_item.atom_storage.remove_all(update_storage = FALSE)
 				for(var/obj/item/contained_item in contents)
 					qdel(contained_item, TRUE)
+		if(istype(new_item, /obj/item/clothing/under))
+			var/obj/item/clothing/under/uniform = new_item
+			uniform.attached_accessories = null
+			uniform.accessory_overlay = null
+			uniform.current_armored_accessory = null
+			uniform.update_appearance()
 		if(istype(new_item, /obj/item/toy/plush))
 			var/obj/item/toy/plush/plush = new_item
 			plush.scorned = list()
@@ -722,9 +745,11 @@
 	RegisterSignal(mimic, COMSIG_MOB_SAY, PROC_REF(handle_speech))
 	RegisterSignal(mimic, COMSIG_MOB_PRE_EMOTED,PROC_REF(handle_emote))
 	RegisterSignal(mimic, COMSIG_MOB_STATCHANGE, PROC_REF(on_stat_change))
+	RegisterSignals(mimic, list(COMSIG_KB_LIVING_PIXEL_SHIFT_DOWN, COMSIG_KB_LIVING_PIXEL_TILT_DOWN), PROC_REF(stop_mob_shifting))
 	RegisterSignal(mimic, COMSIG_KB_LIVING_ITEM_PIXEL_SHIFT_DOWN, PROC_REF(item_pixel_shift_down))
 	RegisterSignal(mimic, COMSIG_KB_LIVING_ITEM_PIXEL_SHIFT_UP, PROC_REF(item_pixel_shift_up))
 	RegisterSignal(mimicked_object, COMSIG_ATOM_INTEGRITY_CHANGED, PROC_REF(on_disguise_integrity_changed))
+	RegisterSignal(mimicked_object, COMSIG_ATOM_DESTRUCTION, PROC_REF(on_object_destruction))
 	RegisterSignal(mimicked_object, COMSIG_ATOM_RELAYMOVE, PROC_REF(on_user_move))
 	update_mimic_actions()
 	return TRUE
@@ -742,7 +767,8 @@
 		COMSIG_ATOM_ITEM_INTERACTION,
 		COMSIG_ATOM_TAKE_DAMAGE,
 		COMSIG_PROJECTILE_PREHIT,
-		COMSIG_ATOM_INTEGRITY_CHANGED
+		COMSIG_ATOM_INTEGRITY_CHANGED,
+		COMSIG_ATOM_DESTRUCTION
 		))
 	var/mob/living/mimic = parent
 	mimic.forceMove(mimicked_object.drop_location())
@@ -752,12 +778,17 @@
 		COMSIG_MOB_SAY,
 		COMSIG_MOB_PRE_EMOTED,
 		COMSIG_MOB_STATCHANGE,
+		COMSIG_KB_LIVING_PIXEL_SHIFT_DOWN,
+		COMSIG_KB_LIVING_PIXEL_TILT_DOWN,
 		COMSIG_KB_LIVING_ITEM_PIXEL_SHIFT_DOWN,
 		COMSIG_KB_LIVING_ITEM_PIXEL_SHIFT_UP
 		))
 	shifting = FALSE
 	if(length(applied_mob_traits))
 		mimic.remove_traits(applied_mob_traits, REF(src))
+	if(istype(mimicked_object, /obj/item/clothing/under))
+		var/obj/item/clothing/under/uniform = mimicked_object
+		uniform.dump_attachments()
 	if(mimicked_object.atom_storage)
 		mimicked_object.atom_storage.remove_all(mimicked_object.drop_location())
 	if(istype(mimicked_object, /obj/item/toy/plush))
