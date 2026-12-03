@@ -48,7 +48,7 @@
 /datum/outfit/centcom/ert/generic/post_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	..()
 	var/obj/item/organ/internal/cyberimp/chest/nutriment/plus/nutriment_pump = new()
-	nutriment_pump.Insert(H, drop_if_replaced = FALSE)
+	nutriment_pump.Insert(H, movement_flags = DELETE_IF_REPLACED)
 
 /datum/antagonist/ert/generic/commander
 	name = "Code Green Emergency Response Team Commander"
@@ -94,7 +94,7 @@
 /datum/outfit/centcom/ert/generic/commander/blue/post_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	..()
 	var/obj/item/organ/internal/cyberimp/eyes/hud/security/sec_hud = new()
-	sec_hud.Insert(H, drop_if_replaced = FALSE)
+	sec_hud.Insert(H, movement_flags = DELETE_IF_REPLACED)
 
 /datum/antagonist/ert/generic/commander/red
 	name = "Code Red Emergency Response Team Commander"
@@ -125,7 +125,7 @@
 /datum/outfit/centcom/ert/generic/commander/red/post_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	..()
 	var/obj/item/organ/internal/cyberimp/eyes/hud/security/sec_hud = new()
-	sec_hud.Insert(H, drop_if_replaced = FALSE)
+	sec_hud.Insert(H, movement_flags = DELETE_IF_REPLACED)
 
 /datum/antagonist/ert/generic/medical
 	name = "Code Green Medical Response Officer"
@@ -155,7 +155,7 @@
 /datum/outfit/centcom/ert/generic/medical/post_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	..()
 	var/obj/item/organ/internal/cyberimp/brain/linked_surgery/serverlink = new()
-	serverlink.Insert(H, drop_if_replaced = FALSE)
+	serverlink.Insert(H, movement_flags = DELETE_IF_REPLACED)
 
 /datum/antagonist/ert/generic/medical/blue
 	name = "Code Blue Medical Response Officer"
@@ -209,11 +209,11 @@
 /datum/outfit/centcom/ert/generic/medical/red/post_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	..()
 	var/obj/item/organ/internal/cyberimp/arm/item_set/surgery/surgery_toolset = new()
-	surgery_toolset.Insert(H, drop_if_replaced = FALSE)
+	surgery_toolset.Insert(H, movement_flags = DELETE_IF_REPLACED)
 	var/obj/item/organ/internal/cyberimp/eyes/hud/medical/med_hud = new()
-	med_hud.Insert(H, drop_if_replaced = FALSE)
+	med_hud.Insert(H, movement_flags = DELETE_IF_REPLACED)
 	var/obj/item/organ/internal/cyberimp/brain/linked_surgery/perfect/nt/serverlink = new()
-	serverlink.Insert(H, drop_if_replaced = FALSE)
+	serverlink.Insert(H, movement_flags = DELETE_IF_REPLACED)
 	ADD_TRAIT(H, TRAIT_PERFECT_SURGEON, ROUNDSTART_TRAIT)
 	ADD_TRAIT(H, TRAIT_FASTMED, ROUNDSTART_TRAIT)
 
@@ -287,7 +287,7 @@
 /datum/outfit/centcom/ert/generic/security/red/post_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	..()
 	var/obj/item/organ/internal/cyberimp/eyes/hud/security/sec_hud = new()
-	sec_hud.Insert(H, drop_if_replaced = FALSE)
+	sec_hud.Insert(H, movement_flags = DELETE_IF_REPLACED)
 
 /datum/antagonist/ert/generic/engineer
 	name = "Code Green Engineering Response Officer"
@@ -340,7 +340,7 @@
 /datum/outfit/centcom/ert/generic/engineer/blue/post_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	..()
 	var/obj/item/organ/internal/cyberimp/eyes/hud/diagnostic/diagnostic_hud = new()
-	diagnostic_hud.Insert(H, drop_if_replaced = FALSE)
+	diagnostic_hud.Insert(H, movement_flags = DELETE_IF_REPLACED)
 
 /datum/antagonist/ert/generic/engineer/red
 	name = "Code Red Engineering Response Officer"
@@ -372,9 +372,9 @@
 /datum/outfit/centcom/ert/generic/engineer/red/post_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	..()
 	var/obj/item/organ/internal/cyberimp/eyes/hud/diagnostic/diagnostic_hud = new()
-	diagnostic_hud.Insert(H, drop_if_replaced = FALSE)
+	diagnostic_hud.Insert(H, movement_flags = DELETE_IF_REPLACED)
 	var/obj/item/organ/internal/cyberimp/arm/item_set/toolset/toolset_implant = new()
-	toolset_implant.Insert(H, drop_if_replaced = FALSE)
+	toolset_implant.Insert(H, movement_flags = DELETE_IF_REPLACED)
 
 /datum/antagonist/ert/generic/janitor
 	name = "Code Green Janitorial Response Officer"
@@ -449,9 +449,9 @@
 /datum/outfit/centcom/ert/generic/janitor/red/post_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	..()
 	var/obj/item/organ/internal/cyberimp/eyes/fakehud/science/science_hud = new()
-	science_hud.Insert(H, drop_if_replaced = FALSE)
+	science_hud.Insert(H, movement_flags = DELETE_IF_REPLACED)
 	var/obj/item/organ/internal/cyberimp/arm/item_set/janitor/janitor_implant = new()
-	janitor_implant.Insert(H, drop_if_replaced = FALSE)
+	janitor_implant.Insert(H, movement_flags = DELETE_IF_REPLACED)
 
 /datum/antagonist/ert/generic/chaplain
 	name = "Code Green Religious Response Officer"
@@ -530,7 +530,7 @@
 /datum/outfit/centcom/ert/generic/chaplain/red/post_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	..()
 	var/obj/item/organ/internal/cyberimp/eyes/hud/security/sec_hud = new()
-	sec_hud.Insert(H, drop_if_replaced = FALSE)
+	sec_hud.Insert(H, movement_flags = DELETE_IF_REPLACED)
 
 /datum/antagonist/ert/generic/clown
 	name = "Code Honk Entertainment Response Officer"
@@ -623,7 +623,7 @@
 /datum/outfit/centcom/ert/generic/clown/funny/post_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	..()
 	var/obj/item/organ/internal/cyberimp/chest/knockout/punch_implant = new()
-	punch_implant.Insert(H, drop_if_replaced = FALSE)
+	punch_implant.Insert(H, movement_flags = DELETE_IF_REPLACED)
 
 /datum/antagonist/ert/generic/clown/funnier
 	name = "Code HONK!! Entertainment Response Officer"
@@ -660,7 +660,7 @@
 /datum/outfit/centcom/ert/generic/clown/funnier/post_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	..()
 	var/obj/item/organ/internal/cyberimp/chest/knockout/punch_implant = new()
-	punch_implant.Insert(H, drop_if_replaced = FALSE)
+	punch_implant.Insert(H, movement_flags = DELETE_IF_REPLACED)
 
 //------
 // Other
@@ -709,13 +709,13 @@
 /datum/outfit/centcom/ert/generic/deathsquad/post_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	..()
 	var/obj/item/organ/internal/cyberimp/brain/anti_drop/nodrop = new()
-	nodrop.Insert(H, drop_if_replaced = FALSE)
+	nodrop.Insert(H, movement_flags = DELETE_IF_REPLACED)
 	var/obj/item/organ/internal/cyberimp/brain/anti_stun/rebooter = new()
-	rebooter.Insert(H, drop_if_replaced = FALSE)
+	rebooter.Insert(H, movement_flags = DELETE_IF_REPLACED)
 	var/obj/item/organ/internal/cyberimp/chest/reviver/reviver_implant = new()
-	reviver_implant.Insert(H, drop_if_replaced = FALSE)
+	reviver_implant.Insert(H, movement_flags = DELETE_IF_REPLACED)
 	var/obj/item/organ/internal/cyberimp/eyes/hud/security/sec_hud = new()
-	sec_hud.Insert(H, drop_if_replaced = FALSE)
+	sec_hud.Insert(H, movement_flags = DELETE_IF_REPLACED)
 
 /datum/antagonist/ert/generic/deathsquad/dust
 	name = "Elite Deathsquad Commando"

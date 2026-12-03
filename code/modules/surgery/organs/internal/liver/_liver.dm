@@ -59,11 +59,14 @@
 	SIGNAL_HANDLER
 
 	qdel(GetComponent(/datum/component/squeak))
-/obj/item/organ/internal/liver/on_insert(mob/living/carbon/organ_owner, special)
+
+/// Registers COMSIG_SPECIES_HANDLE_CHEMICAL from owner
+/obj/item/organ/internal/liver/on_mob_insert(mob/living/carbon/organ_owner, special)
 	. = ..()
 	RegisterSignal(organ_owner, COMSIG_MOB_REAGENT_TICK, PROC_REF(handle_chemical))
 
-/obj/item/organ/internal/liver/on_remove(mob/living/carbon/organ_owner, special)
+/// Unregisters COMSIG_SPECIES_HANDLE_CHEMICAL from owner
+/obj/item/organ/internal/liver/on_mob_remove(mob/living/carbon/organ_owner, special)
 	. = ..()
 	UnregisterSignal(organ_owner, list(COMSIG_MOB_REAGENT_TICK, COMSIG_ATOM_EXAMINE))
 
@@ -128,7 +131,7 @@
 		return
 
 	var/obj/belly = owner.get_organ_slot(ORGAN_SLOT_STOMACH)
-	var/list/cached_reagents = owner.reagents.reagent_list
+	var/list/cached_reagents = owner.reagents?.reagent_list
 	var/liver_damage = 0
 	var/provide_pain_message = HAS_NO_TOXIN
 
@@ -146,7 +149,7 @@
 			if(provide_pain_message != HAS_PAINFUL_TOXIN)
 				provide_pain_message = toxin.silent_toxin ? HAS_SILENT_TOXIN : HAS_PAINFUL_TOXIN
 
-	owner.reagents.metabolize(owner, seconds_per_tick, times_fired, can_overdose=TRUE)
+	owner.reagents?.metabolize(owner, seconds_per_tick, times_fired, can_overdose = TRUE)
 
 	if(liver_damage)
 		apply_organ_damage(min(liver_damage * seconds_per_tick , MAX_TOXIN_LIVER_DAMAGE * seconds_per_tick))
@@ -331,11 +334,11 @@
 	icon_state = "liver-bone" // Its greyscale, so works perfectly for coloring
 	color = "#96DB00"
 
-/obj/item/organ/internal/liver/snail/on_insert(mob/living/carbon/organ_owner, special)
+/obj/item/organ/internal/liver/snail/on_mob_insert(mob/living/carbon/organ_owner, special)
 	. = ..()
 	organ_owner.AddElement(/datum/element/snailcrawl)
 
-/obj/item/organ/internal/liver/snail/on_remove(mob/living/carbon/organ_owner, special)
+/obj/item/organ/internal/liver/snail/on_mob_remove(mob/living/carbon/organ_owner, special)
 	. = ..()
 	organ_owner.RemoveElement(/datum/element/snailcrawl)
 

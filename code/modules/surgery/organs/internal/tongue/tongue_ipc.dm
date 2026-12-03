@@ -212,12 +212,12 @@
 		else
 			return speech_args[SPEECH_MESSAGE]
 
-/obj/item/organ/internal/tongue/polyglot_voicebox/on_insert(mob/living/carbon/organ_owner, special)
+/obj/item/organ/internal/tongue/polyglot_voicebox/on_mob_insert(mob/living/carbon/organ_owner, special)
 	. = ..()
 	if(!QDELETED(select_tongue))
 		select_tongue.Grant(organ_owner)
 
-/obj/item/organ/internal/tongue/polyglot_voicebox/on_remove(mob/living/carbon/organ_owner, special)
+/obj/item/organ/internal/tongue/polyglot_voicebox/on_mob_remove(mob/living/carbon/organ_owner, special)
 	. = ..()
 	if(!QDELETED(select_tongue))
 		select_tongue.Remove(organ_owner)
@@ -337,13 +337,13 @@
 	UnregisterSignal(src, list(COMSIG_INSTRUMENT_START, COMSIG_INSTRUMENT_END))
 	return ..()
 
-/obj/item/organ/internal/tongue/ornithid/Insert(mob/living/carbon/tongue_owner, special, drop_if_replaced)
+/obj/item/organ/internal/tongue/ornithid/Insert(mob/living/carbon/tongue_owner, special, movement_flags)
 	. = ..()
 	if(QDELETED(sing))
 		sing = new
 	sing.Grant(tongue_owner)
 
-/obj/item/organ/internal/tongue/ornithid/Remove(mob/living/carbon/tongue_owner, special)
+/obj/item/organ/internal/tongue/ornithid/Remove(mob/living/carbon/tongue_owner, special, movement_flags)
 	. = ..()
 	sing?.Remove(tongue_owner)
 	song?.stop_playing()

@@ -13,11 +13,11 @@
 	AddComponent(/datum/component/slippery, 40)
 	gain_trauma(/datum/brain_trauma/special/banana_tumor, TRAUMA_RESILIENCE_ABSOLUTE)
 
-/obj/item/organ/internal/brain/cluwne/on_insert(mob/living/carbon/organ_owner, special)
+/obj/item/organ/internal/brain/cluwne/on_mob_insert(mob/living/carbon/organ_owner, special)
 	. = ..()
 	misfortune = organ_owner.AddComponent(/datum/component/omen)
 
-/obj/item/organ/internal/brain/cluwne/on_remove(mob/living/carbon/organ_owner, special)
+/obj/item/organ/internal/brain/cluwne/on_mob_remove(mob/living/carbon/organ_owner, special)
 	. = ..()
 	cure_trauma_type(/datum/brain_trauma/special/banana_tumor, TRAUMA_RESILIENCE_ABSOLUTE)
 	QDEL_NULL(misfortune)

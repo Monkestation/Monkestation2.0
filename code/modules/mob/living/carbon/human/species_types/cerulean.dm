@@ -164,16 +164,16 @@
 		TRAIT_BLOCK_ATTACHING_LEGS,
 	)
 
-/obj/item/organ/external/tail/fish/cerulean/on_insert(mob/living/carbon/owner, special)
+/obj/item/organ/external/tail/fish/cerulean/on_mob_insert(mob/living/carbon/owner, special)
 	. = ..()
 	get_your_sealegs(owner, special)
 
-/obj/item/organ/external/tail/fish/cerulean/on_remove(mob/living/carbon/owner, special)
+/obj/item/organ/external/tail/fish/cerulean/on_mob_remove(mob/living/carbon/owner, special)
 	. = ..()
 	UnregisterSignal(owner, list(COMSIG_CARBON_GAIN_ORGAN, COMSIG_CARBON_LOSE_ORGAN))
 	if(special || QDELING(src))
 		return
-	var/limb_name = "\improper [ownerlimb.name]"
+	var/limb_name = "\improper [bodypart_owner.name]"
 	var/tail_name = "\improper [name]"
 	owner.apply_damage(rand(35, 45), def_zone = BODY_ZONE_CHEST, wound_bonus = CANT_WOUND)
 	if(!HAS_TRAIT(owner, TRAIT_ANALGESIA))

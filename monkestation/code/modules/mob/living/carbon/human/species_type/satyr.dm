@@ -77,11 +77,11 @@
 	liked_foodtypes = GROSS | VEGETABLES | FRUIT
 	disliked_foodtypes = MEAT | DAIRY
 
-/obj/item/organ/internal/tongue/satyr/Insert(mob/living/carbon/tongue_owner, special, drop_if_replaced)
+/obj/item/organ/internal/tongue/satyr/Insert(mob/living/carbon/tongue_owner, special, movement_flags)
 	. = ..()
 	ADD_TRAIT(tongue_owner, TRAIT_TIN_EATER, ORGAN_TRAIT)
 
-/obj/item/organ/internal/tongue/satyr/Remove(mob/living/carbon/tongue_owner, special)
+/obj/item/organ/internal/tongue/satyr/Remove(mob/living/carbon/tongue_owner, special, movement_flags)
 	. = ..()
 	REMOVE_TRAIT(tongue_owner, TRAIT_TIN_EATER, ORGAN_TRAIT)
 
@@ -89,11 +89,11 @@
 	name = "satyr liver"
 	organ_traits = list(TRAIT_ALCOHOL_TOLERANCE)
 
-/obj/item/organ/internal/liver/satyr/Insert(mob/living/carbon/receiver, special, drop_if_replaced)
+/obj/item/organ/internal/liver/satyr/Insert(mob/living/carbon/receiver, special, movement_flags)
 	. = ..()
 	receiver.AddComponent(/datum/component/living_drunk)
 
-/obj/item/organ/internal/liver/satyr/Remove(mob/living/carbon/organ_owner, special)
+/obj/item/organ/internal/liver/satyr/Remove(mob/living/carbon/organ_owner, special, movement_flags)
 	. = ..()
 	var/datum/component/living_drunk/drunk = organ_owner.GetComponent(/datum/component/living_drunk)
 	qdel(drunk)

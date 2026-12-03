@@ -104,7 +104,7 @@
 		return
 	// Congratulations you have won a special prize: cancer
 	var/obj/item/organ/internal/legion_tumour/cancer = new()
-	cancer.Insert(consumed, special = TRUE, drop_if_replaced = FALSE)
+	cancer.Insert(consumed, special = TRUE, movement_flags = DELETE_IF_REPLACED)
 
 /// Gibs the legion if whoever is inside revives on their own.
 /mob/living/basic/mining/legion/proc/on_consumed_revive(mob/living/consumed, full_heal_flags)

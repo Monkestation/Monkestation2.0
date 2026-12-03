@@ -93,7 +93,7 @@
 	for(var/datum/wound/wound as anything in wounds)
 		wound.remove_wound(TRUE)
 
-	owner.remove_bodypart(src)
+	owner.remove_bodypart(src, special)
 	if(speed_modifier)
 		owner.update_bodypart_speed_modifier()
 
@@ -101,10 +101,7 @@
 		scar.victim = null
 		LAZYREMOVE(owner.all_scars, scar)
 
-	for(var/obj/item/organ/external/ext_organ as anything in external_organs)
-		ext_organ.transfer_to_limb(src, null) //Null is the second arg because the bodypart is being removed from it's owner.
-
-	var/mob/living/carbon/phantom_owner = set_owner(null) // so we can still refer to the guy who lost their limb after said limb forgets 'em
+	var/mob/living/carbon/phantom_owner = update_owner(null) // so we can still refer to the guy who lost their limb after said limb forgets 'em
 
 	for(var/datum/surgery/surgery as anything in phantom_owner.surgeries) //if we had an ongoing surgery on that limb, we stop it.
 		if(surgery.operated_bodypart == src)
@@ -123,20 +120,10 @@
 					to_chat(phantom_owner, span_warning("You feel your [mutation] deactivating from the loss of your [body_zone]!"))
 					phantom_owner.dna.remove_mutation(mutation, mutation.sources)
 
-		for(var/obj/item/organ/organ as anything in phantom_owner.organs) //internal organs inside the dismembered limb are dropped.
-			var/org_zone = check_zone(organ.zone)
-			if(org_zone != body_zone)
-				continue
-			organ.transfer_to_limb(src, phantom_owner)
-
 	update_icon_dropped()
 	phantom_owner.update_health_hud() //update the healthdoll
 	phantom_owner.update_body()
 	phantom_owner.update_body_parts()
-
-	if(!drop_loc && move_to_floor) // drop_loc = null happens when a "dummy human" used for rendering icons on prefs screen gets its limbs replaced.
-		qdel(src)
-		return
 
 	if(bodypart_flags & BODYPART_PSEUDOPART)
 		drop_organs(phantom_owner) //Psuedoparts shouldn't have organs, but just in case
@@ -145,24 +132,20 @@
 
 	if((limb_id in list(SPECIES_OOZELING, SPECIES_SLIMEPERSON, SPECIES_LUMINESCENT)) && !special)
 		if(deprecise_zone(src.body_zone) in list(BODY_ZONE_HEAD, BODY_ZONE_R_ARM, BODY_ZONE_L_ARM, BODY_ZONE_L_LEG, BODY_ZONE_R_LEG ))
-			var/list/limborgans = src.contents
-			if(limborgans) //Handle implants dropping when limb is dismembered
-				for(var/obj/item/organ/lmbimplant in limborgans)
-					lmbimplant.forceMove(drop_loc)
-					if(istype(lmbimplant, /obj/item/organ/internal/eyes)) // The eye slot is going to be some type of eyes right?
-						if(lmbimplant.type == /obj/item/organ/internal/eyes) // but we don't want to to drop oozelings natural eyes. Do the proper species check for eyes.
-							qdel(lmbimplant)
-							continue
-						var/obj/item/bodypart/head/oozeling/oozhead = src
-						oozhead.eyes = null // Need this otherwise qdel on head deletes the eyes.
-					if(istype(lmbimplant, /obj/item/organ/internal/brain)) // Go figure rare interactions give humans oozeling heads. This stops rr's for head dismemeberment.
-						var/obj/item/bodypart/head/oozeling/oozhead = src
-						oozhead.brain = null // Similar to eyes
-					to_chat(phantom_owner, span_notice("Something small falls out the [src]."))
+			for(var/obj/item/organ/lmbimplant in src) //Handle implants dropping when limb is dismembered
+				lmbimplant.bodypart_remove(src)
+				if(lmbimplant.type == /obj/item/organ/internal/eyes) // we don't want to to drop oozelings natural eyes. Do the proper species check for eyes.
+					qdel(lmbimplant)
+					continue
+				lmbimplant.forceMove(drop_loc)
+				to_chat(phantom_owner, span_notice("Something small falls out the [src]."))
 		qdel(src)
 		return
 
 	if(move_to_floor)
+		if(!drop_loc) // drop_loc = null happens when a "dummy human" used for rendering icons on prefs screen gets its limbs replaced.
+			qdel(src)
+			return
 		forceMove(drop_loc)
 
 	SEND_SIGNAL(src, COMSIG_BODYPART_POST_REMOVED, phantom_owner, special, dismembered)
@@ -218,40 +201,45 @@
 		var/datum/wound/loss/dismembering = new
 		return dismembering.apply_dismember(src, wounding_type)
 
-///Transfers the organ to the limb, and to the limb's owner, if it has one. This is done on drop_limb().
-/obj/item/organ/proc/transfer_to_limb(obj/item/bodypart/bodypart, mob/living/carbon/bodypart_owner)
-	Remove(bodypart_owner)
-	add_to_limb(bodypart)
+/obj/item/organ/internal/eyes/on_bodypart_insert(obj/item/bodypart/head/head)
+	if(istype(head))
+		head.eyes = src
+	return ..()
 
-///Adds the organ to a bodypart, used in transfer_to_limb()
-/obj/item/organ/proc/add_to_limb(obj/item/bodypart/bodypart)
-	forceMove(bodypart)
+/obj/item/organ/internal/ears/on_bodypart_insert(obj/item/bodypart/head/head)
+	if(istype(head))
+		head.ears = src
+	return ..()
 
-///Removes the organ from the limb, placing it into nullspace.
-/obj/item/organ/proc/remove_from_limb()
-	moveToNullspace()
+/obj/item/organ/internal/tongue/on_bodypart_insert(obj/item/bodypart/head/head)
+	if(istype(head))
+		head.tongue = src
+	return ..()
 
-/obj/item/organ/internal/brain/transfer_to_limb(obj/item/bodypart/head/head, mob/living/carbon/human/head_owner)
-	Remove(head_owner) //Changeling brain concerns are now handled in Remove
-	forceMove(head)
-	head.brain = src
-	if(brainmob)
-		head.brainmob = brainmob
-		brainmob = null
-		head.brainmob.forceMove(head)
-		head.brainmob.set_stat(DEAD)
+/obj/item/organ/internal/brain/on_bodypart_insert(obj/item/bodypart/head/head)
+	if(istype(head))
+		head.brain = src
+	return ..()
 
-/obj/item/organ/internal/eyes/transfer_to_limb(obj/item/bodypart/head/head, mob/living/carbon/human/head_owner)
-	head.eyes = src
-	..()
+/obj/item/organ/internal/eyes/on_bodypart_remove(obj/item/bodypart/head/head)
+	if(istype(head) && head.eyes == src)
+		head.eyes = null
+	return ..()
 
-/obj/item/organ/internal/ears/transfer_to_limb(obj/item/bodypart/head/head, mob/living/carbon/human/head_owner)
-	head.ears = src
-	..()
+/obj/item/organ/internal/ears/on_bodypart_remove(obj/item/bodypart/head/head)
+	if(istype(head) && head.ears == src)
+		head.ears = null
+	return ..()
 
-/obj/item/organ/internal/tongue/transfer_to_limb(obj/item/bodypart/head/head, mob/living/carbon/human/head_owner)
-	head.tongue = src
-	..()
+/obj/item/organ/internal/tongue/on_bodypart_remove(obj/item/bodypart/head/head)
+	if(istype(head) && head.tongue == src)
+		head.tongue = null
+	return ..()
+
+/obj/item/organ/internal/brain/on_bodypart_remove(obj/item/bodypart/head/head)
+	if(istype(head) && head.brain == src)
+		head.brain = null
+	return ..()
 
 /obj/item/bodypart/chest/drop_limb(special, dismembered, violent, move_to_floor = TRUE)
 	if(special)
@@ -353,8 +341,6 @@
 
 	SEND_SIGNAL(new_limb_owner, COMSIG_CARBON_ATTACH_LIMB, src, special)
 	SEND_SIGNAL(src, COMSIG_BODYPART_ATTACHED, new_limb_owner, special)
-	moveToNullspace()
-	set_owner(new_limb_owner)
 	new_limb_owner.add_bodypart(src)
 	if(held_index)
 		if(held_index > new_limb_owner.hand_bodyparts.len)
@@ -379,8 +365,12 @@
 				qdel(attach_surgery)
 				break
 
-	for(var/obj/item/organ/limb_organ in contents)
-		limb_organ.Insert(new_limb_owner, TRUE)
+		for(var/obj/item/organ/organ as anything in new_limb_owner.organs)
+			if(deprecise_zone(organ.zone) != body_zone)
+				continue
+			if(organ.bodypart_owner == src) // someone manually updated the organs already
+				continue
+			organ.bodypart_insert(src)
 
 	for(var/datum/wound/wound as anything in wounds)
 		// we have to remove the wound from the limb wound list first, so that we can reapply it fresh with the new person
@@ -415,15 +405,6 @@
 
 	if(!.)
 		return
-
-	if(brain)
-		brain = null
-	if(tongue)
-		tongue = null
-	if(ears)
-		ears = null
-	if(eyes)
-		eyes = null
 
 	if(old_real_name)
 		new_head_owner.real_name = old_real_name

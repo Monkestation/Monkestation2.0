@@ -333,7 +333,7 @@
 		cybernetics_to_give = list(cybernetics_to_give)
 	for(var/cybernetic_type in cybernetics_to_give)
 		var/obj/item/organ/internal/cybernetic = new cybernetic_type
-		cybernetic.Insert(spawned, special = TRUE, drop_if_replaced = FALSE)
+		cybernetic.Insert(spawned, special = TRUE, movement_flags = DELETE_IF_REPLACED)
 
 
 /datum/station_trait/luxury_escape_pods

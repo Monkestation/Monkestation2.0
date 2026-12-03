@@ -10,14 +10,14 @@
 	/// Used so we don't take the slime faction away from someone who had it anyways
 	var/gave_faction = FALSE
 
-/obj/item/organ/internal/heart/gland/slime/on_insert(mob/living/carbon/gland_owner)
+/obj/item/organ/internal/heart/gland/slime/on_mob_insert(mob/living/carbon/gland_owner)
 	. = ..()
 	if(!(FACTION_SLIME in gland_owner.faction))
 		gland_owner.faction |= FACTION_SLIME
 		gave_faction = TRUE
 	gland_owner.grant_language(/datum/language/slime, source = LANGUAGE_GLAND)
 
-/obj/item/organ/internal/heart/gland/slime/on_remove(mob/living/carbon/gland_owner)
+/obj/item/organ/internal/heart/gland/slime/on_mob_remove(mob/living/carbon/gland_owner)
 	. = ..()
 	if(gave_faction)
 		gland_owner.faction -= FACTION_SLIME

@@ -461,7 +461,7 @@ GLOBAL_VAR(posibrain_notify_cooldown)
 	. = ..()
 	stored_mmi = new /obj/item/mmi/posibrain/ipc(src) // Spawned/roundstart IPCs get a mmi too
 
-/obj/item/organ/internal/brain/positronic/on_insert(mob/living/carbon/brain_owner)
+/obj/item/organ/internal/brain/positronic/on_mob_insert(mob/living/carbon/brain_owner)
 	. = ..()
 
 	if(brain_owner.stat != DEAD || !ishuman(brain_owner))
@@ -520,13 +520,13 @@ GLOBAL_VAR(posibrain_notify_cooldown)
 	if(damage > BRAIN_DAMAGE_MILD)
 		to_chat(owner, span_warning("Alert: Minor corruption in central processing unit. Error Code: 001-HP"))
 
-/obj/item/organ/internal/brain/positronic/Remove(mob/living/user, special = FALSE, no_id_transfer = FALSE)
+/obj/item/organ/internal/brain/positronic/Remove(mob/living/user, special = FALSE, movement_flags)
 	var/mob/living/carbon/human/old_owner = owner
 	var/was_surgical_extraction = surgical_extraction
 	surgical_extraction = FALSE
 	if(special)
 		clear_stored_mmi_brainwashing(old_owner)
-	. = ..(user, special, TRUE)
+	. = ..(user, special, movement_flags | NO_ID_TRANSFER)
 	if(!special && stored_mmi)
 		var/obj/item/mmi/dropping_mmi = stored_mmi
 		. = dropping_mmi

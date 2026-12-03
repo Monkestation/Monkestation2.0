@@ -47,7 +47,7 @@
 	to_chat(user, span_notice("You modify [src] to be installed on the [zone == BODY_ZONE_R_LEG ? "right" : "left"] leg."))
 	update_icon()
 
-/obj/item/organ/internal/cyberimp/leg/on_insert(mob/living/carbon/organ_owner, special, drop_if_replaced)
+/obj/item/organ/internal/cyberimp/leg/on_mob_insert(mob/living/carbon/organ_owner, special, movement_flags)
 	. = ..()
 	if(double_legged_type)
 		var/other_leg_zone = zone == BODY_ZONE_L_LEG ? BODY_ZONE_R_LEG : BODY_ZONE_L_LEG
@@ -60,9 +60,9 @@
 				break
 		if(!in_other_leg)
 			return
-	on_full_insert(organ_owner, special, drop_if_replaced)
+	on_full_insert(organ_owner, special, movement_flags)
 
-/obj/item/organ/internal/cyberimp/leg/proc/on_full_insert(mob/living/carbon/organ_owner, special, drop_if_replaced)
+/obj/item/organ/internal/cyberimp/leg/proc/on_full_insert(mob/living/carbon/organ_owner, special, movement_flags)
 	return
 
 /obj/item/organ/internal/cyberimp/leg/emp_act(severity)

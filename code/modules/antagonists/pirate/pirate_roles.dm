@@ -260,7 +260,7 @@
 		/obj/item/organ/external/frills,
 	))
 		special_organ = new special_organ.type
-		special_organ.Insert(siren, TRUE, FALSE)
+		special_organ.Insert(siren, TRUE, DELETE_IF_REPLACED)
 	// the eyes of the sisters glow in the dark
 	var/obj/item/organ/internal/eyes/siren_eyes = siren.get_organ_slot(ORGAN_SLOT_EYES)
 	siren_eyes?.overlay_ignore_lighting = TRUE

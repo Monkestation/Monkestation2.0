@@ -26,7 +26,7 @@
 	///If the core is removable once socketed.
 	var/core_removable = TRUE
 
-/obj/item/organ/internal/heart/cybernetic/anomalock/Insert(mob/living/carbon/organ_owner, special, drop_if_replaced)
+/obj/item/organ/internal/heart/cybernetic/anomalock/Insert(mob/living/carbon/organ_owner, special, movement_flags)
 	. = ..()
 	if(!core)
 		return
@@ -36,7 +36,7 @@
 	RegisterSignal(organ_owner, SIGNAL_ADDTRAIT(TRAIT_CRITICAL_CONDITION), PROC_REF(activate_survival))
 	RegisterSignal(organ_owner, COMSIG_ATOM_EMP_ACT, PROC_REF(on_emp_act))
 
-/obj/item/organ/internal/heart/cybernetic/anomalock/Remove(mob/living/carbon/organ_owner, special)
+/obj/item/organ/internal/heart/cybernetic/anomalock/Remove(mob/living/carbon/organ_owner, special, movement_flags)
 	. = ..()
 	if(!core)
 		return

@@ -26,7 +26,7 @@
 	/// The last time (in ticks) a message about brain damage was sent. Don't touch.
 	var/last_message_time = 0
 
-/obj/item/organ/internal/brain/synth/on_insert(mob/living/carbon/brain_owner)
+/obj/item/organ/internal/brain/synth/on_mob_insert(mob/living/carbon/brain_owner)
 	. = ..()
 
 	if(brain_owner.stat != DEAD || !ishuman(brain_owner))

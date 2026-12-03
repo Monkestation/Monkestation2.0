@@ -161,6 +161,10 @@ ADMIN_VERB(drop_everything, R_ADMIN, FALSE, "Drop Everything", ADMIN_VERB_NO_DES
 
 	for(var/obj/item/W in dropee)
 		if(!dropee.dropItemToGround(W))
+			// I hate that this is necessary, but the code is literally just dropping or deleting everything otherwise
+			// people should be allowed to keep their fucking organs
+			if(istype(W, /obj/item/organ) || istype(W, /obj/item/bodypart))
+				continue
 			qdel(W)
 			dropee.regenerate_icons()
 

@@ -17,11 +17,11 @@
 	var/regeneration = FALSE //if limbs are regenerating
 	var/datum/symptom/tumor/owner_symptom //what symptom of the disease it comes from
 
-/obj/item/organ/tumor/Insert(mob/living/carbon/M, special = 0, drop_if_replaced = TRUE)
+/obj/item/organ/tumor/Insert(mob/living/carbon/M, special = 0, movement_flags)
 	. = ..()
 	START_PROCESSING(SSobj, src)
 
-/obj/item/organ/tumor/Remove(mob/living/carbon/M, special = 0)
+/obj/item/organ/tumor/Remove(mob/living/carbon/M, special = 0, movement_flags)
 	. = ..()
 	var/tumors_left = FALSE
 	for(var/obj/item/organ/tumor/IT in owner.internal_organs)

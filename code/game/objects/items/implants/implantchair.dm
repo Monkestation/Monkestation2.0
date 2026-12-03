@@ -96,7 +96,7 @@
 			return TRUE
 	else if(isorgan(I))
 		var/obj/item/organ/P = I
-		P.Insert(M, FALSE, FALSE)
+		P.Insert(M, FALSE, DELETE_IF_REPLACED)
 		visible_message(span_warning("[M] is implanted by [src]."))
 		return TRUE
 

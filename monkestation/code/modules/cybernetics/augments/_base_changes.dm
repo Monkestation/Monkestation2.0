@@ -8,8 +8,6 @@
 	var/visual_implant = FALSE
 	/// The bodypart overlay datum we should apply to whatever mob we are put into
 	var/datum/bodypart_overlay/simple/bodypart_overlay
-	/// What limb we are inside of, used for tracking when and how to remove our overlays and all that
-	var/obj/item/bodypart/ownerlimb
 	///how many times we failed to hack this
 	var/failed_count = 0
 
@@ -23,35 +21,26 @@
 		add_overlay(overlay)
 	update_icon()
 
-/obj/item/organ/internal/cyberimp/Destroy()
-	if(ownerlimb && visual_implant)
-		remove_from_limb()
-	return ..()
-
-/obj/item/organ/internal/cyberimp/Insert(mob/living/carbon/receiver, special, drop_if_replaced)
-	var/obj/item/bodypart/limb = receiver.get_bodypart(deprecise_zone(zone))
+/obj/item/organ/internal/cyberimp/on_bodypart_insert(obj/item/bodypart/limb)
 	. = ..()
-	if(visual_implant)
-		if(!. || QDELETED(limb))
-			return FALSE
-
-		ownerlimb = limb
-		add_to_limb(ownerlimb)
-
-/obj/item/organ/internal/cyberimp/add_to_limb(obj/item/bodypart/bodypart)
-	ownerlimb = bodypart
+	if(!visual_implant)
+		return
 	var/bodypart_overlay_path = src::bodypart_overlay
 	if(ispath(bodypart_overlay_path))
 		bodypart_overlay = new bodypart_overlay_path
 		bodypart_overlay.unique_properties(src)
-		ownerlimb.add_bodypart_overlay(bodypart_overlay)
-	owner?.update_body_parts()
-	return ..()
+		limb.add_bodypart_overlay(bodypart_overlay)
+	if(limb.owner)
+		limb.owner.update_body_parts()
+	else
+		limb.update_icon_dropped()
 
-/obj/item/organ/internal/cyberimp/remove_from_limb()
+/obj/item/organ/internal/cyberimp/on_bodypart_remove(obj/item/bodypart/limb, movement_flags)
 	if(istype(bodypart_overlay))
-		ownerlimb.remove_bodypart_overlay(bodypart_overlay)
+		limb.remove_bodypart_overlay(bodypart_overlay)
 		QDEL_NULL(bodypart_overlay)
-	ownerlimb = null
-	owner.update_body_parts()
+		if(limb.owner)
+			limb.owner.update_body_parts()
+		else if(!QDELETED(limb))
+			limb.update_icon_dropped()
 	return ..()

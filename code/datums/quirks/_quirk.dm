@@ -315,7 +315,7 @@
 	if(!cybernetic_type)
 		CRASH("No cybernetic_type specified for [type]")
 	var/obj/item/organ/internal/new_organ = new cybernetic_type
-	new_organ.Insert(quirk_holder, special = TRUE, drop_if_replaced = FALSE)
+	new_organ.Insert(quirk_holder, special = TRUE, movement_flags = DELETE_IF_REPLACED)
 	given_organ = WEAKREF(given_organ)
 
 /datum/quirk/cybernetics_quirk/remove()
@@ -328,7 +328,7 @@
 	given_organ = null
 	if(!QDELETED(quirk_holder) && original_type)
 		var/obj/item/organ/internal/original_organ = new original_type
-		original_organ.Insert(quirk_holder, special = TRUE, drop_if_replaced = FALSE)
+		original_organ.Insert(quirk_holder, special = TRUE, movement_flags = DELETE_IF_REPLACED)
 
 /datum/quirk/cybernetics_quirk/on_clone(mob/living/carbon/human/cloned_mob, client/client_source, data)
 	CRASH()

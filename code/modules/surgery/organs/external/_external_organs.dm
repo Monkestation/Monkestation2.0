@@ -17,8 +17,6 @@
 
 	///The overlay datum that actually draws stuff on the limb
 	var/datum/bodypart_overlay/mutant/bodypart_overlay
-	///Reference to the limb we're inside of
-	var/obj/item/bodypart/ownerlimb
 	///If not null, overrides the appearance with this sprite accessory datum
 	var/sprite_accessory_override
 
@@ -53,22 +51,9 @@
 	if(restyle_flags)
 		RegisterSignal(src, COMSIG_ATOM_RESTYLE, PROC_REF(on_attempt_feature_restyle))
 
-/obj/item/organ/external/Destroy()
-	if(owner)
-		Remove(owner, special=TRUE)
-	else if(ownerlimb)
-		remove_from_limb()
-
-	return ..()
-
-/obj/item/organ/external/Insert(mob/living/carbon/receiver, special, drop_if_replaced)
+/obj/item/organ/external/mob_insert(mob/living/carbon/receiver, special, movement_flags)
 	if(!should_external_organ_apply_to(type, receiver))
 		stack_trace("adding a [type] to a [receiver.type] when it shouldn't be!")
-
-	var/obj/item/bodypart/limb = receiver.get_bodypart(deprecise_zone(zone))
-
-	if(!limb)
-		return FALSE
 
 	. = ..()
 
@@ -80,61 +65,26 @@
 		bodypart_overlay.set_appearance_from_name(receiver.dna.features[bodypart_overlay.feature_key])
 		bodypart_overlay.imprint_on_next_insertion = FALSE
 
-	ownerlimb = limb
-	add_to_limb(ownerlimb)
-
-	if(external_bodytypes)
-		receiver.synchronize_bodytypes()
-	if(external_bodyshapes)
-		receiver.synchronize_bodyshapes()
-
-	receiver.update_body_parts()
-
-/obj/item/organ/external/Remove(mob/living/carbon/organ_owner, special, moving)
+/obj/item/organ/external/on_bodypart_insert(obj/item/bodypart/bodypart)
+	bodypart.add_bodypart_overlay(bodypart_overlay)
 	. = ..()
-
-	if(ownerlimb && !moving)
-		remove_from_limb()
-
-		if(use_mob_sprite_as_obj_sprite)
-			update_appearance(UPDATE_OVERLAYS)
-
-	if(organ_owner)
-		organ_owner.update_body_parts()
-
-
-/obj/item/organ/external/on_remove(mob/living/carbon/organ_owner, special)
-	. = ..()
-	color = bodypart_overlay.draw_color // so a pink felinid doesn't drop a gray tail
-
-///Transfers the organ to the limb, and to the limb's owner, if it has one.
-/obj/item/organ/external/transfer_to_limb(obj/item/bodypart/bodypart, mob/living/carbon/bodypart_owner)
-	if(owner)
-		Remove(owner, moving = TRUE)
-	else if(ownerlimb)
-		remove_from_limb()
-
-	if(bodypart_owner)
-		Insert(bodypart_owner, TRUE)
+	if(bodypart.owner)
+		bodypart.owner.update_body_parts()
 	else
-		add_to_limb(bodypart)
+		bodypart.update_icon_dropped()
 
-/obj/item/organ/external/add_to_limb(obj/item/bodypart/bodypart)
-	bodypart.external_organs += src
-	ownerlimb = bodypart
-	ownerlimb.add_bodypart_overlay(bodypart_overlay)
-	return ..()
+/obj/item/organ/external/on_bodypart_remove(obj/item/bodypart/bodypart)
+	bodypart.remove_bodypart_overlay(bodypart_overlay)
 
-/obj/item/organ/external/remove_from_limb()
-	if(!QDELETED(ownerlimb))
-		ownerlimb.external_organs -= src
-		ownerlimb.remove_bodypart_overlay(bodypart_overlay)
-		if(ownerlimb.owner && external_bodytypes)
-			ownerlimb.owner.synchronize_bodytypes()
-		if(ownerlimb.owner && external_bodyshapes)
-			ownerlimb.owner.synchronize_bodyshapes()
-	ownerlimb = null
-	return ..()
+	if(use_mob_sprite_as_obj_sprite)
+		update_appearance(UPDATE_OVERLAYS)
+
+	color = bodypart_overlay.draw_color // so a pink felinid doesn't drop a gray tail
+	. = ..()
+	if(bodypart.owner)
+		bodypart.owner.update_body_parts()
+	else if(!QDELETED(bodypart))
+		bodypart.update_icon_dropped()
 
 /proc/should_external_organ_apply_to(obj/item/organ/external/organpath, mob/living/carbon/target)
 	if(isnull(organpath) || isnull(target))
@@ -167,8 +117,8 @@
 
 	if(owner) //are we in a person?
 		owner.update_body_parts()
-	else if(ownerlimb) //are we in a limb?
-		ownerlimb.update_icon_dropped()
+	else if(bodypart_owner) //are we in a limb?
+		bodypart_owner.update_icon_dropped()
 	//else if(use_mob_sprite_as_obj_sprite) //are we out in the world, unprotected by flesh?
 
 /obj/item/organ/external/on_life(seconds_per_tick, times_fired)
@@ -181,7 +131,7 @@
 		return
 
 	//Build the mob sprite and use it as our overlay
-	. += bodypart_overlay.get_all_overlays(ownerlimb)
+	. += bodypart_overlay.get_all_overlays(bodypart_owner)
 
 ///The horns of a lizard!
 /obj/item/organ/external/horns
@@ -267,20 +217,19 @@
 	/// Offset to apply to equipment worn on the mouth we give to the head.
 	var/datum/worn_feature_offset/worn_mask_offset
 
-/obj/item/organ/external/snout/add_to_limb(obj/item/bodypart/head/bodypart)
+/obj/item/organ/external/snout/on_bodypart_insert(obj/item/bodypart/head/limb)
 	. = ..()
-	if(isnull(bodypart.worn_mask_offset))
-		worn_mask_offset = bodypart.worn_mask_offset = new(
-			attached_part = bodypart,
+	if(isnull(limb.worn_mask_offset))
+		worn_mask_offset = limb.worn_mask_offset = new(
+			attached_part = limb,
 			feature_key = OFFSET_FACEMASK,
 			offset_x = list("east" = 1, "west" = -1),
 		)
 
-/obj/item/organ/external/snout/remove_from_limb()
-	var/obj/item/bodypart/head/head_part = ownerlimb
+/obj/item/organ/external/snout/on_bodypart_remove(obj/item/bodypart/head/limb, movement_flags)
 	if(worn_mask_offset)
 		QDEL_NULL(worn_mask_offset)
-		head_part.worn_mask_offset = null
+		limb.worn_mask_offset = null
 	return ..()
 
 /datum/bodypart_overlay/mutant/snout
@@ -317,16 +266,17 @@
 	///Store our old datum here for if our antennae are healed
 	var/original_sprite_datum
 
-/obj/item/organ/external/antennae/Insert(mob/living/carbon/receiver, special, drop_if_replaced)
+/obj/item/organ/external/antennae/Insert(mob/living/carbon/receiver, special, movement_flags)
 	. = ..()
 	if(!.)
 		return
 	RegisterSignal(receiver, COMSIG_HUMAN_BURNING, PROC_REF(try_burn_antennae))
 	RegisterSignal(receiver, COMSIG_LIVING_POST_FULLY_HEAL, PROC_REF(heal_antennae))
 
-/obj/item/organ/external/antennae/Remove(mob/living/carbon/organ_owner, special, moving)
+/obj/item/organ/external/antennae/Remove(mob/living/carbon/organ_owner, special, movement_flags)
 	. = ..()
-	UnregisterSignal(organ_owner, list(COMSIG_HUMAN_BURNING, COMSIG_LIVING_POST_FULLY_HEAL))
+	if(organ_owner)
+		UnregisterSignal(organ_owner, list(COMSIG_HUMAN_BURNING, COMSIG_LIVING_POST_FULLY_HEAL))
 
 ///check if our antennae can burn off ;_;
 /obj/item/organ/external/antennae/proc/try_burn_antennae(mob/living/carbon/human/human)

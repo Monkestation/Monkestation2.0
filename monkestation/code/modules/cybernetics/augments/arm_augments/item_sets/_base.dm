@@ -53,7 +53,7 @@
 	else
 		Retract()
 
-/obj/item/organ/internal/cyberimp/arm/item_set/on_remove(mob/living/carbon/arm_owner)
+/obj/item/organ/internal/cyberimp/arm/item_set/on_mob_remove(mob/living/carbon/arm_owner)
 	Retract(arm_owner)
 	return ..()
 

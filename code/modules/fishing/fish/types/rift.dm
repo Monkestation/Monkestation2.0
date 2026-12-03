@@ -783,9 +783,9 @@
 	playsound(user, 'sound/effects/magic/demon_consume.ogg', vol = 100, falloff_exponent = 2, vary = TRUE)
 	// bad moodlet
 	user.temporarilyRemoveItemFromInventory(src, TRUE)
-	Insert(user, special = TRUE, drop_if_replaced = FALSE)
+	Insert(user, special = TRUE, movement_flags = DELETE_IF_REPLACED)
 
-/obj/item/organ/internal/ears/babbelfish/on_insert(mob/living/carbon/organ_owner, special)
+/obj/item/organ/internal/ears/babbelfish/on_mob_insert(mob/living/carbon/organ_owner, special)
 	. = ..()
 	add_babbel_overlay(organ_owner.get_bodypart(deprecise_zone(zone)))
 	bound_component = organ_owner.AddComponent(
@@ -827,7 +827,7 @@
 	if(organ_owner.mind)
 		ADD_TRAIT(organ_owner.mind, TRAIT_TOWER_OF_BABEL, MAGIC_TRAIT) // only one roll per mind
 
-/obj/item/organ/internal/ears/babbelfish/on_remove(mob/living/carbon/organ_owner, special)
+/obj/item/organ/internal/ears/babbelfish/on_mob_remove(mob/living/carbon/organ_owner, special)
 	. = ..()
 	remove_babbel_overlay()
 

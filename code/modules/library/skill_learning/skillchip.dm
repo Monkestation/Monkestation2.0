@@ -111,7 +111,7 @@
 
 	// Should not happen. Holding brain is destroyed and the chip hasn't had its state set appropriately.
 	if(!holding_brain)
-		stack_trace("Skillchip doesn't have a holding brain.")
+		stack_trace("Skillchip's owner is null or qdeleted brain.")
 		return "Skillchip cannot detect viable brain."
 
 	if(!brain_owner)

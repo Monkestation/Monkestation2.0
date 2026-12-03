@@ -23,9 +23,9 @@
 /mob/living/carbon/gib(no_brain, no_organs, no_bodyparts, safe_gib = TRUE)
 	if(safe_gib) // If you want to keep all the mob's items and not have them deleted MONKESTATION EDIT
 		for(var/obj/item/W in src)
-			dropItemToGround(W, violent = TRUE)
-			if(prob(50))
-				step(W, pick(GLOB.alldirs))
+			if(dropItemToGround(W, violent = TRUE))
+				if(prob(50))
+					step(W, pick(GLOB.alldirs))
 		var/atom/Tsec = drop_location()
 		for(var/mob/M in src)
 			M.forceMove(Tsec)

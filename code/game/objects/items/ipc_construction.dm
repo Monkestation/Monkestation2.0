@@ -151,13 +151,13 @@
 /// Installs all organs stored directly in this IPC core into the completed IPC shell.
 /obj/item/ipc_core/proc/install_stored_organs(mob/living/carbon/receiver)
 	. = TRUE
-	if(stomach && !stomach.Insert(receiver, TRUE, FALSE))
+	if(stomach && !stomach.Insert(receiver, TRUE, DELETE_IF_REPLACED))
 		. = FALSE
-	if(lungs && !lungs.Insert(receiver, TRUE, FALSE))
+	if(lungs && !lungs.Insert(receiver, TRUE, DELETE_IF_REPLACED))
 		. = FALSE
-	if(heart && !heart.Insert(receiver, TRUE, FALSE))
+	if(heart && !heart.Insert(receiver, TRUE, DELETE_IF_REPLACED))
 		. = FALSE
-	if(liver && !liver.Insert(receiver, TRUE, FALSE))
+	if(liver && !liver.Insert(receiver, TRUE, DELETE_IF_REPLACED))
 		. = FALSE
 
 /// Drops all bodyparts currently attached to this IPC core.
@@ -465,6 +465,7 @@
 		qdel(existing_organ)
 
 	for(var/obj/item/bodypart/bodypart as anything in ipc_body.bodyparts.Copy())
+		bodypart.drop_limb(special = TRUE, move_to_floor = FALSE)
 		qdel(bodypart)
 
 	var/obj/item/bodypart/chest/ipc/installed_chest = new /obj/item/bodypart/chest/ipc
@@ -503,7 +504,7 @@
 
 	// The new shell may have randomized to no screen, so establish a valid display feature before inserting the fabricated screen.
 	ipc_body.dna.features["ipc_screen"] = "Blue"
-	if(!installed_screen.Insert(ipc_body, TRUE, FALSE))
+	if(!installed_screen.Insert(ipc_body, TRUE, DELETE_IF_REPLACED))
 		. = FALSE
 	else
 		installed_screen.switch_to_screen(ipc_body, "Blue", IPC_CORE_UNCONNECTED_SCREEN_COLOR)

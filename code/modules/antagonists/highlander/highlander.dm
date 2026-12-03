@@ -54,7 +54,7 @@
 		return
 
 	for(var/obj/item/I in H)
-		if(!H.dropItemToGround(I))
+		if(!H.dropItemToGround(I) && !(I.item_flags & ABSTRACT))
 			qdel(I)
 	H.regenerate_icons()
 	H.revive(ADMIN_HEAL_ALL, revival_policy = POLICY_ANTAGONISTIC_REVIVAL)

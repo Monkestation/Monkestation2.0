@@ -127,7 +127,7 @@
 
 	var/mob/living/carbon/carbon = current_mob
 	var/obj/item/organ/internal/eyes/slasher/eye = new
-	eye.Insert(carbon, drop_if_replaced = FALSE)
+	eye.Insert(carbon, movement_flags = DELETE_IF_REPLACED)
 
 	RegisterSignal(current_mob, COMSIG_LIVING_LIFE, PROC_REF(LifeTick))
 	RegisterSignal(current_mob, COMSIG_MOB_ITEM_ATTACK, PROC_REF(check_attack))
