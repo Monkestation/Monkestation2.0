@@ -1,4 +1,5 @@
 GLOBAL_VAR(admin_approving_headshot)
+GLOBAL_LIST_INIT(pending_headshots, list())
 #define APPROVED_HEADSHOTS_FILE "data/approved_headshots.json"
 GLOBAL_LIST_INIT(approved_headshots, load_approved_headshots())
 
@@ -53,9 +54,15 @@ GLOBAL_LIST_INIT(approved_headshots, load_approved_headshots())
 		if(GLOB.approved_headshots[value] || GLOB.admin_approving_headshot == value)
 			return TRUE
 
+		var/client/submitting_client = usr.client
+		var/submitting_slot = submitting_client?.prefs?.active_slot
+		if(GLOB.pending_headshots[value])
+			return FALSE
+		GLOB.pending_headshots[value] = TRUE
+
 		logger.Log(LOG_CATEGORY_HEADSHOT, "\[[time2text(world.realtime,"YYYY-MM-DD hh:mm:ss")]\] [key_name(usr)] submitted a new headshot for approval: [value]")
 
-		message_admins("[ADMIN_LOOKUPFLW(usr)] submitted a headshot: <a href='[value]' target='_blank'>[value]</a> | <a href='byond://?src=[REF(src)];approve_headshot=[usr.ckey];url=[url_encode(value)]'>\[Approve]</a>")
+		message_admins("[ADMIN_LOOKUPFLW(usr)] submitted a headshot: <a href='[value]' target='_blank'>[value]</a> | <a href='byond://?src=[REF(src)];approve_headshot=[usr.ckey];slot=[submitting_slot];url=[url_encode(value)]'>\[Approve]</a>")
 		to_chat(usr, span_notice("Your headshot has been submitted and is pending administrator approval."))
 
 	return FALSE
@@ -90,16 +97,24 @@ GLOBAL_LIST_INIT(approved_headshots, load_approved_headshots())
 
 		var/target_ckey = href_list["approve_headshot"]
 		var/approved_url = url_decode(href_list["url"])
+		var/target_slot = text2num(href_list["slot"])
 		var/client/C = GLOB.directory[target_ckey]
 
 		if(!C || !C.prefs)
 			to_chat(usr, span_warning("Could not find active client preferences for ckey: [target_ckey]"))
 			return
+		if(!target_slot || target_slot < 1 || target_slot > C.prefs.max_save_slots)
+			return
+
+		GLOB.pending_headshots -= approved_url
 
 		cache_approved_headshot(approved_url)
 
 		GLOB.admin_approving_headshot = approved_url
+		C.prefs.save_character()
+		C.prefs.load_character(target_slot)
 		C.prefs.write_preference(src, approved_url)
+		C.prefs.save_character()
 		GLOB.admin_approving_headshot = null
 
 		C.prefs.save_preferences()
