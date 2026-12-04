@@ -28,6 +28,12 @@
 	var/obj/mimicked_object
 	var/spoofed_flags = 0
 
+	// Chance of playing the distortion effect per attempt.
+	var/distortion_chance = 5
+	// Time between distortion attempts.
+	var/distortion_interval = 5 SECONDS
+	var/distortion_timer_id
+
 	// Whether or not mimic is pixel shifting. Shamelessly taken from pixel shift datum.
 	var/shifting = FALSE
 	// The maximum amount the disguise can be shifted.
@@ -753,9 +759,13 @@
 	RegisterSignal(mimicked_object, COMSIG_ATOM_DESTRUCTION, PROC_REF(on_object_destruction))
 	RegisterSignal(mimicked_object, COMSIG_ATOM_RELAYMOVE, PROC_REF(on_user_move))
 	update_mimic_actions()
+	schedule_distortion()
 	return TRUE
 
 /datum/component/perfect_mimicry/proc/stop_mimicry()
+	if(distortion_timer_id)
+		deltimer(distortion_timer_id)
+		distortion_timer_id = null
 	if(!mimicked_object)
 		return FALSE
 	unblock_actions()
@@ -809,10 +819,84 @@
 	update_mimic_actions()
 	return TRUE
 
+/datum/component/perfect_mimicry/proc/schedule_distortion()
+	if(distortion_timer_id || QDELETED(mimicked_object))
+		return
+
+	distortion_timer_id = addtimer(CALLBACK(src, PROC_REF(try_distortion)), distortion_interval, TIMER_STOPPABLE,)
+
+/datum/component/perfect_mimicry/proc/try_distortion()
+	distortion_timer_id = null
+	if(QDELETED(src) || QDELETED(mimicked_object))
+		return
+
+	schedule_distortion()
+	if(!isturf(mimicked_object.loc))
+		return
+	if(!prob(distortion_chance))
+		return
+	if(mimicked_object.get_filter("mimic_displacement"))
+		return
+
+	new /obj/effect/distortion/mimic_distortion(null, mimicked_object)
+
 #undef INTEGRITY_PER_WCLASS
 #undef MOVE_DELAY_PER_WCLASS
 #undef BASE_MOVE_DELAY
 #undef MIMIC_SPOOF_RESIST_MASK
+
+/obj/effect/distortion/mimic_distortion
+	icon = 'icons/effects/mimic_displacement.dmi'
+	icon_state = "distortion.1"
+	size = 5
+
+	var/atom/movable/displacement_target
+	var/duration = 0.6 SECONDS
+	var/frame_count = 6
+	var/deletion_timer_id
+
+/obj/effect/distortion/mimic_distortion/Initialize(mapload, atom/movable/target, displacement_size = 5)
+	. = ..()
+
+	if(QDELETED(target))
+		return INITIALIZE_HINT_QDEL
+
+	displacement_target = target
+	size = displacement_size
+
+	displacement_target.vis_contents += src
+	displacement_target.add_filter(
+		"mimic_displacement",
+		5,
+		displacement_map_filter(
+			render_source = render_target,
+			size = size,
+		),
+	)
+	RegisterSignal(displacement_target, COMSIG_QDELETING, PROC_REF(on_target_deleted))
+
+	for(var/i in 2 to frame_count)
+		animate(src, time = 1, icon_state = "distortion.[i]", flags = ANIMATION_CONTINUE)
+
+	deletion_timer_id = QDEL_IN_STOPPABLE(src, duration)
+
+/obj/effect/distortion/mimic_distortion/Destroy()
+	deltimer(deletion_timer_id)
+
+	if(displacement_target)
+		UnregisterSignal(displacement_target, COMSIG_QDELETING)
+
+		if(!QDELETED(displacement_target))
+			displacement_target.remove_filter("mimic_displacement")
+			displacement_target.vis_contents -= src
+
+	displacement_target = null
+	return ..()
+
+/obj/effect/distortion/mimic_distortion/proc/on_target_deleted(datum/source)
+	SIGNAL_HANDLER
+
+	qdel(src)
 
 /*
  * Mimicry actions
