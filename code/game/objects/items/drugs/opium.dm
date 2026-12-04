@@ -25,7 +25,7 @@
 /obj/item/reagent_containers/heroin
 	name = "Heroin"
 	desc = "Take a line and take some time off, man."
-	icon = 'icons/obj/items/drugs.dmi'
+	icon = 'icons/obj/medical/drugs.dmi'
 	icon_state = "heroin"
 	volume = 4
 	has_variable_transfer_amount = FALSE
@@ -73,7 +73,7 @@
 /obj/item/reagent_containers/heroinbrick
 	name = "Heroin Brick"
 	desc = "A brick of heroin. Good for transport!"
-	icon = 'icons/obj/items/drugs.dmi'
+	icon = 'icons/obj/medical/drugs.dmi'
 	icon_state = "heroinbrick"
 	volume = 20
 	has_variable_transfer_amount = FALSE
@@ -199,7 +199,7 @@
 	name = "opium"
 	desc = "A little of it, taken as much as a grain of ervum is a pain-easer, and a sleep-causer, and a digester... \
 	but being drank too much it hurts, making spacemen lethargical, and it kills."
-	icon_state = "opium1"
+	icon_state = "opium"
 	tastes = list("amber", "a bitter vanilla")
 	food_reagents = list(
 		/datum/reagent/medicine/painkiller/morphine = 10,
@@ -226,10 +226,10 @@
 	else
 		. += span_notice("The opium is still small, and can be pressed together with more to increase its potency and richness.")
 
-/obj/item/food/drug/opium/Initialize(mapload) // For narcotics and black market purchases, pure and proper.
-	. = ..()
-	icon_state = pick("opium1", "opium2", "opium3", "opium4", "opium5")
-	ADD_TRAIT(src, TRAIT_CONTRABAND, INNATE_TRAIT)
+///obj/item/food/drug/opium/Initialize(mapload) // For narcotics and black market purchases, pure and proper.
+//	. = ..()
+//	icon_state = pick("opium1", "opium2", "opium3", "opium4", "opium5")
+//	ADD_TRAIT(src, TRAIT_CONTRABAND, INNATE_TRAIT)
 
 /obj/item/food/drug/opium/raw/Initialize(mapload, potency) // Randomizes amount depending upon potency.
 	. = ..()
@@ -268,7 +268,7 @@
 /obj/item/reagent_containers/blacktar
 	name = "black tar heroin"
 	desc = "A rock of black tar heroin, an impure, freebase form of heroin."
-	icon = 'icons/obj/items/drugs.dmi'
+	icon = 'icons/obj/medical/drugs.dmi'
 	icon_state = "blacktar"
 	volume = 5
 	has_variable_transfer_amount = FALSE
