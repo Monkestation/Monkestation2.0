@@ -12,6 +12,7 @@
 	plane = AREA_PLANE
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	invisibility = INVISIBILITY_LIGHTING
+	tacmap_color = null
 
 	/// List of all turfs currently inside this area as nested lists indexed by zlevel.
 	/// Acts as a filtered version of area.contents For faster lookup
@@ -24,7 +25,11 @@
 	/// This uses the same nested list format as turfs_by_zlevel
 	var/list/list/turf/turfs_to_uncontain_by_zlevel = list()
 
-	var/area_flags = VALID_TERRITORY | BLOBS_ALLOWED | UNIQUE_AREA | CULT_PERMITTED
+	var/area_flags = VALID_TERRITORY | BLOBS_ALLOWED | CULT_PERMITTED
+	/// Flag for mapping related area properties (such as cavegen)
+	var/area_flags_mapping = UNIQUE_AREA
+	/// Terrain navigation cost groups applied to every turf in this area.
+	var/nav_cost_flags = NONE
 
 	///Do we have an active fire alarm?
 	var/fire = FALSE
@@ -81,9 +86,10 @@
 	var/power_environ = TRUE
 	var/power_apc_charge = TRUE
 
-	var/has_gravity = FALSE
+	/// The default gravity for the area
+	var/default_gravity = ZERO_GRAVITY
 
-	var/parallax_movedir = 0
+	var/parallax_movedir = NONE
 
 	var/ambience_index = AMBIENCE_GENERIC
 	///A list of sounds to pick from every so often to play to clients.
@@ -126,13 +132,13 @@
 
 	/// Are shuttles allowed to dock in this area
 	var/allow_shuttle_docking = FALSE
-
-	/// Extra A* weight applied to all turfs in this area.
-	var/astar_weight = 0
 	var/auto_renamed
 
 	/// Whether roundstart lockers should be anchored by default in this area, if eligible.
 	var/anchor_roundstart_lockers = TRUE
+
+	/// If TRUE, then this area will be skipped entirely by minimap rendering.
+	var/skip_minimap_rendering = FALSE
 
 /**
  * Called when an area loads
@@ -165,12 +171,22 @@
 
 	// This interacts with the map loader, so it needs to be set immediately
 	// rather than waiting for atoms to initialize.
-	if (area_flags & UNIQUE_AREA)
+	if (area_flags_mapping & UNIQUE_AREA)
 		GLOB.areas_by_type[type] = src
 	GLOB.areas += src
 	energy_usage = new /list(AREA_USAGE_LEN) // Some atoms would like to use power in Initialize()
 	alarm_manager = new(src) // just in case
 	return ..()
+
+/// Changes this area's navigation cost groups and republishes affected turf costs.
+/area/proc/set_nav_cost_flags(new_flags)
+	if(nav_cost_flags == new_flags)
+		return
+	var/old_flags = nav_cost_flags
+	nav_cost_flags = new_flags
+	for(var/turf/area_turf as anything in contents)
+		if((area_turf.nav_cost_flags | old_flags) != (area_turf.nav_cost_flags | new_flags))
+			area_turf.nav_cost_dirty()
 
 /proc/combine_area_names(match, a, b)
 	return "[a][LOWER_TEXT(b)]"
@@ -449,22 +465,19 @@ GLOBAL_LIST_EMPTY(teleportlocs)
 		fault_location = null
 	SEND_SIGNAL(src, COMSIG_AREA_FIRE_CHANGED, fire)
 
-/**
- * Update the icon state of the area
- *
- * Im not sure what the heck this does, somethign to do with weather being able to set icon
- * states on areas?? where the heck would that even display?
- */
-/area/update_icon_state()
-	var/weather_icon
-	for(var/V in SSweather.processing)
-		var/datum/weather/W = V
-		if(W.stage != END_STAGE && (src in W.impacted_areas))
-			W.update_areas()
-			weather_icon = TRUE
-	if(!weather_icon)
-		icon_state = null
-	return ..()
+/// Ensures areas render their weather properly
+/area/update_icon()
+	. = ..()
+	for(var/datum/weather/weather as anything in SSweather.processing)
+		if(weather.stage != END_STAGE && (src in weather.impacted_areas))
+			weather.update_areas()
+
+/// Sets the area's parallax movedir (the direction parallax will animate in while in the area)
+/area/proc/set_parallax_movedir(new_dir)
+	if(parallax_movedir == new_dir)
+		return
+	parallax_movedir = new_dir
+	SEND_SIGNAL(src, COMSIG_AREA_PARALLAX_DIR_CHANGED, parallax_movedir)
 
 /**
  * Update the icon of the area (overridden to always be null for space
@@ -589,6 +602,7 @@ GLOBAL_LIST_EMPTY(teleportlocs)
  */
 /area/Exited(atom/movable/gone, direction)
 	SEND_SIGNAL(src, COMSIG_AREA_EXITED, gone, direction)
+	SEND_SIGNAL(gone, COMSIG_MOVABLE_EXITED_AREA, src, direction)
 
 	if(!gone.important_recursive_contents?[RECURSIVE_CONTENTS_AREA_SENSITIVE])
 		return

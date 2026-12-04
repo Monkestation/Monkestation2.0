@@ -104,7 +104,7 @@ GLOBAL_LIST_EMPTY(jam_on_wardec)
 	for (var/datum/mind/M in get_antag_minds(/datum/antagonist/nukeop))
 		if (iscyborg(M.current))
 			continue
-		var/datum/component/uplink/uplink = M.find_syndicate_uplink()
+		var/datum/component/uplink/uplink = M.find_syndicate_uplink(preferred_flag = UPLINK_ALL_SYNDIE_OPS)
 		if (!uplink)
 			orphans += M.current
 			continue

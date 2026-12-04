@@ -74,7 +74,7 @@
 	item = /obj/item/mod/module/noslip
 	cost = 2
 
-/datum/uplink_item/suits/shock_absorber
+/datum/uplink_item/utility_clothing/shock_absorber
 	name = "MODsuit Shock-Absorber Module"
 	desc = "A MODsuit module making the user resistant to batons and tasers."
 	item = /obj/item/mod/module/shock_absorber
@@ -103,7 +103,7 @@
 
 /datum/uplink_item/utility_clothing/agent_card
 	name = "Agent Identification Card"
-	desc = "Agent cards prevent artificial intelligences from tracking the wearer, and hold up to 5 wildcards \
+	desc = "Agent cards prevent artificial intelligences from tracking the wearer, and hold an unlimited number of wildcards \
 			from other identification cards. In addition, they can be forged to display a new assignment, name and trim. \
 			This can be done an unlimited amount of times. Some Syndicate areas and devices can only be accessed \
 			with these cards."
@@ -154,7 +154,7 @@
 	item = /obj/item/clothing/glasses/thermal/chameleon
 	cost = 4
 
-/datum/uplink_item/steutility_clothingalthy_tools/military_belt
+/datum/uplink_item/utility_clothing/military_belt
 	name = "Chest Rig"
 	desc = "A robust seven-slot set of webbing that is capable of holding all manner of tactical equipment."
 	item = /obj/item/storage/belt/military

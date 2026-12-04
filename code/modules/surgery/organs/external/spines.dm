@@ -9,7 +9,7 @@
 
 	preference = "feature_lizard_spines"
 
-	dna_block = DNA_SPINES_BLOCK
+	dna_block = /datum/dna_block/feature/accessory/spine
 	restyle_flags = EXTERNAL_RESTYLE_FLESH
 
 	bodypart_overlay = /datum/bodypart_overlay/mutant/spines
@@ -31,23 +31,24 @@
 
 ///Bodypart overlay for spines (wagging gets updated by tail)
 /datum/bodypart_overlay/mutant/spines
-	layers = EXTERNAL_ADJACENT|EXTERNAL_BEHIND
-	feature_key = "spines"
+	layers = list(
+		EXTERNAL_ADJACENT = BODY_ADJ_LAYER,
+		EXTERNAL_BEHIND = BODY_BEHIND_LAYER,
+	)
+	feature_key = FEATURE_SPINES
+	draw_on_husks = HUSK_OVERLAY_GRAYSCALE
 	///Spines moth with the tail, so track it
 	var/wagging = FALSE
-
-/datum/bodypart_overlay/mutant/spines/get_global_feature_list()
-	return GLOB.spines_list
 
 /datum/bodypart_overlay/mutant/spines/get_base_icon_state()
 	return (wagging ? "wagging_" : "") + sprite_datum.icon_state //add the wagging tag if we be wagging
 
-/datum/bodypart_overlay/mutant/spines/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner)
+/datum/bodypart_overlay/mutant/spines/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner, mob/living/carbon/owner)
+	if(!..())
+		return FALSE
 	var/mob/living/carbon/human/human = bodypart_owner.owner
 	if(!istype(human))
 		return TRUE
-	. = ..()
-	if(human.wear_suit && (human.wear_suit.flags_inv & HIDEJUMPSUIT))
-		return FALSE
-	if(human.w_uniform?.flags_inv & HIDETAIL)
+	. = TRUE
+	if(human.obscured_slots & (HIDEJUMPSUIT|HIDETAIL))
 		return FALSE

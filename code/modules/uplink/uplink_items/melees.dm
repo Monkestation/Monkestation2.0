@@ -10,6 +10,7 @@
 	desc = "A modernised version of the infamous fire axe, courtesy of the Gorlex Marauders. Capable of breaching almost anything, and cleaving through almost any armour, it is to be handled with care."
 	item = /obj/item/fireaxe/energy
 	cost = 12
+	population_minimum = 15
 
 /datum/uplink_item/melees/sword
 	name = "Energy Sword"
@@ -78,25 +79,14 @@
 /datum/uplink_item/melees/martialarts
 	name = "Sleeping Carp Scroll"
 	desc = "This scroll contains the secrets of an ancient martial arts technique. You will master unarmed combat \
-			and gain the ability to swat bullets from the air, but you will also refuse to use dishonorable ranged weaponry."
-	item = /obj/item/book/granter/martial/carp
+			and gain the ability to swat bullets from the air, and if in the correct attire, avoid attacks. But you will \
+			also refuse to use dishonorable ranged weaponry, and armored clothing will make it harder to avoid attacks. \
+			Comes prepackaged with a set of martial arts clothing!"
+	item = /obj/item/storage/box/syndicate/sleeping_carp
 	progression_minimum = 30 MINUTES
-	cost = 12
+	cost = 15
 	surplus = 30
 	purchasable_from = ~(UPLINK_NUKE_OPS | UPLINK_CLOWN_OPS | UPLINK_SPY)
-
-/datum/uplink_item/melees/martialarts/advanced
-	name = "Scroll of the Awakened Dragon"
-	desc = "A scroll penned by the infamous Awakened Dragon, penned with the blood of their \
-			disciples, it appears to have clues towards true enlightenment in the path of the Sleeping Carp. \
-			The Dragon will only part with it when there are enough worthy rivals aboard."
-	cost = 25
-	surplus = 5 // Rare but not impossible.
-	item = /obj/item/book/granter/martial/carp/true
-	lock_other_purchases = TRUE
-	cant_discount = TRUE
-	purchasable_from = ~(UPLINK_CLOWN_OPS | UPLINK_NUKE_OPS | UPLINK_SPY)
-	population_minimum = 30
 
 /datum/uplink_item/melees/edagger
 	name = "Energy Dagger"
@@ -114,3 +104,4 @@
 	cost = 16
 	surplus = 0
 	purchasable_from = ~(UPLINK_CLOWN_OPS | UPLINK_NUKE_OPS)
+	population_minimum = 20

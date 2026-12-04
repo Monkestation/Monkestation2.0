@@ -39,8 +39,8 @@
 	name = "GoldenEye Satellite"
 	icon_state = "syndie-ship"
 	requires_power = FALSE
-	has_gravity = STANDARD_GRAVITY
-	area_flags = VALID_TERRITORY | UNIQUE_AREA | NOTELEPORT
+	default_gravity = STANDARD_GRAVITY
+	area_flags = VALID_TERRITORY | NOTELEPORT
 	ambientsounds = AMBIENCE_GENERIC
 
 /area/cruiser_dock/brig

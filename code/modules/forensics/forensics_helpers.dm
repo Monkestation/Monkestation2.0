@@ -171,7 +171,10 @@
 	return add_blood_DNA_to_items(blood_DNA_to_add, diseases = diseases)
 
 /// Adds blood DNA to certain slots the mob is wearing
-/mob/living/carbon/human/proc/add_blood_DNA_to_items(
+/mob/living/proc/add_blood_DNA_to_items()
+	return
+
+/mob/living/carbon/human/add_blood_DNA_to_items(
 	list/blood_DNA_to_add,
 	target_flags = ITEM_SLOT_ICLOTHING|ITEM_SLOT_OCLOTHING|ITEM_SLOT_GLOVES|ITEM_SLOT_HEAD|ITEM_SLOT_MASK,
 	list/datum/disease/diseases,
@@ -188,7 +191,7 @@
 
 	var/dirty_hands = !!(target_flags & (ITEM_SLOT_GLOVES|ITEM_SLOT_HANDS))
 	var/dirty_feet = !!(target_flags & ITEM_SLOT_FEET)
-	var/slots_to_bloody = target_flags & ~check_covered_slots()
+	var/slots_to_bloody = target_flags & ~hidden_slots_to_inventory_slots(covered_slots)
 	var/list/all_worn = get_equipped_items()
 	for(var/obj/item/thing as anything in all_worn)
 		if(thing.slot_flags & slots_to_bloody)

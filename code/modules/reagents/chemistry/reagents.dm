@@ -298,6 +298,11 @@ Primarily used in reagents/reaction_agents
 	if(!chems)
 		return
 
+/// Called when the reagent holders temperature is set to a new temperature
+/datum/reagent/proc/on_holder_temperature_update(new_holder_temperature, old_holder_temperature)
+	SEND_SIGNAL(src, COMSIG_REAGENT_TEMP_CHANGE, new_holder_temperature, old_holder_temperature)
+
+
 /**
  * Specifically made for mutation reagent reactions
  */
@@ -340,6 +345,10 @@ Primarily used in reagents/reaction_agents
 	if(!purity)
 		purity = src.purity
 	return min(1-inverse_chem_val + purity + 0.01, 1) //Gives inverse reactions a 1% purity threshold for being 100% pure to appease players with OCD.
+
+///Called when feeding a fish. If TRUE is returned, a portion of reagent will be consumed.
+/datum/reagent/proc/used_on_fish(obj/item/fish/fish)
+	return FALSE
 
 /**
  * Input a reagent_list, outputs pretty readable text!

@@ -12,7 +12,7 @@
 /mob/living/proc/Life(seconds_per_tick = SSMOBS_DT, times_fired)
 	set waitfor = FALSE
 
-	var/signal_result = SEND_SIGNAL(src, COMSIG_LIVING_LIFE, seconds_per_tick, times_fired)
+	var/signal_result = SEND_SIGNAL(src, COMSIG_LIVING_PRE_LIFE, seconds_per_tick, times_fired)
 
 	if(signal_result & COMPONENT_LIVING_CANCEL_LIFE_PROCESSING) // mmm less work
 		return
@@ -40,24 +40,22 @@
 	if(isnull(loc) || HAS_TRAIT(src, TRAIT_NO_TRANSFORM))
 		return
 
-	if(!HAS_TRAIT(src, TRAIT_STASIS))
+	SEND_SIGNAL(src, COMSIG_LIVING_LIFE, seconds_per_tick, times_fired)
+	if(QDELETED(src)) // signal handlers such as diseases could delete the mob
+		return
 
-		if(stat != DEAD)
-			//Mutations and radiation
-			handle_mutations(seconds_per_tick, times_fired)
+	if(!HAS_TRAIT(src, TRAIT_STASIS))
 
 		if(stat != DEAD)
 			//Breathing, if applicable
 			handle_breathing(seconds_per_tick, times_fired)
 
-		handle_diseases(seconds_per_tick, times_fired)// DEAD check is in the proc itself; we want it to spread even if the mob is dead, but to handle its disease-y properties only if you're not.
-
-		if (QDELETED(src)) // diseases can qdel the mob via transformations
-			return
-
 		if(stat != DEAD)
 			//Random events (vomiting etc)
 			handle_random_events(seconds_per_tick, times_fired)
+
+		if(QDELETED(src))
+			return
 
 		//Handle temperature/pressure differences between body and environment
 		var/datum/gas_mixture/environment = loc.return_air()
@@ -81,13 +79,6 @@
 
 /mob/living/proc/handle_breathing(seconds_per_tick, times_fired)
 	SEND_SIGNAL(src, COMSIG_LIVING_HANDLE_BREATHING, seconds_per_tick, times_fired)
-	return
-
-/mob/living/proc/handle_mutations(seconds_per_tick, times_fired)
-	return
-
-/mob/living/proc/handle_diseases(seconds_per_tick, times_fired)
-	return
 
 /mob/living/proc/handle_wounds(seconds_per_tick, times_fired)
 	return
@@ -97,9 +88,6 @@
 
 // Base mob environment handler for body temperature
 /mob/living/proc/handle_environment(datum/gas_mixture/environment, seconds_per_tick, times_fired)
-	// Prevents environmental temperature equalization, only direct temperature changes work.
-	if(HAS_TRAIT(src, TRAIT_THERMAL_STASIS))
-		return
 	var/loc_temp = get_temperature(environment)
 	var/temp_delta = loc_temp - bodytemperature
 

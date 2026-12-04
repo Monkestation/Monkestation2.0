@@ -3,6 +3,7 @@
 	id = SPECIES_ETHEREAL
 	meat = /obj/item/food/meat/slab/human/mutant/ethereal
 	mutantlungs = /obj/item/organ/internal/lungs/ethereal
+	smoker_lungs = /obj/item/organ/internal/lungs/ethereal/ethereal_smoker
 	mutantstomach = /obj/item/organ/internal/stomach/ethereal
 	mutanteyes = /obj/item/organ/internal/eyes/ethereal
 	mutanttongue = /obj/item/organ/internal/tongue/ethereal
@@ -103,7 +104,7 @@
 
 /datum/species/ethereal/randomize_features()
 	var/list/features = ..()
-	features["ethcolor"] = GLOB.color_list_ethereal[pick(GLOB.color_list_ethereal)]
+	features[FEATURE_ETHEREAL_COLOR] = GLOB.color_list_ethereal[pick(GLOB.color_list_ethereal)]
 	return features
 
 /datum/species/ethereal/spec_updatehealth(mob/living/carbon/human/ethereal)

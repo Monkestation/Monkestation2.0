@@ -144,6 +144,9 @@
 	/// If TRUE, then this job will latejoin "normally" on Oshan, instead of via pod.
 	var/oshan_normal_latejoin = FALSE
 
+	/// How desensitized this job is to seeing death as a base - applied with the job
+	var/desensitized_base = 1.0
+
 /datum/job/New()
 	. = ..()
 	var/new_spawn_positions = CHECK_MAP_JOB_CHANGE(title, "spawn_positions")
@@ -159,6 +162,8 @@
 	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_JOB_AFTER_SPAWN, src, spawned, player_client)
 	if(length(mind_traits))
 		spawned.mind.add_traits(mind_traits, JOB_TRAIT)
+
+	spawned.mind.desensitized_level = clamp(desensitized_base, DESENSITIZED_MINIMUM, spawned.mind.desensitized_level)
 
 	if(faction == FACTION_STATION)
 		ADD_TRAIT(spawned.mind, TRAIT_JOINED_AS_CREW, CREW_JOIN_TRAIT)
@@ -283,12 +288,16 @@
 
 #undef VERY_LATE_ARRIVAL_TOAST_PROB
 
+/// Return the outfit to use
+/datum/job/proc/get_outfit(visual_only)
+	return outfit
+
 /mob/living/proc/dress_up_as_job(datum/job/equipping, visual_only = FALSE)
 	return
 
 /mob/living/carbon/human/dress_up_as_job(datum/job/equipping, visual_only = FALSE, datum/preferences/used_pref)
 	dna.species.pre_equip_species_outfit(equipping, src, visual_only)
-	equip_outfit_and_loadout(equipping.outfit, used_pref, visual_only, equipping)
+	equip_outfit_and_loadout(equipping.get_outfit(visual_only), used_pref, visual_only, equipping)
 
 /datum/job/proc/announce_head(mob/living/carbon/human/human, channels) //tells the given channel that the given mob is the new department head. See communications.dm for valid channels.
 	if(!human)
@@ -581,13 +590,17 @@
 			else
 				spawn_points_not_picked += spawn_point
 
-	var/obj/effect/landmark/start/picked = length(spawn_points_not_picked) ? pick(spawn_points_not_picked) : pick(spawn_points_picked)
+	if(.)
+		return
 
-	. = picked
-	picked.used = TRUE
-
-	if(!.)
+	var/list/spawn_pool = length(spawn_points_not_picked) ? spawn_points_not_picked : spawn_points_picked
+	if(!length(spawn_pool))
 		log_world("Couldn't find a round start spawn point for [title]")
+		return
+
+	var/obj/effect/landmark/start/picked = pick(spawn_pool)
+	picked.used = TRUE
+	return picked
 
 
 /// Finds a valid latejoin spawn point, checking for events and special conditions.
@@ -661,6 +674,7 @@
 			var/gender = player_client.prefs.read_preference(/datum/preference/choiced/gender)
 			real_name = species.random_name(gender, TRUE)
 	dna.update_dna_identity()
+	updateappearance()
 
 /mob/living/silicon/ai/apply_prefs_job(client/player_client, datum/job/job)
 	if(GLOB.current_anonymous_theme)

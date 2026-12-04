@@ -10,6 +10,7 @@
 	var/prev_lying = lying_angle
 	if(stat != DEAD)
 		death(TRUE)
+	send_death_moodlets(gibbed = TRUE)
 
 	if(!prev_lying)
 		gib_animation()
@@ -50,19 +51,32 @@
 #define DUST_ANIMATION_TIME 1.3 SECONDS
 
 /**
- * This is the proc for turning a mob into ash.
+ * This is the proc for turning an atom into ash.
  * Dusting robots does not eject the MMI, so it's a bit more powerful than gib()
  *
- * Arguments:
+ * Arguments: (Only used for mobs)
  * * just_ash - If TRUE, ash will spawn where the mob was, as opposed to remains
  * * drop_items - Should the mob drop their items before dusting?
  * * force - Should this mob be FORCABLY dusted?
 */
-/mob/living/proc/dust(just_ash, drop_items, force)
+/atom/movable/proc/dust(just_ash, drop_items, give_moodlet, force)
+	dust_animation()
+	// since this is sometimes called in the middle of movement, allow half a second for movement to finish, ghosting to happen and animation to play.
+	// Looks much nicer and doesn't cause multiple runtimes.
+	QDEL_IN(src, DUST_ANIMATION_TIME)
+
+/mob/living/dust(just_ash, drop_items, give_moodlet = TRUE, force)
+	..()
+	if(body_position == STANDING_UP)
+		// keep us upright so the animation fits.
+		ADD_TRAIT(src, TRAIT_FORCED_STANDING, TRAIT_GENERIC)
 	death(TRUE)
 
 	if(QDELETED(src))
 		return
+
+	if(give_moodlet)
+		send_death_moodlets(dusted = TRUE)
 
 	if(drop_items)
 		unequip_everything()
@@ -70,10 +84,8 @@
 	if(buckled)
 		buckled.unbuckle_mob(src, force = TRUE)
 
-	dust_animation()
 	addtimer(CALLBACK(src, PROC_REF(spawn_dust), just_ash), DUST_ANIMATION_TIME - 0.3 SECONDS)
 	ghostize()
-	QDEL_IN(src, DUST_ANIMATION_TIME) // since this is sometimes called in the middle of movement, allow half a second for movement to finish, ghosting to happen and animation to play. Looks much nicer and doesn't cause multiple runtimes.
 
 /// Animates turning into dust.
 /// Does not delete src afterwards, BUT it will become invisible (and grey), so ensure you handle that yourself
@@ -121,6 +133,54 @@
 	ash.pixel_z = -5
 	ash.pixel_w = rand(-1, 1)
 
+/**
+ * Sends a moodlet to all nearby living mobs that are not blind or unconscious
+ * to indicate that they saw this mob die (and thus feel bad about it)
+ *
+ * Note: If the mob already has a death moodlet, and the same moodlet is applied, the existing moodlet will simply worsen.
+ * Note: If the mob has a death moodlet, and a worse moodlet is applied, the worse moodlet will take priority.
+ *
+ * Arguments:
+ * * dusted - Was the mob dusted?
+ * * gibbed - Was the mob gibbed?
+ */
+/mob/living/proc/send_death_moodlets(dusted = FALSE, gibbed = FALSE)
+	if(flags_1 & HOLOGRAM_1)
+		return
+
+	for(var/mob/living/nearby in viewers(src))
+		if(nearby == src || nearby.stat >= UNCONSCIOUS || nearby.is_blind())
+			continue
+		nearby.add_mood_event("saw_death", /datum/mood_event/conditional/see_death, src, dusted, gibbed)
+		nearby.mind?.witnessed_death(src)
+
+	if(!gibbed && !dusted)
+		mind?.experienced_death()
+
+/mob/living/silicon/send_death_moodlets(dusted = FALSE, gibbed = FALSE)
+	return // You are a machine (Future todo, roboticists feel sad though)
+
+/mob/living/basic/send_death_moodlets(dusted = FALSE, gibbed = FALSE)
+	if(!(basic_mob_flags & SENDS_DEATH_MOODLETS))
+		return
+	. = ..()
+	add_memory_in_range(src, 7, /datum/memory/pet_died, deuteragonist = src)
+
+/mob/living/simple_animal/send_death_moodlets(dusted = FALSE, gibbed = FALSE)
+	return // I don't care about you anymore
+
+/mob/living/carbon/human/send_death_moodlets(dusted = FALSE, gibbed = FALSE)
+	for(var/datum/surgery/organ_manipulation/manipulation in surgeries)
+		// This check exists so debraining someone doesn't make the surgeon super sad
+		if(manipulation.location == BODY_ZONE_HEAD && body_position == LYING_DOWN)
+			return
+	// monkeys in xenobio are food, don't make people sad about the buffet working
+	if(ismonkey(src) && HAS_TRAIT(src, TRAIT_WAS_SLIME_FOOD))
+		return
+
+	. = ..()
+	add_memory_in_range(src, 7, (gibbed ? /datum/memory/witness_gib : /datum/memory/witnessed_death), protagonist = src)
+
 /*
  * Called when the mob dies. Can also be called manually to kill a mob.
  *
@@ -131,8 +191,10 @@
 	if(stat == DEAD)
 		return FALSE
 
-	if(!gibbed && (death_sound || death_message || (living_flags & ALWAYS_DEATHGASP)))
-		INVOKE_ASYNC(src, TYPE_PROC_REF(/mob, emote), "deathgasp")
+	if(!gibbed)
+		if(death_sound || death_message || (living_flags & ALWAYS_DEATHGASP))
+			INVOKE_ASYNC(src, TYPE_PROC_REF(/mob, emote), "deathgasp")
+		send_death_moodlets()
 
 	set_stat(DEAD)
 	unset_machine()

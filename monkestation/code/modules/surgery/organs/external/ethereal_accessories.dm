@@ -12,15 +12,17 @@
 	bodypart_overlay = /datum/bodypart_overlay/mutant/ethereal_horns
 
 /datum/bodypart_overlay/mutant/ethereal_horns
-	layers = EXTERNAL_FRONT|EXTERNAL_ADJACENT
-	feature_key = "ethereal_horns"
+	layers = list(
+		EXTERNAL_FRONT = BODY_FRONT_LAYER,
+		EXTERNAL_ADJACENT = BODY_ADJ_LAYER,
+	)
+	feature_key = FEATURE_ETHEREAL_HORNS
 	palette = /datum/color_palette/generic_colors
 	palette_key = "ethereal_color"
 
-/datum/bodypart_overlay/mutant/ethereal_horns/get_global_feature_list()
-	return GLOB.ethereal_horns_list
-
-/datum/bodypart_overlay/mutant/ethereal_horns/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner)
+/datum/bodypart_overlay/mutant/ethereal_horns/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner, mob/living/carbon/owner)
+	if(!..())
+		return FALSE
 	var/mob/living/carbon/human/human = bodypart_owner.owner
 	if(!istype(human))
 		return TRUE
@@ -40,11 +42,13 @@
 	use_mob_sprite_as_obj_sprite = TRUE
 	bodypart_overlay = /datum/bodypart_overlay/mutant/tail/ethereal
 
+	dna_block = null
+
 /datum/bodypart_overlay/mutant/tail/ethereal
-	layers = EXTERNAL_FRONT|EXTERNAL_BEHIND
-	feature_key = "ethereal_tail"
+	layers = list(
+		EXTERNAL_FRONT = BODY_FRONT_LAYER,
+		EXTERNAL_BEHIND = BODY_BEHIND_LAYER,
+	)
+	feature_key = FEATURE_ETHEREAL_TAIL
 	palette = /datum/color_palette/generic_colors
 	palette_key = "ethereal_color"
-
-/datum/bodypart_overlay/mutant/tail/ethereal/get_global_feature_list()
-	return GLOB.ethereal_tail_list

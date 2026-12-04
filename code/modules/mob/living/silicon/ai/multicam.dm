@@ -26,7 +26,7 @@
 	highlighted_background = new /mutable_appearance()
 	highlighted_background.icon = 'icons/hud/pic_in_pic.dmi'
 	highlighted_background.icon_state = "background_highlight"
-	highlighted_background.layer = SPACE_LAYER /* LOWER_FLOOR_LAYER */
+	highlighted_background.layer = LOWER_FLOOR_LAYER
 	highlighted_background.appearance_flags = PIXEL_SCALE
 
 /atom/movable/screen/movable/pic_in_pic/ai/add_background()
@@ -106,7 +106,7 @@
 	static_lighting = FALSE
 
 	base_lighting_alpha = 255
-	area_flags = NOTELEPORT | HIDDEN_AREA | UNIQUE_AREA
+	area_flags = NOTELEPORT | HIDDEN_AREA
 	ambientsounds = null
 	flags_1 = NONE
 

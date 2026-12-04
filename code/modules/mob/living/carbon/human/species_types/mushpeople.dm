@@ -2,7 +2,7 @@
 	name = "Mushroomperson"
 	plural_form = "Mushroompeople"
 	id = SPECIES_MUSHROOM
-	mutant_bodyparts = list("caps" = "Round")
+	mutant_bodyparts = list(FEATURE_MUSH_CAP = "Round")
 	changesource_flags = MIRROR_BADMIN | WABBAJACK | ERT_SPAWN
 
 	fixed_mut_color = "#DBBF92"
@@ -43,15 +43,15 @@
 	. = ..()
 	if(ishuman(C))
 		var/mob/living/carbon/human/H = C
-		if(!H.dna.features["caps"])
-			H.dna.features["caps"] = "Round"
+		if(!H.dna.features[FEATURE_MUSH_CAP])
+			H.dna.features[FEATURE_MUSH_CAP] = "Round"
 			handle_mutant_bodyparts(H)
-		mush = new(null)
+		mush = new(src)
+		mush.locked_to_use = TRUE
 		mush.teach(H)
 
 /datum/species/mush/on_species_loss(mob/living/carbon/C)
 	. = ..()
-	mush.remove(C)
 	QDEL_NULL(mush)
 
 /datum/species/mush/handle_mutant_bodyparts(mob/living/carbon/human/H, forced_colour)

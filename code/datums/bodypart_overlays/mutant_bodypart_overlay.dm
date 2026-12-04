@@ -19,15 +19,14 @@
 	draw_color = "#[random_color()]"
 	imprint_on_next_insertion = FALSE
 
-/datum/bodypart_overlay/mutant/get_extended_overlay(layer, obj/item/bodypart/limb)
-	layer = bitflag_to_layer(layer)
+/datum/bodypart_overlay/mutant/get_extended_overlay(obj/item/bodypart/limb, layer_index, layer_real)
 	var/passed_color = sprite_datum.color_src ? draw_color : null
-	var/mob/living/carbon/human/owner = limb.owner
+	var/mob/living/carbon/human/owner = limb?.owner
 	if(!owner)
 		return
 	var/datum/species/owner_species = owner.dna.species
 
-	return owner_species.return_accessory_layer(-layer, sprite_datum, owner, passed_color)
+	return owner_species.return_accessory_layer(-layer_real, sprite_datum, owner, passed_color)
 
 
 ///Grab a random sprite
@@ -50,23 +49,23 @@
 	return sprite_datum.icon_state
 
 ///Get the image we need to draw on the person. Called from get_overlay() which is called from _bodyparts.dm. Limb can be null
-/datum/bodypart_overlay/mutant/get_image_inner(image_layer, obj/item/bodypart/limb)
+/datum/bodypart_overlay/mutant/get_image_inner(obj/item/bodypart/limb, layer_index, layer_real)
 	if(!sprite_datum)
 		CRASH("Trying to call get_image() on [type] while it didn't have a sprite_datum. This shouldn't happen, report it as soon as possible.")
 
 	if(!sprite_datum.hasinner)
 		return null
 
-	var/gender = (limb?.limb_gender == FEMALE) ? "f" : "m"
+	var/gender = limb?.limb_gender || "m"
 	var/list/icon_state_builder = list()
 	icon_state_builder += sprite_datum.gender_specific ? gender : "m" //Male is default because sprite accessories are so ancient they predate the concept of not hardcoding gender
 	icon_state_builder += "[feature_key]inner"
 	icon_state_builder += get_base_icon_state()
-	icon_state_builder += mutant_bodyparts_layertext(image_layer)
+	icon_state_builder += layer_index
 
 	var/finished_icon_state = icon_state_builder.Join("_")
 
-	var/mutable_appearance/appearance = mutable_appearance(sprite_datum.icon, finished_icon_state, layer = image_layer)
+	var/mutable_appearance/appearance = mutable_appearance(sprite_datum.icon, finished_icon_state, layer = layer_real)
 
 	if(sprite_datum.center)
 		center_image(appearance, sprite_datum.dimension_x, sprite_datum.dimension_y)
@@ -79,24 +78,25 @@
 ///Change our accessory sprite, using the accesssory type. If you need to change the sprite for something, use simple_change_sprite()
 /datum/bodypart_overlay/mutant/set_appearance(accessory_type)
 	sprite_datum = fetch_sprite_datum(accessory_type)
-	cache_key = jointext(generate_icon_cache(), "_")
 
 ///In a lot of cases, appearances are stored in DNA as the Name, instead of the path. Use set_appearance instead of possible
 /datum/bodypart_overlay/mutant/proc/set_appearance_from_name(accessory_name)
 	sprite_datum = fetch_sprite_datum_from_name(accessory_name)
-	cache_key = jointext(generate_icon_cache(), "_")
 
 ///Generate a unique key based on our sprites. So that if we've aleady drawn these sprites, they can be found in the cache and wont have to be drawn again (blessing and curse, but mostly curse)
-/datum/bodypart_overlay/mutant/generate_icon_cache()
+/datum/bodypart_overlay/mutant/icon_render_key(obj/item/bodypart/limb)
 	. = list()
 	. += "[get_base_icon_state()]"
 	. += "[feature_key]"
 	. += "[draw_color]"
-	return .
 
 ///Return a dumb glob list for this specific feature (called from parse_sprite)
 /datum/bodypart_overlay/mutant/proc/get_global_feature_list()
-	CRASH("External organ has no feature list, it will render invisible")
+	var/list/feature_list = SSaccessories.feature_list[feature_key]
+	if(isnull(feature_list))
+		stack_trace("External organ has no feature list, it will render invisible")
+		return list()
+	return feature_list
 
 ///Give the organ its color. Force will override the existing one.
 /datum/bodypart_overlay/mutant/proc/inherit_color(obj/item/bodypart/ownerlimb, force)
@@ -132,12 +132,12 @@
 				if(!ishuman(ownerlimb.owner))
 					return
 				var/mob/living/carbon/human/human_owner = ownerlimb.owner
-				draw_color = human_owner.dna.features["animecolor"]
+				draw_color = human_owner.dna.features[FEATURE_ANIME_COLOR]
 			if(ORGAN_COLOR_ANIME_HALO)
 				if(!ishuman(ownerlimb.owner))
 					return
 				var/mob/living/carbon/human/human_owner = ownerlimb.owner
-				draw_color = human_owner.dna.features["animehalocolor"]
+				draw_color = human_owner.dna.features[FEATURE_ANIME_HALO_COLOR]
 
 	return TRUE
 

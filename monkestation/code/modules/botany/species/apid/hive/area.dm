@@ -1,7 +1,8 @@
 /area/station/hive
 	name = "Hive"
 	area_flags = NOTELEPORT | EVENT_PROTECTED | ABDUCTOR_PROOF
-	has_gravity = TRUE
+	area_flags_mapping = NONE
+	default_gravity = STANDARD_GRAVITY
 
 /area/station/hive/one
 

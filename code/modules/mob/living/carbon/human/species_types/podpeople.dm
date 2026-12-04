@@ -31,9 +31,17 @@
 		BODY_ZONE_CHEST = /obj/item/bodypart/chest/pod,
 	)
 
-/datum/species/pod/spec_life(mob/living/carbon/human/H, seconds_per_tick, times_fired)
+/datum/species/pod/on_species_gain(mob/living/carbon/human/human_who_gained_species, datum/species/old_species, pref_load)
 	. = ..()
-	if(H.stat == DEAD)
+	RegisterSignal(human_who_gained_species, COMSIG_LIVING_LIFE, PROC_REF(on_life))
+
+/datum/species/pod/on_species_loss(mob/living/carbon/human/human, datum/species/new_species, pref_load)
+	. = ..()
+	UnregisterSignal(human, COMSIG_LIVING_LIFE)
+
+/datum/species/pod/proc/on_life(mob/living/carbon/human/H, seconds_per_tick, times_fired)
+	SIGNAL_HANDLER
+	if(H.stat == DEAD || HAS_TRAIT(H, TRAIT_STASIS))
 		return
 
 	var/light_amount = 0 //how much light there is in the place, affects receiving nutrition and healing
@@ -51,4 +59,3 @@
 
 	if(H.nutrition < NUTRITION_LEVEL_STARVING + 50)
 		H.take_overall_damage(brute = 1 * seconds_per_tick, required_bodytype = BODYTYPE_ORGANIC)
-	..()

@@ -30,12 +30,10 @@ GLOBAL_LIST_INIT(abstract_mob_types, list(
 	/mob/living/carbon/human/species,
 	/mob/living/silicon,
 	/mob/living/simple_animal,
-	/mob/living/simple_animal/bot,
 	/mob/living/simple_animal/hostile,
 	/mob/living/simple_animal/hostile/asteroid,
 	/mob/living/simple_animal/hostile/asteroid/elite,
 	/mob/living/simple_animal/hostile/megafauna,
-	/mob/living/simple_animal/hostile/retaliate,
 ))
 
 
@@ -211,3 +209,21 @@ GLOBAL_LIST_INIT(blood_types, init_blood_types())
 ///List of ckeys that have seen a blurb of a given key.
 GLOBAL_LIST_EMPTY(blurb_witnesses)
 GLOBAL_LIST_EMPTY(assault_operative_start)
+
+/// A keyed list of identity block singletons, in a key:value group of typepath:block
+GLOBAL_LIST_INIT(dna_identity_blocks, init_identity_block_types())
+
+/proc/init_identity_block_types()
+	. = list()
+	for(var/datum/dna_block/identity/block_path as anything in valid_subtypesof(/datum/dna_block/identity))
+		var/datum/dna_block/identity/new_block = new block_path()
+		.[block_path] = new_block
+
+/// A keyed list of feature block singletons, in a key:value group of typepath:block
+GLOBAL_LIST_INIT(dna_feature_blocks, init_feature_block_types())
+
+/proc/init_feature_block_types()
+	. = list()
+	for(var/datum/dna_block/feature/block_path as anything in valid_subtypesof(/datum/dna_block/feature))
+		var/datum/dna_block/feature/new_block = new block_path()
+		.[block_path] = new_block
