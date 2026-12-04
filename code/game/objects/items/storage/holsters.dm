@@ -17,8 +17,30 @@
 	. = ..()
 	REMOVE_CLOTHING_TRAIT(user, TRAIT_GUNFLIP)
 
+/// Quickdraw: a gun drawn from a worn holster into its wearer's hands gives them a short fire rate boost.
+/obj/item/storage/belt/holster/proc/on_item_removed(datum/storage/source, obj/item/thing, atom/new_loc, silent)
+	SIGNAL_HANDLER
+	if(!isgun(thing) || !isliving(loc) || !HAS_TRAIT(loc, TRAIT_GUNFLIP))
+		return
+	// The gun's destination isn't known here, so wait for it to land in a hand
+	RegisterSignal(thing, COMSIG_ITEM_EQUIPPED, PROC_REF(on_drawn_gun_equipped))
+	addtimer(CALLBACK(src, PROC_REF(stop_watching_draw), thing), 1 SECONDS)
+
+/obj/item/storage/belt/holster/proc/on_drawn_gun_equipped(obj/item/source, mob/living/user, slot)
+	SIGNAL_HANDLER
+	UnregisterSignal(source, COMSIG_ITEM_EQUIPPED)
+	if(user != loc || !(slot & ITEM_SLOT_HANDS) || user.has_status_effect(/datum/status_effect/quickdraw_cooldown))
+		return
+	user.apply_status_effect(/datum/status_effect/quickdraw)
+	user.apply_status_effect(/datum/status_effect/quickdraw_cooldown)
+
+/obj/item/storage/belt/holster/proc/stop_watching_draw(obj/item/thing)
+	if(!QDELETED(thing))
+		UnregisterSignal(thing, COMSIG_ITEM_EQUIPPED)
+
 /obj/item/storage/belt/holster/Initialize(mapload)
 	. = ..()
+	RegisterSignal(atom_storage, COMSIG_STORAGE_REMOVED_ITEM, PROC_REF(on_item_removed))
 	atom_storage.max_slots = 1
 	atom_storage.max_total_storage = 16
 	atom_storage.set_holdable(list(

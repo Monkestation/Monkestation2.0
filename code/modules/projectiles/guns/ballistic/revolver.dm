@@ -16,11 +16,73 @@
 	var/spin_delay = 10
 	var/recent_spin = 0
 	var/last_fire = 0
+	/// Single action: the hammer must be cocked by hand before every shot, and reloading uncocks it.
+	var/single_action = FALSE
+	var/cocked = FALSE
+	/// Whether holding right-click in combat mode fans the hammer for continuous fire, at the cost of accuracy and damage. Needs a free off hand, not cocking.
+	var/can_fan_fire = FALSE
+	/// Deciseconds between fanned shots.
+	var/fan_shot_delay = 1.2
+	var/fan_bonus_spread = 40
+	var/fan_damage_multiplier = 0.8
+	var/fanning = FALSE
 
 /obj/item/gun/ballistic/revolver/process_fire(atom/target, mob/living/user, message, params, zone_override, bonus_spread)
+	if(single_action && !fanning && !cocked)
+		if(user)
+			balloon_alert(user, "not cocked!")
+		playsound(src, dry_fire_sound, dry_fire_sound_volume, TRUE)
+		return
+	var/normal_damage_multiplier = projectile_damage_multiplier
+	if(fanning)
+		bonus_spread += fan_bonus_spread
+		projectile_damage_multiplier *= fan_damage_multiplier
 	. = ..()
+	projectile_damage_multiplier = normal_damage_multiplier
 	if(.)
 		last_fire = world.time
+		cocked = FALSE
+
+/obj/item/gun/ballistic/revolver/attack_self(mob/living/user)
+	if(!single_action)
+		return ..()
+	cocked = !cocked
+	balloon_alert(user, cocked ? "hammer cocked" : "hammer lowered")
+	playsound(src, 'sound/items/weapons/gun/general/ballistic_click.ogg', 50, TRUE)
+
+/obj/item/gun/ballistic/revolver/load_gun(obj/item/ammo, mob/living/user)
+	. = ..()
+	if(.)
+		cocked = FALSE
+
+/obj/item/gun/ballistic/revolver/Initialize(mapload)
+	. = ..()
+	if(can_fan_fire)
+		AddComponent(/datum/component/automatic_fire, fan_shot_delay, allow_akimbo = FALSE, right_click = TRUE)
+
+/// Fanning the hammer takes the off hand, which has to be empty (a wielding grip counts as empty).
+/obj/item/gun/ballistic/revolver/proc/has_fanning_hand(mob/living/user)
+	var/obj/item/inactive_item = user.get_inactive_held_item()
+	return user.has_hand_for_held_index(user.get_inactive_hand_index()) && (!inactive_item || istype(inactive_item, /obj/item/offhand))
+
+/obj/item/gun/ballistic/revolver/on_autofire_start(mob/living/shooter)
+	if(!has_fanning_hand(shooter))
+		balloon_alert(shooter, "need a free hand to fan!")
+		return FALSE
+	return ..()
+
+/// Only combat mode fans, so right-click outside it still holds people up.
+/obj/item/gun/ballistic/revolver/autofire_click_allowed(mob/living/user)
+	return (user.istate & ISTATE_HARM)
+
+/// Fans one round: no hammer cocking and no fire delay, but with the fan accuracy and damage penalties.
+/obj/item/gun/ballistic/revolver/do_autofire_shot(datum/source, atom/target, mob/living/shooter, allow_akimbo, params)
+	if(!has_fanning_hand(shooter))
+		return
+	fanning = TRUE
+	. = ..()
+	fanning = FALSE
+	semicd = FALSE
 
 /obj/item/gun/ballistic/revolver/chamber_round(spin_cylinder = TRUE, replace_new_round)
 	if(!magazine) //if it mag was qdel'd somehow.
@@ -44,6 +106,10 @@
 /obj/item/gun/ballistic/revolver/click_alt(mob/user)
 	if(suppressed) //probably want to remove the suppressor instead of spinning it.
 		return ..()
+	if(single_action) // Use in hand works the hammer, so unloading gets its own input
+		cocked = FALSE
+		unload_ammo(user)
+		return CLICK_ACTION_SUCCESS
 	spin()
 	return CLICK_ACTION_SUCCESS
 
@@ -97,7 +163,10 @@ GAME_VERB(/obj/item/gun/ballistic/revolver, spin, "Spin Chamber", "Object")
 	. = ..()
 	var/live_ammo = get_ammo(FALSE, FALSE)
 	. += "[live_ammo ? live_ammo : "None"] of those are live rounds."
-	. += span_notice("It can be spun with [EXAMINE_HINT("alt-click")].")
+	if(single_action)
+		. += span_notice("The hammer is [cocked ? "cocked" : "down"]. [EXAMINE_HINT("Use in hand")] to cock or lower it, and [EXAMINE_HINT("alt-click")] to unload it.")
+	else
+		. += span_notice("It can be spun with [EXAMINE_HINT("alt-click")].")
 
 /obj/item/gun/ballistic/revolver/ignition_effect(atom/A, mob/user)
 	if(last_fire && last_fire + 15 SECONDS > world.time)
@@ -428,6 +497,9 @@ GAME_VERB(/obj/item/gun/ballistic/revolver, spin, "Spin Chamber", "Object")
 	icon = 'icons/obj/guns/guns.dmi'
 	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/cylinder/rev45l
 	obj_flags = UNIQUE_RENAME
+	desc_controls = "Use in hand to cock or lower the hammer, and alt-click to unload. Hold right-click in combat mode, with a free off hand, to fan the hammer for continuous, inaccurate fire."
+	single_action = TRUE
+	can_fan_fire = TRUE
 
 	unique_reskin = list("Default" = "45revolver",
 						"Cowboy" = "357colt",
@@ -488,14 +560,14 @@ GAME_VERB(/obj/item/gun/ballistic/revolver, spin, "Spin Chamber", "Object")
 /obj/item/gun/ballistic/revolver/big_iron
 	name = "\proper Big Iron"
 	desc = "No rest for the wicked."
-	desc_controls = "Left click fire, right click to fan the hammer for 3 quick shots, 6 while wielded, activate in hand to reload from... somewhere."
+	desc_controls = "Left click fire, hold right click in combat mode, with a free off hand, to fan the hammer for continuous fire, activate in hand to reload from... somewhere."
 	fire_sound = 'sound/items/weapons/gun/revolver/shot.ogg'
 	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/cylinder/big_iron
 	can_suppress = FALSE
 	fire_delay = 1 SECONDS
 	recoil = 0.4
 	wield_recoil = 0
-	COOLDOWN_DECLARE(fan_cd)
+	can_fan_fire = TRUE
 
 /obj/item/gun/ballistic/revolver/big_iron/attack_self(mob/living/user)
 	var/reload_delay = 2.75 SECONDS
@@ -507,27 +579,3 @@ GAME_VERB(/obj/item/gun/ballistic/revolver, spin, "Spin Chamber", "Object")
 		spin()
 		user.balloon_alert(user,"reloaded!")
 	return
-
-/obj/item/gun/ballistic/revolver/big_iron/ranged_interact_with_atom_secondary(atom/interacting_with, mob/living/user, list/modifiers)
-	. = ITEM_INTERACT_SUCCESS
-	if(!COOLDOWN_FINISHED(src,fan_cd))
-		return
-	var/params = list2params(modifiers)
-	fire_delay = 0
-	try_fire_gun(interacting_with,user,params)
-	addtimer(CALLBACK(src,PROC_REF(try_fan_hammer),interacting_with,user,params),1.2)
-	addtimer(CALLBACK(src,PROC_REF(try_fan_hammer),interacting_with,user,params),2.4)
-	var/semidelay = 2.3
-	if(HAS_TRAIT(src,TRAIT_WIELDED))
-		addtimer(CALLBACK(src,PROC_REF(try_fan_hammer),interacting_with,user,params),3.6)
-		addtimer(CALLBACK(src,PROC_REF(try_fan_hammer),interacting_with,user,params),4.8)
-		addtimer(CALLBACK(src,PROC_REF(try_fan_hammer),interacting_with,user,params),6)
-		semidelay = 5.9
-	COOLDOWN_START(src,fan_cd,semidelay)
-
-/obj/item/gun/ballistic/revolver/big_iron/proc/try_fan_hammer(atom/at,mob/living/user,params)
-	if(user.is_holding(src))
-		try_fire_gun(at,user,params)
-	if(COOLDOWN_FINISHED(src,fan_cd))
-		fire_delay = initial(fire_delay)
-

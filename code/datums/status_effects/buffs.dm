@@ -865,3 +865,35 @@
 /datum/status_effect/desensitized/proc/remove_magnitude(datum/source, mob/living/old_body, datum/mind/swapping)
 	SIGNAL_HANDLER
 	swapping.desensitized_level /= magnitude
+
+/// Drawing a gun from a worn holster briefly lets you fire it twice as fast, then you have to wait before you can do it again.
+/datum/status_effect/quickdraw
+	id = "quickdraw"
+	duration = 3 SECONDS
+	status_type = STATUS_EFFECT_REFRESH
+	alert_type = /atom/movable/screen/alert/status_effect/quickdraw
+	show_duration = TRUE
+
+/datum/status_effect/quickdraw/on_apply()
+	ADD_TRAIT(owner, TRAIT_DOUBLE_TAP, TRAIT_STATUS_EFFECT(id))
+	return TRUE
+
+/datum/status_effect/quickdraw/on_remove()
+	REMOVE_TRAIT(owner, TRAIT_DOUBLE_TAP, TRAIT_STATUS_EFFECT(id))
+
+/atom/movable/screen/alert/status_effect/quickdraw
+	name = "Quickdraw"
+	desc = "You just drew your weapon! Your guns fire twice as fast."
+	icon_state = "lightningorb" // placeholder, no quickdraw icon exists yet
+
+/datum/status_effect/quickdraw_cooldown
+	id = "quickdraw_cooldown"
+	duration = 10 SECONDS
+	status_type = STATUS_EFFECT_REFRESH
+	alert_type = /atom/movable/screen/alert/status_effect/quickdraw_cooldown
+	show_duration = TRUE
+
+/atom/movable/screen/alert/status_effect/quickdraw_cooldown
+	name = "Holster Reset"
+	desc = "You can't quickdraw again until you've settled your holster."
+	icon_state = "crucible_cooldown" // placeholder, no holster icon exists yet

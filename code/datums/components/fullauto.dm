@@ -14,6 +14,7 @@
 	var/mouse_status = AUTOFIRE_MOUSEUP
 	/// Should dual wielding be allowed?
 	var/allow_akimbo
+	var/right_click = FALSE
 
 	///windup autofire vars
 	///Whether the delay between shots increases over time, simulating a spooling weapon
@@ -30,7 +31,7 @@
 	var/timerid
 	COOLDOWN_DECLARE(next_shot_cd)
 
-/datum/component/automatic_fire/Initialize(autofire_shot_delay, windup_autofire, windup_autofire_reduction_multiplier, windup_autofire_cap, windup_spindown, allow_akimbo = TRUE)
+/datum/component/automatic_fire/Initialize(autofire_shot_delay, windup_autofire, windup_autofire_reduction_multiplier, windup_autofire_cap, windup_spindown, allow_akimbo = TRUE, right_click = FALSE)
 	. = ..()
 	if(!isgun(parent))
 		return COMPONENT_INCOMPATIBLE
@@ -39,6 +40,7 @@
 	if(autofire_shot_delay)
 		src.autofire_shot_delay = autofire_shot_delay
 	src.allow_akimbo = allow_akimbo
+	src.right_click = right_click
 	if(windup_autofire)
 		src.windup_autofire = windup_autofire
 		src.windup_autofire_reduction_multiplier = windup_autofire_reduction_multiplier
@@ -127,7 +129,7 @@
 		return
 	if(LAZYACCESS(modifiers, MIDDLE_CLICK))
 		return
-	if(LAZYACCESS(modifiers, RIGHT_CLICK))
+	if(!!LAZYACCESS(modifiers, RIGHT_CLICK) != right_click)
 		return
 	if(LAZYACCESS(modifiers, ALT_CLICK))
 		return
@@ -290,8 +292,12 @@
 
 /obj/item/gun/proc/autofire_bypass_check(datum/source, client/clicker, atom/target, turf/location, control, params)
 	SIGNAL_HANDLER
-	if(clicker.mob.get_active_held_item() != src)
+	if(clicker.mob.get_active_held_item() != src || !autofire_click_allowed(clicker.mob))
 		return COMPONENT_AUTOFIRE_ONMOUSEDOWN_BYPASS
+
+/// Whether the user's click should start autofire. Guns can restrict this, for example to combat mode.
+/obj/item/gun/proc/autofire_click_allowed(mob/living/user)
+	return TRUE
 
 
 /obj/item/gun/proc/do_autofire(datum/source, atom/target, mob/living/shooter, allow_akimbo, params)

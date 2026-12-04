@@ -172,8 +172,7 @@
 
 /obj/projectile/bullet/g45l
 	name = ".45 Long bullet"
-	damage = 25
-	weak_against_armour = TRUE // High fire rate
+	damage = 35
 	wound_bonus = -10
 	sharpness = SHARP_EDGED
 	embed_type = /datum/embedding/g45l
