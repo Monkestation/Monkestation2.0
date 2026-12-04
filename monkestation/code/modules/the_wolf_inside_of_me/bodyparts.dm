@@ -7,10 +7,10 @@
 		}; \
 		return ..(); \
 	}; \
-	/obj/item/bodypart/##X/werewolf/set_owner(new_owner) { \
+	/obj/item/bodypart/##X/werewolf/apply_ownership(mob/living/carbon/new_owner) { \
 		. = ..(); \
-		if(. != FALSE && ishuman(owner)) { \
-			var/mob/living/carbon/human/wolf = owner; \
+		if(ishuman(new_owner)) { \
+			var/mob/living/carbon/human/wolf = new_owner; \
 			species_color = wolf.hair_color; \
 			draw_color = wolf.hair_color; \
 		}; \

@@ -356,7 +356,7 @@
 			//Destroy Equipment
 			selected_turf.visible_message(span_userdanger("Everything [user] is holding and wearing disappears!"))
 			for(var/obj/item/non_implant in user)
-				if(istype(non_implant, /obj/item/implant))
+				if(istype(non_implant, /obj/item/implant) || (non_implant.item_flags & ABSTRACT))
 					continue
 				qdel(non_implant)
 		if(5)

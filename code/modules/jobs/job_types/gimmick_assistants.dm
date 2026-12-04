@@ -48,7 +48,7 @@
 /datum/outfit/job/assistant/gimmick/cyborg/post_equip(mob/living/carbon/human/equipped, visuals_only)
 	. = ..()
 	var/obj/item/organ/internal/tongue/robot/robotongue = new ()
-	robotongue.Insert(equipped, drop_if_replaced = FALSE)
+	robotongue.Insert(equipped, movement_flags = DELETE_IF_REPLACED)
 
 /datum/outfit/job/assistant/gimmick/skater
 	name = "Gimmick Assistant - Skater"

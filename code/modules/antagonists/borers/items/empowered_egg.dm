@@ -35,11 +35,11 @@
 	borer_team = null
 	return ..()
 
-/obj/item/organ/internal/empowered_borer_egg/Insert(mob/living/carbon/M, special = FALSE, drop_if_replaced = TRUE)
+/obj/item/organ/internal/empowered_borer_egg/Insert(mob/living/carbon/M, special = FALSE, movement_flags)
 	..()
 	addtimer(CALLBACK(src, PROC_REF(try_burst)), burst_time)
 
-/obj/item/organ/internal/empowered_borer_egg/Remove(mob/living/carbon/M, special = FALSE)
+/obj/item/organ/internal/empowered_borer_egg/Remove(mob/living/carbon/M, special = FALSE, movement_flags)
 	. = ..()
 	visible_message(span_warning("<span class='italics'>As [src] is cut out of [M], it quickly vibrates and shatters, leaving nothing but some goop!</span>"))
 	new /obj/effect/decal/cleanable/food/egg_smudge(drop_location())

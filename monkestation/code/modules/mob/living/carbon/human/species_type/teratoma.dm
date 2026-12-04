@@ -68,11 +68,11 @@
 	. = ..()
 	gain_trauma(/datum/brain_trauma/severe/kleptomaniac, TRAUMA_RESILIENCE_ABSOLUTE)
 
-/obj/item/organ/internal/brain/teratoma/on_insert(mob/living/carbon/organ_owner, special)
+/obj/item/organ/internal/brain/teratoma/on_mob_insert(mob/living/carbon/organ_owner, special)
 	. = ..()
 	misfortune = organ_owner.AddComponent(/datum/component/omen/teratoma)
 
-/obj/item/organ/internal/brain/teratoma/on_remove(mob/living/carbon/organ_owner, special)
+/obj/item/organ/internal/brain/teratoma/on_mob_remove(mob/living/carbon/organ_owner, special)
 	. = ..()
 	QDEL_NULL(misfortune)
 
@@ -81,7 +81,7 @@
 	desc = "It seems to pulse as if existed out of spite of nature itself."
 	var/datum/component/regenerator/oh_god_why
 
-/obj/item/organ/internal/liver/teratoma/on_insert(mob/living/carbon/organ_owner, special)
+/obj/item/organ/internal/liver/teratoma/on_mob_insert(mob/living/carbon/organ_owner, special)
 	. = ..()
 	oh_god_why = organ_owner.AddComponent(\
 		/datum/component/regenerator,\
@@ -97,7 +97,7 @@
 		var/mob/living/carbon/human/human_owner = organ_owner
 		human_owner.physiology?.tox_mod *= 0.25
 
-/obj/item/organ/internal/liver/teratoma/on_remove(mob/living/carbon/organ_owner, special)
+/obj/item/organ/internal/liver/teratoma/on_mob_remove(mob/living/carbon/organ_owner, special)
 	. = ..()
 	QDEL_NULL(oh_god_why)
 	UnregisterSignal(organ_owner, COMSIG_ATOM_EXPOSE_REAGENTS)

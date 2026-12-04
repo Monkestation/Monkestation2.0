@@ -29,7 +29,7 @@
 	return ..()
 
 //so if a person is debrained, the borer is removed
-/obj/item/organ/internal/brain/Remove(mob/living/carbon/target, special = 0, no_id_transfer = FALSE)
+/obj/item/organ/internal/brain/Remove(mob/living/carbon/target, special = 0, movement_flags)
 	. = ..()
 	var/mob/living/basic/cortical_borer/borer = has_borer(target)
 	if(borer)
@@ -54,7 +54,7 @@
 	borer = null
 	return ..()
 
-/obj/item/organ/internal/borer_body/Insert(mob/living/carbon/carbon_target, special, drop_if_replaced)
+/obj/item/organ/internal/borer_body/Insert(mob/living/carbon/carbon_target, special, movement_flags)
 	. = ..()
 	for(var/datum/borer_focus/body_focus as anything in borer.body_focuses)
 		body_focus.on_add(carbon_target, borer)
@@ -76,7 +76,7 @@
 	my_hud.add_atom_to_hud(carbon_target)
 
 // On removal, force the borer out
-/obj/item/organ/internal/borer_body/Remove(mob/living/carbon/carbon_target, special)
+/obj/item/organ/internal/borer_body/Remove(mob/living/carbon/carbon_target, special, movement_flags)
 	. = ..()
 	var/mob/living/basic/cortical_borer/cb_inside = has_borer(carbon_target)
 	if(cb_inside)

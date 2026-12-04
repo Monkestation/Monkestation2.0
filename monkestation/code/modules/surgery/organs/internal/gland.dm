@@ -16,13 +16,13 @@
 	button_icon = 'icons/mob/actions/actions_arachnid.dmi'
 	overlay_icon_state = "bg_alien_border"
 
-/obj/item/organ/internal/silkgland/Insert(mob/living/carbon/receiver, special, drop_if_replaced)
+/obj/item/organ/internal/silkgland/Insert(mob/living/carbon/receiver, special, movement_flags)
 	. = ..()
 	if(QDELETED(arachnid_silk))
 		arachnid_silk = new
 	arachnid_silk.Grant(receiver)
 
-/obj/item/organ/internal/silkgland/Remove(mob/living/carbon/heartless, special)
+/obj/item/organ/internal/silkgland/Remove(mob/living/carbon/heartless, special, movement_flags)
 	. = ..()
 	QDEL_NULL(arachnid_silk)
 

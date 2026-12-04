@@ -158,7 +158,7 @@
 	UnregisterSignal(owner, COMSIG_ATOM_UPDATE_OVERLAYS)
 	owner.update_appearance(UPDATE_OVERLAYS)
 
-/obj/item/organ/internal/cyberimp/chest/chemvat/Insert(mob/living/carbon/receiver, special, drop_if_replaced)
+/obj/item/organ/internal/cyberimp/chest/chemvat/Insert(mob/living/carbon/receiver, special, movement_flags)
 	. = ..()
 	forced = new
 	forced_tank = new
@@ -175,7 +175,7 @@
 	if(!receiver.back)
 		receiver.equip_to_slot(forced_tank, ITEM_SLOT_BACK)
 
-/obj/item/organ/internal/cyberimp/chest/chemvat/Remove(mob/living/carbon/organ_owner, special)
+/obj/item/organ/internal/cyberimp/chest/chemvat/Remove(mob/living/carbon/organ_owner, special, movement_flags)
 	. = ..()
 	organ_owner.dropItemToGround(organ_owner.wear_mask, TRUE)
 	organ_owner.dropItemToGround(organ_owner.back, TRUE)
@@ -397,7 +397,7 @@
 		/datum/effect_system/trail_follow/ion \
 	)
 
-/obj/item/organ/internal/cyberimp/chest/thrusters/Remove(mob/living/carbon/thruster_owner, special = 0)
+/obj/item/organ/internal/cyberimp/chest/thrusters/Remove(mob/living/carbon/thruster_owner, special = 0, movement_flags)
 	if(on)
 		deactivate(silent = TRUE)
 	..()
@@ -555,11 +555,11 @@
 	visual_implant = TRUE
 	bodypart_overlay = /datum/bodypart_overlay/simple/dualwield
 
-/obj/item/organ/internal/cyberimp/chest/dualwield/on_insert(mob/living/carbon/organ_owner, special)
+/obj/item/organ/internal/cyberimp/chest/dualwield/on_mob_insert(mob/living/carbon/organ_owner, special)
 	. = ..()
 	register()
 
-/obj/item/organ/internal/cyberimp/chest/dualwield/on_remove(mob/living/carbon/organ_owner, special)
+/obj/item/organ/internal/cyberimp/chest/dualwield/on_mob_remove(mob/living/carbon/organ_owner, special)
 	. = ..()
 	unregister()
 
@@ -656,7 +656,7 @@
 	to_chat(owner, span_warning("You feel sheering pain as your body is crushed like a soda can!"))
 	owner.apply_damage(20/severity, BRUTE, def_zone = BODY_ZONE_CHEST)
 
-/obj/item/organ/internal/cyberimp/chest/spine/on_insert(mob/living/carbon/organ_owner, special)
+/obj/item/organ/internal/cyberimp/chest/spine/on_mob_insert(mob/living/carbon/organ_owner, special)
 	. = ..()
 	stone_overlay = mutable_appearance(icon = 'icons/effects/effects.dmi', icon_state = "stone")
 	organ_owner.add_overlay(stone_overlay)
@@ -664,7 +664,7 @@
 	if(core_applied)
 		organ_owner.AddElement(/datum/element/forced_gravity, 1)
 
-/obj/item/organ/internal/cyberimp/chest/spine/on_remove(mob/living/carbon/organ_owner, special)
+/obj/item/organ/internal/cyberimp/chest/spine/on_mob_remove(mob/living/carbon/organ_owner, special)
 	. = ..()
 	remove_organ_trait(TRAIT_BOULDER_BREAKER)
 	if(stone_overlay)

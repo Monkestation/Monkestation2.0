@@ -38,9 +38,9 @@
 	var/mob/living/carbon/human/H = owner.current
 	H.set_species(/datum/species/ipc)
 	var/obj/item/organ/internal/heart/synth/abandoned/newheart = new
-	newheart.Insert(H, TRUE, FALSE)
+	newheart.Insert(H, TRUE, DELETE_IF_REPLACED)
 	var/obj/item/organ/internal/cyberimp/arm/item_set/doorjack/canopener = new
-	canopener.Insert(H, TRUE, FALSE)
+	canopener.Insert(H, TRUE, DELETE_IF_REPLACED)
 	return ..()
 
 /datum/antagonist/abandoned_ipc/ui_static_data(mob/user)

@@ -39,7 +39,7 @@
 		toggled_on = TRUE
 		to_chat(eye_owner, "You blink twice, toggling your [name] on.")
 
-/obj/item/organ/internal/cyberimp/eyes/hud/Insert(mob/living/carbon/eye_owner, special = FALSE, drop_if_replaced = TRUE)
+/obj/item/organ/internal/cyberimp/eyes/hud/Insert(mob/living/carbon/eye_owner, special = FALSE, movement_flags)
 	. = ..()
 	if(!.)
 		return
@@ -51,7 +51,7 @@
 	if(HUD_trait_toggle)
 		ADD_TRAIT(eye_owner, HUD_trait_toggle, ORGAN_TRAIT)
 
-/obj/item/organ/internal/cyberimp/eyes/hud/Remove(mob/living/carbon/eye_owner, special = FALSE)
+/obj/item/organ/internal/cyberimp/eyes/hud/Remove(mob/living/carbon/eye_owner, special, movement_flags)
 	. = ..()
 	if(HUD_type)
 		var/datum/atom_hud/hud = GLOB.huds[HUD_type]
@@ -106,14 +106,14 @@
 	icon_state = "eye_implant_science"
 	slot = ORGAN_SLOT_HUD
 
-/obj/item/organ/internal/cyberimp/eyes/fakehud/science/Insert(mob/living/carbon/eye_owner, special = FALSE, drop_if_replaced = TRUE)
+/obj/item/organ/internal/cyberimp/eyes/fakehud/science/Insert(mob/living/carbon/eye_owner, special = FALSE, movement_flags)
 	. = ..()
 	if(!.)
 		return
 	ADD_TRAIT(eye_owner, TRAIT_REAGENT_SCANNER, ORGAN_TRAIT)
 	ADD_TRAIT(eye_owner, TRAIT_RESEARCH_SCANNER, ORGAN_TRAIT)
 
-/obj/item/organ/internal/cyberimp/eyes/fakehud/science/Remove(mob/living/carbon/eye_owner, special = FALSE)
+/obj/item/organ/internal/cyberimp/eyes/fakehud/science/Remove(mob/living/carbon/eye_owner, special = FALSE, movement_flags)
 	. = ..()
 	REMOVE_TRAIT(eye_owner, TRAIT_REAGENT_SCANNER, ORGAN_TRAIT)
 	REMOVE_TRAIT(eye_owner, TRAIT_RESEARCH_SCANNER, ORGAN_TRAIT)

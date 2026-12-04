@@ -53,11 +53,11 @@
 	implant_on_use(user)
 	return ..()
 
-/obj/item/organ/internal/ears/cat/super/on_insert(mob/living/carbon/ear_owner)
+/obj/item/organ/internal/ears/cat/super/on_mob_insert(mob/living/carbon/ear_owner)
 	. = ..()
 	kitty_spell.Grant(ear_owner)
 
-/obj/item/organ/internal/ears/cat/super/on_remove(mob/living/carbon/ear_owner, special = FALSE)
+/obj/item/organ/internal/ears/cat/super/on_mob_remove(mob/living/carbon/ear_owner, special = FALSE)
 	. = ..()
 	kitty_spell.Remove(ear_owner)
 

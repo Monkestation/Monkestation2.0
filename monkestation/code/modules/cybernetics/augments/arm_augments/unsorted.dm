@@ -43,12 +43,12 @@
 	. = ..()
 	AddElement(/datum/element/organ_set_bonus, /datum/status_effect/organ_set_bonus/strongarm)
 
-/obj/item/organ/internal/cyberimp/arm/strongarm/Insert(mob/living/carbon/reciever, special = FALSE, drop_if_replaced = TRUE)
+/obj/item/organ/internal/cyberimp/arm/strongarm/Insert(mob/living/carbon/reciever, special = FALSE, movement_flags)
 	. = ..()
 	if(ishuman(reciever)) //Sorry, only humans
 		RegisterSignal(reciever, COMSIG_HUMAN_EARLY_UNARMED_ATTACK, PROC_REF(on_attack_hand))
 
-/obj/item/organ/internal/cyberimp/arm/strongarm/Remove(mob/living/carbon/implant_owner, special = 0)
+/obj/item/organ/internal/cyberimp/arm/strongarm/Remove(mob/living/carbon/implant_owner, special = 0, movement_flags)
 	. = ..()
 	UnregisterSignal(implant_owner, COMSIG_HUMAN_EARLY_UNARMED_ATTACK)
 
@@ -186,12 +186,12 @@
 	var/atom/movable/screen/cybernetics/ammo_counter/counter_ref
 	var/obj/item/gun/our_gun
 
-/obj/item/organ/internal/cyberimp/arm/ammo_counter/Insert(mob/living/carbon/M, special, drop_if_replaced)
+/obj/item/organ/internal/cyberimp/arm/ammo_counter/Insert(mob/living/carbon/M, special, movement_flags)
 	. = ..()
 	RegisterSignal(M,COMSIG_CARBON_ITEM_PICKED_UP, PROC_REF(add_to_hand))
 	RegisterSignal(M,COMSIG_MOB_DROPPED_ITEM, PROC_REF(remove_from_hand))
 
-/obj/item/organ/internal/cyberimp/arm/ammo_counter/Remove(mob/living/carbon/M, special)
+/obj/item/organ/internal/cyberimp/arm/ammo_counter/Remove(mob/living/carbon/M, special, movement_flags)
 	. = ..()
 	UnregisterSignal(M,COMSIG_CARBON_ITEM_PICKED_UP)
 	UnregisterSignal(M,COMSIG_MOB_DROPPED_ITEM)

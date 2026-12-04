@@ -115,11 +115,11 @@
 
 	bodypart_overlay = /datum/bodypart_overlay/mutant/anime_halo
 
-/obj/item/organ/external/anime_halo/Insert(mob/living/carbon/receiver, special, drop_if_replaced)
+/obj/item/organ/external/anime_halo/Insert(mob/living/carbon/receiver, special, movement_flags)
 	. = ..()
 	RegisterSignal(receiver, COMSIG_MOB_STATCHANGE, PROC_REF(update_halo_on_death))
 
-/obj/item/organ/external/anime_halo/Remove(mob/living/carbon/organ_owner, special, moving)
+/obj/item/organ/external/anime_halo/Remove(mob/living/carbon/organ_owner, special, movement_flags)
 	. = ..()
 	UnregisterSignal(organ_owner, COMSIG_MOB_STATCHANGE)
 

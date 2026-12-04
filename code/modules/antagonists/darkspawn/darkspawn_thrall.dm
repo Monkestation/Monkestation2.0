@@ -89,7 +89,7 @@
 		var/obj/item/organ/internal/shadowtumor/thrall/tumor = current_mob.get_organ_slot(ORGAN_SLOT_BRAIN_TUMOR)
 		if(!istype(tumor))
 			tumor = new
-			tumor.Follow_Insert(current_mob, ORGAN_SLOT_BRAIN, FALSE, FALSE)
+			tumor.Follow_Insert(current_mob, ORGAN_SLOT_BRAIN, FALSE, DELETE_IF_REPLACED)
 			if(team)
 				tumor.antag_team = team
 
@@ -174,7 +174,7 @@
 /datum/antagonist/thrall_darkspawn/proc/on_oozeling_revive(datum/source, mob/living/carbon/human/new_body, obj/item/organ/internal/brain/slime/core)
 	SIGNAL_HANDLER
 	var/obj/item/organ/internal/shadowtumor/thrall/tumor = new
-	tumor.Insert(new_body, drop_if_replaced = FALSE)
+	tumor.Insert(new_body, movement_flags = DELETE_IF_REPLACED)
 	if(team)
 		tumor.antag_team = team
 

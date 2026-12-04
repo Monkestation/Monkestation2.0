@@ -7,7 +7,7 @@
 
 #define FORMAT_SLIME_HUD_MAPTEXT(color_value, value) MAPTEXT("<div align='center' valign='middle' style='position:relative; top:0px; left:6px'><font color=[color_value]>[round(value,1)]</font></div>")
 
-/obj/item/organ/internal/brain/slime/Insert(mob/living/carbon/organ_owner, special = FALSE, drop_if_replaced, no_id_transfer)
+/obj/item/organ/internal/brain/slime/Insert(mob/living/carbon/organ_owner, special = FALSE, movement_flags)
 	. = ..()
 	if(!.)
 		return
@@ -21,7 +21,7 @@
 	else
 		RegisterSignal(organ_owner, COMSIG_MOB_HUD_CREATED, PROC_REF(on_hud_created))
 
-/obj/item/organ/internal/brain/slime/Remove(mob/living/carbon/organ_owner, special = FALSE, no_id_transfer = FALSE)
+/obj/item/organ/internal/brain/slime/Remove(mob/living/carbon/organ_owner, special = FALSE, movement_flags)
 	. = ..()
 	UnregisterSignal(organ_owner, list(COMSIG_HUMAN_ON_HANDLE_BLOOD, COMSIG_MOB_HUD_CREATED))
 	var/datum/hud/slime_hud = slime_wetness_display?.hud

@@ -38,11 +38,11 @@
 
 
 
-/obj/item/organ/internal/bladder/Insert(mob/living/carbon/receiver, special, drop_if_replaced)
+/obj/item/organ/internal/bladder/Insert(mob/living/carbon/receiver, special, movement_flags)
 	. = ..()
 	START_PROCESSING(SSobj, src)
 
-/obj/item/organ/internal/bladder/Remove(mob/living/carbon/organ_owner, special)
+/obj/item/organ/internal/bladder/Remove(mob/living/carbon/organ_owner, special, movement_flags)
 	. = ..()
 	STOP_PROCESSING(SSobj, src)
 

@@ -18,7 +18,7 @@
 	AddElement(/datum/element/noticable_organ, "eyes have wide dilated pupils, and no iris. Something is moving in the darkness.", BODY_ZONE_PRECISE_EYES)
 
 // /obj/item/organ/internal/eyes/corrupt/on_mob_insert(mob/living/carbon/organ_owner, special, movement_flags)
-/obj/item/organ/internal/eyes/corrupt/Insert(mob/living/carbon/eye_recipient, special, drop_if_replaced)
+/obj/item/organ/internal/eyes/corrupt/Insert(mob/living/carbon/eye_recipient, special, movement_flags)
 	. = ..()
 	if (!eye_recipient.client)
 		return
@@ -36,7 +36,7 @@
 		eye_recipient.client.images |= hallucinations
 
 // /obj/item/organ/internal/eyes/corrupt/on_mob_remove(mob/living/carbon/organ_owner, special, movement_flags)
-/obj/item/organ/internal/eyes/corrupt/Remove(mob/living/carbon/eye_owner, special)
+/obj/item/organ/internal/eyes/corrupt/Remove(mob/living/carbon/eye_owner, special, movement_flags)
 	. = ..()
 	if (!LAZYLEN(hallucinations))
 		return
@@ -67,12 +67,12 @@
 	AddElement(/datum/element/noticable_organ, "mouth is full of stars.", BODY_ZONE_PRECISE_MOUTH)
 
 // /obj/item/organ/internal/tongue/corrupt/on_mob_insert(mob/living/carbon/organ_owner, special, movement_flags)
-/obj/item/organ/internal/tongue/corrupt/Insert(mob/living/carbon/tongue_owner, special, drop_if_replaced)
+/obj/item/organ/internal/tongue/corrupt/Insert(mob/living/carbon/tongue_owner, special, movement_flags)
 	. = ..()
 	RegisterSignal(tongue_owner, COMSIG_MOB_SAY, PROC_REF(on_spoken))
 
 // /obj/item/organ/internal/tongue/corrupt/on_mob_remove(mob/living/carbon/organ_owner, special, movement_flags)
-/obj/item/organ/internal/tongue/corrupt/Remove(mob/living/carbon/tongue_owner, special)
+/obj/item/organ/internal/tongue/corrupt/Remove(mob/living/carbon/tongue_owner, special, movement_flags)
 	. = ..()
 	UnregisterSignal(tongue_owner, COMSIG_MOB_SAY)
 
@@ -109,12 +109,12 @@
 	AddElement(/datum/element/corrupted_organ)
 
 // /obj/item/organ/internal/liver/corrupt/on_mob_insert(mob/living/carbon/organ_owner, special, movement_flags)
-/obj/item/organ/internal/liver/corrupt/Insert(mob/living/carbon/receiver, special, drop_if_replaced)
+/obj/item/organ/internal/liver/corrupt/Insert(mob/living/carbon/receiver, special, movement_flags)
 	. = ..()
 	RegisterSignal(receiver, COMSIG_ATOM_EXPOSE_REAGENTS, PROC_REF(on_drank))
 
 // /obj/item/organ/internal/liver/corrupt/on_mob_remove(mob/living/carbon/organ_owner, special, movement_flags)
-/obj/item/organ/internal/liver/corrupt/Remove(mob/living/carbon/organ_owner, special)
+/obj/item/organ/internal/liver/corrupt/Remove(mob/living/carbon/organ_owner, special, movement_flags)
 	. = ..()
 	UnregisterSignal(organ_owner, COMSIG_ATOM_EXPOSE_REAGENTS)
 
@@ -150,12 +150,12 @@
 	AddElement(/datum/element/noticable_organ, "appear%PRONOUN_S to have an unhealthy pallor.")
 
 // /obj/item/organ/internal/stomach/corrupt/on_mob_insert(mob/living/carbon/organ_owner, special, movement_flags)
-/obj/item/organ/internal/stomach/corrupt/Insert(mob/living/carbon/receiver, special, drop_if_replaced)
+/obj/item/organ/internal/stomach/corrupt/Insert(mob/living/carbon/receiver, special, movement_flags)
 	. = ..()
 	RegisterSignal(receiver, COMSIG_ATOM_EXPOSE_REAGENTS, PROC_REF(on_drank))
 
 // /obj/item/organ/internal/stomach/corrupt/on_mob_remove(mob/living/carbon/organ_owner, special, movement_flags)
-/obj/item/organ/internal/stomach/corrupt/Remove(mob/living/carbon/stomach_owner, special)
+/obj/item/organ/internal/stomach/corrupt/Remove(mob/living/carbon/stomach_owner, special, movement_flags)
 	. = ..()
 	UnregisterSignal(stomach_owner, COMSIG_ATOM_EXPOSE_REAGENTS)
 

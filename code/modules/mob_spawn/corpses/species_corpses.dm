@@ -28,7 +28,7 @@
 	spawned.dna.features["frills"] = /datum/sprite_accessory/frills/aquatic::name
 	spawned.dna.species.external_organs[/obj/item/organ/external/frills] = /datum/sprite_accessory/frills/aquatic::name
 	var/obj/item/organ/internal/lungs/fish = new
-	fish.Insert(spawned, TRUE, FALSE)
+	fish.Insert(spawned, TRUE, DELETE_IF_REPLACED)
 	spawned.dna.species.regenerate_organs(spawned, excluded_zones = GLOB.arm_zones)
 
 /obj/effect/mob_spawn/corpse/human/zombie

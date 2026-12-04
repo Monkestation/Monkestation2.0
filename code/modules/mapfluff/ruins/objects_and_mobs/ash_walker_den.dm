@@ -49,7 +49,7 @@
 	for(var/mob/living/H in view(src, 1)) //Only for corpse right next to/on same tile
 		if(H.stat)
 			for(var/obj/item/W in H)
-				if(!H.dropItemToGround(W))
+				if(!H.dropItemToGround(W) && !(W.item_flags & ABSTRACT))
 					qdel(W)
 			if(issilicon(H)) //no advantage to sacrificing borgs...
 				H.investigate_log("has been gibbed by the necropolis tendril.", INVESTIGATE_DEATHS)

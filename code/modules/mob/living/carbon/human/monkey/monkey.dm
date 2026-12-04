@@ -154,7 +154,7 @@ GLOBAL_DATUM(the_one_and_only_punpun, /mob/living/carbon/human/species/monkey/pu
 	for (var/obj/item/bodypart/part in src.bodyparts)
 		part.transform = part.transform.Scale(7, 1)
 		part.name = "wide " + part.name
-		for (var/obj/item/organ/organ in part.get_organs())
+		for (var/obj/item/organ/organ in part)
 			organ.transform = organ.transform.Scale(7,1)
 			organ.name = "wide " + organ.name
 	return ..()

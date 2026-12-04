@@ -42,13 +42,13 @@ If you have > 135 toxin damage and dont have spleenless/liverless metabolism you
 	. = ..()
 
 /// Registers HANDLE_SPLEEN_MULT_BLOODGEN to owner
-/obj/item/organ/internal/spleen/on_insert(mob/living/carbon/organ_owner, special)
+/obj/item/organ/internal/spleen/on_mob_insert(mob/living/carbon/organ_owner, special)
 	. = ..()
 	RegisterSignal(organ_owner, COMSIG_SPLEEN_MULT_BLOODGEN, PROC_REF(blood_generation))
 	RegisterSignal(organ_owner, COMSIG_SPLEEN_EMERGENCY, PROC_REF(emergency_release))
 
 /// Unregisters HANDLE_SPLEEN_MULT_BLOODGEN from owner
-/obj/item/organ/internal/spleen/on_remove(mob/living/carbon/organ_owner, special)
+/obj/item/organ/internal/spleen/on_mob_remove(mob/living/carbon/organ_owner, special)
 	. = ..()
 	UnregisterSignal(organ_owner, COMSIG_SPLEEN_MULT_BLOODGEN)
 	UnregisterSignal(organ_owner, COMSIG_SPLEEN_EMERGENCY, PROC_REF(emergency_release))

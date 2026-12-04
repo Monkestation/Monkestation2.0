@@ -232,7 +232,7 @@
 	var/time_to_fillet = fillet_amount * 0.5 SECONDS
 	AddElement(/datum/element/processable, TOOL_KNIFE, fillet_type, fillet_amount, time_to_fillet, screentip_verb = "Cut")
 
-/obj/item/organ/external/tail/fish/Insert(mob/living/carbon/receiver, special, drop_if_replaced)
+/obj/item/organ/external/tail/fish/Insert(mob/living/carbon/receiver, special, movement_flags)
 	//Initialize the related dna feature block if we don't have any so it doesn't error out.
 	//This isn't tied to any species, but I kinda want it to be mutable instead of having a fixed sprite accessory.
 	if(receiver.dna)
@@ -247,14 +247,14 @@
 			receiver.dna.update_uf_block(DNA_FISH_TAIL_COLOR_BLOCK)
 	return ..()
 
-/obj/item/organ/external/tail/fish/on_insert(mob/living/carbon/owner, special)
+/obj/item/organ/external/tail/fish/on_mob_insert(mob/living/carbon/owner, special)
 	. = ..()
 	owner.AddElementTrait(TRAIT_WADDLING, type, /datum/element/waddling)
 	RegisterSignal(owner, COMSIG_MOVABLE_MOVED, PROC_REF(check_location))
 	RegisterSignal(owner, COMSIG_LIVING_GIBBER_ACT, PROC_REF(on_gibber_processed))
 	check_location(owner, null)
 
-/obj/item/organ/external/tail/fish/on_remove(mob/living/carbon/owner, special)
+/obj/item/organ/external/tail/fish/on_mob_remove(mob/living/carbon/owner, special)
 	. = ..()
 	REMOVE_TRAIT(owner, TRAIT_WADDLING, type)
 	owner.remove_movespeed_modifier(/datum/movespeed_modifier/fish_on_water)
@@ -329,14 +329,14 @@
 	QDEL_NULL(gills)
 	return ..()
 
-/obj/item/organ/internal/lungs/fish/on_insert(mob/living/carbon/owner, special)
+/obj/item/organ/internal/lungs/fish/on_mob_insert(mob/living/carbon/owner, special)
 	. = ..()
 	var/obj/item/bodypart/chest/chest = owner.get_bodypart(BODY_ZONE_CHEST)
 	if(gills && chest)
 		chest.add_bodypart_overlay(gills)
 		owner.update_body_parts()
 
-/obj/item/organ/internal/lungs/fish/on_remove(mob/living/carbon/owner, special)
+/obj/item/organ/internal/lungs/fish/on_mob_remove(mob/living/carbon/owner, special)
 	. = ..()
 	owner.clear_alert(ALERT_NOT_ENOUGH_WATER)
 	var/obj/item/bodypart/chest/chest = owner.get_bodypart(BODY_ZONE_CHEST)

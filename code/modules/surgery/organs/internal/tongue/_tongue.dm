@@ -140,7 +140,7 @@
 		'sound/mobs/humanoids/human/scream/femalescream_5.ogg',
 	)
 
-/obj/item/organ/internal/tongue/Insert(mob/living/carbon/tongue_owner, special = FALSE, drop_if_replaced = TRUE)
+/obj/item/organ/internal/tongue/Insert(mob/living/carbon/tongue_owner, special = FALSE, movement_flags)
 	. = ..()
 	if(!.)
 		return
@@ -157,7 +157,7 @@
 	if(!sense_of_taste || (organ_flags & ORGAN_FAILING))
 		ADD_TRAIT(tongue_owner, TRAIT_AGEUSIA, ORGAN_TRAIT)
 
-/obj/item/organ/internal/tongue/Remove(mob/living/carbon/tongue_owner, special = FALSE)
+/obj/item/organ/internal/tongue/Remove(mob/living/carbon/tongue_owner, special, movement_flags)
 	. = ..()
 	temp_say_mod = ""
 	UnregisterSignal(tongue_owner, COMSIG_MOB_SAY)
@@ -315,7 +315,7 @@
 		//drop everything, just in case
 		var/mob/living/carbon/dying_carbon = owner
 		for(var/obj/item/dropped in dying_carbon)
-			if(!dying_carbon.dropItemToGround(dropped))
+			if(!dying_carbon.dropItemToGround(dropped) && !(dropped.item_flags & ABSTRACT))
 				qdel(dropped)
 	owner.ghostize()
 	qdel(owner)

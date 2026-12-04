@@ -79,7 +79,7 @@
 	var/passed_color = sprite_datum.color_src ? draw_color : null
 	return owner.dna.species.return_accessory_layer(-layer_real, sprite_datum, owner, passed_color)
 
-/obj/item/organ/external/ipc_screen/Insert(mob/living/carbon/receiver, special, drop_if_replaced)
+/obj/item/organ/external/ipc_screen/Insert(mob/living/carbon/receiver, special, movement_flags)
 	. = ..()
 	if(!.)
 		return
@@ -96,7 +96,7 @@
 			var/mob/living/carbon/human/human_receiver = receiver
 			screen_overlay.draw_color = human_receiver.eye_color_left
 
-/obj/item/organ/external/ipc_screen/Remove(mob/living/carbon/organ_owner, special, moving)
+/obj/item/organ/external/ipc_screen/Remove(mob/living/carbon/organ_owner, special, movement_flags)
 	. = ..()
 	cancel_screen_timers()
 	UnregisterSignal(organ_owner, list(COMSIG_LIVING_DEATH, COMSIG_LIVING_REVIVE))

@@ -69,14 +69,13 @@
 	. = ..()
 	create_storage(storage_type = /datum/storage/storage_cavity)
 
-/obj/item/organ/internal/storage_cavity/Insert(mob/living/carbon/receiver, special, drop_if_replaced)
+/obj/item/organ/internal/storage_cavity/Insert(mob/living/carbon/receiver, special, movement_flags)
 	. = ..()
 	if(!. || !owner)
 		return
-	forceMove(receiver)
 	RegisterSignal(receiver, COMSIG_MOB_RETRIEVE_ACCESS, PROC_REF(retrieve_access))
 
-/obj/item/organ/internal/storage_cavity/Remove(mob/living/carbon/organ_owner, special)
+/obj/item/organ/internal/storage_cavity/Remove(mob/living/carbon/organ_owner, special, movement_flags)
 	. = ..()
 	UnregisterSignal(organ_owner, COMSIG_MOB_RETRIEVE_ACCESS)
 
