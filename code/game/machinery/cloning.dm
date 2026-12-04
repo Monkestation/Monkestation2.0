@@ -144,7 +144,7 @@
 	return examine(user)
 
 //Start growing a human clone in the pod!
-/// bypass_restrictions is for the blood brother cloning hack, it ignores the IPC and bloodsucker blocks
+/// bypass_restrictions is for the blood brother cloning hack, it ignores the IPC block
 /obj/machinery/clonepod/proc/growclone(clonename, mutations, underwear, undershirt, socks, datum/dna/dna, mindref, factions, list/quirks, datum/bank_account/insurance, list/traumas, empty, bypass_restrictions = FALSE)
 	if(panel_open)
 		return NONE
@@ -157,8 +157,7 @@
 		clonemind = locate(mindref) in SSticker.minds
 		if(!istype(clonemind))	//not a mind
 			return NONE
-		// Same for bloodsuckers
-		if(!bypass_restrictions && clonemind.has_antag_datum(/datum/antagonist/bloodsucker))
+		if(clonemind.has_antag_datum(/datum/antagonist/bloodsucker)) // no cloning bloodsuckers.
 			return NONE
 		if(!QDELETED(clonemind.current))
 			if(clonemind.current.stat != DEAD)	//mind is associated with a non-dead body

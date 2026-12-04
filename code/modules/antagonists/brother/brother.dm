@@ -454,9 +454,6 @@
 	if(!(result & CLONING_SUCCESS))
 		console.balloon_alert(hacker, "unable to clone!")
 		return
-	// A bloodsucker back from Final Death gets its curse back
-	var/datum/antagonist/bloodsucker/bloodsucker = brother_mind.has_antag_datum(/datum/antagonist/bloodsucker)
-	bloodsucker?.restore_from_final_death()
 	log_cloning("[key_name(hacker)] used a hacked cloning console to clone their blood brother [key_name(brother_mind)] at [AREACOORD(console)]. Pod: [pod] at [AREACOORD(pod)].")
 	console.balloon_alert(hacker, "cloning started")
 
