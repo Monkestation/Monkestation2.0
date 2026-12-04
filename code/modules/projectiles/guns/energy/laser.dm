@@ -42,7 +42,8 @@
 
 /obj/item/ammo_casing/energy/laser/accelerator
 	projectile_type = /obj/projectile/beam/laser/accelerator
-	e_cost = LASER_SHOTS(6, STANDARD_CELL_CHARGE) // doubled cost
+	e_cost = LASER_SHOTS(4, STANDARD_CELL_CHARGE) // triple cost
+	delay = 2 SECONDS
 	select_name = "accelerator"
 	fire_sound = 'sound/items/weapons/lasercannonfire.ogg'
 	firing_effect_type = null
