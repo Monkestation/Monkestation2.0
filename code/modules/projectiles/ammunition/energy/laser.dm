@@ -11,10 +11,6 @@
 	firing_effect_type = null
 	delay = 1 SECONDS
 
-// Basically the same as normal accelerator laser shot but has a 1 second firing delay because nightknight's allstar laser cannon had a 1 second delay on it's hitscan mode and i wanna be consistent
-/obj/item/ammo_casing/energy/laser/accelerator/cannon
-	delay = 1 SECONDS
-
 /obj/item/ammo_casing/energy/laser/hellfire
 	projectile_type = /obj/projectile/beam/laser/hellfire
 	e_cost = LASER_SHOTS(10, STANDARD_CELL_CHARGE)

@@ -25,10 +25,14 @@
 	ammo_x_offset = 3
 	shaded_charge = FALSE
 
+/obj/item/gun/energy/laser/cannon/Initialize(mapload)
+	. = ..()
+	AddComponent(/datum/component/scope, range_modifier = 3)
+
 /obj/item/gun/energy/laser/cannon/hitscan
 	name = "\improper Allstar SC-1B laser cannon"
 	desc = "An advanced energy-based laser cannon that fires heavily concentrated beams of light which pass through glass and thin metal."
-	ammo_type = list(/obj/item/ammo_casing/energy/laser/hitscan, /obj/item/ammo_casing/energy/laser/accelerator/cannon)
+	ammo_type = list(/obj/item/ammo_casing/energy/laser/hitscan, /obj/item/ammo_casing/energy/laser/accelerator)
 
 /obj/item/gun/energy/laser/cannon/accelerator
 	name = "accelerator laser cannon"
@@ -38,22 +42,22 @@
 
 /obj/item/ammo_casing/energy/laser/accelerator
 	projectile_type = /obj/projectile/beam/laser/accelerator
+	e_cost = LASER_SHOTS(6, STANDARD_CELL_CHARGE) // doubled cost
 	select_name = "accelerator"
 	fire_sound = 'sound/items/weapons/lasercannonfire.ogg'
+	firing_effect_type = null
 
 /obj/projectile/beam/laser/accelerator
 	name = "accelerator laser"
-	icon_state = "scatterlaser"
+	icon_state = null
+	hitscan = TRUE
 	range = 255
 	damage = 6
-	var/size_per_tile = 0.1
-	var/max_scale = 4
+	var/damage_cap = 75
 
 /obj/projectile/beam/laser/accelerator/reduce_range()
 	..()
-	damage += 7
-	transform = matrix()
-	transform *= min(1 + (maximum_range - range) * size_per_tile, max_scale)
+	damage = min(damage + 7, damage_cap)
 
 /obj/item/gun/energy/laser/lasrifle
 	name = "laser rifle"
