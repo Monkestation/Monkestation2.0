@@ -1,6 +1,8 @@
 GLOBAL_VAR(admin_approving_headshot)
 GLOBAL_LIST_INIT(pending_headshots, list())
+GLOBAL_LIST_INIT(headshot_submission_cooldowns, list())
 #define APPROVED_HEADSHOTS_FILE "data/approved_headshots.json"
+#define HEADSHOT_SUBMISSION_COOLDOWN (20 SECONDS)
 GLOBAL_LIST_INIT(approved_headshots, load_approved_headshots())
 
 /proc/load_approved_headshots()
@@ -58,7 +60,16 @@ GLOBAL_LIST_INIT(approved_headshots, load_approved_headshots())
 		var/submitting_slot = submitting_client?.prefs?.active_slot
 		if(GLOB.pending_headshots[value])
 			return FALSE
-		GLOB.pending_headshots[value] = TRUE
+		var/next_submission = GLOB.headshot_submission_cooldowns[usr.ckey]
+		if(next_submission && world.time < next_submission)
+			to_chat(usr, span_warning("Please wait before submitting another headshot for approval."))
+			return FALSE
+
+		GLOB.pending_headshots[value] = list(
+			"ckey" = usr.ckey,
+			"slot" = submitting_slot,
+		)
+		GLOB.headshot_submission_cooldowns[usr.ckey] = world.time + HEADSHOT_SUBMISSION_COOLDOWN
 
 		logger.Log(LOG_CATEGORY_HEADSHOT, "\[[time2text(world.realtime,"YYYY-MM-DD hh:mm:ss")]\] [key_name(usr)] submitted a new headshot for approval: [value]")
 
@@ -92,36 +103,93 @@ GLOBAL_LIST_INIT(approved_headshots, load_approved_headshots())
 		return
 
 	if(href_list["approve_headshot"])
-		if(!check_rights(R_ADMIN))
-			return
+		approve_headshot(href_list["approve_headshot"], text2num(href_list["slot"]), url_decode(href_list["url"]))
 
-		var/target_ckey = href_list["approve_headshot"]
-		var/approved_url = url_decode(href_list["url"])
-		var/target_slot = text2num(href_list["slot"])
-		var/client/C = GLOB.directory[target_ckey]
+/datum/preference/text/headshot/proc/approve_headshot(target_ckey, target_slot, approved_url)
+	if(!check_rights(R_ADMIN))
+		return FALSE
 
-		if(!C || !C.prefs)
-			to_chat(usr, span_warning("Could not find active client preferences for ckey: [target_ckey]"))
-			return
-		if(!target_slot || target_slot < 1 || target_slot > C.prefs.max_save_slots)
-			return
+	var/list/submission = GLOB.pending_headshots[approved_url]
+	if(!submission || submission["ckey"] != target_ckey || submission["slot"] != target_slot)
+		return FALSE
 
-		GLOB.pending_headshots -= approved_url
+	var/client/target_client = GLOB.directory[target_ckey]
+	if(!target_client || !target_client.prefs)
+		to_chat(usr, span_warning("Could not find active client preferences for ckey: [target_ckey]"))
+		return FALSE
+	if(!target_slot || target_slot < 1 || target_slot > target_client.prefs.max_save_slots)
+		return FALSE
 
-		cache_approved_headshot(approved_url)
+	if(target_slot == target_client.prefs.active_slot)
+		target_client.prefs.save_character()
 
-		GLOB.admin_approving_headshot = approved_url
-		C.prefs.save_character()
-		C.prefs.load_character(target_slot)
-		C.prefs.write_preference(src, approved_url)
-		C.prefs.save_character()
-		GLOB.admin_approving_headshot = null
+	var/save_key = "character[target_slot]"
+	var/list/target_data = target_client.prefs.savefile.get_entry(save_key)
+	if(!target_data)
+		target_data = list()
+		target_client.prefs.savefile.set_entry(save_key, target_data)
 
-		C.prefs.save_preferences()
+	GLOB.admin_approving_headshot = approved_url
+	var/write_success = write(target_data, approved_url)
+	GLOB.admin_approving_headshot = null
+	if(!write_success)
+		to_chat(usr, span_warning("Could not save the approved headshot to character slot [target_slot]"))
+		return FALSE
 
-		to_chat(C, span_notice("Your headshot has been approved by an administrator!"))
-		message_admins("[key_name_admin(usr)] approved the headshot for [target_ckey]: [approved_url]")
-		logger.Log(LOG_CATEGORY_HEADSHOT, "\[[time2text(world.realtime,"YYYY-MM-DD hh:mm:ss")]\] [key_name(usr)] approved headshot for [target_ckey] to: [approved_url]")
+	target_client.prefs.savefile.save()
+	if(target_slot == target_client.prefs.active_slot)
+		target_client.prefs.value_cache[type] = approved_url
+		target_client.prefs.recently_updated_keys -= type
+
+	GLOB.pending_headshots -= approved_url
+	cache_approved_headshot(approved_url)
+
+	to_chat(target_client, span_notice("Your headshot has been approved by an administrator!"))
+	message_admins("[key_name_admin(usr)] approved the headshot for [target_ckey]: [approved_url]")
+	logger.Log(LOG_CATEGORY_HEADSHOT, "\[[time2text(world.realtime,"YYYY-MM-DD hh:mm:ss")]\] [key_name(usr)] approved headshot for [target_ckey] to: [approved_url]")
+	return TRUE
+
+ADMIN_VERB(pending_headshots_panel, R_ADMIN, FALSE, "Pending Headshots", "Review submitted headshots awaiting approval", ADMIN_CATEGORY_MAIN)
+	var/datum/pending_headshots_panel/panel = new()
+	panel.ui_interact(user.mob)
+
+/datum/pending_headshots_panel/ui_state(mob/user)
+	return ADMIN_STATE(R_ADMIN)
+
+/datum/pending_headshots_panel/ui_close(mob/user)
+	qdel(src)
+
+/datum/pending_headshots_panel/ui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "PendingHeadshots")
+		ui.open()
+
+/datum/pending_headshots_panel/ui_data(mob/user)
+	. = list()
+	.["headshots"] = list()
+	for(var/pending_url in GLOB.pending_headshots)
+		var/list/submission = GLOB.pending_headshots[pending_url]
+		.["headshots"] += list(list(
+			"url" = pending_url,
+			"ckey" = submission["ckey"],
+			"slot" = submission["slot"],
+		))
+
+/datum/pending_headshots_panel/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	. = ..()
+	if(.)
+		return
+	if(!check_rights(R_ADMIN))
+		return
+
+	if(action == "approve")
+		var/approved_url = params["url"]
+		var/list/submission = GLOB.pending_headshots[approved_url]
+		if(!submission)
+			return FALSE
+		var/datum/preference/text/headshot/headshot_preference = GLOB.preference_entries[/datum/preference/text/headshot]
+		return headshot_preference.approve_headshot(submission["ckey"], submission["slot"], approved_url)
 
 /datum/preference/toggle/see_headshots
 	category = PREFERENCE_CATEGORY_GAME_PREFERENCES
@@ -130,3 +198,4 @@ GLOBAL_LIST_INIT(approved_headshots, load_approved_headshots())
 	default_value = TRUE
 
 #undef APPROVED_HEADSHOTS_FILE
+#undef HEADSHOT_SUBMISSION_COOLDOWN
