@@ -33216,7 +33216,7 @@
 /obj/effect/turf_decal/trimline/red/real_red/filled/line{
 	dir = 10
 	},
-/obj/item/gun/energy/lasercannon{
+/obj/item/gun/energy/laser/cannon/accelerator{
 	pixel_y = -8
 	},
 /turf/open/floor/iron/dark,
