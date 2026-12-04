@@ -20,6 +20,8 @@ GLOBAL_LIST_INIT(bitflags, list(1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 204
 #define DF_USE_TAG (1<<0)
 #define DF_VAR_EDITED (1<<1)
 #define DF_ISPROCESSING (1<<2)
+/// Set on datums that should be tracked by the event logger.
+#define DF_EVLOGGING (1<<4)
 
 //FLAGS BITMASK
 // scroll down before changing the numbers on these
@@ -159,7 +161,7 @@ GLOBAL_LIST_INIT(bitflags, list(1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 204
 #define AREA_BLOCKS_OUTGOING_RADIO (1<<17)
 /// Fishing here won't remove unique/limited loot from sources that are also used outside of it
 #define UNLIMITED_FISHING (1<<18)
-/// Gravity generators don't affect this area, so it has no gravity unless has_gravity is set
+/// This area is prevented from having gravity (ie. space, nearstation, or outside solars)
 #define NO_GRAVITY (1<<19)
 
 ////////////////Area Mapping Flags\\\\\\\\\\\\\\

@@ -202,6 +202,7 @@
 /// SYNDICATE
 #define ACCESS_SYNDICATE "syndicate"
 #define ACCESS_SYNDICATE_LEADER "syndicate_leader"
+#define ACCESS_SYNDICATE_FACILITY "syndicate_facility"
 /// BLOODCULT
 	//Special, for anything that's basically internal
 #define ACCESS_BLOODCULT "bloodcult"
@@ -398,6 +399,7 @@
 #define SYNDICATE_ACCESS list( \
 	ACCESS_SYNDICATE, \
 	ACCESS_SYNDICATE_LEADER, \
+	ACCESS_SYNDICATE_FACILITY, \
 )
 
 /// Away missions/gateway/space ruins.  Do not use direct, access via SSid_access.get_flag_access_list(ACCESS_FLAG_AWAY)
@@ -572,6 +574,9 @@
 	ACCESS_ENGINE_EQUIP, \
 )
 /// END OF ADDITION
+
+#define REGION_SYNDICATE "Syndicate"
+#define REGION_ACCESS_SYNDICATE list(ACCESS_SYNDICATE_FACILITY, ACCESS_SYNDICATE_LEADER)
 
 /**
  * A list of PDA paths that can be painted as well as the regional heads which should be able to paint them.

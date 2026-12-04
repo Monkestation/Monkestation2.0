@@ -903,6 +903,20 @@
 	},
 /turf/open/floor/iron,
 /area/station/science/xenobiology)
+"abV" = (
+/obj/machinery/firealarm/directional/south,
+/obj/machinery/light_switch/directional/south{
+	pixel_y = -31;
+	pixel_x = 8
+	},
+/obj/machinery/vending/robotics,
+/turf/open/floor/iron/dark,
+/area/station/science/robotics/lab)
+"abW" = (
+/obj/machinery/light/directional/north,
+/obj/machinery/posialert/directional/north,
+/turf/open/floor/iron/dark,
+/area/station/science/robotics/lab)
 "abX" = (
 /obj/structure/reagent_dispensers/cooking_oil,
 /turf/open/floor/iron/kitchen_coldroom/freezerfloor,
@@ -1608,7 +1622,7 @@
 /obj/effect/spawner/random/structure/grille,
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/station/solars/starboard/aft)
+/area/station/solars/starboard/aft/planet)
 "apN" = (
 /obj/machinery/light/small/directional/west,
 /turf/open/floor/wood,
@@ -10118,7 +10132,7 @@
 "dEU" = (
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/station/solars/starboard/aft)
+/area/station/solars/starboard/aft/planet)
 "dEX" = (
 /obj/structure/table,
 /obj/item/hatchet,
@@ -10990,7 +11004,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/structure/cable/layer3,
-/mob/living/simple_animal/bot/secbot/pingsky,
+/mob/living/basic/bot/secbot/pingsky,
 /turf/open/floor/iron/dark,
 /area/station/ai_monitored/turret_protected/aisat_interior)
 "dWH" = (
@@ -11226,7 +11240,7 @@
 	name = "Fore-Starboard Solar Array"
 	},
 /turf/open/floor/iron/solarpanel,
-/area/station/solars/starboard/fore)
+/area/station/solars/starboard/fore/planet)
 "ebv" = (
 /obj/structure/bed/maint,
 /obj/effect/spawner/random/contraband/prison,
@@ -12031,7 +12045,7 @@
 /area/station/security/prison/safe)
 "evF" = (
 /obj/structure/bed/dogbed/runtime,
-/mob/living/simple_animal/pet/cat/runtime,
+/mob/living/basic/pet/cat/runtime,
 /obj/item/toy/cattoy,
 /obj/machinery/requests_console/auto_name/directional/west,
 /obj/effect/mapping_helpers/requests_console/announcement,
@@ -12420,7 +12434,7 @@
 "eBM" = (
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/station/solars/starboard/fore)
+/area/station/solars/starboard/fore/planet)
 "eBO" = (
 /obj/effect/turf_decal/trimline/dark_red/filled/line{
 	dir = 1
@@ -12704,7 +12718,7 @@
 /area/station/hallway/primary/upper)
 "eJJ" = (
 /turf/open/floor/plating,
-/area/station/solars/starboard/fore)
+/area/station/solars/starboard/fore/planet)
 "eJR" = (
 /obj/machinery/light/directional/west,
 /obj/effect/turf_decal/trimline/green/filled/line{
@@ -13074,7 +13088,7 @@
 "eQz" = (
 /obj/structure/sign/poster/contraband/random/directional/north,
 /obj/structure/bed/dogbed,
-/mob/living/simple_animal/hostile/retaliate/goose/vomit,
+/mob/living/basic/goose/vomit,
 /turf/open/floor/wood,
 /area/station/maintenance/aft)
 "eQD" = (
@@ -14980,7 +14994,7 @@
 	icon_state = "control_kill";
 	lethal = 1;
 	name = "Base turret controls";
-	req_access = list("syndicate");
+	req_access = list("syndicate_facility");
 	pixel_x = 28
 	},
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
@@ -15473,7 +15487,7 @@
 	},
 /obj/structure/cable,
 /turf/open/floor/iron/solarpanel,
-/area/station/solars/starboard/aft)
+/area/station/solars/starboard/aft/planet)
 "fOM" = (
 /obj/structure/cable,
 /turf/open/floor/iron/dark,
@@ -17020,7 +17034,7 @@
 	},
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
-/mob/living/simple_animal/bot/secbot/beepsky/armsky,
+/mob/living/basic/bot/secbot/beepsky/armsky,
 /turf/open/floor/iron/dark/textured_corner{
 	dir = 8
 	},
@@ -17334,7 +17348,7 @@
 	name = "Fore-Port Solar Array"
 	},
 /turf/open/floor/iron/solarpanel,
-/area/station/solars/port/fore)
+/area/station/solars/port/fore/planet)
 "gAe" = (
 /obj/effect/mapping_helpers/airlock/cyclelink_helper{
 	dir = 1
@@ -17680,10 +17694,12 @@
 /area/station/cargo/storage)
 "gGy" = (
 /obj/machinery/porta_turret/syndicate{
-	dir = 10
+	dir = 10;
+	req_access = list("syndicate_facility")
 	},
 /obj/machinery/porta_turret/syndicate{
-	dir = 10
+	dir = 10;
+	req_access = list("syndicate_facility")
 	},
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
 /area/ruin/syndicate_lava_base/main)
@@ -22893,7 +22909,7 @@
 	},
 /obj/effect/spawner/random/structure/steam_vent,
 /turf/open/floor/iron/solarpanel,
-/area/station/solars/port/fore)
+/area/station/solars/port/fore/planet)
 "iKa" = (
 /obj/machinery/light/warm/directional/south,
 /obj/effect/turf_decal/siding/wood/corner{
@@ -23840,7 +23856,7 @@
 /obj/machinery/power/tracker,
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/station/solars/starboard/aft)
+/area/station/solars/starboard/aft/planet)
 "jcF" = (
 /obj/structure/lattice,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
@@ -25411,7 +25427,7 @@
 "jHA" = (
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/station/solars/port/fore)
+/area/station/solars/port/fore/planet)
 "jHL" = (
 /obj/structure/sink/kitchen/directional/west,
 /turf/open/floor/iron/cafeteria,
@@ -33051,7 +33067,7 @@
 "mGc" = (
 /obj/effect/spawner/random/structure/grille,
 /turf/open/floor/plating,
-/area/station/solars/starboard/aft)
+/area/station/solars/starboard/aft/planet)
 "mGj" = (
 /obj/machinery/atmospherics/pipe/smart/simple/purple/visible,
 /obj/effect/spawner/structure/window/reinforced,
@@ -33378,14 +33394,6 @@
 	},
 /turf/open/floor/iron,
 /area/graveyard/bunker/engineering)
-"mOa" = (
-/obj/machinery/firealarm/directional/south,
-/obj/machinery/light_switch/directional/south{
-	pixel_y = -31;
-	pixel_x = 8
-	},
-/turf/open/floor/iron/dark,
-/area/station/science/robotics/lab)
 "mOd" = (
 /obj/machinery/modular_computer/preset/command,
 /obj/structure/cable,
@@ -39544,10 +39552,6 @@
 /obj/structure/chair/stool/directional/east,
 /turf/open/misc/asteroid,
 /area/graveyard/tunnels/structures/tunnellounge)
-"plm" = (
-/obj/machinery/light/directional/north,
-/turf/open/floor/iron/dark,
-/area/station/science/robotics/lab)
 "plu" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
 	dir = 1
@@ -40170,7 +40174,7 @@
 /area/graveyard/bunker/public)
 "pyh" = (
 /turf/open/floor/plating,
-/area/station/solars/starboard/aft)
+/area/station/solars/starboard/aft/planet)
 "pyi" = (
 /obj/structure/cable,
 /obj/machinery/light/directional/south,
@@ -42280,7 +42284,7 @@
 /area/station/security/detectives_office)
 "qsz" = (
 /turf/open/floor/plating,
-/area/station/solars/port/fore)
+/area/station/solars/port/fore/planet)
 "qsC" = (
 /obj/structure/window/reinforced/spawner/directional/south,
 /obj/structure/window/reinforced/spawner/directional/north{
@@ -45019,7 +45023,7 @@
 /obj/machinery/power/tracker,
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/station/solars/starboard/fore)
+/area/station/solars/starboard/fore/planet)
 "rxq" = (
 /obj/machinery/atmospherics/components/unary/outlet_injector/monitored/air_input{
 	dir = 4
@@ -45357,7 +45361,7 @@
 /obj/machinery/power/tracker,
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/station/solars/port/fore)
+/area/station/solars/port/fore/planet)
 "rDO" = (
 /obj/machinery/door/airlock/security{
 	name = "Armory"
@@ -45374,7 +45378,7 @@
 /obj/effect/spawner/random/structure/grille,
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/station/solars/starboard/fore)
+/area/station/solars/starboard/fore/planet)
 "rEM" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
@@ -45698,7 +45702,7 @@
 "rLa" = (
 /obj/effect/spawner/random/structure/grille,
 /turf/open/floor/plating,
-/area/station/solars/port/fore)
+/area/station/solars/port/fore/planet)
 "rLk" = (
 /obj/machinery/duct,
 /turf/open/floor/plating,
@@ -45918,7 +45922,7 @@
 "rPm" = (
 /obj/effect/spawner/random/structure/grille,
 /turf/open/floor/plating,
-/area/station/solars/starboard/fore)
+/area/station/solars/starboard/fore/planet)
 "rPr" = (
 /obj/effect/turf_decal/trimline/dark_blue/filled/line{
 	dir = 1
@@ -48666,7 +48670,8 @@
 /area/station/service/kitchen)
 "sXh" = (
 /obj/machinery/porta_turret/syndicate{
-	dir = 10
+	dir = 10;
+	req_access = list("syndicate_facility")
 	},
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
 /area/ruin/syndicate_lava_base/main)
@@ -56497,7 +56502,7 @@
 /obj/effect/turf_decal/tile/blue{
 	dir = 8
 	},
-/mob/living/simple_animal/bot/floorbot,
+/mob/living/basic/bot/repairbot,
 /obj/structure/sign/departments/telecomms/directional/south,
 /turf/open/floor/iron/dark,
 /area/station/ai_monitored/turret_protected/aisat_interior)
@@ -59173,7 +59178,7 @@
 /obj/effect/spawner/random/structure/grille,
 /obj/structure/cable,
 /turf/open/floor/plating,
-/area/station/solars/port/fore)
+/area/station/solars/port/fore/planet)
 "xat" = (
 /obj/machinery/door/airlock/command/hop{
 	id_tag = "HoPdoor";
@@ -60685,7 +60690,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/mob/living/simple_animal/bot/secbot/beepsky/officer,
+/mob/living/basic/bot/secbot/beepsky/officer,
 /turf/open/floor/iron,
 /area/station/hallway/primary/central)
 "xCw" = (
@@ -170974,10 +170979,10 @@ mLb
 fep
 xOW
 cyi
-plm
+abW
 sXT
 sXT
-mOa
+abV
 jLY
 oYk
 bPg
