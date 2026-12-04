@@ -27,8 +27,8 @@ export const AntagInfoBrother = (props) => {
               Your bond between you and your brother is nigh unbreakable. Not
               even death will do you part. Alt click a cloning console to hack
               it and clone your blood brother stealthily, leaving no records
-              behind. This form of revival can bring back things like IPCs and
-              bloodsuckers, if they have been converted to your team.
+              behind. This form of revival can bring back things like IPCs, if
+              they have been converted to your team.
             </Stack.Item>
           </Stack>
         </Section>
