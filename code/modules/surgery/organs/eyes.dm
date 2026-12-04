@@ -22,8 +22,6 @@
 
 	/// Sight flags this eye pair imparts on its user.
 	var/sight_flags = NONE
-	/// changes how the eyes overlay is applied, makes it apply over the lighting layer
-	var/overlay_ignore_lighting = FALSE
 	/// How much innate tint these eyes have
 	var/tint = 0
 	/// How much innare flash protection these eyes have, usually paired with tint
@@ -43,8 +41,6 @@
 
 	/// Glasses cannot be worn over these eyes. Currently unused
 	var/no_glasses = FALSE
-	/// indication that the eyes are undergoing some negative effect
-	var/damaged = FALSE
 	/// Native FOV that will be applied if a config is enabled
 	var/native_fov = FOV_90_DEGREES
 
@@ -52,8 +48,13 @@
 	. = ..()
 	if(!.)
 		return
+	if(organ_flags & ORGAN_FAILING)
+		eye_recipient.become_blind(EYE_DAMAGE)
+	if(damage > low_threshold)
+		set_damage_nearsightedness(damage > high_threshold ? 2 : 1)
+
 	eye_recipient.cure_blind(NO_EYES)
-	apply_damaged_eye_effects()
+
 	// Eyes without a color of their own take the mob's current one
 	if(ishuman(eye_recipient))
 		var/mob/living/carbon/human/human_recipient = eye_recipient
@@ -61,6 +62,13 @@
 			eye_color_left = human_recipient.eye_color_left
 		if(!eye_color_right)
 			eye_color_right = human_recipient.eye_color_right
+		RegisterSignals(eye_recipient, list(
+			SIGNAL_ADDTRAIT(TRAIT_LUMINESCENT_EYES),
+			SIGNAL_REMOVETRAIT(TRAIT_LUMINESCENT_EYES),
+			SIGNAL_ADDTRAIT(TRAIT_REFLECTIVE_EYES),
+			SIGNAL_REMOVETRAIT(TRAIT_REFLECTIVE_EYES),
+		), PROC_REF(on_shiny_eyes_trait_update))
+
 	refresh(eye_recipient, call_update = TRUE)
 
 /// Refreshes the visuals of the eyes
@@ -105,6 +113,17 @@
 
 	eye_owner.update_tint()
 	eye_owner.update_sight()
+	UnregisterSignal(eye_owner, list(
+		SIGNAL_ADDTRAIT(TRAIT_LUMINESCENT_EYES),
+		SIGNAL_REMOVETRAIT(TRAIT_LUMINESCENT_EYES),
+		SIGNAL_ADDTRAIT(TRAIT_REFLECTIVE_EYES),
+		SIGNAL_REMOVETRAIT(TRAIT_REFLECTIVE_EYES),
+	))
+
+///Called whenever the luminescent and/or reflective eyes traits are added or removed
+/obj/item/organ/internal/eyes/proc/on_shiny_eyes_trait_update(mob/living/carbon/human/source)
+	SIGNAL_HANDLER
+	source.update_eyes()
 
 #define OFFSET_X 1
 #define OFFSET_Y 2
@@ -149,8 +168,8 @@
 
 	var/eye_icon = parent.dna?.species.eyes_icon || 'icons/mob/species/human/human_face.dmi' //Non-Modular change - Gives modular eye icons for certain species.
 
-	var/mutable_appearance/eye_left = mutable_appearance(eye_icon, "[eye_icon_state]_l", -BODY_LAYER)
-	var/mutable_appearance/eye_right = mutable_appearance(eye_icon, "[eye_icon_state]_r", -BODY_LAYER)
+	var/mutable_appearance/eye_left = mutable_appearance(eye_icon, "[eye_icon_state]_l", -EYES_LAYER)
+	var/mutable_appearance/eye_right = mutable_appearance(eye_icon, "[eye_icon_state]_r", -EYES_LAYER)
 
 	var/list/overlays = list(eye_left, eye_right)
 	var/obj/item/bodypart/head/my_head = parent.get_bodypart(BODY_ZONE_HEAD)
@@ -159,15 +178,27 @@
 			eye_right.color = parent.get_right_eye_color() || eye_color_right
 			eye_left.color = parent.get_left_eye_color() || eye_color_left
 
-		if(overlay_ignore_lighting && !(parent.obscured_slots & HIDEEYES))
-			overlays += emissive_appearance_copy(eye_left, src, NONE)
-			overlays += emissive_appearance_copy(eye_right, src, NONE)
+		if(!(parent.obscured_slots & HIDEEYES))
+			overlays += get_emissive_overlays(eye_left, eye_right, parent)
 
 		if(my_head?.worn_face_offset)
 			for(var/mutable_appearance/overlay in overlays)
 				my_head.worn_face_offset.apply_offset(overlay)
 
 	return overlays
+
+///Returns the two emissive overlays built for the left and right eyes, in order.
+/obj/item/organ/internal/eyes/proc/get_emissive_overlays(mutable_appearance/eye_left, mutable_appearance/eye_right, atom/spokesman)
+	var/list/return_list = list()
+	var/emissive_effect
+	if((owner && HAS_TRAIT(owner, TRAIT_LUMINESCENT_EYES)) || (TRAIT_LUMINESCENT_EYES in organ_traits))
+		emissive_effect = EMISSIVE_BLOOM
+	else if((owner && HAS_TRAIT(owner, TRAIT_REFLECTIVE_EYES)) || (TRAIT_REFLECTIVE_EYES in organ_traits))
+		emissive_effect = EMISSIVE_SPECULAR
+	if(emissive_effect)
+		return_list += emissive_appearance(eye_left.icon, eye_left.icon_state, spokesman, -EYES_LAYER, alpha = eye_left.alpha, effect_type = emissive_effect)
+		return_list += emissive_appearance(eye_right.icon, eye_right.icon_state, spokesman, -EYES_LAYER, alpha = eye_right.alpha, effect_type = emissive_effect)
+	return return_list
 
 #undef OFFSET_X
 #undef OFFSET_Y
@@ -178,45 +209,40 @@
 	eye_color_left = initial(eye_color_left)
 	eye_color_right = initial(eye_color_right)
 
-/obj/item/organ/internal/eyes/apply_organ_damage(damage_amount, maximum = maxHealth, required_organ_flag)
-	var/before = damage
-	. = ..()
-	if(!owner || before == damage)
+/obj/item/organ/internal/eyes/proc/set_damage_nearsightedness(severity, mob/living/carbon/eye_owner = owner)
+	eye_owner.become_nearsighted(EYE_DAMAGE)
+	var/datum/status_effect/grouped/nearsighted/nearsightedness = eye_owner.is_nearsighted()
+	nearsightedness?.set_nearsighted_severity(severity)
+
+/obj/item/organ/internal/eyes/on_low_damage_received()
+	if(damage > high_threshold || !owner)
 		return
-	apply_damaged_eye_effects()
+	set_damage_nearsightedness(1)
 
-/// Applies effects to our owner based on how damaged our eyes are
-/obj/item/organ/internal/eyes/proc/apply_damaged_eye_effects()
-	// we're in healthy threshold, either try to heal (if damaged) or do nothing
-	if(damage <= low_threshold)
-		if(damaged)
-			damaged = FALSE
-			// clear nearsightedness from damage
-			owner.cure_nearsighted(EYE_DAMAGE)
-			// if we're still nearsighted, reset its severity
-			// this is kinda icky, ideally we'd track severity to source but that's way more complex
-			var/datum/status_effect/grouped/nearsighted/nearsightedness = owner.is_nearsighted()
-			nearsightedness?.set_nearsighted_severity(1)
-			// and cure blindness from damage
-			owner.cure_blind(EYE_DAMAGE)
+/obj/item/organ/internal/eyes/on_high_damage_received()
+	if(owner)
+		set_damage_nearsightedness(2)
+
+/obj/item/organ/internal/eyes/on_begin_failure()
+	owner?.become_blind(EYE_DAMAGE)
+
+/obj/item/organ/internal/eyes/on_failure_recovery()
+	owner?.cure_blind(EYE_DAMAGE)
+
+/obj/item/organ/internal/eyes/on_high_damage_healed()
+	if(damage <= low_threshold || !owner)
 		return
+	set_damage_nearsightedness(1)
 
-	//various degrees of "oh fuck my eyes", from "point a laser at your eye" to "staring at the Sun" intensities
-	// 50 - blind
-	// 49-31 - nearsighted (2 severity)
-	// 30-20 - nearsighted (1 severity)
-	if(organ_flags & ORGAN_FAILING)
-		// become blind from damage
-		owner.become_blind(EYE_DAMAGE)
-
-	else
-		// become nearsighted from damage
-		owner.become_nearsighted(EYE_DAMAGE)
-		// update the severity of our nearsightedness based on our eye damage
-		var/datum/status_effect/grouped/nearsighted/nearsightedness = owner.is_nearsighted()
-		nearsightedness.set_nearsighted_severity(damage > high_threshold ? 2 : 1)
-
-	damaged = TRUE
+/obj/item/organ/internal/eyes/on_low_damage_healed()
+	if(!owner)
+		return
+	// clear nearsightedness from damage
+	owner.cure_nearsighted(EYE_DAMAGE)
+	// if we're still nearsighted, reset its severity
+	// this is kinda icky, ideally we'd track severity to source but that's way more complex
+	var/datum/status_effect/grouped/nearsighted/nearsightedness = owner.is_nearsighted()
+	nearsightedness?.set_nearsighted_severity(1)
 
 #define NIGHTVISION_LIGHT_OFF 0
 #define NIGHTVISION_LIGHT_LOW 1
@@ -323,14 +349,7 @@
 	eye_color_right = "000"
 	sight_flags = SEE_MOBS | SEE_OBJS | SEE_TURFS
 	flash_protect = FLASH_PROTECTION_HYPER_SENSITIVE
-
-/obj/item/organ/internal/eyes/robotic/xray/on_insert(mob/living/carbon/eye_owner)
-	. = ..()
-	ADD_TRAIT(eye_owner, TRAIT_XRAY_VISION, ORGAN_TRAIT)
-
-/obj/item/organ/internal/eyes/robotic/xray/on_remove(mob/living/carbon/eye_owner)
-	. = ..()
-	REMOVE_TRAIT(eye_owner, TRAIT_XRAY_VISION, ORGAN_TRAIT)
+	organ_traits = list(TRAIT_XRAY_VISION)
 
 /obj/item/organ/internal/eyes/robotic/xray/syndicate
 	name = "syndicate X-ray eyes"
@@ -646,7 +665,8 @@
 	if(QDELETED(eye_owner) || !ishuman(eye_owner)) //Other carbon mobs don't have eye color.
 		return
 
-	eye_owner.dna.species.handle_body(eye_owner)
+	var/mob/living/carbon/human/humie = eye_owner
+	humie.update_eyes()
 	update_mob_eyes_overlay()
 
 /**
@@ -696,7 +716,7 @@
 	eye_icon_state = "motheyes"
 	icon_state = "eyeballs-moth"
 	flash_protect = FLASH_PROTECTION_SENSITIVE
-	overlay_ignore_lighting = TRUE
+	organ_traits = list(TRAIT_LUMINESCENT_EYES)
 
 /obj/item/organ/internal/eyes/moth/generate_body_overlay(mob/living/carbon/human/parent)
 	// tundra fur comes with its own eyes
@@ -714,12 +734,12 @@
 	icon_state = "eyeballs-shadekin"
 	lighting_cutoff = LIGHTING_CUTOFF_HIGH
 	flash_protect = FLASH_PROTECTION_SENSITIVE
-	overlay_ignore_lighting = TRUE
+	organ_traits = list(TRAIT_LUMINESCENT_EYES)
 
 /obj/item/organ/internal/eyes/lizard
 	name = "lizard eyes"
 	desc = "These eyes seem to glow."
-	overlay_ignore_lighting = TRUE
+	organ_traits = list(TRAIT_LUMINESCENT_EYES)
 
 /obj/item/organ/internal/eyes/snail
 	name = "snail eyes"
@@ -747,7 +767,7 @@
 	eye_color_right = "f00"
 	icon_state = "adapted_eyes"
 	eye_icon_state = "eyes_glow"
-	overlay_ignore_lighting = TRUE
+	organ_traits = list(TRAIT_UNNATURAL_RED_GLOWY_EYES, TRAIT_LUMINESCENT_EYES)
 	low_light_cutoff = list(5, 12, 20)
 	medium_light_cutoff = list(15, 20, 30)
 	high_light_cutoff = list(30, 35, 50)
@@ -761,7 +781,6 @@
 	adapt_light.on = TRUE
 	adapt_light.forceMove(eye_owner)
 	adapt_light.update_brightness(eye_owner)
-	ADD_TRAIT(eye_owner, TRAIT_UNNATURAL_RED_GLOWY_EYES, ORGAN_TRAIT)
 
 /obj/item/organ/internal/eyes/night_vision/maintenance_adapted/on_life(seconds_per_tick, times_fired)
 	if(!owner.is_blind() && isturf(owner.loc) && owner.has_light_nearby(light_amount=0.5)) //we allow a little more than usual so we can produce light from the adapted eyes
@@ -777,5 +796,4 @@
 	adapt_light.on = FALSE
 	adapt_light.update_brightness(unadapted)
 	adapt_light.forceMove(src)
-	REMOVE_TRAIT(unadapted, TRAIT_UNNATURAL_RED_GLOWY_EYES, ORGAN_TRAIT)
 	return ..()

@@ -15,9 +15,8 @@
 	now_fixed = "<span class='info'>Noise slowly begins filling your ears once more.</span>"
 	low_threshold_cleared = "<span class='info'>The ringing in your ears has died down.</span>"
 
-	// `deaf` measures "ticks" of deafness. While > 0, the person is unable
-	// to hear anything.
-	var/deaf = 0
+	/// temporary deafness, measured in seconds. While > 0, the person is unable to hear anything.
+	var/temporary_deafness = 0
 
 	// `damage` in this case measures long term damage to the ears, if too high,
 	// the person will not have either `deaf` or `ear_damage` decrease
@@ -40,61 +39,76 @@
 	if(!special)
 		ADD_TRAIT(organ_owner, TRAIT_DEAF, NO_EARS)
 
+/obj/item/organ/internal/ears/on_insert(mob/living/carbon/organ_owner, special)
+	. = ..()
+	if(temporary_deafness)
+		update_hearing_loss()
+
+/obj/item/organ/internal/ears/on_remove(mob/living/carbon/organ_owner, special)
+	. = ..()
+	REMOVE_TRAIT(organ_owner, TRAIT_DEAF, EAR_DAMAGE)
+	REMOVE_TRAIT(organ_owner, TRAIT_HARD_OF_HEARING, EAR_DAMAGE)
+
 /obj/item/organ/internal/ears/get_status_appendix(advanced, add_tooltips)
-	if(owner.stat == DEAD || !HAS_TRAIT(owner, TRAIT_DEAF))
+	if(owner.stat == DEAD)
+		return
+	if(advanced && HAS_TRAIT_FROM(owner, TRAIT_HARD_OF_HEARING, EAR_DAMAGE))
+		return "Subject is temporarily hard of hearing from ear damage."
+	if(!HAS_TRAIT(owner, TRAIT_DEAF))
 		return
 	if(advanced)
 		if(HAS_TRAIT_FROM(owner, TRAIT_DEAF, QUIRK_TRAIT))
 			return conditional_tooltip("Subject is permanently deaf.", "Irreparable under normal circumstances.", add_tooltips)
 		if(HAS_TRAIT_FROM(owner, TRAIT_DEAF, GENETIC_MUTATION))
 			return conditional_tooltip("Subject is genetically deaf.", "Use medication such as [/datum/reagent/medicine/mutadone::name].", add_tooltips)
-		if(HAS_TRAIT_FROM(owner, TRAIT_DEAF, EAR_DAMAGE))
+		if((organ_flags & ORGAN_FAILING) || HAS_TRAIT_FROM(owner, TRAIT_DEAF, EAR_DAMAGE))
 			return conditional_tooltip("Subject is [(organ_flags & ORGAN_FAILING) ? "permanently": "temporarily"] deaf from ear damage.", "Repair surgically, use medication such as [/datum/reagent/medicine/inacusiate::name], or protect ears with earmuffs.", add_tooltips)
 	return "Subject is deaf."
 
 /obj/item/organ/internal/ears/show_on_condensed_scans()
 	// Always show if we have an appendix
-	return ..() || (owner.stat != DEAD && deaf)
+	return ..() || (owner.stat != DEAD && temporary_deafness)
 
 /obj/item/organ/internal/ears/on_life(seconds_per_tick, times_fired)
 	. = ..()
 	// if we have non-damage related deafness like mutations, quirks or clothing (earmuffs), don't bother processing here. Ear healing from earmuffs or chems happen elsewhere
 	if(HAS_TRAIT_NOT_FROM(owner, TRAIT_DEAF, EAR_DAMAGE))
 		return
+	// no healing if failing
+	if(organ_flags & ORGAN_FAILING)
+		return
+	adjust_temporary_deafness(-seconds_per_tick SECONDS)
+	if((damage > low_threshold) && SPT_PROB(damage / 60, seconds_per_tick))
+		adjust_temporary_deafness(4 SECONDS)
+		SEND_SOUND(owner, sound('sound/items/weapons/flash_ring.ogg'))
 
-	if((organ_flags & ORGAN_FAILING))
-		deaf = max(deaf, 1) // if we're failing we always have at least 1 deaf stack (and thus deafness)
-	else // only clear deaf stacks if we're not failing
-		deaf = max(deaf - (0.5 * seconds_per_tick), 0)
-		if((damage > low_threshold) && SPT_PROB(damage / 60, seconds_per_tick))
-			adjustEarDamage(0, 4)
-			SEND_SOUND(owner, sound('sound/items/weapons/flash_ring.ogg'))
-
-	update_hearing_loss()
-
-/obj/item/organ/internal/ears/proc/adjustEarDamage(ddmg, ddeaf)
-	if(HAS_TRAIT(owner, TRAIT_GODMODE))
+///Adjust the temporary deafness of the person, up or down
+/obj/item/organ/internal/ears/proc/adjust_temporary_deafness(amount)
+	if(amount > 0 && owner && HAS_TRAIT(owner, TRAIT_GODMODE))
 		return
 
-	// if we are already hard of hearing, don't accumulate the duration
-	// instead adjust the amount of damage (so we might escalate to deafness) and reset the duration if appropriate
-	if (ddeaf > 0 && HAS_TRAIT_FROM(owner, TRAIT_HARD_OF_HEARING, EAR_DAMAGE))
-		set_organ_damage(max(damage + (ddmg*damage_multiplier), 0))
-		deaf = max(deaf, ddeaf*damage_multiplier*0.75)
+	if(amount > 0)
+		amount *= damage_multiplier * 0.75
+		// if we are already hard of hearing, don't accumulate the duration, just reset it
+		if(owner && HAS_TRAIT_FROM(owner, TRAIT_HARD_OF_HEARING, EAR_DAMAGE))
+			temporary_deafness = max(temporary_deafness, amount)
+		else
+			temporary_deafness += amount
+	else
+		temporary_deafness = max(temporary_deafness + amount * damage_multiplier, 0)
+
+	if(owner)
 		update_hearing_loss()
-		return
 
-	set_organ_damage(max(damage + (ddmg*damage_multiplier), 0))
-	deaf = max(deaf + ddeaf*damage_multiplier*0.75, 0)
-	update_hearing_loss()
+/obj/item/organ/internal/ears/on_begin_failure()
+	add_organ_trait(TRAIT_DEAF)
+	if(owner)
+		update_hearing_loss()
 
-/obj/item/organ/internal/ears/get_status_appendix(advanced, add_tooltips)
-	if (owner.stat == DEAD)
-		return
-	if (advanced)
-		if (HAS_TRAIT_FROM(owner, TRAIT_HARD_OF_HEARING, EAR_DAMAGE))
-			return "Subject is temporarily hard of hearing from ear damage."
-	return ..()
+/obj/item/organ/internal/ears/on_failure_recovery()
+	remove_organ_trait(TRAIT_DEAF)
+	if(owner)
+		update_hearing_loss()
 
 /obj/item/organ/internal/ears/proc/update_hearing_loss()
 	var/was_deaf = HAS_TRAIT_FROM(owner, TRAIT_DEAF, EAR_DAMAGE)
@@ -103,14 +117,14 @@
 	if(HAS_TRAIT_FROM(owner, TRAIT_DEAF, QUIRK_TRAIT) || HAS_TRAIT_FROM(owner, TRAIT_DEAF, GENETIC_MUTATION))
 		return
 
-	if (!deaf)
+	if (!temporary_deafness || (organ_flags & ORGAN_FAILING))
 		if (was_deaf)
 			REMOVE_TRAIT(owner, TRAIT_DEAF, EAR_DAMAGE)
 		if (was_hoh)
 			REMOVE_TRAIT(owner, TRAIT_HARD_OF_HEARING, EAR_DAMAGE)
 		return
 
-	if (damage < 25 && !(organ_flags & ORGAN_FAILING))
+	if (damage < 25)
 		ADD_TRAIT(owner, TRAIT_HARD_OF_HEARING, EAR_DAMAGE)
 		REMOVE_TRAIT(owner, TRAIT_DEAF, EAR_DAMAGE)
 		if (!was_hoh)

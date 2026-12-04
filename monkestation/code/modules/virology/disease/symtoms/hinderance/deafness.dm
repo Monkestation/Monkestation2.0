@@ -12,7 +12,9 @@
 	if(!ears)
 		return //cutting off your ears to cure the deafness: the ultimate own
 	to_chat(mob, span_userdanger("Your ears pop and begin ringing loudly!"))
-	ears.deaf = min(20, ears.deaf + 15)
+	var/deafness_to_add = min(40 SECONDS - ears.temporary_deafness, 30 SECONDS)
+	if(deafness_to_add > 0)
+		ears.adjust_temporary_deafness(deafness_to_add)
 
 	if(prob(multiplier * power * 5))
 		if(ears.damage < ears.maxHealth)

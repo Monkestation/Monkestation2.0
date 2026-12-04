@@ -383,3 +383,6 @@
 
 /// From grabbing someone
 #define GRABBING_TRAIT "grabbing"
+
+/// Permanent trait from an overdose effect
+#define OVERDOSE_TRAIT "overdose"
