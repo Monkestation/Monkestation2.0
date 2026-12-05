@@ -9,6 +9,7 @@
 	antag_hud_icon = "brujah"
 	join_description = "Rebels and street-fighters who still carry embers of their lost lineage as warrior-scholars. Long split from the Camarilla, they trust strength and competence over titles. Their Beast wakes at 75 vitae, but their fists stay theirs in a frenzy."
 	frenzy_powers_text = "Feed, Trespass, Brash, and Predatory Lunge"
+	lunge_leaps = TRUE
 	discipline_types = list(
 		/datum/discipline/celerity,
 		/datum/discipline/potence/brujah,

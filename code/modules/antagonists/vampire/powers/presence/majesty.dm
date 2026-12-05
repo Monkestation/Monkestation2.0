@@ -1,51 +1,39 @@
-/datum/action/cooldown/vampire/majesty
+/datum/action/cooldown/vampire/awe/majesty
 	name = "Majesty"
 	desc = "Project an overwhelming aura of authority that causes those around you to involuntarily step back."
 	button_icon_state = "power_majesty"
-	power_explanation = "Toggle an aura of crushing authority for up to 1 minute.\n\
-		Mortals who can see you cannot approach within 3 tiles; anyone closer involuntarily stumbles backward."
-	vampire_power_flags = BP_AM_TOGGLE | BP_AM_STATIC_COOLDOWN
-	vampire_check_flags = BP_CANT_USE_IN_TORPOR | BP_CANT_USE_WHILE_STAKED | BP_CANT_USE_IN_FRENZY
-	vitaecost = 30
-	constant_vitaecost = 2
+	power_explanation = "Toggle your Awe aura. For the first minute after switching on, mortals who can see you also cannot approach within 3 tiles, and anyone closer involuntarily stumbles backward.\n\
+		After that minute it carries on as plain Awe until you switch it off.\n\
+		Awe: mortals who can see you within 5 tiles can only whisper, move slightly slower, and periodically lose focus."
 	cooldown_time = 30 SECONDS
-	/// The range of the aura in tiles, this is further than the actual effect just so we can hit them with the status effect before they even get close enough.
-	var/aura_range = 7
-	/// What the aura puts on everyone who can see the vampire.
-	var/aura_effect = /datum/status_effect/majesty
-	var/deactivate_timer
+	/// The range of the surge in tiles, this is further than the actual effect just so we can hit them with the status effect before they even get close enough.
+	var/surge_range = 7
+	/// What the surge puts on everyone who can see the vampire.
+	var/surge_effect = /datum/status_effect/majesty
+	var/surge_timer
 
-/datum/action/cooldown/vampire/majesty/activate_power()
+/datum/action/cooldown/vampire/awe/majesty/activate_power()
 	. = ..()
 	to_chat(owner, span_notice("You project an overwhelming sense of authority."), type = MESSAGE_TYPE_INFO)
-	deactivate_timer = addtimer(CALLBACK(src, PROC_REF(deactivate_power)), 1 MINUTES, TIMER_STOPPABLE)
+	surge_timer = addtimer(CALLBACK(src, PROC_REF(end_surge)), 1 MINUTES, TIMER_STOPPABLE)
 
-/datum/action/cooldown/vampire/majesty/deactivate_power()
+/datum/action/cooldown/vampire/awe/majesty/deactivate_power()
 	. = ..()
-	to_chat(owner, span_notice("You withdraw your authoritative presence."), type = MESSAGE_TYPE_INFO)
-	if(deactivate_timer)
-		deltimer(deactivate_timer)
-		deactivate_timer = null
+	if(surge_timer)
+		deltimer(surge_timer)
+		surge_timer = null
 
-/datum/action/cooldown/vampire/majesty/use_power()
+/datum/action/cooldown/vampire/awe/majesty/proc/end_surge()
+	surge_timer = null
+	to_chat(owner, span_notice("Your authority settles back into a quiet presence."), type = MESSAGE_TYPE_INFO)
+
+/datum/action/cooldown/vampire/awe/majesty/use_power()
 	. = ..()
-	for(var/mob/living/victim in oviewers(aura_range, owner))
+	if(!currently_active || !surge_timer)
+		return
+	for(var/mob/living/victim in oviewers(surge_range, owner))
 		if(can_affect(victim))
-			victim.apply_status_effect(aura_effect, owner)
-
-/// Checks if this victim can be affected by the majesty aura
-/datum/action/cooldown/vampire/majesty/proc/can_affect(mob/living/victim)
-	if(!victim.client)
-		return FALSE
-	if(HAS_SILICON_ACCESS(victim))
-		return FALSE
-	if(victim.stat != CONSCIOUS)
-		return FALSE
-	if(victim.is_blind() || victim.is_nearsighted_currently())
-		return FALSE
-	if(HAS_MIND_TRAIT(victim, TRAIT_VAMPIRE_ALIGNED) || IS_CURATOR(victim) || HAS_MIND_TRAIT(victim, TRAIT_UNCONVERTABLE))
-		return FALSE
-	return TRUE
+			victim.apply_status_effect(surge_effect, owner)
 
 /// Status effect for being affected by Majesty
 /datum/status_effect/majesty
@@ -101,12 +89,13 @@
 	return span_warning("[owner.p_They()] seem[owner.p_s()] intimidated.")
 
 /// The Brujah take on Majesty. Keeps people in punching range instead of shoving them out of it.
-/datum/action/cooldown/vampire/majesty/dread_presence
+/datum/action/cooldown/vampire/awe/majesty/dread_presence
 	name = "Dread Presence"
 	desc = "Project a crushing aura that saps the strength from the legs of anyone who tries to get away from you."
-	power_explanation = "Toggle a dreadful aura for up to 1 minute.\n\
-		Mortals who can see you within 4 tiles move slower, and their knees buckle, draining their stamina, whenever they try to back away from you."
-	aura_effect = /datum/status_effect/majesty/dread_presence
+	power_explanation = "Toggle your Awe aura. For the first minute after switching on, mortals who can see you within 4 tiles also move slower, and their knees buckle, draining their stamina, whenever they try to back away from you.\n\
+		After that minute it carries on as plain Awe until you switch it off.\n\
+		Awe: mortals who can see you within 5 tiles can only whisper, move slightly slower, and periodically lose focus."
+	surge_effect = /datum/status_effect/majesty/dread_presence
 
 /datum/status_effect/majesty/dread_presence
 	id = "dread_presence"

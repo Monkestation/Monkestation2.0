@@ -34,6 +34,11 @@
 	knockdown_bonus = 4
 	windup = 1.5 SECONDS
 
+/datum/action/cooldown/vampire/targeted/lunge/Grant(mob/user)
+	. = ..()
+	if(vampiredatum_power?.my_clan?.lunge_leaps)
+		power_explanation = initial(power_explanation) + "\nClick an empty spot within 4 tiles instead to leap there, clearing tables on the way, with no windup. You can't leap while restrained, buckled, or lying down."
+
 /datum/action/cooldown/vampire/targeted/lunge/can_use()
 	. = ..()
 	if(!.)
@@ -56,9 +61,8 @@
 	if(!.)
 		return FALSE
 
-	// Has to be alive
 	if(!isliving(target_atom))
-		return FALSE
+		return can_leap_to(get_turf(target_atom))
 	// Has to be on a turf
 	if(!isturf(target_atom.loc))
 		return FALSE
@@ -71,8 +75,44 @@
 		owner.balloon_alert(owner, "too far away!")
 		return FALSE
 
+/datum/action/cooldown/vampire/targeted/lunge/proc/can_leap_to(turf/target_turf)
+	if(!vampiredatum_power?.my_clan?.lunge_leaps || !isturf(target_turf) || target_turf == get_turf(owner))
+		return FALSE
+	var/mob/living/carbon/carbon_owner = owner
+	if(HAS_TRAIT(carbon_owner, TRAIT_RESTRAINED) || carbon_owner.legcuffed || carbon_owner.buckled || carbon_owner.body_position == LYING_DOWN)
+		carbon_owner.balloon_alert(carbon_owner, "can't leap like this!")
+		return FALSE
+	if(get_dist(carbon_owner, target_turf) > 4)
+		carbon_owner.balloon_alert(carbon_owner, "too far away!")
+		return FALSE
+	return TRUE
+
+/datum/action/cooldown/vampire/targeted/lunge/proc/leap_to(turf/target_turf)
+	var/mob/living/living_owner = owner
+	// floating so lava and chasms don't eat us mid-leap, same as jump boots
+	ADD_TRAIT(living_owner, TRAIT_MOVE_FLOATING, LEAPING_TRAIT)
+	passtable_on(living_owner, REF(src))
+	if(!living_owner.throw_at(target_turf, get_dist(living_owner, target_turf), 2, living_owner, spin = FALSE, gentle = TRUE, callback = CALLBACK(src, PROC_REF(land), living_owner)))
+		land(living_owner)
+		living_owner.balloon_alert(living_owner, "something stops you!")
+		deactivate_power()
+		return
+	playsound(living_owner, 'sound/effects/stealthoff.ogg', 50, TRUE)
+	living_owner.visible_message(
+		span_warning("[living_owner] bounds through the air!"),
+		span_notice("You bound through the air!"),
+	)
+	power_activated_sucessfully()
+
+/datum/action/cooldown/vampire/targeted/lunge/proc/land(mob/living/leaper)
+	REMOVE_TRAIT(leaper, TRAIT_MOVE_FLOATING, LEAPING_TRAIT)
+	passtable_off(leaper, REF(src))
+
 /datum/action/cooldown/vampire/targeted/lunge/fire_targeted_power(atom/target_atom)
 	. = ..()
+	if(!isliving(target_atom))
+		leap_to(get_turf(target_atom))
+		return TRUE
 	owner.face_atom(target_atom)
 	prepare_target_lunge(target_atom)
 	return TRUE

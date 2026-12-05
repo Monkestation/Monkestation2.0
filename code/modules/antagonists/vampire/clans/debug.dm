@@ -5,6 +5,7 @@
 	description = "wtf you shouldn't be seeing this outside of testing"
 	default_humanity = 10
 	joinable_clan = TRUE
+	lunge_leaps = TRUE
 	discipline_types = list(
 		/datum/discipline/auspex/malkavian,
 		/datum/discipline/celerity,

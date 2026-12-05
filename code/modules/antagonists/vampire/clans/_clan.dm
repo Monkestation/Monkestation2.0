@@ -45,6 +45,9 @@
 	/// Which powers still answer in a frenzy, as shown in the frenzy chat message.
 	var/frenzy_powers_text = "Feed and Trespass"
 
+	/// Whether Predatory Lunge can also leap to an empty spot, instead of only lunging at people.
+	var/lunge_leaps = FALSE
+
 /**
  * Starting Humanity score, some clans are closer to the beast, some closer to humanity.
  * We start out at null and set it in new because we want a fall back to the global default if none is set.

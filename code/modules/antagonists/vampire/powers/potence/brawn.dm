@@ -47,6 +47,7 @@
 	living_owner.slowed_by_drag = FALSE
 	living_owner.update_pull_movespeed()
 	RegisterSignal(living_owner, COMSIG_HUMAN_MELEE_UNARMED_ATTACK, PROC_REF(on_unarmed_attack))
+	RegisterSignal(living_owner, COMSIG_HUMAN_PUNCHED, PROC_REF(on_punch))
 
 /datum/action/cooldown/vampire/brawn/Remove(mob/removed_from)
 	var/mob/living/old_body = removed_from
@@ -54,7 +55,7 @@
 		old_body.remove_traits(list(TRAIT_QUICK_CARRY, TRAIT_QUICKER_CARRY, TRAIT_VAMPIRE_GRIP), REF(src))
 		old_body.slowed_by_drag = initial(old_body.slowed_by_drag)
 		old_body.update_pull_movespeed()
-		UnregisterSignal(old_body, COMSIG_HUMAN_MELEE_UNARMED_ATTACK)
+		UnregisterSignal(old_body, list(COMSIG_HUMAN_MELEE_UNARMED_ATTACK, COMSIG_HUMAN_PUNCHED))
 	return ..()
 
 /datum/action/cooldown/vampire/brawn/can_use()
@@ -76,7 +77,6 @@
 		deactivate_power()
 		return
 	punches_left = BRAWN_BURST_PUNCHES
-	RegisterSignal(owner, COMSIG_HUMAN_PUNCHED, PROC_REF(on_punch))
 	owner.add_filter(BRAWN_OUTLINE, 2, outline_filter(size = 1, color = "#9c0000"))
 	owner.visible_message(
 		span_warning("The veins in [owner]'s arms bulge, dark with blood."),
@@ -88,7 +88,6 @@
 	if(!currently_active)
 		return
 	punches_left = 0
-	UnregisterSignal(owner, COMSIG_HUMAN_PUNCHED)
 	owner.remove_filter(BRAWN_OUTLINE)
 	if(burst_timer)
 		deltimer(burst_timer)
@@ -171,6 +170,8 @@
 
 /datum/action/cooldown/vampire/brawn/proc/on_punch(mob/living/carbon/human/source, mob/living/carbon/human/target, damage, attack_type, atk_effect, obj/item/bodypart/affecting, final_armor_block, limb_sharpness)
 	SIGNAL_HANDLER
+	if(!currently_active)
+		return
 	empowered_hit(target, affecting, final_armor_block)
 
 /// Extra damage and a shove on top of a punch that landed.

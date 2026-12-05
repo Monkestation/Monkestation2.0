@@ -10,7 +10,7 @@
 	power_explanation = "A Brujah's brutal evolution of Brawn.\n\
 		Your strength is always with you: you carry bodies faster, and dragging someone lying down doesn't slow you.\n\
 		Activate to empower your next 3 punches for 6 seconds. Each one deals extra damage and shoves the target away. Punching a cyborg overloads it, which ends the burst.\n\
-		For 6 seconds, even after the punches run out, you take 20% less brute and 10% less burn damage, and being hurt doesn't slow you down.\n\
+		For 6 seconds, even after the punches run out, you take 20% less brute and 10% less burn damage, and being hurt doesn't slow you down. Landing any punch, even with Brash off, gives you this for 6 seconds.\n\
 		While empowered, a harm-intent punch shatters tables, grilles, girders, and windoors. Breaking structures costs extra blood, ends the burst, and can lengthen your cooldown.\n\
 		At level 2, you carry bodies even faster, people in your grip struggle to escape, and you can smash unbolted airlocks.\n\
 		At level 3, activating breaks you free of restraints, grabs, and lockers. Empowered punches shove farther, bash open welded or locked lockers, smash bolted airlocks, and burn other Kindred instead of bruising them. Right-click an airlock with an empty hand to pry it open.\n\
@@ -50,6 +50,15 @@
 	if(structure_cooldown > cooldown_time)
 		StartCooldown(structure_cooldown)
 	structure_cooldown = 0
+
+/datum/action/cooldown/vampire/brawn/brash/on_punch(mob/living/carbon/human/source, mob/living/carbon/human/target, damage, attack_type, atk_effect, obj/item/bodypart/affecting, final_armor_block, limb_sharpness)
+	source.apply_status_effect(/datum/status_effect/brash_fury)
+	return ..()
+
+/datum/action/cooldown/vampire/brawn/brash/on_unarmed_attack(mob/living/carbon/human/source, atom/target, proximity, list/params)
+	if(proximity && (source.istate & ISTATE_HARM) && isliving(target) && !ishuman(target))
+		source.apply_status_effect(/datum/status_effect/brash_fury)
+	return ..()
 
 /datum/action/cooldown/vampire/brawn/brash/bonus_damage_type(mob/living/target)
 	if(level_current >= 3 && IS_VAMPIRE(target))

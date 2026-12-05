@@ -11,10 +11,9 @@
 			/datum/action/cooldown/vampire/targeted/summon,
 		),
 		4 = list(
-			/datum/action/cooldown/vampire/awe,
+			/datum/action/cooldown/vampire/awe/majesty,
 			/datum/action/cooldown/vampire/targeted/entrancement,
 			/datum/action/cooldown/vampire/targeted/summon,
-			/datum/action/cooldown/vampire/majesty,
 		),
 	)
 	vassal_power = /datum/action/cooldown/vampire/targeted/entrancement
@@ -30,9 +29,8 @@
 			/datum/action/cooldown/vampire/targeted/summon,
 		),
 		4 = list(
-			/datum/action/cooldown/vampire/awe,
+			/datum/action/cooldown/vampire/awe/majesty/dread_presence,
 			/datum/action/cooldown/vampire/targeted/entrancement,
 			/datum/action/cooldown/vampire/targeted/summon,
-			/datum/action/cooldown/vampire/majesty/dread_presence,
 		),
 	)

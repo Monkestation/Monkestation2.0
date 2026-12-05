@@ -18,26 +18,10 @@
 /datum/discipline/potence/brujah
 	level_abilities = alist(
 		1 = list(/datum/action/cooldown/vampire/brawn/brash, /datum/action/cooldown/vampire/targeted/lunge),
-		2 = list(
-			/datum/action/cooldown/vampire/brawn/brash/two,
-			/datum/action/cooldown/vampire/targeted/lunge/two,
-			/datum/action/cooldown/vampire/targeted/leaps_and_bounds,
-		),
-		3 = list(
-			/datum/action/cooldown/vampire/brawn/brash/three,
-			/datum/action/cooldown/vampire/targeted/lunge/three,
-			/datum/action/cooldown/vampire/targeted/leaps_and_bounds,
-		),
-		4 = list(
-			/datum/action/cooldown/vampire/brawn/brash/four,
-			/datum/action/cooldown/vampire/targeted/lunge/four,
-			/datum/action/cooldown/vampire/targeted/leaps_and_bounds,
-		),
-		5 = list(
-			/datum/action/cooldown/vampire/brawn/brash/five,
-			/datum/action/cooldown/vampire/targeted/lunge/four,
-			/datum/action/cooldown/vampire/targeted/leaps_and_bounds,
-		),
+		2 = list(/datum/action/cooldown/vampire/brawn/brash/two, /datum/action/cooldown/vampire/targeted/lunge/two),
+		3 = list(/datum/action/cooldown/vampire/brawn/brash/three, /datum/action/cooldown/vampire/targeted/lunge/three),
+		4 = list(/datum/action/cooldown/vampire/brawn/brash/four, /datum/action/cooldown/vampire/targeted/lunge/four),
+		5 = list(/datum/action/cooldown/vampire/brawn/brash/five, /datum/action/cooldown/vampire/targeted/lunge/four),
 	)
 
 /datum/discipline/potence/level_up(datum/antagonist/vampire/vampiredatum)
