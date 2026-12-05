@@ -103,16 +103,9 @@
 	if(times_fired % (1 SECONDS))
 		return
 
-	var/list/batteries = list()
-	for(var/obj/item/stock_parts/power_store/cell/cell in owner.get_all_contents())
-		if(cell.used_charge())
-			batteries += cell
-
-	if(!length(batteries))
-		return
-
-	var/obj/item/stock_parts/power_store/cell/cell = pick(batteries)
-	cell.give(cell.maxcharge * 0.1)
+	var/obj/item/stock_parts/power_store/cell/charged = owner.recharge_random_cell(0.1)
+	if(charged)
+		to_chat(owner, span_notice("Your heart discharges some energy into your [charged.get_host_name()] ([round(charged.percent())]%)."))
 
 ///Does a few things to try to help you live whatever you may be going through
 /obj/item/organ/internal/heart/cybernetic/anomalock/proc/activate_survival(mob/living/carbon/organ_owner)
