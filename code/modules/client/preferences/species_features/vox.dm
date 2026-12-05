@@ -22,7 +22,7 @@
 	savefile_identifier = PREFERENCE_CHARACTER
 	category = PREFERENCE_CATEGORY_SECONDARY_FEATURES
 	main_feature_name = "Skin Tone"
-	relevant_external_organ = /obj/item/organ/external/tail/vox
+	relevant_species = /datum/species/vox
 
 /datum/preference/choiced/vox_skin_tone/init_possible_values()
 	return assoc_to_keys(GLOB.vox_skin_tones)
@@ -246,7 +246,7 @@
 	savefile_key = "feature_vox_tank_type"
 	savefile_identifier = PREFERENCE_CHARACTER
 	category = PREFERENCE_CATEGORY_NON_CONTEXTUAL
-	relevant_external_organ = /obj/item/organ/external/tail/vox
+	relevant_species = /datum/species/vox
 
 /datum/preference/choiced/vox_tank_type/init_possible_values()
 	return list("Large", "Specialized")
@@ -262,7 +262,7 @@
 	savefile_key = "feature_vox_mask"
 	savefile_identifier = PREFERENCE_CHARACTER
 	category = PREFERENCE_CATEGORY_NON_CONTEXTUAL
-	relevant_external_organ = /obj/item/organ/external/tail/vox
+	relevant_species = /datum/species/vox
 
 /datum/preference/choiced/vox_mask/init_possible_values()
 	return list("Breath Mask", "Respirator")

@@ -119,6 +119,10 @@ GLOBAL_LIST_INIT(preference_entries_by_key, init_preference_entries_by_key())
 	/// will show the feature as selectable. --species nuking
 	var/relevant_head_flag = null
 
+	/// If the selected species is this species (or a subtype of it),
+	/// will show the feature as selectable. For features that belong to the species itself, not to one of its parts.
+	var/datum/species/relevant_species = null
+
 	///do we allow null inputs
 	var/allows_nulls = FALSE
 	///are we defaulted to null
@@ -346,6 +350,7 @@ GLOBAL_LIST_INIT(preference_entries_by_key, init_preference_entries_by_key())
 		|| !isnull(relevant_external_organ) \
 		|| !isnull(relevant_head_flag) \
 		|| !isnull(relevant_body_markings) \
+		|| !isnull(relevant_species) \
 	)
 		var/species_type = preferences.read_preference(/datum/preference/choiced/species)
 
