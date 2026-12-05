@@ -622,7 +622,7 @@
 	if (bolt_locked)
 		. += "The [bolt_wording] is locked back and needs to be released before firing or de-fouling."
 	if (suppressed)
-		. += "It has a suppressor attached that can be removed with <b>alt+click</b>."
+		. += can_unsuppress ? "It has a suppressor attached that can be removed with <b>alt+click</b>." : "It has a built-in suppressor."
 	if(can_misfire)
 		. += span_danger("You get the feeling this might explode if you fire it....")
 		if(misfire_probability > 0)
