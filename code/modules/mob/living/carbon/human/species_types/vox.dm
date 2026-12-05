@@ -145,15 +145,24 @@
 		equipping.equip_to_slot_or_del(new mask_type(equipping), ITEM_SLOT_MASK)
 
 	var/obj/item/tank/internals/tank
+	var/obj/item/tank/internals/default_tank
 	for(var/obj/item/tank/internals/carried_tank in equipping.get_equipped_items(INCLUDE_POCKETS | INCLUDE_HELD))
 		if(carried_tank.type == tank_type)
 			tank = carried_tank
 		else if(carried_tank.type == /obj/item/tank/internals/emergency_oxygen/vox)
-			qdel(carried_tank)
+			default_tank = carried_tank
 	if(!tank)
+		// A default tank in a hand is swapped out first, so the new tank can take that hand
+		if(default_tank && equipping.is_holding(default_tank))
+			QDEL_NULL(default_tank)
 		tank = new tank_type(equipping)
-		if(!equipping.equip_to_appropriate_slot(tank))
-			equipping.put_in_hands(tank)
+		// Empty slots only (the back item stays where it is), then the backpack, then the hands
+		if(!equipping.equip_to_appropriate_slot(tank) && !equipping.equip_to_slot_if_possible(tank, ITEM_SLOT_BACKPACK, disable_warning = TRUE) && !equipping.put_in_hands(tank))
+			if(default_tank) // nowhere to carry the new tank, so we keep breathing from the one we have
+				qdel(tank)
+				tank = default_tank
+				default_tank = null
+	QDEL_NULL(default_tank)
 	if(visuals_only || equipping.internal == tank || tank.loc != equipping) // a tank that ended up on the floor can't be breathed from
 		return
 	equipping.open_internals(tank)
