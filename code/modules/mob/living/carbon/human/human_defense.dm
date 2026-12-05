@@ -506,6 +506,7 @@
 				emote("scream")
 				set_facial_hairstyle("Shaved", update = FALSE)
 				set_hairstyle("Bald", update = FALSE)
+				shave_hairlike_features(EXTERNAL_RESTYLE_HAIR | EXTERNAL_RESTYLE_FACIAL_HAIR) // like vox quills
 				update_body_parts()
 				ADD_TRAIT(src, TRAIT_DISFIGURED, TRAIT_GENERIC)
 

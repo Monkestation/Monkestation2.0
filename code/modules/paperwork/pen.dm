@@ -367,7 +367,9 @@
 	if((slot & ITEM_SLOT_EARS) && HAS_TRAIT(src, TRAIT_TRANSFORM_ACTIVE))
 		if(ishuman(equipee))
 			var/mob/living/carbon/human/human_equipee = equipee
-			if(human_equipee.hairstyle != "Bald")
+			var/obj/item/bodypart/head/head = human_equipee.get_bodypart(BODY_ZONE_HEAD)
+			// Hair-like features burn too, like vox quills
+			if(human_equipee.hairstyle != "Bald" || length(head?.get_hairlike_features(EXTERNAL_RESTYLE_HAIR, styled_only = TRUE)))
 				human_equipee.visible_message("You smell something burning...")
 				addtimer(CALLBACK(src, PROC_REF(deferred_ignite), human_equipee), 25)
 
@@ -376,8 +378,13 @@
 	human_equipee.adjust_fire_stacks(2)
 	human_equipee.ignite_mob()
 	human_equipee.set_hairstyle("Bald", update = TRUE)
-	human_equipee.visible_message(span_bolddanger("[human_equipee]\s hair burns off!"), \
-		span_bolddanger("Your hair burns off!"))
+	var/hair_burns = "hair burns"
+	var/list/burnt_features = human_equipee.shave_hairlike_features(EXTERNAL_RESTYLE_HAIR) // like vox quills
+	if(length(burnt_features))
+		var/obj/item/organ/external/burnt_feature = human_equipee.get_organ_slot(burnt_features[1])
+		hair_burns = "[burnt_feature.name] burn"
+	human_equipee.visible_message(span_bolddanger("[human_equipee]\s [hair_burns] off!"), \
+		span_bolddanger("Your [hair_burns] off!"))
 
 //allows the edagger to lights cigarettes
 /obj/item/pen/edagger/ignition_effect(atom/atom, mob/user)
