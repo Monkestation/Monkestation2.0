@@ -146,9 +146,11 @@
 	///Are our wings currently open? Change through open_wings or close_wings()
 	VAR_PRIVATE/wings_open = FALSE
 	///Feature render key for opened wings
-	var/open_feature_key = "wingsopen"
+	var/open_feature_key = FEATURE_WINGS_OPEN
 
-/datum/bodypart_overlay/mutant/wings/functional/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner)
+/datum/bodypart_overlay/mutant/wings/functional/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner, mob/living/carbon/owner)
+	if(!..())
+		return FALSE
 	var/mob/living/carbon/human/human = bodypart_owner.owner
 	if(!istype(human))
 		return TRUE
@@ -159,13 +161,7 @@
 	if(human.wear_neck?.flags_inv & HIDEMUTWINGS)
 		return FALSE
 
-	return ..()
-
-/datum/bodypart_overlay/mutant/wings/functional/get_global_feature_list()
-	if(wings_open)
-		return GLOB.wings_open_list
-	else
-		return GLOB.wings_list
+	return TRUE
 
 ///Update our wingsprite to the open wings variant
 /datum/bodypart_overlay/mutant/wings/functional/proc/open_wings()
@@ -179,7 +175,7 @@
 	feature_key = initial(feature_key)
 	set_appearance_from_name(sprite_datum.name)
 
-/datum/bodypart_overlay/mutant/wings/functional/generate_icon_cache()
+/datum/bodypart_overlay/mutant/wings/functional/icon_render_key(obj/item/bodypart/limb)
 	. = ..()
 	. += wings_open ? "open" : "closed"
 

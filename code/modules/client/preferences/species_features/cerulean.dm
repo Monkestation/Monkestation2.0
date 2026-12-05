@@ -6,7 +6,7 @@
 	category = PREFERENCE_CATEGORY_SECONDARY_FEATURES
 
 /datum/preference/color/fish_tail_color/apply_to_human(mob/living/carbon/human/target, value)
-	target.dna.features["fish_tail_color"] = value
+	target.dna.features[FEATURE_TAIL_FISH_COLOR] = value
 
 /datum/preference/color/fish_tail_color/create_default_value()
 	return pick(GLOB.carp_colors - COLOR_CARP_SILVER)
@@ -32,6 +32,6 @@
 	if(!iscerulean(target))
 		return
 	if(value)
-		target.dna.features["frills"] = /datum/sprite_accessory/frills/aquatic::name
+		target.dna.features[FEATURE_FRILLS] = /datum/sprite_accessory/frills/aquatic::name
 		target.dna.species.external_organs[/obj/item/organ/external/frills] = /datum/sprite_accessory/frills/aquatic::name
 	target.dna.species.regenerate_organs(target, GLOB.species_prototypes[target.dna.species.type], visual_only = FALSE)

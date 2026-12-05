@@ -268,12 +268,10 @@
 /mob/living/basic/soulscythe/Initialize(mapload)
 	. = ..()
 	add_traits(list(TRAIT_ASHSTORM_IMMUNE, TRAIT_SNOWSTORM_IMMUNE), ROUNDSTART_TRAIT)
-	RegisterSignal(src, COMSIG_LIVING_LIFE, PROC_REF(on_life))
 
-/mob/living/basic/soulscythe/proc/on_life(datum/source, seconds_per_tick, times_fired) // done like this because there's no need to go through all of life since the item does the work anyways
+/mob/living/basic/soulscythe/Life(seconds_per_tick = SSMOBS_DT, times_fired)
 	if(stat == CONSCIOUS)
 		blood_volume = min(MAX_BLOOD_LEVEL, blood_volume + round(DELTA_WORLD_TIME(SSclient_mobs), 1))
-	return COMPONENT_LIVING_CANCEL_LIFE_PROCESSING
 
 /// Special projectile for the soulscythe.
 /obj/projectile/soulscythe
