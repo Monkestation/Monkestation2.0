@@ -19,7 +19,7 @@
 	/// Single action: the hammer must be cocked by hand before every shot, and reloading uncocks it.
 	var/single_action = FALSE
 	var/cocked = FALSE
-	/// Whether holding right-click in combat mode fans the hammer for continuous fire, at the cost of accuracy and damage. Needs a free off hand, not cocking.
+	/// Whether holding right-click in combat mode fans the hammer for continuous fire, at the cost of accuracy and damage. Needs a free off hand and a worn holster, not cocking.
 	var/can_fan_fire = FALSE
 	/// Deciseconds between fanned shots.
 	var/fan_shot_delay = 1.2
@@ -66,6 +66,9 @@
 	return user.has_hand_for_held_index(user.get_inactive_hand_index()) && (!inactive_item || istype(inactive_item, /obj/item/offhand))
 
 /obj/item/gun/ballistic/revolver/on_autofire_start(mob/living/shooter)
+	if(!HAS_TRAIT(shooter, TRAIT_GUNFLIP))
+		balloon_alert(shooter, "need a worn holster to fan!")
+		return FALSE
 	if(!has_fanning_hand(shooter))
 		balloon_alert(shooter, "need a free hand to fan!")
 		return FALSE
@@ -77,7 +80,7 @@
 
 /// Fans one round: no hammer cocking and no fire delay, but with the fan accuracy and damage penalties.
 /obj/item/gun/ballistic/revolver/do_autofire_shot(datum/source, atom/target, mob/living/shooter, allow_akimbo, params)
-	if(!has_fanning_hand(shooter))
+	if(!has_fanning_hand(shooter) || !HAS_TRAIT(shooter, TRAIT_GUNFLIP))
 		return
 	fanning = TRUE
 	. = ..()
@@ -497,7 +500,7 @@ GAME_VERB(/obj/item/gun/ballistic/revolver, spin, "Spin Chamber", "Object")
 	icon = 'icons/obj/guns/guns.dmi'
 	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/cylinder/rev45l
 	obj_flags = UNIQUE_RENAME
-	desc_controls = "Use in hand to cock or lower the hammer, and alt-click to unload. Hold right-click in combat mode, with a free off hand, to fan the hammer for continuous, inaccurate fire."
+	desc_controls = "Use in hand to cock or lower the hammer, and alt-click to unload. Hold right-click in combat mode, with a free off hand and a worn holster, to fan the hammer for continuous, inaccurate fire."
 	single_action = TRUE
 	can_fan_fire = TRUE
 
@@ -560,7 +563,7 @@ GAME_VERB(/obj/item/gun/ballistic/revolver, spin, "Spin Chamber", "Object")
 /obj/item/gun/ballistic/revolver/big_iron
 	name = "\proper Big Iron"
 	desc = "No rest for the wicked."
-	desc_controls = "Left click fire, hold right click in combat mode, with a free off hand, to fan the hammer for continuous fire, activate in hand to reload from... somewhere."
+	desc_controls = "Left click fire, hold right click in combat mode, with a free off hand and a worn holster, to fan the hammer for continuous fire, activate in hand to reload from... somewhere."
 	fire_sound = 'sound/items/weapons/gun/revolver/shot.ogg'
 	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/cylinder/big_iron
 	can_suppress = FALSE
