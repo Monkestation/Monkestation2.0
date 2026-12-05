@@ -17,10 +17,17 @@
 	. = ..()
 	REMOVE_CLOTHING_TRAIT(user, TRAIT_GUNFLIP)
 
+/// don't try and cheese this by puting the holster in your hand or a bag of holding. Won't work
+/obj/item/storage/belt/holster/proc/is_worn()
+	var/mob/living/wearer = loc
+	if(!isliving(wearer))
+		return FALSE
+	return wearer.get_item_by_slot(ITEM_SLOT_BELT) == src || wearer.get_item_by_slot(ITEM_SLOT_SUITSTORE) == src
+
 /// Quickdraw: a gun drawn from a worn holster into its wearer's hands gives them a short fire rate boost.
 /obj/item/storage/belt/holster/proc/on_item_removed(datum/storage/source, obj/item/thing, atom/new_loc, silent)
 	SIGNAL_HANDLER
-	if(!isgun(thing) || !isliving(loc) || !HAS_TRAIT(loc, TRAIT_GUNFLIP))
+	if(!isgun(thing) || !is_worn())
 		return
 	// The gun's destination isn't known here, so wait for it to land in a hand
 	RegisterSignal(thing, COMSIG_ITEM_EQUIPPED, PROC_REF(on_drawn_gun_equipped))
