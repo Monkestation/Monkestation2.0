@@ -29,7 +29,7 @@ GLOBAL_LIST_INIT(approved_headshots, load_approved_headshots())
 	can_randomize = FALSE
 
 /datum/preference/text/headshot/apply_to_human(mob/living/carbon/human/target, value, datum/preferences/preferences)
-	target.dna.features["headshot"] = value
+	target.dna.features[FEATURE_HEADSHOT] = value
 
 /datum/preference/text/headshot/is_valid(value)
 	if(!..())
