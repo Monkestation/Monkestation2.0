@@ -224,7 +224,8 @@ There are several things that need to be remembered:
 			return null
 
 /**
- * Whether an item shaped for certain limbs (see /obj/item/var/required_limb_ids) fits the limbs that decide how it's worn in this slot.
+ * Whether an item shaped for certain limbs (see /obj/item/var/required_limb_ids) fits us in this slot: it does if we'd draw it
+ * with a sprite fitted to one of those limbs, the same lookup the worn sprites use (see /datum/species/proc/get_custom_worn_fit()).
  * Slots no limbs decide (hands, pockets, the belt...) always fit, so the item can still be carried.
  */
 /mob/living/carbon/human/proc/limbs_fit_item(obj/item/item, slot)
@@ -244,9 +245,10 @@ There are several things that need to be remembered:
 	var/fitting_slot = slot_to_fitting_slot["[slot]"]
 	if(!fitting_slot)
 		return TRUE
-	// The limbs that decide the slot come first, like legs of one shape for a uniform
-	var/list/limb_ids = get_fitting_limb_ids(fitting_slot)
-	return length(limb_ids) && (limb_ids[1] in item.required_limb_ids)
+	if(!(bodyshape & BODYSHAPE_CUSTOM)) // only custom shaped limbs get fitted sprites
+		return FALSE
+	var/list/fit = dna.species.get_custom_worn_fit(fitting_slot, item, src)
+	return !isnull(fit) && (fit[CUSTOM_WORN_FIT_LIMB_ID] in item.required_limb_ids)
 
 /**
  * Returns the icon file an underwear sprite accessory is drawn from: the fitted version for our limbs if there is one.
