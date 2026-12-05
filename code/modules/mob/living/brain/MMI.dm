@@ -61,7 +61,7 @@
 		icon = brain.mmi_icon || initial(icon)
 		icon_state = brain.mmi_icon_state
 		return ..()
-	icon_state = "[base_icon_state]_brain[istype(brain, /obj/item/organ/internal/brain/alien) ? "_alien" : null]"
+	icon_state = "[base_icon_state]_brain"
 	return ..()
 
 /obj/item/mmi/update_overlays()

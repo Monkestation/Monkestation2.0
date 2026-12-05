@@ -151,9 +151,9 @@
 		// Hack, fucked dna needs to follow the brain to prevent memes, so we need to copy over the trait sources and shit
 		for(var/source in GET_TRAIT_SOURCES(L, TRAIT_BADDNA))
 			ADD_TRAIT(brainmob, TRAIT_BADDNA, source)
-	// unclonable species stay unclonable as a lone brain
-	for(var/source in GET_TRAIT_SOURCES(L, TRAIT_NO_CLONE))
-		ADD_TRAIT(brainmob, TRAIT_NO_CLONE, source)
+	// Brains that can't be cloned (like the vox cortical stack) stay that way outside a body
+	if(TRAIT_NO_CLONE in organ_traits)
+		ADD_TRAIT(brainmob, TRAIT_NO_CLONE, REF(src))
 	if(L.mind && L.mind.current)
 		L.mind.transfer_to(brainmob)
 	to_chat(brainmob, span_notice("You feel slightly disoriented. That's normal when you're just a [brain_name]."))
@@ -423,6 +423,7 @@
 	name = "alien brain"
 	desc = "We barely understand the brains of terrestial animals. Who knows what we may find in the brain of such an advanced species?"
 	icon_state = "brain-x"
+	mmi_icon_state = "mmi_brain_alien"
 	organ_traits = list(TRAIT_CAN_STRIP)
 
 /obj/item/organ/internal/brain/primitive //No like books and stompy metal men
@@ -616,6 +617,8 @@
 	icon = 'icons/obj/species/vox/organs.dmi'
 	icon_state = "cortical-stack"
 	decay_factor = 0
+	// Unclonable in whatever body it's in, and on its own
+	organ_traits = list(TRAIT_ADVANCEDTOOLUSER, TRAIT_LITERATE, TRAIT_CAN_STRIP, TRAIT_NO_CLONE)
 
 /obj/item/organ/internal/brain/vox/emp_act(severity)
 	. = ..()
