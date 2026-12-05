@@ -221,6 +221,7 @@
 	text_lose_indication = span_notice("You feel like your old self.")
 	quality = NEGATIVE
 	locked = TRUE //Species specific, keep out of actual gene pool
+	warn_admins_on_inject = TRUE
 	///The path of the species we turn the player into.
 	var/datum/species/species_turned_into = /datum/species/monkey
 	///The stored original species that the person has when they turned into the species above.
@@ -721,6 +722,7 @@
 	difficulty = 12 //pretty good for traitors
 	quality = NEGATIVE //holy shit no eyes or tongue or ears
 	text_gain_indication = "<span class='warning'>Something feels off.</span>"
+	warn_admins_on_inject = TRUE
 
 /datum/mutation/headless/setup()
 	. = ..()

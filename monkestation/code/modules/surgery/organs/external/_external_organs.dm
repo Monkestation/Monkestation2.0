@@ -1,10 +1,16 @@
 /datum/bodypart_overlay/mutant/pod_hair/get_overlay(obj/item/bodypart/limb, layer_index, layer_real)
 	var/mutable_appearance/MA = mutable_appearance(layer = -HAIR_LAYER)
+	var/list/created_overlays = list()
+	created_overlays[MA] = overlay_flags
 	for(var/hair_layer in list(EXTERNAL_ADJACENT, EXTERNAL_FRONT))
 		var/mutable_appearance/returned = get_image(limb, hair_layer, -HAIR_LAYER)
-		color_image(returned, limb, hair_layer)
+		if(should_huskify(limb))
+			huskify_image(returned, limb)
+		else
+			color_image(returned, limb, hair_layer)
 		MA.overlays += returned
-	return MA
+		add_emissive_blocker(created_overlays, returned, limb)
+	return created_overlays
 
 /datum/bodypart_overlay/mutant/pod_hair/get_image(obj/item/bodypart/limb, layer_index, layer_real)
 	if(!sprite_datum)
