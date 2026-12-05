@@ -157,6 +157,11 @@ INITIALIZE_IMMEDIATE(/mob/living/carbon/human/dummy)
 	target.dna.features[FEATURE_ONI_TAIL] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_ONI_TAIL])
 	target.dna.features[FEATURE_APID_WINGS] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_APID_WINGS])
 	target.dna.features[FEATURE_APID_ANTENNA] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_APID_ANTENNA])
+	target.dna.features[FEATURE_VOX_QUILLS] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_VOX_QUILLS])
+	target.dna.features[FEATURE_VOX_FACIAL_QUILLS] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_VOX_FACIAL_QUILLS])
+	target.dna.features[FEATURE_VOX_BODY_MARKINGS] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_VOX_BODY_MARKINGS])
+	target.dna.features[FEATURE_VOX_TAIL_MARKINGS] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_VOX_TAIL_MARKINGS])
+	target.dna.features[FEATURE_VOX_SKIN_TONE] = "lime"
 
 
 	var/datum/color_palette/generic_colors/palette = target.dna.color_palettes[/datum/color_palette/generic_colors]

@@ -48153,18 +48153,18 @@
 /area/station/maintenance/department/crew_quarters/dorms)
 "jlL" = (
 /obj/structure/rack/shelf,
-/obj/item/clothing/mask/breath/vox{
+/obj/item/clothing/mask/breath{
 	pixel_x = -6
 	},
-/obj/item/clothing/mask/breath/vox,
-/obj/item/clothing/mask/breath/vox{
+/obj/item/clothing/mask/breath,
+/obj/item/clothing/mask/breath{
 	pixel_x = 6
 	},
-/obj/item/clothing/mask/breath/vox{
+/obj/item/clothing/mask/breath{
 	pixel_x = -6
 	},
-/obj/item/clothing/mask/breath/vox,
-/obj/item/clothing/mask/breath/vox{
+/obj/item/clothing/mask/breath,
+/obj/item/clothing/mask/breath{
 	pixel_x = 6
 	},
 /turf/open/floor/wood/parquet,

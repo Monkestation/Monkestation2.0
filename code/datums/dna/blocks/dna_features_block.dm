@@ -96,3 +96,25 @@
 
 /datum/dna_block/feature/accessory/ipc_screen
 	feature_key = FEATURE_IPC_SCREEN
+
+/datum/dna_block/feature/accessory/vox_quills
+	feature_key = FEATURE_VOX_QUILLS
+
+/datum/dna_block/feature/accessory/vox_facial_quills
+	feature_key = FEATURE_VOX_FACIAL_QUILLS
+
+/datum/dna_block/feature/accessory/vox_tail_markings
+	feature_key = FEATURE_VOX_TAIL_MARKINGS
+
+/datum/dna_block/feature/accessory/vox_body_markings
+	feature_key = FEATURE_VOX_BODY_MARKINGS
+
+/// Vox skin tones are the limb styles in GLOB.vox_skin_tones, not sprite accessories
+/datum/dna_block/feature/vox_skin_tone
+	feature_key = FEATURE_VOX_SKIN_TONE
+
+/datum/dna_block/feature/vox_skin_tone/create_unique_block(mob/living/carbon/human/target)
+	return construct_block(GLOB.vox_skin_tones.Find(target.dna.features[feature_key]), length(GLOB.vox_skin_tones))
+
+/datum/dna_block/feature/vox_skin_tone/apply_to_mob(mob/living/carbon/human/target, dna_hash)
+	target.dna.features[feature_key] = GLOB.vox_skin_tones[deconstruct_block(get_block(dna_hash), length(GLOB.vox_skin_tones))]
