@@ -303,8 +303,6 @@ GLOBAL_LIST_INIT(ai_employers, list(
 /// Checks if the given mob is in the mansus realm
 #define IS_IN_MANSUS(mob) (istype(get_area(mob), /area/centcom/heretic_sacrifice))
 
-// LUCY TODO: delete after 13272 lands
-#define IS_BLOODSUCKER(mob) FALSE
 /// Checks if the given mob is a vampire
 #define IS_VAMPIRE(mob) (mob?.mind?.has_antag_datum(/datum/antagonist/vampire))
 /// Checks if the given mob is a vassal

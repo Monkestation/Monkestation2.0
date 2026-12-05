@@ -66,7 +66,6 @@ GLOBAL_DATUM_INIT(slimeperson_managers, /alist, alist())
 			manager.swap_to_dupe(pick(available_bodies))
 	return ..()
 
-// LUCY TODO: delete IS_BLOODSUCKER lines in spec_life after 13272 lands
 //If you're cloned you get your body pool back
 /datum/species/oozeling/slime/copy_properties_from(datum/species/oozeling/slime/old_species)
 	manager = old_species.manager
@@ -75,8 +74,6 @@ GLOBAL_DATUM_INIT(slimeperson_managers, /alist, alist())
 /datum/species/oozeling/slime/on_life(mob/living/carbon/human/slime, seconds_per_tick, times_fired)
 	if(HAS_TRAIT(slime, TRAIT_STASIS))
 		return
-	if(IS_BLOODSUCKER(slime))
-		return ..()
 	if(needs_manager_update && manager)
 		manager.add_body(slime)
 		needs_manager_update = FALSE
