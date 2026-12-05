@@ -78,23 +78,6 @@
 		return random_unique_vox_name()
 	return capitalize(vox_name())
 
-/datum/species/vox/on_species_gain(mob/living/carbon/human/human_who_gained_species, datum/species/old_species, pref_load)
-	. = ..()
-	RegisterSignal(human_who_gained_species, COMSIG_MOB_REAGENT_TICK, PROC_REF(on_reagent_tick))
-
-/datum/species/vox/on_species_loss(mob/living/carbon/human/human, datum/species/new_species, pref_load)
-	UnregisterSignal(human, COMSIG_MOB_REAGENT_TICK)
-	return ..()
-
-/// Oxygen is as toxic to vox in the blood as it is in the lungs, so it replaces oxygen's normal metabolism
-/datum/species/vox/proc/on_reagent_tick(mob/living/carbon/human/source, datum/reagent/chem, seconds_per_tick, times_fired)
-	SIGNAL_HANDLER
-	if(chem.type != /datum/reagent/oxygen)
-		return NONE
-	source.adjustToxLoss(0.5 * seconds_per_tick)
-	source.reagents.remove_reagent(chem.type, chem.metabolization_rate * seconds_per_tick)
-	return COMSIG_MOB_STOP_REAGENT_TICK
-
 /datum/species/vox/randomize_features()
 	var/list/features = ..()
 	features[FEATURE_VOX_BODY_MARKINGS] = pick(SSaccessories.feature_list[FEATURE_VOX_BODY_MARKINGS])

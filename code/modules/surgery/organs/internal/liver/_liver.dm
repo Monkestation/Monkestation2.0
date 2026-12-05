@@ -373,3 +373,13 @@
 	icon = 'icons/obj/species/vox/organs.dmi'
 	icon_state = "liver-vox"
 	decay_factor = 0
+
+/// Oxygen is as toxic to vox in the blood as it is in their lungs, so it replaces oxygen's normal metabolism.
+/// A failing liver doesn't spare them: the oxygen is still in their blood.
+/obj/item/organ/internal/liver/vox/handle_chemical(mob/living/carbon/organ_owner, datum/reagent/chem, seconds_per_tick, times_fired)
+	. = ..()
+	if((. & COMSIG_MOB_STOP_REAGENT_TICK) || chem.type != /datum/reagent/oxygen)
+		return
+	organ_owner.adjustToxLoss(0.5 * seconds_per_tick)
+	organ_owner.reagents.remove_reagent(chem.type, chem.metabolization_rate * seconds_per_tick)
+	return COMSIG_MOB_STOP_REAGENT_TICK
