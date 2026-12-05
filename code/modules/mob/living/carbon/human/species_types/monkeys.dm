@@ -278,7 +278,7 @@
 		mutation.instability = 0
 	human_who_gained_species.dna.update_instability()
 	human_who_gained_species.dna.species.name = "Monkey"
-	human_who_gained_species.dna.features["fur"] = COLOR_MONKEY_BROWN
+	human_who_gained_species.dna.features[FEATURE_FUR] = COLOR_MONKEY_BROWN
 
 /datum/species/monkey/trained/on_species_loss(mob/living/carbon/human/human)
 	. = ..()

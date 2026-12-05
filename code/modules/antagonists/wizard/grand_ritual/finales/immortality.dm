@@ -86,10 +86,6 @@
 	var/physique
 	/// The quirks of the profile source.
 	var/list/quirks = list()
-	/// The hair and facial hair gradient styles of the profile source.
-	var/list/hair_gradient_style = list("None", "None")
-	/// The hair and facial hair gradient colours of the profile source.
-	var/list/hair_gradient_colours = list(null, null)
 	/// The TTS voice of the profile source
 	var/voice
 	/// The TTS filter of the profile filter
@@ -110,9 +106,6 @@
 	for(var/datum/quirk/target_quirk as anything in target.quirks)
 		LAZYADD(quirks, new target_quirk.type)
 
-	hair_gradient_style = LAZYLISTDUPLICATE(target.grad_style)
-	hair_gradient_colours = LAZYLISTDUPLICATE(target.grad_color)
-
 //monkestation removal start
 /*	voice = target.voice
 	voice_filter = target.voice_filter*/
@@ -123,8 +116,6 @@
 	target.real_name = name
 	target.age = age
 	target.physique = physique
-	target.grad_style = LAZYLISTDUPLICATE(hair_gradient_style)
-	target.grad_color = LAZYLISTDUPLICATE(hair_gradient_colours)
 //monkestation removal start
 	/*target.voice = voice
 	target.voice_filter = voice_filter*/

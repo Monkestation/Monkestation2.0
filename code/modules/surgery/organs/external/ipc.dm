@@ -20,13 +20,10 @@
 		EXTERNAL_FRONT = BODY_FRONT_LAYER,
 		EXTERNAL_BEHIND = BODY_BEHIND_LAYER,
 	)
-	feature_key = "ipc_antenna"
+	feature_key = FEATURE_IPC_ANTENNA
 	palette = /datum/color_palette/generic_colors
 	palette_key = MUTANT_COLOR_SECONDARY
 	color_source = ORGAN_COLOR_MUTSECONDARY
-
-/datum/bodypart_overlay/mutant/antennae_ipc/get_global_feature_list()
-	return GLOB.ipc_antennas_list
 
 /datum/bodypart_overlay/mutant/antennae_ipc/get_base_icon_state()
 	return sprite_datum.icon_state
@@ -43,7 +40,7 @@
 	zone = BODY_ZONE_HEAD
 	slot = ORGAN_SLOT_EXTERNAL_SCREEN
 
-	dna_block = DNA_IPC_SCREEN_BLOCK
+	dna_block = /datum/dna_block/feature/accessory/ipc_screen
 
 	preference = "feature_ipc_screen"
 
@@ -61,11 +58,8 @@
 /// Draws the IPC face display. Keeps its own stored colour instead of following the chassis palette.
 /datum/bodypart_overlay/mutant/ipc_screen
 	layers = list(EXTERNAL_ADJACENT = BODY_ADJ_LAYER)
-	feature_key = "ipc_screen"
+	feature_key = FEATURE_IPC_SCREEN
 	palette = /datum/color_palette/generic_colors
-
-/datum/bodypart_overlay/mutant/ipc_screen/get_global_feature_list()
-	return GLOB.ipc_screens_list
 
 /datum/bodypart_overlay/mutant/ipc_screen/get_base_icon_state()
 	return sprite_datum.icon_state
@@ -178,7 +172,7 @@
 	if(!ishuman(owner))
 		return
 	var/mob/living/carbon/human/screen_owner = owner
-	var/screen_choice = tgui_input_list(screen_owner, "Which screen do you want to use?", "Screen Change", GLOB.ipc_screens_list)
+	var/screen_choice = tgui_input_list(screen_owner, "Which screen do you want to use?", "Screen Change", SSaccessories.feature_list[FEATURE_IPC_SCREEN])
 	if(!screen_choice || QDELETED(screen_owner) || owner != screen_owner)
 		return
 	var/color_choice = tgui_color_picker(screen_owner, "Which color do you want your screen to be", "Color Change")
@@ -200,14 +194,14 @@
  * * color_choice - Optional new display color. Null preserves the existing color.
  */
 /obj/item/organ/external/ipc_screen/proc/switch_to_screen(mob/living/carbon/human/transformer, screen_name, color_choice)
-	if(!valid_screen_owner(transformer) || !(screen_name in GLOB.ipc_screens_list))
+	if(!valid_screen_owner(transformer) || !(screen_name in SSaccessories.feature_list[FEATURE_IPC_SCREEN]))
 		return FALSE
 	var/datum/bodypart_overlay/mutant/ipc_screen/screen_overlay = bodypart_overlay
 	if(!screen_overlay)
 		return FALSE
 	screen_overlay.set_appearance_from_name(screen_name)
 	if(transformer.dna)
-		transformer.dna.features["ipc_screen"] = screen_name
+		transformer.dna.features[FEATURE_IPC_SCREEN] = screen_name
 	if(!isnull(color_choice))
 		screen_overlay.draw_color = sanitize_hexcolor(color_choice)
 	transformer.update_body()

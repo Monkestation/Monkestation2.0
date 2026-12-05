@@ -8,6 +8,7 @@
 	new /obj/item/storage/lockbox/medal/cargo(src)
 ///	new /obj/item/radio/headset/heads/qm(src) // monkestation edit - QM is not a head. They do not need a command headset.
 	new /obj/item/megaphone/cargo(src)
+	new /obj/item/radio/weather_monitor (src)
 	new /obj/item/tank/internals/emergency_oxygen(src)
 	new /obj/item/universal_scanner(src)
 	new /obj/item/door_remote/quartermaster(src)

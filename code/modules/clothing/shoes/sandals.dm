@@ -10,6 +10,9 @@
 	armor_type = /datum/armor/shoes_sandal
 	can_be_tied = FALSE
 	species_exception = list(/datum/species/golem)
+	clothing_flags = parent_type::clothing_flags | CARP_STYLE_FACTOR
+	supports_variations_flags = CLOTHING_DIGITIGRADE_MASK
+	bodyshapes_with_variations = BODYSHAPE_DIGITIGRADE
 
 /datum/armor/shoes_sandal
 	bio = 10
