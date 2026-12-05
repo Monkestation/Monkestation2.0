@@ -39,7 +39,7 @@
 		. += span_notice("Alt-click [src] to adjust it.")
 
 /obj/item/clothing/mask/breath/vox
-	species_restricted = list(/datum/species/vox)
+	required_limb_ids = list(SPECIES_VOX)
 	name = "vox breath mask"
 	desc = "A weirdly-shaped breath mask."
 	icon = 'icons/obj/species/vox/items.dmi'

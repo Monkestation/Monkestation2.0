@@ -407,6 +407,10 @@
 	new_limb_owner.updatehealth()
 	new_limb_owner.update_body()
 	new_limb_owner.update_damage_overlays()
+	// Clothing shaped for other limbs (like vox magclaws) falls off a new limb. Species changes check their own clothing once all the limbs are on.
+	if(!special && ishuman(new_limb_owner))
+		var/mob/living/carbon/human/human_owner = new_limb_owner
+		INVOKE_ASYNC(human_owner.dna.species, TYPE_PROC_REF(/datum/species, worn_items_fit_body_check), human_owner)
 	SEND_SIGNAL(new_limb_owner, COMSIG_CARBON_POST_ATTACH_LIMB, src, special)
 	return TRUE
 

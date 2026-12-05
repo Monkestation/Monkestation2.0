@@ -126,6 +126,8 @@
 			equipping.put_in_hands(current_mask)
 	if(!equipping.wear_mask)
 		equipping.equip_to_slot_or_del(new mask_type(equipping), ITEM_SLOT_MASK)
+	if(!equipping.wear_mask) // a head that isn't vox shaped doesn't fit vox masks
+		equipping.equip_to_slot_or_del(new /obj/item/clothing/mask/breath(equipping), ITEM_SLOT_MASK)
 
 	var/obj/item/tank/internals/tank
 	var/obj/item/tank/internals/default_tank

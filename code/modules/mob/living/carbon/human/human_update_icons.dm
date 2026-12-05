@@ -221,6 +221,31 @@ There are several things that need to be remembered:
 			return null
 
 /**
+ * Whether an item shaped for certain limbs (see /obj/item/var/required_limb_ids) fits the limbs that decide how it's worn in this slot.
+ * Slots no limbs decide (hands, pockets, the belt...) always fit, so the item can still be carried.
+ */
+/mob/living/carbon/human/proc/limbs_fit_item(obj/item/item, slot)
+	if(!length(item.required_limb_ids))
+		return TRUE
+	var/static/list/slot_to_fitting_slot = list(
+		"[ITEM_SLOT_ICLOTHING]" = LOADOUT_ITEM_UNIFORM,
+		"[ITEM_SLOT_OCLOTHING]" = LOADOUT_ITEM_SUIT,
+		"[ITEM_SLOT_FEET]" = LOADOUT_ITEM_SHOES,
+		"[ITEM_SLOT_GLOVES]" = LOADOUT_ITEM_GLOVES,
+		"[ITEM_SLOT_HEAD]" = LOADOUT_ITEM_HEAD,
+		"[ITEM_SLOT_MASK]" = LOADOUT_ITEM_MASK,
+		"[ITEM_SLOT_EYES]" = LOADOUT_ITEM_GLASSES,
+		"[ITEM_SLOT_EARS]" = LOADOUT_ITEM_EARS,
+		"[ITEM_SLOT_BACK]" = LOADOUT_ITEM_MISC,
+	)
+	var/fitting_slot = slot_to_fitting_slot["[slot]"]
+	if(!fitting_slot)
+		return TRUE
+	// The limbs that decide the slot come first, like legs of one shape for a uniform
+	var/list/limb_ids = get_fitting_limb_ids(fitting_slot)
+	return length(limb_ids) && (limb_ids[1] in item.required_limb_ids)
+
+/**
  * Returns the icon file an underwear sprite accessory is drawn from: the fitted version for our limbs if there is one.
  * underwear_slot is LOADOUT_ITEM_UNDERWEAR, LOADOUT_ITEM_UNDERSHIRT or LOADOUT_ITEM_SOCKS.
  */

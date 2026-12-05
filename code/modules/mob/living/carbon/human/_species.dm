@@ -919,6 +919,11 @@ GLOBAL_LIST_EMPTY(features_by_species)
 		if(!I.species_exception || !is_type_in_list(src, I.species_exception))
 			return FALSE
 
+	if(!H.limbs_fit_item(I, slot))
+		if(!disable_warning)
+			to_chat(H, span_warning("[I] is shaped for a different body, it won't fit you."))
+		return FALSE
+
 	// if there's an item in the slot we want, fail
 	if(!ignore_equipped)
 		if(H.get_item_by_slot(slot))
