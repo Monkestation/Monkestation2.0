@@ -57,6 +57,15 @@
 				box_item.atom_storage.remove_all(update_storage = FALSE)
 				for(var/obj/item/contained_item in contents)
 					qdel(contained_item, TRUE)
+		if(istype(new_item, /obj/item/card/id))
+			var/obj/item/card/id/new_id = new_item
+			var/obj/item/card/id/original_id = mimic_target
+			new_id.trim = original_id.trim
+			new_id.wildcard_slots = deep_copy_list(original_id.wildcard_slots)
+			new_id.clear_access()
+			if(new_id.registered_account && original_id.registered_account)
+				new_id.registered_account.account_holder = original_id.registered_account.account_holder
+			new_id.update_appearance()
 		if(istype(new_item, /obj/item/clothing/under))
 			var/obj/item/clothing/under/uniform = new_item
 			uniform.attached_accessories = null

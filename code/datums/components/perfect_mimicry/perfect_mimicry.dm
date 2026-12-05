@@ -114,6 +114,7 @@
 		/obj/item/hatchet,
 		/obj/item/spear,
 		/obj/item/stake,
+		/obj/item/card/id,
 	))
 	// What is blocked. Used when using the whitelist blocks a problematic subtype.
 	var/static/list/blocked_objects = typecacheof(list(
@@ -183,6 +184,9 @@
 		/obj/item/knife/combat/cyborg,
 		/obj/item/spear/explosive,
 		/obj/item/spear/grey_tide,
+		/obj/item/card/id/departmental_budget,
+		/obj/item/card/id/advanced/debug,
+		/obj/item/card/id/advanced/prisoner,
 	))
 	// Traits applied to mob during disguise.
 	var/list/applied_mob_traits = list(
