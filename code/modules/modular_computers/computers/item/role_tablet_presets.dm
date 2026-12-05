@@ -372,6 +372,7 @@
 	greyscale_colors = "#927444#D6B328#6C3BA1"
 	starting_programs = list(
 		/datum/computer_file/program/skill_tracker,
+		/datum/computer_file/program/raptordex,
 	)
 
 /obj/item/modular_computer/pda/bitrunner

@@ -295,3 +295,6 @@
 #define COMSIG_LIVING_TABLE_LIMB_SLAMMING "living_table_limb_slamming"
 /// From /mob/living/update_offsets(animate) : (new_x, new_y, new_w, new_z, animate)
 #define COMSIG_LIVING_UPDATE_OFFSETS "living_update_offsets"
+
+/// From /mob/living/proc/mob_pickup() : (mob/living/user, obj/item/clothing/head/mob_holder/holder)
+#define COMSIG_LIVING_SCOOPED_UP "living_scooped_up"

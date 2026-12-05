@@ -282,3 +282,9 @@
 #define COMSIG_MOVABLE_BLOCKING_AIRLOCK "movable_blocking_airlock"
 	/// Forces the airlock to crush whatever's blocking it even if it normally wouldn't
 	#define AIRLOCK_BLOCK_FORCE_CRUSH (1<<0)
+
+/// Sent from /obj/item/clothing/head/mob_holder/purple_raptor/proc/toggle_wings() : (mob/living/carbon/human/user)
+#define COMSIG_RAPTOR_WINGS_OPENED "raptor_wings_opened"
+
+/// Sent from /obj/item/clothing/head/mob_holder/purple_raptor/proc/toggle_wings() : (mob/living/carbon/human/user)
+#define COMSIG_RAPTOR_WINGS_CLOSED "raptor_wings_closed"

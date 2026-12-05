@@ -76,13 +76,15 @@
 	return ..()
 
 /mob/living/proc/update_move_intent_slowdown()
+	add_movespeed_modifier(get_move_intent_slowdown())
+
+/mob/living/proc/get_move_intent_slowdown()
 	switch(m_intent)
 		if(MOVE_INTENT_WALK)
-			add_movespeed_modifier(/datum/movespeed_modifier/config_walk_run/walk)
-		if(MOVE_INTENT_RUN)
-			add_movespeed_modifier(/datum/movespeed_modifier/config_walk_run/run)
+			return /datum/movespeed_modifier/config_walk_run/walk
 		if(MOVE_INTENT_SPRINT)
-			add_movespeed_modifier(/datum/movespeed_modifier/config_walk_run/sprint)
+			return /datum/movespeed_modifier/config_walk_run/sprint
+	return /datum/movespeed_modifier/config_walk_run/run
 
 /mob/living/proc/update_turf_movespeed(turf/open/turf)
 	if(isopenturf(turf) && !HAS_TRAIT(turf, TRAIT_TURF_IGNORE_SLOWDOWN))
