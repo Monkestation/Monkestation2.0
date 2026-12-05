@@ -8,7 +8,7 @@
 	zone = BODY_ZONE_HEAD
 	slot = ORGAN_SLOT_EXTERNAL_VOX_QUILLS
 	preference = "feature_vox_quills"
-	dna_block = DNA_VOX_QUILLS_BLOCK
+	dna_block = /datum/dna_block/feature/accessory/vox_quills
 	restyle_flags = EXTERNAL_RESTYLE_HAIR
 	kept_without_style = TRUE
 	bodypart_overlay = /datum/bodypart_overlay/mutant/vox_quills
@@ -22,7 +22,7 @@
 /// The quill sprites are dark, their color gets added to them
 /datum/bodypart_overlay/mutant/vox_quills
 	layers = list(EXTERNAL_ADJACENT = HAIR_LAYER)
-	feature_key = "vox_quills"
+	feature_key = FEATURE_VOX_QUILLS
 	color_source = ORGAN_COLOR_OVERRIDE
 	offset_location = UPPER_BODY
 	/// We aren't drawn if the owner has these slots obscured
@@ -30,30 +30,33 @@
 	/// Whether the hair gradient is drawn on us
 	var/uses_gradient = TRUE
 
-/datum/bodypart_overlay/mutant/vox_quills/get_global_feature_list()
-	return GLOB.vox_quills_list
-
 /datum/bodypart_overlay/mutant/vox_quills/get_overlay(obj/item/bodypart/limb, layer_index, layer_real)
 	inherit_color(limb, force = TRUE) // follow hair dye and the like
-	. = ..()
+	return ..()
+
+/datum/bodypart_overlay/mutant/vox_quills/get_image(obj/item/bodypart/limb, layer_index, layer_real, layer_name)
+	var/mutable_appearance/quills = ..()
+	quills.color = COLOR_MATRIX_ADD(draw_color)
 	var/obj/item/bodypart/head/head = limb
 	if(!uses_gradient || !istype(head))
-		return
-	var/datum/sprite_accessory/gradient = GLOB.hair_gradients_list[LAZYACCESS(head.gradient_styles, GRADIENT_HAIR_KEY)]
-	var/gradient_color = LAZYACCESS(head.gradient_colors, GRADIENT_HAIR_KEY)
-	var/mutable_appearance/quills_base = .
-	if(!istype(gradient) || gradient.name == SPRITE_ACCESSORY_NONE || !gradient.icon_state || !gradient_color || !istype(quills_base))
-		return
-	// The gradient is drawn inside the quills: an inset overlay on top of the additively colored quills
-	var/mutable_appearance/quills_overlay = mutable_appearance(layer = layer_real)
-	quills_overlay.appearance_flags |= KEEP_TOGETHER
-	quills_base.layer = FLOAT_LAYER
-	quills_overlay.overlays += quills_base
+		return quills
+	var/datum/sprite_accessory/gradient = SSaccessories.hair_gradients_list[head.gradient_styles[GRADIENT_HAIR_KEY]]
+	var/gradient_color = head.gradient_colors[GRADIENT_HAIR_KEY]
+	if(!istype(gradient) || gradient.name == SPRITE_ACCESSORY_NONE || !gradient.icon_state || !gradient_color)
+		return quills
+	// The gradient is drawn inside the quills: an inset overlay on top of the additively colored quills, kept together in an uncolored image
+	var/mutable_appearance/quills_with_gradient = mutable_appearance(layer = layer_real)
+	quills_with_gradient.appearance_flags |= KEEP_TOGETHER
+	quills.layer = FLOAT_LAYER
+	quills_with_gradient.overlays += quills
 	var/mutable_appearance/gradient_quills = mutable_appearance(gradient.icon, gradient.icon_state)
 	gradient_quills.color = list(COLOR_BLACK, COLOR_BLACK, COLOR_BLACK, sanitize_hexcolor(gradient_color))
 	gradient_quills.blend_mode = BLEND_INSET_OVERLAY
-	quills_overlay.overlays += gradient_quills
-	return quills_overlay
+	quills_with_gradient.overlays += gradient_quills
+	return quills_with_gradient
+
+/datum/bodypart_overlay/mutant/vox_quills/color_image(image/overlay, obj/item/bodypart/limb, layer_index, key_name)
+	return // the quills are colored in get_image(), where the gradient on them isn't
 
 /datum/bodypart_overlay/mutant/vox_quills/override_color(obj/item/bodypart/bodypart_owner)
 	var/obj/item/bodypart/head/head = bodypart_owner
@@ -65,11 +68,8 @@
 /datum/bodypart_overlay/mutant/vox_quills/proc/get_quill_color(obj/item/bodypart/head/head)
 	return head.hair_color
 
-/datum/bodypart_overlay/mutant/vox_quills/color_image(image/overlay, obj/item/bodypart/limb, layer_index, key_name)
-	overlay.color = COLOR_MATRIX_ADD(draw_color)
-
-/datum/bodypart_overlay/mutant/vox_quills/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner)
-	if(!sprite_datum || sprite_datum.name == SPRITE_ACCESSORY_NONE)
+/datum/bodypart_overlay/mutant/vox_quills/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner, mob/living/carbon/owner)
+	if(!..() || !sprite_datum || sprite_datum.name == SPRITE_ACCESSORY_NONE)
 		return FALSE
 	var/mob/living/carbon/human/human = bodypart_owner.owner
 	if(!istype(human))
@@ -81,17 +81,14 @@
 	desc = "A bundle of quills, plucked from a vox's face."
 	slot = ORGAN_SLOT_EXTERNAL_VOX_FACIAL_QUILLS
 	preference = "feature_vox_facial_quills"
-	dna_block = DNA_VOX_FACIAL_QUILLS_BLOCK
+	dna_block = /datum/dna_block/feature/accessory/vox_facial_quills
 	restyle_flags = EXTERNAL_RESTYLE_FACIAL_HAIR
 	bodypart_overlay = /datum/bodypart_overlay/mutant/vox_quills/facial
 
 /datum/bodypart_overlay/mutant/vox_quills/facial
-	feature_key = "vox_facial_quills"
+	feature_key = FEATURE_VOX_FACIAL_QUILLS
 	hidden_by = HIDEFACIALHAIR
 	uses_gradient = FALSE
 
 /datum/bodypart_overlay/mutant/vox_quills/facial/get_quill_color(obj/item/bodypart/head/head)
 	return head.facial_hair_color
-
-/datum/bodypart_overlay/mutant/vox_quills/facial/get_global_feature_list()
-	return GLOB.vox_facial_quills_list

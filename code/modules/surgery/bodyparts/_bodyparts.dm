@@ -1017,24 +1017,19 @@
 
 	update_draw_color()
 
-	if(!is_creating || !owner)
+	if(!owner)
 		return
 
 	// There should technically to be an ishuman(owner) check here, but it is absent because no basetype carbons use bodyparts
 	// No, xenos don't actually use bodyparts. Don't ask.
 	var/mob/living/carbon/human/human_owner = owner
+	// Limbs styled by a DNA feature (like vox skin tones) take the style of whoever they're on whenever they update, so an attached limb looks like its new body
+	if(is_creating || limb_style_feature)
+		update_limb_style(human_owner)
+	if(!is_creating)
+		return
+
 	limb_gender = (human_owner.physique == MALE) ? "m" : "f"
-	var/owner_limb_style = limb_style_feature ? human_owner.dna.features[limb_style_feature] : human_owner.limb_style
-	var/has_limb_styles = HAS_TRAIT(human_owner, TRAIT_GREYSCALE_TOGGLE)
-	if (has_limb_styles)
-		should_draw_greyscale = (owner_limb_style == LIMB_STYLE_MUTANT_COLORS)
-	if(style_icons && (has_limb_styles || limb_style_feature))
-		var/style_icon = style_icons[owner_limb_style]
-		if(style_icon)
-			icon_static = style_icon
-		else if(get_drawn_limb_style())
-			// back to normal from another style
-			icon_static = initial(icon_static)
 	if(HAS_TRAIT(human_owner, TRAIT_USES_SKINTONES))
 		skin_tone = human_owner.skin_tone
 	else if(HAS_TRAIT(human_owner, TRAIT_MUTANT_COLORS))
@@ -1063,6 +1058,24 @@
 	for(var/datum/bodypart_overlay/simple/body_marking/marking in bodypart_overlays)
 		marking.set_appearance(human_owner.dna.features[marking.dna_feature_key], species_color, human_owner.dna)
 	return TRUE
+
+/**
+ * Draws us in our owner's limb style, with its icon from style_icons, or our normal icon if we have none for it.
+ * The style is our owner's limb_style_feature DNA feature if we have one, or else their limb_style if they have TRAIT_GREYSCALE_TOGGLE.
+ */
+/obj/item/bodypart/proc/update_limb_style(mob/living/carbon/human/human_owner)
+	var/has_limb_styles = HAS_TRAIT(human_owner, TRAIT_GREYSCALE_TOGGLE)
+	if(!has_limb_styles && !limb_style_feature)
+		return
+	var/owner_limb_style = limb_style_feature ? human_owner.dna.features[limb_style_feature] : human_owner.limb_style
+	if(has_limb_styles)
+		should_draw_greyscale = (owner_limb_style == LIMB_STYLE_MUTANT_COLORS)
+	var/style_icon = style_icons?[owner_limb_style]
+	if(style_icon)
+		icon_static = style_icon
+	else if(get_drawn_limb_style())
+		// back to normal from another style
+		icon_static = initial(icon_static)
 
 /// Returns the limb style from style_icons this limb is drawn with right now, or null if it uses its normal icon
 /obj/item/bodypart/proc/get_drawn_limb_style()

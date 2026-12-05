@@ -59,12 +59,12 @@
 	return data
 
 /datum/preference/choiced/vox_skin_tone/apply_to_human(mob/living/carbon/human/target, value)
-	target.dna.features["vox_skin_tone"] = value
+	target.dna.features[FEATURE_VOX_SKIN_TONE] = value
 
 /datum/preference/choiced/vox_skin_tone/get_value_from_human(mob/living/carbon/human/target)
-	return target.dna.features["vox_skin_tone"]
+	return target.dna.features[FEATURE_VOX_SKIN_TONE]
 
-/datum/preference/choiced/vox_quills
+/datum/preference/choiced/species_feature/vox_quills
 	savefile_key = "feature_vox_quills"
 	savefile_identifier = PREFERENCE_CHARACTER
 	category = PREFERENCE_CATEGORY_FEATURES
@@ -72,24 +72,21 @@
 	should_generate_icons = TRUE
 	relevant_external_organ = /obj/item/organ/external/vox_quills
 
-/datum/preference/choiced/vox_quills/init_possible_values()
-	return assoc_to_keys_features(GLOB.vox_quills_list)
+/datum/preference/choiced/species_feature/vox_quills/icon_for(value)
+	return generate_vox_head_shot(get_accessory_for_value(value), feature_key)
 
-/datum/preference/choiced/vox_quills/icon_for(value)
-	return generate_vox_head_shot(GLOB.vox_quills_list[value], "vox_quills")
-
-/datum/preference/choiced/vox_quills/apply_to_human(mob/living/carbon/human/target, value)
-	target.dna.features["vox_quills"] = value
+/datum/preference/choiced/species_feature/vox_quills/apply_to_human(mob/living/carbon/human/target, value)
+	. = ..()
 	// A mob that keeps its species (the preferences preview) keeps its quills, so they take the new style here
 	var/obj/item/organ/external/vox_quills/quills = target.get_organ_slot(ORGAN_SLOT_EXTERNAL_VOX_QUILLS)
 	quills?.bodypart_overlay.set_appearance_from_name(value)
 
-/datum/preference/choiced/vox_quills/compile_constant_data()
+/datum/preference/choiced/species_feature/vox_quills/compile_constant_data()
 	var/list/data = ..()
 	data[SUPPLEMENTAL_FEATURE_KEY] = "feature_vox_quills_color"
 	return data
 
-/datum/preference/choiced/vox_facial_quills
+/datum/preference/choiced/species_feature/vox_facial_quills
 	savefile_key = "feature_vox_facial_quills"
 	savefile_identifier = PREFERENCE_CHARACTER
 	category = PREFERENCE_CATEGORY_FEATURES
@@ -97,21 +94,18 @@
 	should_generate_icons = TRUE
 	relevant_external_organ = /obj/item/organ/external/vox_quills/facial
 
-/datum/preference/choiced/vox_facial_quills/init_possible_values()
-	return assoc_to_keys_features(GLOB.vox_facial_quills_list)
+/datum/preference/choiced/species_feature/vox_facial_quills/icon_for(value)
+	return generate_vox_head_shot(get_accessory_for_value(value), feature_key)
 
-/datum/preference/choiced/vox_facial_quills/icon_for(value)
-	return generate_vox_head_shot(GLOB.vox_facial_quills_list[value], "vox_facial_quills")
-
-/datum/preference/choiced/vox_facial_quills/create_default_value()
+/datum/preference/choiced/species_feature/vox_facial_quills/create_default_value()
 	return SPRITE_ACCESSORY_NONE
 
-/datum/preference/choiced/vox_facial_quills/apply_to_human(mob/living/carbon/human/target, value)
-	target.dna.features["vox_facial_quills"] = value
+/datum/preference/choiced/species_feature/vox_facial_quills/apply_to_human(mob/living/carbon/human/target, value)
+	. = ..()
 	var/obj/item/organ/external/vox_quills/facial/quills = target.get_organ_slot(ORGAN_SLOT_EXTERNAL_VOX_FACIAL_QUILLS)
 	quills?.bodypart_overlay.set_appearance_from_name(value)
 
-/datum/preference/choiced/vox_facial_quills/compile_constant_data()
+/datum/preference/choiced/species_feature/vox_facial_quills/compile_constant_data()
 	var/list/data = ..()
 	data[SUPPLEMENTAL_FEATURE_KEY] = "feature_vox_facial_quills_color"
 	return data
@@ -156,7 +150,7 @@
 	relevant_external_organ = /obj/item/organ/external/vox_quills
 
 /datum/preference/choiced/vox_quills_gradient/init_possible_values()
-	return assoc_to_keys_features(GLOB.hair_gradients_list)
+	return assoc_to_keys_features(SSaccessories.hair_gradients_list)
 
 /datum/preference/choiced/vox_quills_gradient/create_default_value()
 	return SPRITE_ACCESSORY_NONE
@@ -182,24 +176,15 @@
 		target.set_hair_gradient_color(value, update = FALSE)
 
 /// Colored by the mutant color, see /datum/preference/color/vox_body_markings_color
-/datum/preference/choiced/vox_body_markings
+/datum/preference/choiced/species_feature/vox_body_markings
 	savefile_key = "feature_vox_body_markings"
 	savefile_identifier = PREFERENCE_CHARACTER
 	category = PREFERENCE_CATEGORY_SECONDARY_FEATURES
 	main_feature_name = "Body Markings"
-	relevant_external_organ = /obj/item/organ/external/tail/vox
+	relevant_body_markings = /datum/bodypart_overlay/simple/body_marking/vox
 
-/datum/preference/choiced/vox_body_markings/init_possible_values()
-	return assoc_to_keys_features(GLOB.vox_body_markings_list)
-
-/datum/preference/choiced/vox_body_markings/create_default_value()
+/datum/preference/choiced/species_feature/vox_body_markings/create_default_value()
 	return SPRITE_ACCESSORY_NONE
-
-/datum/preference/choiced/vox_body_markings/apply_to_human(mob/living/carbon/human/target, value)
-	target.dna.features["vox_body_markings"] = value
-
-/datum/preference/choiced/vox_body_markings/get_value_from_human(mob/living/carbon/human/target)
-	return target.dna.features["vox_body_markings"]
 
 // Vox markings are colored by the mutant colors, which these set under marking names. Vox don't have the
 // mutant color traits, so the normal mutant color preferences aren't theirs. Any color works: it's added to dark sprites.
@@ -209,10 +194,10 @@
 	savefile_key = "feature_vox_body_markings_color"
 	savefile_identifier = PREFERENCE_CHARACTER
 	category = PREFERENCE_CATEGORY_SECONDARY_FEATURES
-	relevant_external_organ = /obj/item/organ/external/tail/vox
+	relevant_body_markings = /datum/bodypart_overlay/simple/body_marking/vox
 
 /datum/preference/color/vox_body_markings_color/apply_to_human(mob/living/carbon/human/target, value)
-	if(!(relevant_external_organ in target.dna.species.external_organs))
+	if(!(relevant_body_markings in target.dna.species.body_markings))
 		return
 	var/datum/color_palette/generic_colors/palette = target.dna.color_palettes[/datum/color_palette/generic_colors]
 	palette?.mutant_color = value
@@ -239,28 +224,22 @@
 	return palette?.mutant_color_secondary
 
 /// Colored by the secondary mutant color, see /datum/preference/color/vox_tail_markings_color
-/datum/preference/choiced/vox_tail_markings
+/datum/preference/choiced/species_feature/vox_tail_markings
 	savefile_key = "feature_vox_tail_markings"
 	savefile_identifier = PREFERENCE_CHARACTER
 	category = PREFERENCE_CATEGORY_SECONDARY_FEATURES
 	main_feature_name = "Tail Markings"
 	relevant_external_organ = /obj/item/organ/external/tail/vox
 
-/datum/preference/choiced/vox_tail_markings/init_possible_values()
-	return assoc_to_keys_features(GLOB.vox_tail_markings_list)
-
-/datum/preference/choiced/vox_tail_markings/create_default_value()
+/datum/preference/choiced/species_feature/vox_tail_markings/create_default_value()
 	return "Plain"
 
-/datum/preference/choiced/vox_tail_markings/apply_to_human(mob/living/carbon/human/target, value)
-	target.dna.features["vox_tail_markings"] = value
+/datum/preference/choiced/species_feature/vox_tail_markings/apply_to_human(mob/living/carbon/human/target, value)
+	. = ..()
 	// Like the quills, a tail that's already there takes the new markings, unless it grew on someone else
 	var/obj/item/organ/external/tail/vox/tail = target.get_organ_slot(ORGAN_SLOT_EXTERNAL_TAIL)
 	if(istype(tail) && (!tail.original_owner || IS_WEAKREF_OF(target, tail.original_owner)))
 		tail.bodypart_overlay.set_appearance_from_name(value)
-
-/datum/preference/choiced/vox_tail_markings/get_value_from_human(mob/living/carbon/human/target)
-	return target.dna.features["vox_tail_markings"]
 
 /// Which nitrogen tank a vox starts the shift with, see /datum/species/vox/apply_gear_preferences()
 /datum/preference/choiced/vox_tank_type

@@ -195,7 +195,7 @@
 	icon = 'icons/mob/human/species/vox/tails.dmi'
 	icon_state = "m_tail_vox_lime_BEHIND"
 	preference = "feature_vox_tail_markings"
-	dna_block = DNA_VOX_TAIL_MARKINGS_BLOCK
+	dna_block = /datum/dna_block/feature/accessory/vox_tail_markings
 	wag_flags = WAG_ABLE
 	bodypart_overlay = /datum/bodypart_overlay/mutant/tail/vox
 
@@ -245,7 +245,7 @@
 /// The tail is drawn in the skin tone of the body it grew on, with its markings (the sprite accessory) on top.
 /// The markings sprites are dark, the secondary mutant color gets added to them.
 /datum/bodypart_overlay/mutant/tail/vox
-	feature_key = "vox_tail_markings"
+	feature_key = FEATURE_VOX_TAIL_MARKINGS
 	palette = /datum/color_palette/generic_colors
 	palette_key = MUTANT_COLOR_SECONDARY
 	fallback_key = MUTANT_COLOR // like floran leaves, the markings take the mutant color if there's no secondary one
@@ -254,12 +254,16 @@
 	/// The mob this tail grew on, see /obj/item/organ/external/tail/var/original_owner
 	var/datum/weakref/original_owner
 
-/datum/bodypart_overlay/mutant/tail/vox/get_global_feature_list()
-	return GLOB.vox_tail_markings_list
-
 /// Whether the given limb is on the body this tail grew on, so the tail follows that body's looks
 /datum/bodypart_overlay/mutant/tail/vox/proc/on_original_body(obj/item/bodypart/limb)
 	return !limb?.owner || !original_owner || IS_WEAKREF_OF(limb.owner, original_owner)
+
+/// Takes the skin tone of the limb we're on if it's on the body we grew on, and returns the one we're drawn in
+/datum/bodypart_overlay/mutant/tail/vox/proc/update_skin_tone(obj/item/bodypart/limb)
+	if(limb && on_original_body(limb))
+		var/limb_style = limb.get_drawn_limb_style()
+		skin_tone = (limb_style in GLOB.vox_skin_tones) ? limb_style : "lime" // other limb styles, like tundra moth fur, have no tail
+	return skin_tone
 
 /datum/bodypart_overlay/mutant/tail/vox/inherit_color(obj/item/bodypart/ownerlimb, force)
 	if(draw_color && !on_original_body(ownerlimb))
@@ -267,11 +271,8 @@
 	return ..()
 
 /datum/bodypart_overlay/mutant/tail/vox/get_image(obj/item/bodypart/limb, layer_index, layer_real, layer_name)
-	if(limb && on_original_body(limb))
-		var/limb_style = limb.get_drawn_limb_style()
-		skin_tone = (limb_style in GLOB.vox_skin_tones) ? limb_style : "lime" // other limb styles, like tundra moth fur, have no tail
 	var/wagging_prefix = wagging ? "wagging_" : ""
-	var/mutable_appearance/tail = mutable_appearance('icons/mob/human/species/vox/tails.dmi', "m_tail_vox_[wagging_prefix][skin_tone]_[layer_index]", layer = layer_real)
+	var/mutable_appearance/tail = mutable_appearance('icons/mob/human/species/vox/tails.dmi', "m_tail_vox_[wagging_prefix][update_skin_tone(limb)]_[layer_index]", layer = layer_real)
 	if(sprite_datum.icon_state != "plain")
 		var/mutable_appearance/markings = mutable_appearance(sprite_datum.icon, "m_[wagging_prefix]vox_tail_markings_[sprite_datum.icon_state]_[layer_index]")
 		markings.color = COLOR_MATRIX_ADD(draw_color)
@@ -281,9 +282,9 @@
 /datum/bodypart_overlay/mutant/tail/vox/color_image(image/overlay, obj/item/bodypart/limb, layer_index, key_name)
 	return // the markings are colored in get_image(), the tail itself isn't
 
-/datum/bodypart_overlay/mutant/tail/vox/generate_icon_cache()
+/datum/bodypart_overlay/mutant/tail/vox/icon_render_key(obj/item/bodypart/limb)
 	. = ..()
-	. += skin_tone
+	. += update_skin_tone(limb)
 
 /obj/item/organ/external/tail/vox/fake
 	name = "fabricated vox tail"

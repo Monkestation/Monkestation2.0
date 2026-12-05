@@ -7,6 +7,9 @@
 		TRAIT_NO_CLONE,
 		TRAIT_RESISTCOLD,
 	)
+	body_markings = list(
+		/datum/bodypart_overlay/simple/body_marking/vox = SPRITE_ACCESSORY_NONE,
+	)
 	external_organs = list(
 		/obj/item/organ/external/tail/vox = "Plain",
 		/obj/item/organ/external/vox_quills = SPRITE_ACCESSORY_NONE,
@@ -47,9 +50,9 @@
 	// inherent_biotypes = MOB_ORGANIC | MOB_HUMANOID | MOB_REPTILE // biotypes are used by diseases and some chems, lizards are MOB_REPTILE
 	mirror_race_change_features = list(
 		/datum/preference/choiced/vox_skin_tone,
-		/datum/preference/choiced/vox_body_markings,
+		/datum/preference/choiced/species_feature/vox_body_markings,
 		/datum/preference/color/vox_body_markings_color,
-		/datum/preference/choiced/vox_tail_markings,
+		/datum/preference/choiced/species_feature/vox_tail_markings,
 		/datum/preference/color/vox_tail_markings_color,
 	)
 	suicide_messages = list(
@@ -96,18 +99,18 @@
 
 /datum/species/vox/randomize_features()
 	var/list/features = ..()
-	features["vox_body_markings"] = pick(GLOB.vox_body_markings_list)
-	features["vox_skin_tone"] = pick(GLOB.vox_skin_tones)
+	features[FEATURE_VOX_BODY_MARKINGS] = pick(SSaccessories.feature_list[FEATURE_VOX_BODY_MARKINGS])
+	features[FEATURE_VOX_SKIN_TONE] = pick(GLOB.vox_skin_tones)
 	return features
 
 /// A bare lime vox with cyan eyes, like the species icon on Yogstation
 /datum/species/vox/prepare_human_for_preview(mob/living/carbon/human/human)
 	human.delete_equipment()
-	human.dna.features["vox_skin_tone"] = "lime"
-	human.dna.features["vox_quills"] = SPRITE_ACCESSORY_NONE
-	human.dna.features["vox_facial_quills"] = SPRITE_ACCESSORY_NONE
-	human.dna.features["vox_body_markings"] = SPRITE_ACCESSORY_NONE
-	human.dna.features["vox_tail_markings"] = "Plain"
+	human.dna.features[FEATURE_VOX_SKIN_TONE] = "lime"
+	human.dna.features[FEATURE_VOX_QUILLS] = SPRITE_ACCESSORY_NONE
+	human.dna.features[FEATURE_VOX_FACIAL_QUILLS] = SPRITE_ACCESSORY_NONE
+	human.dna.features[FEATURE_VOX_BODY_MARKINGS] = SPRITE_ACCESSORY_NONE
+	human.dna.features[FEATURE_VOX_TAIL_MARKINGS] = "Plain"
 	regenerate_organs(human, visual_only = TRUE)
 	human.set_eye_color("#17fdfb")
 	human.update_body(is_creating = TRUE)

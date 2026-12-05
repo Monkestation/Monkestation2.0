@@ -153,7 +153,7 @@
 
 /datum/preference/choiced/socks/icon_for(value)
 	if(fitted_species)
-		var/datum/sprite_accessory/accessory = GLOB.socks_list[value]
+		var/datum/sprite_accessory/accessory = SSaccessories.socks_list[value]
 		var/datum/universal_icon/legs = generate_species_limbs_icon(fitted_species, list(BODY_ZONE_R_LEG, BODY_ZONE_L_LEG))
 		return generate_underwear_icon(accessory, legs, icon_file = get_fitted_underwear_icon(fitted_species, LOADOUT_ITEM_SOCKS))
 
@@ -203,7 +203,7 @@
 
 /datum/preference/choiced/undershirt/icon_for(value)
 	if(fitted_species)
-		var/datum/sprite_accessory/accessory = GLOB.undershirt_list[value]
+		var/datum/sprite_accessory/accessory = SSaccessories.undershirt_list[value]
 		var/datum/universal_icon/fitted_body = generate_species_limbs_icon(fitted_species, list(BODY_ZONE_R_LEG, BODY_ZONE_L_LEG, BODY_ZONE_R_ARM, BODY_ZONE_L_ARM, BODY_ZONE_PRECISE_R_HAND, BODY_ZONE_PRECISE_L_HAND, BODY_ZONE_CHEST))
 		var/fitted_icon = get_fitted_underwear_icon(fitted_species, LOADOUT_ITEM_UNDERSHIRT)
 		if(fitted_icon && accessory.icon_state != SPRITE_ACCESSORY_NONE)
@@ -263,7 +263,7 @@
 
 /datum/preference/choiced/underwear/icon_for(value)
 	if(fitted_species)
-		var/datum/sprite_accessory/accessory = GLOB.underwear_list[value]
+		var/datum/sprite_accessory/accessory = SSaccessories.underwear_list[value]
 		var/datum/universal_icon/lower_body = generate_species_limbs_icon(fitted_species, list(BODY_ZONE_CHEST, BODY_ZONE_R_LEG, BODY_ZONE_L_LEG))
 		return generate_underwear_icon(accessory, lower_body, COLOR_ALMOST_BLACK, get_fitted_underwear_icon(fitted_species, LOADOUT_ITEM_UNDERWEAR))
 

@@ -476,6 +476,9 @@ GLOBAL_LIST_INIT(preference_entries_by_key, init_preference_entries_by_key())
 /datum/preference/choiced/species_feature/apply_to_human(mob/living/carbon/human/target, value)
 	target.dna.features[feature_key] = value
 
+/datum/preference/choiced/species_feature/get_value_from_human(mob/living/carbon/human/target)
+	return target.dna.features[feature_key]
+
 /// Returns what acessory list to draw from
 /datum/preference/choiced/species_feature/proc/get_accessory_list() as /list
 	return SSaccessories.feature_list[feature_key]

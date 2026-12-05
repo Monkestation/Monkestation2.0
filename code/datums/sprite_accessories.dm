@@ -3873,27 +3873,23 @@ MONKESTATION EDIT
 
 /datum/sprite_accessory/vox_body_markings/none
 	name = SPRITE_ACCESSORY_NONE
-	icon_state = "none"
+	icon_state = SPRITE_ACCESSORY_NONE
 
 /datum/sprite_accessory/vox_body_markings/heart
 	name = "Heart"
 	icon_state = "heart"
-	body_slots = list(BODY_ZONE_R_ARM)
 
 /datum/sprite_accessory/vox_body_markings/hive
 	name = "Hive"
 	icon_state = "hive"
-	body_slots = list(BODY_ZONE_CHEST)
 
 /datum/sprite_accessory/vox_body_markings/nightling
 	name = "Nightling"
 	icon_state = "nightling"
-	body_slots = list(BODY_ZONE_CHEST, BODY_ZONE_L_ARM, BODY_ZONE_R_ARM)
 
 /datum/sprite_accessory/vox_body_markings/tiger
 	name = "Tiger-stripe"
 	icon_state = "tiger"
-	body_slots = list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZONE_L_ARM, BODY_ZONE_R_ARM, BODY_ZONE_L_LEG, BODY_ZONE_R_LEG)
 
 /datum/sprite_accessory/vox_tail_markings
 	icon = 'icons/mob/human/species/vox/tail_markings.dmi'

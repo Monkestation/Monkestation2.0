@@ -128,6 +128,11 @@ SUBSYSTEM_DEF(accessories) // just 'accessories' for brevity
 	feature_list[FEATURE_ARM_WINGS_OPEN] = INIT_ACCESSORY(/datum/sprite_accessory/arm_wingsopen)
 	feature_list[FEATURE_TAIL_AVIAN] = INIT_ACCESSORY(/datum/sprite_accessory/tails/avian)
 	feature_list[FEATURE_EARS_AVIAN] = INIT_ACCESSORY(/datum/sprite_accessory/plumage)
+	// vox
+	feature_list[FEATURE_VOX_QUILLS] = INIT_ACCESSORY(/datum/sprite_accessory/vox_quills)
+	feature_list[FEATURE_VOX_FACIAL_QUILLS] = INIT_ACCESSORY(/datum/sprite_accessory/vox_facial_quills)
+	feature_list[FEATURE_VOX_TAIL_MARKINGS] = INIT_ACCESSORY(/datum/sprite_accessory/vox_tail_markings)
+	feature_list[FEATURE_VOX_BODY_MARKINGS] = INIT_ACCESSORY(/datum/sprite_accessory/vox_body_markings)
 
 /// This proc just initializes all /datum/sprite_accessory/hair_gradient into an list indexed by gradient-style name
 /datum/controller/subsystem/accessories/proc/init_hair_gradients()

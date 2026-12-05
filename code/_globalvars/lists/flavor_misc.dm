@@ -1,4 +1,4 @@
-/// Vox skin tones, the limb styles vox limbs are drawn in (from the "vox_skin_tone" DNA feature): skin tone -> bodypart icon file
+/// Vox skin tones, the limb styles vox limbs are drawn in (from the FEATURE_VOX_SKIN_TONE DNA feature): skin tone -> bodypart icon file
 GLOBAL_LIST_INIT(vox_skin_tones, list(
 	"azure" = 'icons/mob/human/species/vox/bodyparts_azure.dmi',
 	"brown" = 'icons/mob/human/species/vox/bodyparts_brown.dmi',
