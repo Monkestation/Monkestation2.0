@@ -6,19 +6,8 @@
 	if(mimic_component)
 		qdel(mimic_component)
 
-#define INTEGRITY_PER_WCLASS 10
 #define MOVE_DELAY_PER_WCLASS (0.2 SECONDS)
 #define BASE_MOVE_DELAY (0.2 SECONDS)
-#define MIMIC_SPOOF_RESIST_MASK ( \
-	LAVA_PROOF | \
-	FIRE_PROOF | \
-	FREEZE_PROOF | \
-	SHUTTLE_CRUSH_PROOF | \
-	FLAMMABLE | \
-	UNACIDABLE | \
-	ACID_PROOF | \
-	INDESTRUCTIBLE \
-) // Filter for specific item flags so disguises cannot be invincible while still maintaining the appearence that they are.
 
 /datum/component/perfect_mimicry
 	dupe_mode = COMPONENT_DUPE_UNIQUE
@@ -477,7 +466,7 @@
 		if(clothing.damaged_clothes == CLOTHING_SHREDDED)
 			QDEL_IN(clothing, 1) // To allow trait clean up code like glasses.
 
-/datum/component/perfect_mimicry/proc/transder_damage(datum/source, damage_amount, damage_type, damage_flag, sound_effect, attack_dir, armour_penetration)
+/datum/component/perfect_mimicry/proc/transfer_damage(datum/source, damage_amount, damage_type, damage_flag, sound_effect, attack_dir, armour_penetration)
 	SIGNAL_HANDLER
 	if(!damage_amount)
 		return
@@ -656,88 +645,10 @@
 				return TRUE
 	return FALSE
 
-/// Proc to duplicate setup and handle edge cases for the mimic's disguise.
-/datum/component/perfect_mimicry/proc/handle_mimic_target(obj/mimic_target)
-	RETURN_TYPE(/obj)
-
-	var/mob/living/mimic = parent
-	var/obj/new_object
-
-	if(istype(mimic_target, /obj/item/disk/nuclear)) // Can mimic disk, but it is fake and can be destroyed.
-		var/obj/item/disk/nuclear/fake/nuclear = new(mimic.drop_location())
-		var/datum/component/stationloving/stationcomp = nuclear.GetComponent(/datum/component/stationloving)
-		if(stationcomp)
-			stationcomp.allow_item_destruction = TRUE
-		new_object = nuclear
-	else
-		new_object = duplicate_object(mimic_target, mimic.drop_location())
-
-	if(QDELETED(new_object))
-		return null
-
-	if(isitem(new_object)) // Handles specific flags and integrity for the new item
-		var/obj/item/new_item = new_object
-		new_object.remove_filter(HOVER_OUTLINE_FILTER)
-		new_item.item_flags &= ~(IN_INVENTORY | IN_STORAGE) // Remove inherited inventory flags. Prevents selection borders from mimicking inventory items.
-		new_item.item_flags |= NO_MAT_REDEMPTION
-
-		// Set item plane to undo possible inventory fullbrightness in the world plane.
-		new_item.layer = initial(new_item.layer)
-		SET_PLANE_EXPLICIT(new_item, initial(new_item.plane), new_item.loc)
-		new_item.appearance_flags &= ~NO_CLIENT_COLOR
-
-		// Give the disguise a small random offset from its normal position.
-		if(!(new_item.item_flags & NO_PIXEL_RANDOM_DROP))
-			new_item.pixel_x = new_item.base_pixel_x + rand(-5, 5)
-			new_item.pixel_y = new_item.base_pixel_y + rand(-5, 5)
-
-		new_item.grind_results = null
-		new_item.juice_results = null
-		if(istype(new_item, /obj/item/reagent_containers/cup/glass))
-			var/obj/item/reagent_containers/cup/glass/glass_item = new_item
-			glass_item.isGlass = FALSE
-		if(istype(new_item, /obj/item/storage)) // For storage specific items like clearing out preloading iventories.
-			var/obj/item/storage/box_item = new_item
-			if(box_item.atom_storage)
-				var/list/contents = box_item.atom_storage.return_inv()
-				box_item.atom_storage.remove_all(update_storage = FALSE)
-				for(var/obj/item/contained_item in contents)
-					qdel(contained_item, TRUE)
-		if(istype(new_item, /obj/item/clothing/under))
-			var/obj/item/clothing/under/uniform = new_item
-			uniform.attached_accessories = null
-			uniform.accessory_overlay = null
-			uniform.current_armored_accessory = null
-			uniform.update_appearance()
-		if(istype(new_item, /obj/item/toy/plush))
-			var/obj/item/toy/plush/plush = new_item
-			plush.scorned = list()
-			plush.scorned_by = list()
-		if(new_item.uses_integrity) // Mimicked items can break easier.
-			var/weight_multiplier = max(1, new_item.w_class)
-			var/adjusted_integrity = 5 + (weight_multiplier * INTEGRITY_PER_WCLASS)
-			new_item.modify_max_integrity(clamp(adjusted_integrity, 10, 60), can_break = FALSE)
-			new_item.update_integrity(new_item.max_integrity)
-		var/atom/made_item = new_item
-		if(made_item.reagents)
-			made_item.reagents.clear_reagents()
-
-	// Store the original resistance flags before adjusting the disguise.
-	spoofed_flags = new_object.resistance_flags
-	new_object.resistance_flags &= ~MIMIC_SPOOF_RESIST_MASK
-	new_object.obj_flags |= CAN_BE_HIT | NO_CRAFTING_USE
-	RegisterSignal(new_object, COMSIG_ATOM_EXAMINE_RESISTANCE_FLAGS, PROC_REF(override_examine_flags))
-	RegisterSignal(new_object, COMSIG_ATOM_TAKE_DAMAGE, PROC_REF(transder_damage))
-	RegisterSignal(new_object, COMSIG_PROJECTILE_PREHIT, PROC_REF(on_hit_projectile))
-	RegisterSignal(new_object, COMSIG_ATOM_ITEM_INTERACTION, PROC_REF(on_item_interaction))
-	RegisterSignal(new_object, COMSIG_ITEM_DROPPED, PROC_REF(on_dropped))
-
-	return new_object
-
 /datum/component/perfect_mimicry/proc/start_mimicry(obj/mimic_target)
 	if(!QDELETED(mimicked_object))
 		return FALSE
-	var/obj/new_object = handle_mimic_target(mimic_target)
+	var/obj/new_object = create_disguise(mimic_target)
 	if(QDELETED(new_object))
 		return FALSE
 	mimicked_object = new_object
@@ -797,20 +708,7 @@
 	shifting = FALSE
 	if(length(applied_mob_traits))
 		mimic.remove_traits(applied_mob_traits, REF(src))
-	if(istype(mimicked_object, /obj/item/clothing/under))
-		var/obj/item/clothing/under/uniform = mimicked_object
-		uniform.dump_attachments()
-	if(mimicked_object.atom_storage)
-		mimicked_object.atom_storage.remove_all(mimicked_object.drop_location())
-	if(istype(mimicked_object, /obj/item/toy/plush))
-		var/obj/item/toy/plush/plush = mimicked_object
-		if(!QDELETED(plush.grenade))
-			plush.grenade.forceMove(plush.drop_location())
-	var/atom/reagent_holder = mimicked_object
-	if(reagent_holder?.reagents?.total_volume > 0)
-		var/turf/splash_zone = get_turf(reagent_holder)
-		if(splash_zone)
-			splash_zone.add_liquid_from_reagents(reagent_holder.reagents, chem_temp = reagent_holder.reagents.chem_temp)
+	cleanup_disguise()
 	if(QDELETED(mimicked_object))
 		mimicked_object = null
 	else
@@ -840,218 +738,5 @@
 
 	new /obj/effect/distortion/mimic_distortion(null, mimicked_object)
 
-#undef INTEGRITY_PER_WCLASS
 #undef MOVE_DELAY_PER_WCLASS
 #undef BASE_MOVE_DELAY
-#undef MIMIC_SPOOF_RESIST_MASK
-
-/obj/effect/distortion/mimic_distortion
-	icon = 'icons/effects/mimic_displacement.dmi'
-	icon_state = "distortion.1"
-	size = 5
-
-	var/atom/movable/displacement_target
-	var/duration = 0.6 SECONDS
-	var/frame_count = 6
-	var/deletion_timer_id
-
-/obj/effect/distortion/mimic_distortion/Initialize(mapload, atom/movable/target, displacement_size = 5)
-	. = ..()
-
-	if(QDELETED(target))
-		return INITIALIZE_HINT_QDEL
-
-	displacement_target = target
-	size = displacement_size
-
-	displacement_target.vis_contents += src
-	displacement_target.add_filter(
-		"mimic_displacement",
-		5,
-		displacement_map_filter(
-			render_source = render_target,
-			size = size,
-		),
-	)
-	RegisterSignal(displacement_target, COMSIG_QDELETING, PROC_REF(on_target_deleted))
-
-	for(var/i in 2 to frame_count)
-		animate(src, time = 1, icon_state = "distortion.[i]", flags = ANIMATION_CONTINUE)
-
-	deletion_timer_id = QDEL_IN_STOPPABLE(src, duration)
-
-/obj/effect/distortion/mimic_distortion/Destroy()
-	deltimer(deletion_timer_id)
-
-	if(displacement_target)
-		UnregisterSignal(displacement_target, COMSIG_QDELETING)
-
-		if(!QDELETED(displacement_target))
-			displacement_target.remove_filter("mimic_displacement")
-			displacement_target.vis_contents -= src
-
-	displacement_target = null
-	return ..()
-
-/obj/effect/distortion/mimic_distortion/proc/on_target_deleted(datum/source)
-	SIGNAL_HANDLER
-
-	qdel(src)
-
-/*
- * Mimicry actions
- */
-/datum/action/cooldown/mimic
-	abstract_type = /datum/action/cooldown/mimic
-	name = "Mimic Abilities"
-	desc = "You shouldn't see this, call the coders."
-	button_icon = 'icons/hud/mimicry.dmi'
-	check_flags = AB_CHECK_CONSCIOUS|AB_CHECK_INCAPACITATED
-
-/datum/action/cooldown/mimic/New(Target, original)
-	. = ..()
-	if(!istype(target, /datum/component/perfect_mimicry))
-		qdel(src)
-		return
-
-/datum/action/cooldown/mimic/update_status_on_signal(datum/source)
-	. = ..()
-	if(owner?.click_intercept == src && !IsAvailable())
-		unset_click_ability(owner, refund_cooldown = FALSE)
-
-/datum/action/cooldown/mimic/proc/update_disguise_state(disguised)
-	if(owner?.click_intercept == src && !IsAvailable())
-		unset_click_ability(owner, refund_cooldown = FALSE)
-
-	build_all_button_icons(UPDATE_BUTTON_ICON | UPDATE_BUTTON_STATUS | UPDATE_BUTTON_NAME)
-
-/datum/action/cooldown/mimic/mimic_object
-	name = "Mimic Object"
-	desc = "Take on the appearance and behavior of a nearby object."
-	button_icon_state = "mimic"
-
-	click_to_activate = TRUE
-	cooldown_time = 1 SECONDS
-	var/cooldown_after_use = 3 SECONDS
-	ranged_mousepointer = 'icons/effects/mouse_pointers/supplypod_target.dmi'
-
-/datum/action/cooldown/mimic/mimic_object/Destroy(force)
-	if(istype(target, /datum/component/perfect_mimicry) && !QDELETED(target))
-		var/datum/component/perfect_mimicry/mimic_component = target
-		mimic_component.stop_mimicry()
-	return ..()
-
-/datum/action/cooldown/mimic/mimic_object/PreActivate(atom/mimic_target)
-	var/datum/component/perfect_mimicry/mimic_component = target
-
-	if(!istype(mimic_component) || QDELETED(mimic_component))
-		return FALSE
-	if(mimic_component.mimicked_object)
-		return ..()
-	if(!mimic_component.can_start_mimicry(mimic_target))
-		return FALSE
-
-	return ..()
-
-/datum/action/cooldown/mimic/mimic_object/Activate(atom/mimic_target)
-	var/datum/component/perfect_mimicry/mimic_component = target
-
-	if(!istype(mimic_component) || QDELETED(mimic_component))
-		return FALSE
-	if(mimic_component.mimicked_object)
-		if(!mimic_component.stop_mimicry())
-			return FALSE
-	else
-		if(!mimic_component.start_mimicry(mimic_target))
-			return FALSE
-
-	StartCooldown(mimic_component.mimicked_object ? cooldown_time : cooldown_after_use)
-	return TRUE
-
-/datum/action/cooldown/mimic/mimic_object/update_disguise_state(disguised)
-	if(disguised)
-		click_to_activate = FALSE
-		button_icon_state = "unmimic"
-		name = "End Mimicry"
-		desc = "You are currently mimicking. You can end it immediately. You are capable of pixel shifting yourself in this form."
-	else
-		click_to_activate = TRUE
-		button_icon_state = "mimic"
-		name = initial(name)
-		desc = initial(desc)
-
-	return ..()
-
-/datum/action/cooldown/mimic/launch_self
-	name = "Hurl Self"
-	desc = "Hurl yourself toward a targeted location without breaking your disguise."
-
-	click_to_activate = TRUE
-	cooldown_time = 5 SECONDS
-	ranged_mousepointer = 'icons/effects/mouse_pointers/supplypod_target.dmi'
-
-/datum/action/cooldown/mimic/launch_self/IsAvailable(feedback = FALSE)
-	var/datum/component/perfect_mimicry/mimic_component = target
-	if(!istype(mimic_component) || QDELETED(mimic_component))
-		return FALSE
-
-	if(QDELETED(mimic_component.mimicked_object))
-		return FALSE
-
-	return ..()
-
-/datum/action/cooldown/mimic/launch_self/PreActivate(atom/launch_target)
-	var/datum/component/perfect_mimicry/mimic_component = target
-
-	if(!istype(mimic_component) || QDELETED(mimic_component))
-		return FALSE
-	if(!mimic_component.can_launch_self(launch_target))
-		return FALSE
-
-	return ..()
-
-/datum/action/cooldown/mimic/launch_self/Activate(atom/launch_target)
-	var/datum/component/perfect_mimicry/mimic_component = target
-	if(!istype(mimic_component) || QDELETED(mimic_component))
-		return FALSE
-
-	var/obj/disguise = mimic_component.mimicked_object
-	if(QDELETED(disguise))
-		return FALSE
-
-	if(MOVE_FORCE_DEFAULT < (disguise.move_resist * MOVE_FORCE_THROW_RATIO) || disguise.move_resist == INFINITY)
-		to_chat(owner, span_warning("Your current form is too heavy to launch yourself."))
-		return FALSE
-
-	if(ismob(disguise.loc))
-		var/mob/holder = disguise.loc
-		var/datum/embedding/embed
-		if(isitem(disguise))
-			var/obj/item/item_disguise = disguise
-			embed = item_disguise.get_embed()
-
-		if(embed?.owner == holder)
-			holder.visible_message(
-				span_danger("[disguise] tears itself free from [holder]'s [embed.owner_limb.plaintext_zone]!"),
-				span_userdanger("[disguise] tears itself free from your [embed.owner_limb.plaintext_zone]!"),
-			)
-
-			if(!embed.is_harmless())
-				embed.damaging_removal_effect(1)
-
-			// Removal damage may have already severed the limb.
-			if(!QDELETED(embed) && embed.owner == holder)
-				embed.remove_embedding()
-
-		else if(!holder.dropItemToGround(disguise, silent = TRUE))
-			to_chat(owner, span_warning("You are being gripped too tightly to launch yourself."))
-			return FALSE
-
-	if(QDELETED(disguise) || !isturf(disguise.loc))
-		return FALSE
-
-	if(!disguise.safe_throw_at(launch_target, disguise.throw_range, max(1, disguise.throw_speed), thrower = null, spin = TRUE, force = MOVE_FORCE_DEFAULT))
-		return FALSE
-
-	StartCooldown()
-	return TRUE
