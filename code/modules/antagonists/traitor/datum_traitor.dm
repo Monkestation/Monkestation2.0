@@ -74,7 +74,7 @@
 			qdel(syndicate_radio)
 	generate_replacement_codes()
 
-	var/datum/component/uplink/uplink = owner.find_syndicate_uplink()
+	var/datum/component/uplink/uplink = owner.find_syndicate_uplink(preferred_flag = UPLINK_TRAITORS)
 	uplink_ref = WEAKREF(uplink)
 	if(uplink)
 		if(uplink_handler)
