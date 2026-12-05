@@ -48,8 +48,6 @@
 
 /datum/config_entry/flag/disable_sunlight_visuals
 
-/datum/config_entry/flag/disable_particle_weather
-
 /datum/config_entry/flag/disable_storyteller
 
 /datum/config_entry/flag/disable_mechcomp_interaction_items

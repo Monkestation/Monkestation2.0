@@ -183,7 +183,7 @@
 /obj/item/mod/paint/proc/color_ipc(mob/living/carbon/target, mob/living/user)
 	if(!can_paint_target(target, user))
 		return
-	var/chassis_choice = tgui_input_list(user, "Which chassis do you want to use?", "Chassis Change", GLOB.ipc_chassis_list)
+	var/chassis_choice = tgui_input_list(user, "Which chassis do you want to use?", "Chassis Change", SSaccessories.feature_list[FEATURE_IPC_CHASSIS])
 	if(!chassis_choice || !can_paint_target(target, user))
 		return
 	var/color_choice = tgui_color_picker(user, "Which color do you want your chassis to be?", "Color Change")
@@ -194,8 +194,8 @@
 	if(!istype(ipc_species))
 		return
 
-	target.dna.features["ipc_chassis"] = chassis_choice
-	target.dna.features["mcolor"] = sanitize_hexcolor(color_choice)
+	target.dna.features[FEATURE_IPC_CHASSIS] = chassis_choice
+	target.dna.features[FEATURE_MUTANT_COLOR] = sanitize_hexcolor(color_choice)
 	ipc_species.update_chassis(target)
 	target.regenerate_icons()
 

@@ -152,7 +152,7 @@
 /datum/crafting_recipe/lasercannon
 	name = "Laser Cannon"
 	tool_behaviors = list(TOOL_SCREWDRIVER, TOOL_WIRECUTTER)
-	result = /obj/item/gun/energy/laser/cannon
+	result = /obj/item/gun/energy/laser/cannon/hitscan
 	reqs = list(
 		/obj/item/gun/energy/laser = 1,
 		/obj/item/stack/cable_coil = 5,
