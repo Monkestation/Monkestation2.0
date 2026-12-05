@@ -245,6 +245,32 @@
 ///The limbs use their tundra fur sprites
 #define LIMB_STYLE_TUNDRA "Tundra fur"
 
+/// The vox skin tones, which are the limb styles of vox limbs (read from the FEATURE_VOX_SKIN_TONE DNA feature): skin tone -> bodypart icon file.
+/// Used as the style_icons of vox limbs, and as GLOB.vox_skin_tones.
+#define VOX_SKIN_TONE_ICONS list( \
+	"azure" = 'icons/mob/human/species/vox/bodyparts_azure.dmi', \
+	"brown" = 'icons/mob/human/species/vox/bodyparts_brown.dmi', \
+	"crimson" = 'icons/mob/human/species/vox/bodyparts_crimson.dmi', \
+	"emerald" = 'icons/mob/human/species/vox/bodyparts_emerald.dmi', \
+	"grey" = 'icons/mob/human/species/vox/bodyparts_grey.dmi', \
+	"lime" = 'icons/mob/human/species/vox/bodyparts_lime.dmi', \
+	"mossy" = 'icons/mob/human/species/vox/bodyparts_mossy.dmi', \
+	"nebula" = 'icons/mob/human/species/vox/bodyparts_nebula.dmi', \
+	"plum" = 'icons/mob/human/species/vox/bodyparts_plum.dmi', \
+)
+/// The color each vox skin tone is shown with in the preferences palette: skin tone -> hex color
+#define VOX_SKIN_TONE_HEX list( \
+	"azure" = "#124746", \
+	"brown" = "#774c22", \
+	"crimson" = "#a32e2e", \
+	"emerald" = "#04572d", \
+	"grey" = "#4a514b", \
+	"lime" = "#617b0f", \
+	"mossy" = "#626d0d", \
+	"nebula" = "#5a4787", \
+	"plum" = "#564759", \
+)
+
 // Health/damage defines
 #define MAX_LIVING_HEALTH 100
 

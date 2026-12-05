@@ -389,9 +389,10 @@ monkestation edit end */
 	. = ..()
 	if(!intentional && isanimal_or_basicmob(user))
 		return "makes a loud and pained whimper."
-	if(. == /datum/emote/living/scream::message && ishuman(user)) // not for other screams, like screeching
-		var/mob/living/carbon/human/human_user = user
-		return human_user.dna.species.scream_message || .
+	if(. == /datum/emote/living/scream::message) // not for other screams, like screeching
+		// The tongue screams, like it picks the scream sound
+		var/obj/item/organ/internal/tongue/tongue = user.get_organ_slot(ORGAN_SLOT_TONGUE)
+		return tongue?.get_scream_message() || .
 
 /datum/emote/living/scowl
 	key = "scowl"

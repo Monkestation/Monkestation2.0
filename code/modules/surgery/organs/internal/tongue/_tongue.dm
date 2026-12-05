@@ -140,6 +140,10 @@
 		'sound/mobs/humanoids/human/scream/femalescream_5.ogg',
 	)
 
+/// Returns the message our owner screams with, like "shrieks!", or null for the normal scream message
+/obj/item/organ/internal/tongue/proc/get_scream_message()
+	return null
+
 /// Returns the sound our owner coughs with, or null for the normal cough
 /obj/item/organ/internal/tongue/proc/get_cough_sound()
 	return null
@@ -802,6 +806,9 @@ GLOBAL_LIST_INIT(english_to_zombie, list())
 
 /obj/item/organ/internal/tongue/vox/get_scream_sound()
 	return 'sound/voice/vox_species/shriek1.ogg'
+
+/obj/item/organ/internal/tongue/vox/get_scream_message()
+	return "shrieks!"
 
 /obj/item/organ/internal/tongue/vox/get_cough_sound()
 	return 'sound/voice/vox_species/shriekcough.ogg'

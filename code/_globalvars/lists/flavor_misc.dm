@@ -1,15 +1,5 @@
 /// Vox skin tones, the limb styles vox limbs are drawn in (from the FEATURE_VOX_SKIN_TONE DNA feature): skin tone -> bodypart icon file
-GLOBAL_LIST_INIT(vox_skin_tones, list(
-	"azure" = 'icons/mob/human/species/vox/bodyparts_azure.dmi',
-	"brown" = 'icons/mob/human/species/vox/bodyparts_brown.dmi',
-	"crimson" = 'icons/mob/human/species/vox/bodyparts_crimson.dmi',
-	"emerald" = 'icons/mob/human/species/vox/bodyparts_emerald.dmi',
-	"grey" = 'icons/mob/human/species/vox/bodyparts_grey.dmi',
-	"lime" = 'icons/mob/human/species/vox/bodyparts_lime.dmi',
-	"mossy" = 'icons/mob/human/species/vox/bodyparts_mossy.dmi',
-	"nebula" = 'icons/mob/human/species/vox/bodyparts_nebula.dmi',
-	"plum" = 'icons/mob/human/species/vox/bodyparts_plum.dmi',
-))
+GLOBAL_LIST_INIT(vox_skin_tones, VOX_SKIN_TONE_ICONS)
 
 GLOBAL_LIST_INIT(color_list_ethereal, list(
 	"Blue" = "#3399ff",

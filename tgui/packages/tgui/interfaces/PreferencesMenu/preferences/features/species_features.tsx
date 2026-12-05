@@ -1,17 +1,14 @@
-import { sortBy } from 'common/collections';
-
 import {
   CheckboxInput,
   type Feature,
   type FeatureChoiced,
-  type FeatureChoicedServerData,
   FeatureColorInput,
   FeatureDropdownInput,
   type FeatureToggle,
   type FeatureValueProps,
-  type HexValue,
   StandardizedPalette,
 } from './base';
+import { skin_tone } from './character_preferences/skin_tone';
 
 const eyePresets = {
   // these need to be short color (3 byte) compatible
@@ -329,47 +326,10 @@ export const feature_cerulean_frills: FeatureToggle = {
   component: CheckboxInput,
 };
 
-type VoxSkinToneServerData = FeatureChoicedServerData & {
-  display_names: NonNullable<FeatureChoicedServerData['display_names']>;
-  to_hex: Record<string, HexValue>;
-};
-
-const sortHexValues = sortBy<[string, HexValue]>(
-  ([_, hexValue]) => -hexValue.lightness,
-);
-
-export const feature_vox_skin_tone: Feature<
-  string,
-  string,
-  VoxSkinToneServerData
-> = {
+// The same palette as the human skin tone, the server sends the same data (see /datum/preference/choiced/skin_tone/vox)
+export const feature_vox_skin_tone: typeof skin_tone = {
   name: 'Skin Tone',
-  component: (
-    props: FeatureValueProps<string, string, VoxSkinToneServerData>,
-  ) => {
-    const { handleSetValue, serverData, value } = props;
-
-    if (!serverData) {
-      return null;
-    }
-
-    return (
-      <StandardizedPalette
-        choices={sortHexValues(Object.entries(serverData.to_hex)).map(
-          ([key]) => key,
-        )}
-        choices_to_hex={Object.fromEntries(
-          Object.entries(serverData.to_hex).map(([key, hex]) => [
-            key,
-            hex.value,
-          ]),
-        )}
-        displayNames={serverData.display_names}
-        onSetValue={handleSetValue}
-        value={value}
-      />
-    );
-  },
+  component: skin_tone.component,
 };
 
 export const feature_vox_quills: FeatureChoiced = {

@@ -1,4 +1,4 @@
-// Vox limbs aren't greyscale: each skin tone is a limb style with its own icon file (GLOB.vox_skin_tones), picked by the vox skin tone DNA feature.
+// Vox limbs aren't greyscale: each skin tone is a limb style with its own icon file (VOX_SKIN_TONE_ICONS), picked by the vox skin tone DNA feature.
 
 /obj/item/bodypart/head/vox
 	icon_static = 'icons/mob/human/species/vox/bodyparts_lime.dmi'
@@ -10,12 +10,9 @@
 	should_draw_greyscale = FALSE
 	bodyshape = BODYSHAPE_HUMANOID | BODYSHAPE_CUSTOM
 	limb_style_feature = FEATURE_VOX_SKIN_TONE
+	style_icons = VOX_SKIN_TONE_ICONS
 	head_flags = HEAD_EYESPRITES | HEAD_EYECOLOR | HEAD_EYEHOLES | HEAD_DEBRAIN
 	eyes_icon = 'icons/mob/human/species/vox/eyes.dmi'
-
-/obj/item/bodypart/head/vox/Initialize(mapload)
-	. = ..()
-	style_icons = GLOB.vox_skin_tones
 
 /// Part of the eyes in a vox head is never colored, whatever eyes they are: green, or blue for some skin tones
 /obj/item/bodypart/head/vox/get_eye_static_overlays(dropped = FALSE)
@@ -35,11 +32,8 @@
 	should_draw_greyscale = FALSE
 	bodyshape = BODYSHAPE_HUMANOID | BODYSHAPE_CUSTOM
 	limb_style_feature = FEATURE_VOX_SKIN_TONE
+	style_icons = VOX_SKIN_TONE_ICONS
 	ass_image = 'icons/ass/assvox.png'
-
-/obj/item/bodypart/chest/vox/Initialize(mapload)
-	. = ..()
-	style_icons = GLOB.vox_skin_tones
 
 /obj/item/bodypart/arm/left/vox
 	icon_static = 'icons/mob/human/species/vox/bodyparts_lime.dmi'
@@ -50,15 +44,12 @@
 	should_draw_greyscale = FALSE
 	bodyshape = BODYSHAPE_HUMANOID | BODYSHAPE_CUSTOM
 	limb_style_feature = FEATURE_VOX_SKIN_TONE
+	style_icons = VOX_SKIN_TONE_ICONS
 	unarmed_attack_verbs = list("scratch", "claw")
 	unarmed_attack_verbs_continuous = list("scratches", "claws")
 	unarmed_attack_effect = ATTACK_EFFECT_CLAW
 	unarmed_attack_sound = 'sound/items/weapons/slash.ogg'
 	unarmed_miss_sound = 'sound/items/weapons/slashmiss.ogg'
-
-/obj/item/bodypart/arm/left/vox/Initialize(mapload)
-	. = ..()
-	style_icons = GLOB.vox_skin_tones
 
 /obj/item/bodypart/arm/right/vox
 	icon_static = 'icons/mob/human/species/vox/bodyparts_lime.dmi'
@@ -69,15 +60,12 @@
 	should_draw_greyscale = FALSE
 	bodyshape = BODYSHAPE_HUMANOID | BODYSHAPE_CUSTOM
 	limb_style_feature = FEATURE_VOX_SKIN_TONE
+	style_icons = VOX_SKIN_TONE_ICONS
 	unarmed_attack_verbs = list("scratch", "claw")
 	unarmed_attack_verbs_continuous = list("scratches", "claws")
 	unarmed_attack_effect = ATTACK_EFFECT_CLAW
 	unarmed_attack_sound = 'sound/items/weapons/slash.ogg'
 	unarmed_miss_sound = 'sound/items/weapons/slashmiss.ogg'
-
-/obj/item/bodypart/arm/right/vox/Initialize(mapload)
-	. = ..()
-	style_icons = GLOB.vox_skin_tones
 
 /obj/item/bodypart/leg/left/vox
 	icon_static = 'icons/mob/human/species/vox/bodyparts_lime.dmi'
@@ -88,11 +76,8 @@
 	should_draw_greyscale = FALSE
 	bodyshape = BODYSHAPE_HUMANOID | BODYSHAPE_CUSTOM
 	limb_style_feature = FEATURE_VOX_SKIN_TONE
+	style_icons = VOX_SKIN_TONE_ICONS
 	footprint_sprite = FOOTPRINT_SPRITE_CLAWS
-
-/obj/item/bodypart/leg/left/vox/Initialize(mapload)
-	. = ..()
-	style_icons = GLOB.vox_skin_tones
 
 /obj/item/bodypart/leg/right/vox
 	icon_static = 'icons/mob/human/species/vox/bodyparts_lime.dmi'
@@ -103,11 +88,8 @@
 	should_draw_greyscale = FALSE
 	bodyshape = BODYSHAPE_HUMANOID | BODYSHAPE_CUSTOM
 	limb_style_feature = FEATURE_VOX_SKIN_TONE
+	style_icons = VOX_SKIN_TONE_ICONS
 	footprint_sprite = FOOTPRINT_SPRITE_CLAWS
-
-/obj/item/bodypart/leg/right/vox/Initialize(mapload)
-	. = ..()
-	style_icons = GLOB.vox_skin_tones
 
 /// Vox body markings, drawn on the limbs a marking has sprites for. The sprites are dark, the mutant color gets added to them.
 /datum/bodypart_overlay/simple/body_marking/vox

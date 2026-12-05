@@ -16,52 +16,33 @@
 	final_icon.scale(32, 32)
 	return final_icon
 
-/// Vox skin tones are limb styles of vox limbs, see GLOB.vox_skin_tones
-/datum/preference/choiced/vox_skin_tone
+/// Vox skin tones are limb styles of vox limbs, see GLOB.vox_skin_tones. Picked from a palette like the human skin tones.
+/datum/preference/choiced/skin_tone/vox
 	savefile_key = "feature_vox_skin_tone"
-	savefile_identifier = PREFERENCE_CHARACTER
-	category = PREFERENCE_CATEGORY_SECONDARY_FEATURES
 	main_feature_name = "Skin Tone"
+	relevant_inherent_trait = null
 	relevant_external_organ = /obj/item/organ/external/tail/vox
 
-/datum/preference/choiced/vox_skin_tone/init_possible_values()
+/datum/preference/choiced/skin_tone/vox/init_possible_values()
 	return assoc_to_keys(GLOB.vox_skin_tones)
 
-/datum/preference/choiced/vox_skin_tone/create_default_value()
+/datum/preference/choiced/skin_tone/vox/create_default_value()
 	return "lime"
 
-/datum/preference/choiced/vox_skin_tone/compile_constant_data()
-	var/list/data = ..()
+/datum/preference/choiced/skin_tone/vox/get_display_names()
 	var/list/display_names = list()
 	for(var/skin_tone in GLOB.vox_skin_tones)
 		display_names[skin_tone] = capitalize(skin_tone)
-	data[CHOICED_PREFERENCE_DISPLAY_NAMES] = display_names
-	var/static/list/skin_tones_to_hex = list(
-		"azure" = "#124746",
-		"brown" = "#774c22",
-		"crimson" = "#a32e2e",
-		"emerald" = "#04572d",
-		"grey" = "#4a514b",
-		"lime" = "#617b0f",
-		"mossy" = "#626d0d",
-		"nebula" = "#5a4787",
-		"plum" = "#564759",
-	)
-	var/list/to_hex = list()
-	for(var/choice in get_choices())
-		var/hex_value = skin_tones_to_hex[choice]
-		var/list/hsl = rgb2num(hex_value, COLORSPACE_HSL)
-		to_hex[choice] = list(
-			"lightness" = hsl[3],
-			"value" = hex_value,
-		)
-	data["to_hex"] = to_hex
-	return data
+	return display_names
 
-/datum/preference/choiced/vox_skin_tone/apply_to_human(mob/living/carbon/human/target, value)
+/datum/preference/choiced/skin_tone/vox/get_choice_hex(choice)
+	var/static/list/skin_tones_to_hex = VOX_SKIN_TONE_HEX
+	return skin_tones_to_hex[choice]
+
+/datum/preference/choiced/skin_tone/vox/apply_to_human(mob/living/carbon/human/target, value)
 	target.dna.features[FEATURE_VOX_SKIN_TONE] = value
 
-/datum/preference/choiced/vox_skin_tone/get_value_from_human(mob/living/carbon/human/target)
+/datum/preference/choiced/skin_tone/vox/get_value_from_human(mob/living/carbon/human/target)
 	return target.dna.features[FEATURE_VOX_SKIN_TONE]
 
 /datum/preference/choiced/species_feature/vox_quills

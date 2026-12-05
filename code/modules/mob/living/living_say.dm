@@ -160,7 +160,6 @@ GLOBAL_LIST_INIT(message_modes_stat_limits, list(
 		return
 
 	language ||= message_mods[LANGUAGE_EXTENSION] || get_selected_language()
-	message_mods[LANGUAGE_EXTENSION] = language // so say_mod() can use the language's speech verbs
 
 	var/succumbed = FALSE
 
@@ -208,6 +207,8 @@ GLOBAL_LIST_INIT(message_modes_stat_limits, list(
 	var/sigreturn = SEND_SIGNAL(src, COMSIG_MOB_SAY, args)
 	if(sigreturn & COMPONENT_UPPERCASE_SPEECH)
 		message = uppertext(message)
+	// After the say signal, as its handlers can change the language (translators, the CSL quirk), so say_mod() uses the spoken language's verbs
+	message_mods[LANGUAGE_EXTENSION] = language
 
 	if(!message)
 		if(succumbed)

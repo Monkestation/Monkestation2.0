@@ -764,31 +764,42 @@
 /obj/item/hairbrush/proc/brush(mob/living/target, mob/user)
 	if(ishuman(target))
 		var/mob/living/carbon/human/human_target = target
-		var/obj/item/bodypart/head = human_target.get_bodypart(BODY_ZONE_HEAD)
+		var/obj/item/bodypart/head/head = human_target.get_bodypart(BODY_ZONE_HEAD)
 
 		// Don't brush if you can't reach their head or cancel the action
 		if(!head)
 			to_chat(user, span_warning("[human_target] has no head!"))
 			return
+		// Heads that grow hair-like features instead of hair (like vox quills) get those brushed
+		var/list/hairlike_features = head.get_hairlike_features(EXTERNAL_RESTYLE_HAIR)
+		var/hair_name = "hair"
+		if(length(hairlike_features))
+			var/obj/item/organ/external/hairlike_feature = hairlike_features[1]
+			hair_name = hairlike_feature.name
 		if(human_target.is_mouth_covered(ITEM_SLOT_HEAD))
-			to_chat(user, span_warning("You can't brush [human_target]'s hair while [human_target.p_their()] head is covered!"))
+			to_chat(user, span_warning("You can't brush [human_target]'s [hair_name] while [human_target.p_their()] head is covered!"))
 			return
 		if(!do_after(user, brush_speed, human_target))
 			return
 
 		// Do 1 brute to their head if they're bald. Should've been more careful.
-		if(human_target.hairstyle == "Bald" || human_target.hairstyle == "Skinhead" && is_species(human_target, /datum/species/human)) //It can be assumed most anthros have hair on them!
+		var/bald
+		if(length(hairlike_features))
+			bald = !human_target.has_hair(face = FALSE)
+		else
+			bald = human_target.hairstyle == "Bald" || (human_target.hairstyle == "Skinhead" && is_species(human_target, /datum/species/human)) //It can be assumed most anthros have hair on them!
+		if(bald)
 			human_target.visible_message(span_warning("[usr] scrapes the bristles uncomfortably over [human_target]'s scalp."), span_warning("You scrape the bristles uncomfortably over [human_target]'s scalp."))
 			head.receive_damage(1)
 			return
 
 		// Brush their hair
 		if(human_target == user)
-			human_target.visible_message(span_notice("[usr] brushes [usr.p_their()] hair!"), span_notice("You brush your hair."))
+			human_target.visible_message(span_notice("[usr] brushes [usr.p_their()] [hair_name]!"), span_notice("You brush your [hair_name]."))
 			human_target.add_mood_event("brushed", /datum/mood_event/brushed/self)
 		else
-			user.visible_message(span_notice("[usr] brushes [human_target]'s hair!"), span_notice("You brush [human_target]'s hair."), ignored_mobs=list(human_target))
-			human_target.show_message(span_notice("[usr] brushes your hair!"), MSG_VISUAL)
+			user.visible_message(span_notice("[usr] brushes [human_target]'s [hair_name]!"), span_notice("You brush [human_target]'s [hair_name]."), ignored_mobs=list(human_target))
+			human_target.show_message(span_notice("[usr] brushes your [hair_name]!"), MSG_VISUAL)
 			human_target.add_mood_event("brushed", /datum/mood_event/brushed, user)
 
 	else if(istype(target, /mob/living/basic/pet))

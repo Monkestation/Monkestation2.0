@@ -165,8 +165,11 @@
 	var/datum/dna_block/feature/feature_block = GLOB.dna_feature_blocks[dna_block]
 	bodypart_overlay.set_appearance_from_name(feature_list[deconstruct_block(feature_block.get_block(features), length(feature_list))])
 
-///If you need to change an external_organ for simple one-offs, use this. Pass the accessory type : /datum/accessory/something
-/obj/item/organ/external/proc/simple_change_sprite(accessory_type)
+/**
+ * If you need to change an external_organ for simple one-offs, use this. Pass the accessory type : /datum/accessory/something
+ * * update: whether our owner is redrawn now. Pass FALSE when changing several at once, and redraw them yourself after.
+ */
+/obj/item/organ/external/proc/simple_change_sprite(accessory_type, update = TRUE)
 	var/datum/sprite_accessory/typed_accessory = accessory_type //we only take types for maintainability
 
 	bodypart_overlay.set_appearance(typed_accessory)
@@ -177,7 +180,8 @@
 			human_owner.dna.features[bodypart_overlay.feature_key] = bodypart_overlay.sprite_datum.name
 			if(dna_block)
 				human_owner.dna.update_uf_block(dna_block)
-		owner.update_body_parts()
+		if(update)
+			owner.update_body_parts()
 	else if(ownerlimb) //are we in a limb?
 		ownerlimb.update_icon_dropped()
 	//else if(use_mob_sprite_as_obj_sprite) //are we out in the world, unprotected by flesh?

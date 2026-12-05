@@ -39,7 +39,6 @@
 	outfit_important_for_life = /datum/outfit/vox
 	changesource_flags = MIRROR_BADMIN | WABBAJACK | MIRROR_MAGIC | MIRROR_PRIDE | ERT_SPAWN | RACE_SWAP | SLIME_EXTRACT
 	breathid = "n2"
-	scream_message = "shrieks!"
 	inherent_respiration_type = RESPIRATION_N2
 	// Not set on Yogstation either, left as ideas. Other species use these:
 	// species_cookie = /obj/item/food/meat/slab // what admins give for a prayer, a cookie by default. Lizards get meat, and vox tongues like it
@@ -47,15 +46,11 @@
 	// death_sound = 'sound/...' // played when they die, like the lizard one. Would want a proper death shriek
 	// inherent_biotypes = MOB_ORGANIC | MOB_HUMANOID | MOB_REPTILE // biotypes are used by diseases and some chems, lizards are MOB_REPTILE
 	mirror_race_change_features = list(
-		/datum/preference/choiced/vox_skin_tone,
+		/datum/preference/choiced/skin_tone/vox,
 		/datum/preference/choiced/species_feature/vox_body_markings,
 		/datum/preference/color/vox_body_markings_color,
 		/datum/preference/choiced/species_feature/vox_tail_markings,
 		/datum/preference/color/vox_tail_markings_color,
-	)
-	suicide_messages = list(
-		"%SUICIDER% is jamming %THEIR% claws into %THEIR% eye sockets!",
-		"%SUICIDER% is deeply inhaling oxygen!",
 	)
 	// Vox limbs are BODYSHAPE_CUSTOM, so things worn on them are drawn from these files when they have a sprite for it
 	custom_worn_icons = list(
@@ -77,6 +72,12 @@
 	if(unique)
 		return random_unique_vox_name()
 	return capitalize(vox_name())
+
+/datum/species/vox/get_suicide_messages(mob/living/carbon/human/suicider)
+	return list(
+		"[suicider] is jamming [suicider.p_their()] claws into [suicider.p_their()] eye sockets!",
+		"[suicider] is deeply inhaling oxygen!",
+	)
 
 /datum/species/vox/randomize_features()
 	var/list/features = ..()
@@ -141,14 +142,17 @@
 		if(default_tank && equipping.is_holding(default_tank))
 			QDEL_NULL(default_tank)
 		tank = new tank_type(equipping)
-		// Empty slots only (the back item stays where it is), then the backpack, then the hands
-		if(!equipping.equip_to_appropriate_slot(tank) && !equipping.equip_to_slot_if_possible(tank, ITEM_SLOT_BACKPACK, disable_warning = TRUE) && !equipping.put_in_hands(tank))
-			if(default_tank) // nowhere to carry the new tank, so we keep breathing from the one we have
+		// Somewhere it can be breathed from: an empty slot (the back item stays where it is), or else a free hand.
+		// A tank in the backpack can't be breathed from, so the bag is only a last resort.
+		if(!equipping.equip_to_appropriate_slot(tank) && !(length(equipping.get_empty_held_indexes()) && equipping.put_in_hands(tank)))
+			if(default_tank) // nowhere to breathe the new tank from, so we keep breathing from the one we have
 				qdel(tank)
 				tank = default_tank
 				default_tank = null
+			else if(!equipping.equip_to_slot_if_possible(tank, ITEM_SLOT_BACKPACK, disable_warning = TRUE))
+				tank.forceMove(equipping.drop_location())
 	QDEL_NULL(default_tank)
-	if(visuals_only || equipping.internal == tank || tank.loc != equipping) // a tank that ended up on the floor can't be breathed from
+	if(visuals_only || equipping.internal == tank || tank.loc != equipping) // a tank in the bag or on the floor can't be breathed from
 		return
 	equipping.open_internals(tank)
 

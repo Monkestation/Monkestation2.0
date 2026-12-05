@@ -241,12 +241,8 @@ GLOBAL_LIST_EMPTY(features_by_species)
 	var/maxhealthmod = 1
 	///Path to BODYSHAPE_CUSTOM species worn icons. An assoc list of ITEM_SLOT_X => /icon
 	var/list/custom_worn_icons = list()
-	/// Extra messages for bare-handed suicides in combat mode. %SUICIDER% is replaced with the human, %THEIR% with their possessive pronoun.
-	var/list/suicide_messages
 	/// Choiced and color preferences for features the magic mirror lets you pick after changing into this species, like vox markings. See /obj/structure/mirror/proc/choose_species_features()
 	var/list/mirror_race_change_features
-	/// Message shown when we scream instead of the normal one, like "shrieks!", if set
-	var/scream_message
 	///our color palette
 	var/datum/color_palette/color_palette
 
@@ -911,6 +907,14 @@ GLOBAL_LIST_EMPTY(features_by_species)
 
 	return new_features
 
+/**
+ * Returns extra messages for bare-handed suicides in combat mode, or null if we have none.
+ * Each is a full sentence about the suicider, like "[suicider] is jamming [suicider.p_their()] claws into [suicider.p_their()] eye sockets!".
+ * The caller adds the "It looks like they're trying to commit suicide." after them.
+ */
+/datum/species/proc/get_suicide_messages(mob/living/carbon/human/suicider)
+	return null
+
 /datum/species/proc/spec_death(gibbed, mob/living/carbon/human/H)
 	return
 
@@ -918,11 +922,6 @@ GLOBAL_LIST_EMPTY(features_by_species)
 	if(no_equip_flags & slot)
 		if(!I.species_exception || !is_type_in_list(src, I.species_exception))
 			return FALSE
-
-	if(!H.limbs_fit_item(I, slot))
-		if(!disable_warning)
-			to_chat(H, span_warning("[I] is shaped for a different body, it won't fit you."))
-		return FALSE
 
 	// if there's an item in the slot we want, fail
 	if(!ignore_equipped)
@@ -940,6 +939,12 @@ GLOBAL_LIST_EMPTY(features_by_species)
 			excused = TRUE
 		if(!excused)
 			return FALSE
+
+	// After the slot check, so items are only called the wrong shape for slots they could go in
+	if(!H.limbs_fit_item(I, slot))
+		if(!disable_warning)
+			to_chat(H, span_warning("[I] is shaped for a different body, it won't fit you."))
+		return FALSE
 
 	switch(slot)
 		if(ITEM_SLOT_HANDS)

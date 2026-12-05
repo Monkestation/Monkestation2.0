@@ -74,9 +74,7 @@
 				"[src] is jamming [p_their()] thumbs into [p_their()] eye sockets! It looks like [p_theyre()] trying to commit suicide.",
 				"[src] is twisting [p_their()] own neck! It looks like [p_theyre()] trying to commit suicide.",
 			)
-			for(var/species_message in dna?.species.suicide_messages)
-				species_message = replacetext(species_message, "%SUICIDER%", "[src]")
-				species_message = replacetext(species_message, "%THEIR%", p_their())
+			for(var/species_message in dna?.species.get_suicide_messages(src))
 				combat_messages += "[species_message] It looks like [p_theyre()] trying to commit suicide."
 			suicide_message = pick(combat_messages)
 

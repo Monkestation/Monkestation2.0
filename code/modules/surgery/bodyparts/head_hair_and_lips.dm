@@ -325,7 +325,7 @@
 	if(head)
 		set_hairstyle("Bald", update = FALSE)
 		restyle_flags |= EXTERNAL_RESTYLE_HAIR
-	. = shave_hairlike_features(restyle_flags)
+	. = shave_hairlike_features(restyle_flags, update = FALSE)
 	if(update)
 		update_body_parts()
 
@@ -345,8 +345,9 @@
  * Shaves off the hair-like features of our head with these restyle flags (like vox quills), turning them to "None".
  * Returns what was shaved, organ slot -> the sprite accessory type it had, so it can be grown back.
  * Use shave() unless only the hair-like features should go.
+ * * update: whether we're redrawn once they're shaved
  */
-/mob/living/carbon/human/proc/shave_hairlike_features(restyle_flags)
+/mob/living/carbon/human/proc/shave_hairlike_features(restyle_flags, update = TRUE)
 	. = list()
 	var/obj/item/bodypart/head/head = get_bodypart(BODY_ZONE_HEAD)
 	for(var/obj/item/organ/external/feature as anything in head?.get_hairlike_features(restyle_flags))
@@ -355,7 +356,9 @@
 		if(!shaved || !old_style || old_style == shaved)
 			continue
 		.[feature.slot] = old_style.type
-		feature.simple_change_sprite(shaved.type)
+		feature.simple_change_sprite(shaved.type, update = FALSE)
+	if(update && length(.))
+		update_body_parts()
 
 /**
  * Set the hair gradient style of a human.
