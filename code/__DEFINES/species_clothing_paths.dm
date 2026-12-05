@@ -1,3 +1,8 @@
+/// Key of the fitted sprite in the list /datum/species/proc/get_custom_worn_fit() returns
+#define CUSTOM_WORN_FIT_ICON "icon"
+/// Key of the id of the limbs the sprite is fitted to in the list /datum/species/proc/get_custom_worn_fit() returns
+#define CUSTOM_WORN_FIT_LIMB_ID "limb_id"
+
 //HUMAN PATHS
 ///The dmi for humanoid uniforms
 #define DEFAULT_UNIFORM_FILE 'icons/mob/clothing/under/default.dmi'

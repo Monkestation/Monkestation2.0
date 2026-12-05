@@ -686,18 +686,20 @@ BLIND     // can't see anything
 	set_armor(get_armor().generate_new_with_modifiers(list(ARMOR_ALL = -bonus)))
 	return ..()
 
-/// Returns the blood.dmi icon state for our blood overlay: the version fitted to the shape we're drawn in if there is one, see species_fitted
-/obj/item/clothing/proc/get_fitted_blood_state(blood_state)
-	if(species_fitted && icon_exists('icons/effects/blood.dmi', "[blood_state]_[species_fitted]"))
-		return "[blood_state]_[species_fitted]"
-	return blood_state
-
-/// Returns a list of overlays with our blood, if we're bloodied
-/obj/item/clothing/proc/get_blood_overlay(blood_state, bodyshape = NONE)
+/**
+ * Returns our blood overlay for when we're worn, or null if we have no visible blood.
+ * * blood_state: the blood.dmi state before "blood", like "uniform" for "uniformblood"
+ * * fitted_limb_id: the id of the limbs our worn sprite is fitted to (see /datum/species/proc/get_custom_worn_fit()),
+ * whose shape can have blood of its own, like "uniformblood_vox"
+ */
+/obj/item/clothing/proc/get_blood_overlay(blood_state, fitted_limb_id)
 	if (!GET_ATOM_BLOOD_DECAL_LENGTH(src))
 		return
 
-	var/mutable_appearance/blood_overlay = mutable_appearance('icons/effects/blood.dmi', "[blood_state]blood")
+	var/blood_icon_state = "[blood_state]blood"
+	if(fitted_limb_id && icon_exists('icons/effects/blood.dmi', "[blood_icon_state]_[fitted_limb_id]"))
+		blood_icon_state = "[blood_icon_state]_[fitted_limb_id]"
+	var/mutable_appearance/blood_overlay = mutable_appearance('icons/effects/blood.dmi', blood_icon_state)
 
 	blood_overlay.color = get_blood_dna_color()
 

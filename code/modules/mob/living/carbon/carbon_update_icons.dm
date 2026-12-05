@@ -503,7 +503,8 @@
 //Overlays for the worn overlay so you can overlay while you overlay
 //eg: ammo counters, primed grenade flashing, etc.
 //"icon_file" is used automatically for inhands etc. to make sure it gets the right inhand file
-/obj/item/proc/worn_overlays(mutable_appearance/standing, isinhands = FALSE, icon_file, bodyshape = NONE)
+//"fitted_limb_id" is the id of the limbs our worn sprite is fitted to, if any, see /datum/species/proc/get_custom_worn_fit()
+/obj/item/proc/worn_overlays(mutable_appearance/standing, isinhands = FALSE, icon_file, bodyshape = NONE, fitted_limb_id)
 	SHOULD_CALL_PARENT(TRUE)
 	RETURN_TYPE(/list)
 

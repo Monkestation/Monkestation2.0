@@ -37,7 +37,7 @@
 		magic_pocket.locked = STORAGE_NOT_LOCKED
 		atom_storage.set_locked(STORAGE_NOT_LOCKED)
 
-/obj/item/clothing/suit/worn_overlays(mutable_appearance/standing, isinhands = FALSE, icon_file, bodyshape = NONE)
+/obj/item/clothing/suit/worn_overlays(mutable_appearance/standing, isinhands = FALSE, icon_file, bodyshape = NONE, fitted_limb_id)
 	. = ..()
 	if(isinhands)
 		return
@@ -45,9 +45,8 @@
 	if(damaged_clothes)
 		. += mutable_appearance('icons/effects/item_damage.dmi', "damaged[blood_overlay_type]")
 
-	if(GET_ATOM_BLOOD_DNA_LENGTH(src))
-		var/mutable_appearance/blood_overlay = mutable_appearance('icons/effects/blood.dmi', get_fitted_blood_state("[blood_overlay_type]blood"))
-		blood_overlay.color = get_blood_dna_color(GET_ATOM_BLOOD_DNA(src))
+	var/mutable_appearance/blood_overlay = get_blood_overlay(blood_overlay_type, fitted_limb_id)
+	if(blood_overlay)
 		. += blood_overlay
 
 	var/mob/living/carbon/human/wearer = loc

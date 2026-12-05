@@ -63,7 +63,15 @@ GLOBAL_LIST_EMPTY(species_clothing_fallback_cache)
  * * item: The item being rendered.
  */
 /datum/species/proc/generate_custom_worn_icon(item_slot, obj/item/item)
-	item.species_fitted = null
+	var/list/fit = get_custom_worn_fit(item_slot, item)
+	return fit?[CUSTOM_WORN_FIT_ICON]
+
+/**
+ * Like generate_custom_worn_icon(), but also tells which limbs the sprite is fitted to, for overlays that need to match their shape like blood.
+ * Returns list(CUSTOM_WORN_FIT_ICON = fitted sprite, CUSTOM_WORN_FIT_LIMB_ID = id of the limbs it's fitted to), or null to use the default human icon.
+ * Pass the limb id to /obj/item/proc/build_worn_icon() as fitted_limb_id.
+ */
+/datum/species/proc/get_custom_worn_fit(item_slot, obj/item/item)
 	var/mob/living/carbon/human/wearer = item.loc
 	var/list/limb_ids = ishuman(wearer) ? wearer.get_fitting_limb_ids(item_slot) : null
 	if(isnull(limb_ids)) // the limbs don't decide this slot
@@ -72,8 +80,7 @@ GLOBAL_LIST_EMPTY(species_clothing_fallback_cache)
 		var/datum/species/limb_species = (limb_id == id) ? src : GLOB.species_prototypes[GLOB.species_list[limb_id]]
 		var/fitted_icon = limb_species?.get_fitted_worn_icon(item_slot, item)
 		if(fitted_icon)
-			item.species_fitted = limb_id
-			return fitted_icon
+			return list(CUSTOM_WORN_FIT_ICON = fitted_icon, CUSTOM_WORN_FIT_LIMB_ID = limb_id)
 	return null
 
 /**

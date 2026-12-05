@@ -126,14 +126,16 @@ There are several things that need to be remembered:
 		if(!icon_exists(icon_file, RESOLVE_ICON_STATE(uniform)))
 			icon_file = DEFAULT_UNIFORM_FILE
 			handled_by_bodyshape = FALSE
+		var/fitted_limb_id
 		if(bodyshape & BODYSHAPE_CUSTOM)
-			var/species_icon_file = dna.species.generate_custom_worn_icon(LOADOUT_ITEM_UNIFORM, uniform)
+			var/list/fit = dna.species.get_custom_worn_fit(LOADOUT_ITEM_UNIFORM, uniform)
+			var/species_icon_file = fit?[CUSTOM_WORN_FIT_ICON]
+			// only if there's a fitted sprite for how it's worn, like rolled down
 			if(species_icon_file && (istype(species_icon_file, /icon) || icon_exists(species_icon_file, target_overlay)))
 				icon_file = species_icon_file
+				fitted_limb_id = fit[CUSTOM_WORN_FIT_LIMB_ID]
 				handled_by_bodyshape = TRUE
 				woman = FALSE
-			else
-				uniform.species_fitted = null // no fitted sprite for how it's worn (like rolled down), so its blood isn't fitted either
 
 		//END SPECIES HANDLING
 		uniform_overlay = uniform.build_worn_icon(
@@ -144,6 +146,7 @@ There are several things that need to be remembered:
 			override_state = target_overlay,
 			override_file = handled_by_bodyshape ? icon_file : null,
 			bodyshape = bodyshape,
+			fitted_limb_id = fitted_limb_id,
 		)
 
 		var/obj/item/bodypart/chest/my_chest = get_bodypart(BODY_ZONE_CHEST)
@@ -300,13 +303,15 @@ There are several things that need to be remembered:
 	var/icon_file = 'icons/mob/clothing/hands.dmi'
 
 	var/mutant_override = FALSE
+	var/fitted_limb_id
 	if(bodyshape & BODYSHAPE_CUSTOM)
-		var/species_icon_file = dna.species.generate_custom_worn_icon(LOADOUT_ITEM_GLOVES, gloves)
-		if(species_icon_file)
-			icon_file = species_icon_file
+		var/list/fit = dna.species.get_custom_worn_fit(LOADOUT_ITEM_GLOVES, gloves)
+		if(fit)
+			icon_file = fit[CUSTOM_WORN_FIT_ICON]
+			fitted_limb_id = fit[CUSTOM_WORN_FIT_LIMB_ID]
 			mutant_override = TRUE
 
-	var/mutable_appearance/gloves_overlay = gloves.build_worn_icon(default_layer = GLOVES_LAYER, default_icon_file = icon_file, override_file = mutant_override ? icon_file : null, bodyshape = bodyshape)
+	var/mutable_appearance/gloves_overlay = gloves.build_worn_icon(default_layer = GLOVES_LAYER, default_icon_file = icon_file, override_file = mutant_override ? icon_file : null, bodyshape = bodyshape, fitted_limb_id = fitted_limb_id)
 
 	var/feature_y_offset = 0
 	//needs to be typed, hand_bodyparts can have nulls
@@ -457,14 +462,17 @@ There are several things that need to be remembered:
 			icon_file = DIGITIGRADE_SHOES_FILE
 
 		var/mutant_override = FALSE
+		var/fitted_limb_id
 		if(bodyshape & BODYSHAPE_CUSTOM)
-			var/species_icon_file = dna.species.generate_custom_worn_icon(LOADOUT_ITEM_SHOES, shoes)
-			if(species_icon_file)
-				icon_file = species_icon_file
+			var/list/fit = dna.species.get_custom_worn_fit(LOADOUT_ITEM_SHOES, shoes)
+			if(fit)
+				icon_file = fit[CUSTOM_WORN_FIT_ICON]
+				fitted_limb_id = fit[CUSTOM_WORN_FIT_LIMB_ID]
 				mutant_override = TRUE
 
 		if(!icon_exists(icon_file, RESOLVE_ICON_STATE(shoes)))
 			icon_file = DEFAULT_SHOES_FILE
+			fitted_limb_id = null
 			handled_by_bodytype = FALSE
 
 		var/mutable_appearance/shoes_overlay = shoes.build_worn_icon(
@@ -472,6 +480,7 @@ There are several things that need to be remembered:
 			default_icon_file = icon_file,
 			override_file = (mutant_override || handled_by_bodytype) ? icon_file : null,
 			bodyshape = bodyshape,
+			fitted_limb_id = fitted_limb_id,
 		)
 		if(!shoes_overlay)
 			return
@@ -527,13 +536,15 @@ There are several things that need to be remembered:
 		var/icon_file = 'icons/mob/clothing/head/default.dmi'
 
 		var/mutant_override = FALSE
+		var/fitted_limb_id
 		if(bodyshape & BODYSHAPE_CUSTOM)
-			var/species_icon_file = dna.species.generate_custom_worn_icon(LOADOUT_ITEM_HEAD, head)
-			if(species_icon_file)
-				icon_file = species_icon_file
+			var/list/fit = dna.species.get_custom_worn_fit(LOADOUT_ITEM_HEAD, head)
+			if(fit)
+				icon_file = fit[CUSTOM_WORN_FIT_ICON]
+				fitted_limb_id = fit[CUSTOM_WORN_FIT_LIMB_ID]
 				mutant_override = TRUE
 
-		var/mutable_appearance/head_overlay = head.build_worn_icon(default_layer = HEAD_LAYER, default_icon_file = icon_file, override_file = mutant_override ? icon_file : null, bodyshape = bodyshape)
+		var/mutable_appearance/head_overlay = head.build_worn_icon(default_layer = HEAD_LAYER, default_icon_file = icon_file, override_file = mutant_override ? icon_file : null, bodyshape = bodyshape, fitted_limb_id = fitted_limb_id)
 		if(!mutant_override)
 			var/obj/item/bodypart/head/my_head = get_bodypart(BODY_ZONE_HEAD)
 			my_head?.worn_head_offset?.apply_offset(head_overlay)
@@ -590,10 +601,12 @@ There are several things that need to be remembered:
 		var/icon_file = DEFAULT_SUIT_FILE
 
 		var/mutant_override = FALSE
+		var/fitted_limb_id
 		if(bodyshape & BODYSHAPE_CUSTOM)
-			var/species_icon_file = dna.species.generate_custom_worn_icon(LOADOUT_ITEM_SUIT, wear_suit)
-			if(species_icon_file)
-				icon_file = species_icon_file
+			var/list/fit = dna.species.get_custom_worn_fit(LOADOUT_ITEM_SUIT, wear_suit)
+			if(fit)
+				icon_file = fit[CUSTOM_WORN_FIT_ICON]
+				fitted_limb_id = fit[CUSTOM_WORN_FIT_LIMB_ID]
 				mutant_override = TRUE
 
 		var/mutable_appearance/suit_overlay = wear_suit.build_worn_icon(
@@ -601,6 +614,7 @@ There are several things that need to be remembered:
 			default_icon_file = icon_file,
 			override_file = mutant_override ? icon_file : null,
 			bodyshape = bodyshape,
+			fitted_limb_id = fitted_limb_id,
 		)
 		if(!mutant_override)
 			var/obj/item/bodypart/chest/my_chest = get_bodypart(BODY_ZONE_CHEST)
@@ -654,13 +668,15 @@ There are several things that need to be remembered:
 		var/icon_file = 'icons/mob/clothing/mask.dmi'
 
 		var/mutant_override = FALSE
+		var/fitted_limb_id
 		if(bodyshape & BODYSHAPE_CUSTOM)
-			var/species_icon_file = dna.species.generate_custom_worn_icon(LOADOUT_ITEM_MASK, wear_mask)
-			if(species_icon_file)
-				icon_file = species_icon_file
+			var/list/fit = dna.species.get_custom_worn_fit(LOADOUT_ITEM_MASK, wear_mask)
+			if(fit)
+				icon_file = fit[CUSTOM_WORN_FIT_ICON]
+				fitted_limb_id = fit[CUSTOM_WORN_FIT_LIMB_ID]
 				mutant_override = TRUE
 
-		var/mutable_appearance/mask_overlay = wear_mask.build_worn_icon(default_layer = FACEMASK_LAYER, default_icon_file = icon_file, override_file = mutant_override ? icon_file : null, bodyshape = bodyshape)
+		var/mutable_appearance/mask_overlay = wear_mask.build_worn_icon(default_layer = FACEMASK_LAYER, default_icon_file = icon_file, override_file = mutant_override ? icon_file : null, bodyshape = bodyshape, fitted_limb_id = fitted_limb_id)
 		if(!mutant_override)
 			my_head.worn_mask_offset?.apply_offset(mask_overlay)
 		apply_height(mask_overlay, UPPER_BODY)
@@ -941,6 +957,7 @@ There are several things that need to be remembered:
  * * override_state: An optional state to override the item's default icon state / worn icon state.
  * * override_file: An optional icon file to override the item's default icon file / worn icon file.
  * * bodyshape: The bodyshape to use when generating the icon. Defaults to NONE, but not typically NONE in practice.
+ * * fitted_limb_id: The id of the limbs override_file is fitted to, if it's a species fitted sprite (see /datum/species/proc/get_custom_worn_fit()). Passed on to worn_overlays(), so overlays like blood can match.
  *
  * Returns a mutable_appearance representing the final constructed icon for the item.
  */
@@ -952,6 +969,7 @@ There are several things that need to be remembered:
 	override_state = null,
 	override_file = null,
 	bodyshape = NONE,
+	fitted_limb_id = null,
 )
 
 	//Find a valid icon_state from variables+arguments
@@ -988,7 +1006,7 @@ There are several things that need to be remembered:
 
 	//Get the overlays for this item when it's being worn
 	//eg: ammo counters, primed grenade flashes, etc.
-	var/list/worn_overlays = worn_overlays(draw_target, isinhands, file2use, bodyshape)
+	var/list/worn_overlays = worn_overlays(draw_target, isinhands, file2use, bodyshape, fitted_limb_id)
 	if(length(worn_overlays))
 		draw_target.overlays += worn_overlays
 	draw_target = color_atom_overlay(draw_target)
