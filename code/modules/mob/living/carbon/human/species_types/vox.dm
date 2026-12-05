@@ -126,6 +126,9 @@
 	var/mask_type = (used_pref.read_preference(/datum/preference/choiced/vox_mask) == "Respirator") ? /obj/item/clothing/mask/breath/vox/respirator : /obj/item/clothing/mask/breath/vox
 	var/tank_type = (used_pref.read_preference(/datum/preference/choiced/vox_tank_type) == "Large") ? /obj/item/tank/internals/nitrogen : /obj/item/tank/internals/emergency_oxygen/vox
 	equip_internals(equipping, mask_type, tank_type, visuals_only)
+	// Told through the client, since at roundstart the player isn't in this body yet
+	if(!visuals_only && used_pref.parent && equipping.internal)
+		to_chat(used_pref.parent, span_notice("You are now running on nitrogen internals from [equipping.internal]. Your species finds oxygen toxic, so you must breathe pure nitrogen."))
 
 /**
  * Makes sure a vox wears a mask of mask_type and runs on a tank of tank_type.
@@ -143,7 +146,6 @@
 	if(!equipping.wear_mask)
 		equipping.equip_to_slot_or_del(new mask_type(equipping), ITEM_SLOT_MASK)
 
-	var/already_told = istype(equipping.internal, /obj/item/tank/internals/emergency_oxygen/vox) // swapping out the default vox tank for the preferred one
 	var/obj/item/tank/internals/tank
 	for(var/obj/item/tank/internals/carried_tank in equipping.get_equipped_items(INCLUDE_POCKETS | INCLUDE_HELD))
 		if(carried_tank.type == tank_type)
@@ -156,8 +158,6 @@
 			equipping.put_in_hands(tank)
 	if(visuals_only || equipping.internal == tank || tank.loc != equipping) // a tank that ended up on the floor can't be breathed from
 		return
-	if(!already_told)
-		to_chat(equipping, span_notice("You are now running on nitrogen internals from [tank]. Your species finds oxygen toxic, so you must breathe pure nitrogen."))
 	equipping.open_internals(tank)
 
 /// Fitted sprites only exist for some kinds of items. Anything else is drawn with its normal sprite.
