@@ -87,8 +87,8 @@
 	emote_type = EMOTE_VISIBLE | EMOTE_AUDIBLE
 
 /datum/emote/living/cough/get_sound(mob/living/user)
-	var/mob/living/carbon/human/human_user = user
-	return (ishuman(human_user) && human_user.dna.species.cough_sound) || ..()
+	var/obj/item/organ/internal/tongue/tongue = user.get_organ_slot(ORGAN_SLOT_TONGUE)
+	return tongue?.get_cough_sound() || ..()
 
 /datum/emote/living/cough/can_run_emote(mob/user, status_check = TRUE , intentional)
 	. = ..()
@@ -453,8 +453,8 @@ monkestation edit end */
 	emote_type = EMOTE_VISIBLE | EMOTE_AUDIBLE
 
 /datum/emote/living/sneeze/get_sound(mob/living/user)
-	var/mob/living/carbon/human/human_user = user
-	return (ishuman(human_user) && human_user.dna.species.sneeze_sound) || ..()
+	var/obj/item/organ/internal/tongue/tongue = user.get_organ_slot(ORGAN_SLOT_TONGUE)
+	return tongue?.get_sneeze_sound() || ..()
 
 /datum/emote/living/smug
 	key = "smug"

@@ -39,8 +39,6 @@
 	outfit_important_for_life = /datum/outfit/vox
 	changesource_flags = MIRROR_BADMIN | WABBAJACK | MIRROR_MAGIC | MIRROR_PRIDE | ERT_SPAWN | RACE_SWAP | SLIME_EXTRACT
 	breathid = "n2"
-	cough_sound = 'sound/voice/vox_species/shriekcough.ogg'
-	sneeze_sound = 'sound/voice/vox_species/shrieksneeze.ogg'
 	scream_message = "shrieks!"
 	inherent_respiration_type = RESPIRATION_N2
 	// Not set on Yogstation either, left as ideas. Other species use these:

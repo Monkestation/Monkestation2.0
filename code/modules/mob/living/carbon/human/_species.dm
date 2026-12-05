@@ -245,10 +245,6 @@ GLOBAL_LIST_EMPTY(features_by_species)
 	var/list/suicide_messages
 	/// Choiced and color preferences for features the magic mirror lets you pick after changing into this species, like vox markings. See /obj/structure/mirror/proc/choose_species_features()
 	var/list/mirror_race_change_features
-	/// Sound our coughs make instead of the normal one, if set
-	var/cough_sound
-	/// Sound our sneezes make instead of the normal one, if set
-	var/sneeze_sound
 	/// Message shown when we scream instead of the normal one, like "shrieks!", if set
 	var/scream_message
 	///our color palette
