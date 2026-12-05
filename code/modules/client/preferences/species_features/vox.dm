@@ -273,19 +273,16 @@
 /datum/preference/choiced/vox_mask/apply_to_human(mob/living/carbon/human/target, value)
 	return // read from the preferences when the gear is equipped
 
-// Underwear that only lists what has a vox fitted sprite, see is_underwear_preference_accessible()
+// Underwear that only lists what has a vox fitted sprite, see /datum/preference/choiced/underwear/fitted
 
-/datum/preference/choiced/underwear/vox
+/datum/preference/choiced/underwear/fitted/vox
 	savefile_key = "feature_vox_underwear"
-	priority = PREFERENCE_PRIORITY_BODY_TYPE
 	fitted_species = /datum/species/vox
 
-/datum/preference/choiced/undershirt/vox
+/datum/preference/choiced/undershirt/fitted/vox
 	savefile_key = "feature_vox_undershirt"
-	priority = PREFERENCE_PRIORITY_BODY_TYPE
 	fitted_species = /datum/species/vox
 
-/datum/preference/choiced/socks/vox
+/datum/preference/choiced/socks/fitted/vox
 	savefile_key = "feature_vox_socks"
-	priority = PREFERENCE_PRIORITY_BODY_TYPE
 	fitted_species = /datum/species/vox
