@@ -124,6 +124,7 @@
 	new_dna.blood_type ||= new_owner.dna.blood_type
 	// just to put something there, it'll get updated if UF does anyways
 	new_dna.features = new_owner.dna.features.Copy()
+	new_dna.limb_markings = deep_copy_list(new_owner.dna.limb_markings)
 	new_dna.color_palettes = list()
 	for(var/palette_type, value in new_owner.dna.color_palettes)
 		var/datum/color_palette/palette = value
