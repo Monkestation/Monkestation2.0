@@ -29,6 +29,8 @@ Nothing else in the console has ID requirements.
 	var/obj/item/disk/tech_disk/t_disk
 	/// The stored design disk, if present
 	var/obj/item/disk/design_disk/d_disk
+	/// Stops the design disk copy from being spammed, it goes over every researched design
+	COOLDOWN_DECLARE(cooldowncopy)
 	/// Determines if the console is locked, and consequently if actions can be performed with it
 	var/locked = TRUE //Monkestation edit.
 	/// Used for compressing data sent to the UI via static_data as payload size is of concern
@@ -355,6 +357,24 @@ Nothing else in the console has ID requirements.
 			return TRUE
 		//Tech disk-only action.
 		if ("loadTech")
+			if(params["type"] == RND_DESIGN_DISK)
+				if(QDELETED(d_disk))
+					say("No design disk inserted!")
+					return
+				if(!COOLDOWN_FINISHED(src, cooldowncopy))
+					say("Servers busy!")
+					return
+				COOLDOWN_START(src, cooldowncopy, 5 SECONDS)
+				for(var/design_id in stored_research.researched_designs)
+					var/datum/design/design = SSresearch.techweb_design_by_id(design_id)
+					if(!(design.build_type & (AUTOLATHE|PROTOLATHE)))
+						continue
+					if(design in d_disk.blueprints)
+						continue
+					d_disk.blueprints += design
+				say("Downloading to design disk.")
+				return TRUE
+
 			if(QDELETED(t_disk))
 				say("No tech disk inserted!")
 				return

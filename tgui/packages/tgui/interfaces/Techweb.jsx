@@ -358,8 +358,11 @@ const TechwebDiskMenu = (props) => {
             </Tabs>
           </Flex.Item>
           <Flex.Item align="center">
-            {diskType === 'tech' && (
-              <Button icon="save" onClick={() => act('loadTech')}>
+            {(diskType === 'tech' || diskType === 'design') && (
+              <Button
+                icon="save"
+                onClick={() => act('loadTech', { type: diskType })}
+              >
                 Web &rarr; Disk
               </Button>
             )}
@@ -384,7 +387,13 @@ const TechwebDiskMenu = (props) => {
           </Flex.Item>
         </Flex>
       </Flex.Item>
-      <Flex.Item grow={1} className="Techweb__OverviewNodes">
+      <Flex.Item
+        grow={1}
+        className="Techweb__OverviewNodes"
+        style={{
+          overflowY: 'auto',
+        }}
+      >
         <DiskContent />
       </Flex.Item>
     </Flex>
