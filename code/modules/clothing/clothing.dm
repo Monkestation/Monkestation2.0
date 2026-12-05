@@ -687,13 +687,14 @@ BLIND     // can't see anything
 	return ..()
 
 /**
- * Returns our blood overlay for when we're worn, or null if we have no visible blood.
+ * Returns our blood overlay for when we're worn, or null if we have no blood on us.
+ * Any blood leaves a stain: it's colored by the blood that colors items, so blood that doesn't (like slime or H2O blood) leaves a plain grey one.
  * * blood_state: the blood.dmi state before "blood", like "uniform" for "uniformblood"
  * * fitted_limb_id: the id of the limbs our worn sprite is fitted to (see /datum/species/proc/get_custom_worn_fit()),
  * whose shape can have blood of its own, like "uniformblood_vox"
  */
 /obj/item/clothing/proc/get_blood_overlay(blood_state, fitted_limb_id)
-	if (!GET_ATOM_BLOOD_DECAL_LENGTH(src))
+	if (!GET_ATOM_BLOOD_DNA_LENGTH(src))
 		return
 
 	var/blood_icon_state = "[blood_state]blood"
