@@ -313,8 +313,38 @@
 		. += feature
 
 /**
+ * Shaves the head bald and/or the face clean, hair-like features (like vox quills) included.
+ * Anything that takes hair away should call this, instead of setting the hairstyles itself.
+ * Returns the hair-like features that were shaved, see shave_hairlike_features().
+ */
+/mob/living/carbon/human/proc/shave(head = TRUE, face = TRUE, update = TRUE)
+	var/restyle_flags = NONE
+	if(face)
+		set_facial_hairstyle("Shaved", update = FALSE)
+		restyle_flags |= EXTERNAL_RESTYLE_FACIAL_HAIR
+	if(head)
+		set_hairstyle("Bald", update = FALSE)
+		restyle_flags |= EXTERNAL_RESTYLE_HAIR
+	. = shave_hairlike_features(restyle_flags)
+	if(update)
+		update_body_parts()
+
+/// Whether there's hair or hair-like features (like vox quills) left to shave, on the head and/or the face
+/mob/living/carbon/human/proc/has_hair(head = TRUE, face = TRUE)
+	var/obj/item/bodypart/head/noggin = get_bodypart(BODY_ZONE_HEAD)
+	if(!noggin)
+		return FALSE
+	if(head && (noggin.head_flags & HEAD_HAIR) && hairstyle != "Bald")
+		return TRUE
+	if(face && (noggin.head_flags & HEAD_FACIAL_HAIR) && facial_hairstyle != "Shaved")
+		return TRUE
+	var/restyle_flags = (head ? EXTERNAL_RESTYLE_HAIR : NONE) | (face ? EXTERNAL_RESTYLE_FACIAL_HAIR : NONE)
+	return length(noggin.get_hairlike_features(restyle_flags, styled_only = TRUE)) > 0
+
+/**
  * Shaves off the hair-like features of our head with these restyle flags (like vox quills), turning them to "None".
  * Returns what was shaved, organ slot -> the sprite accessory type it had, so it can be grown back.
+ * Use shave() unless only the hair-like features should go.
  */
 /mob/living/carbon/human/proc/shave_hairlike_features(restyle_flags)
 	. = list()

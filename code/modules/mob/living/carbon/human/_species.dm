@@ -1113,13 +1113,11 @@ GLOBAL_LIST_EMPTY(features_by_species)
 		source.domutcheck()
 
 	if(time_since_irradiated > RAD_MOB_HAIRLOSS && SPT_PROB(RAD_MOB_HAIRLOSS_PROB, seconds_per_tick))
-		var/obj/item/bodypart/head/head = source.get_bodypart(BODY_ZONE_HEAD)
-		var/has_hair = !(source.hairstyle == "Bald") && (head?.head_flags & (HEAD_HAIR|HEAD_FACIAL_HAIR))
-		// Heads that can't grow hair lose their hair-like features instead, like vox quills
-		var/list/hairlike_features = head?.get_hairlike_features(EXTERNAL_RESTYLE_HAIR | EXTERNAL_RESTYLE_FACIAL_HAIR, styled_only = TRUE)
-		if(has_hair || length(hairlike_features))
-			var/obj/item/organ/external/hairlike_feature = LAZYACCESS(hairlike_features, 1)
-			to_chat(source, span_danger("Your [has_hair ? "hair starts" : "[hairlike_feature.name] start"] to fall out in clumps..."))
+		if(source.has_hair())
+			// Heads that can't grow hair lose their hair-like features instead, like vox quills
+			var/obj/item/bodypart/head/head = source.get_bodypart(BODY_ZONE_HEAD)
+			var/obj/item/organ/external/hairlike_feature = LAZYACCESS(head.get_hairlike_features(EXTERNAL_RESTYLE_HAIR | EXTERNAL_RESTYLE_FACIAL_HAIR, styled_only = TRUE), 1)
+			to_chat(source, span_danger("Your [hairlike_feature ? "[hairlike_feature.name] start" : "hair starts"] to fall out in clumps..."))
 			addtimer(CALLBACK(src, PROC_REF(go_bald), source), 5 SECONDS)
 
 /**
@@ -1131,10 +1129,7 @@ GLOBAL_LIST_EMPTY(features_by_species)
 /datum/species/proc/go_bald(mob/living/carbon/human/target)
 	if(QDELETED(target)) //may be called from a timer
 		return
-	target.set_facial_hairstyle("Shaved", update = FALSE)
-	target.set_hairstyle("Bald", update = FALSE)
-	target.shave_hairlike_features(EXTERNAL_RESTYLE_HAIR | EXTERNAL_RESTYLE_FACIAL_HAIR)
-	target.update_body_parts()
+	target.shave()
 
 //////////////////
 // ATTACK PROCS //

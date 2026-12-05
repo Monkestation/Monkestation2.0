@@ -2267,9 +2267,7 @@
 
 	var/mob/living/carbon/human/exposed_human = exposed_mob
 	to_chat(exposed_human, span_danger("Your hair is falling out in clumps!"))
-	exposed_human.set_facial_hairstyle("Shaved", update = FALSE)
-	exposed_human.set_hairstyle("Bald", update = TRUE)
-	exposed_human.shave_hairlike_features(EXTERNAL_RESTYLE_HAIR | EXTERNAL_RESTYLE_FACIAL_HAIR) // like vox quills
+	exposed_human.shave()
 
 /datum/reagent/saltpetre
 	name = "Saltpetre"

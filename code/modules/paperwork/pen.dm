@@ -367,9 +367,7 @@
 	if((slot & ITEM_SLOT_EARS) && HAS_TRAIT(src, TRAIT_TRANSFORM_ACTIVE))
 		if(ishuman(equipee))
 			var/mob/living/carbon/human/human_equipee = equipee
-			var/obj/item/bodypart/head/head = human_equipee.get_bodypart(BODY_ZONE_HEAD)
-			// Hair-like features burn too, like vox quills
-			if(human_equipee.hairstyle != "Bald" || length(head?.get_hairlike_features(EXTERNAL_RESTYLE_HAIR, styled_only = TRUE)))
+			if(human_equipee.has_hair(face = FALSE))
 				human_equipee.visible_message("You smell something burning...")
 				addtimer(CALLBACK(src, PROC_REF(deferred_ignite), human_equipee), 25)
 
@@ -377,9 +375,8 @@
 /obj/item/pen/edagger/proc/deferred_ignite(mob/living/carbon/human/human_equipee)
 	human_equipee.adjust_fire_stacks(2)
 	human_equipee.ignite_mob()
-	human_equipee.set_hairstyle("Bald", update = TRUE)
 	var/hair_burns = "hair burns"
-	var/list/burnt_features = human_equipee.shave_hairlike_features(EXTERNAL_RESTYLE_HAIR) // like vox quills
+	var/list/burnt_features = human_equipee.shave(face = FALSE) // hair-like features, like vox quills, burn too
 	if(length(burnt_features))
 		var/obj/item/organ/external/burnt_feature = human_equipee.get_organ_slot(burnt_features[1])
 		hair_burns = "[burnt_feature.name] burn"

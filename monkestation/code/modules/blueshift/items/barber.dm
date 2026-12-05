@@ -592,12 +592,8 @@
 	return BRUTELOSS
 
 /obj/item/razor/proc/shave(mob/living/carbon/human/target_human, location = BODY_ZONE_PRECISE_MOUTH)
-	if(location == BODY_ZONE_PRECISE_MOUTH)
-		target_human.set_facial_hairstyle("Shaved", update = TRUE)
-		target_human.shave_hairlike_features(EXTERNAL_RESTYLE_FACIAL_HAIR)
-	else
-		target_human.set_hairstyle("Bald", update = TRUE)
-		target_human.shave_hairlike_features(EXTERNAL_RESTYLE_HAIR)
+	var/facial = (location == BODY_ZONE_PRECISE_MOUTH)
+	target_human.shave(head = !facial, face = facial)
 
 	playsound(loc, 'sound/items/unsheath.ogg', 20, TRUE)
 
@@ -635,7 +631,7 @@
 			to_chat(user, span_warning("[target_human] is just way too shaved. Like, really really shaved."))
 			return
 
-		if(hairlike_facial ? !length(noggin.get_hairlike_features(EXTERNAL_RESTYLE_FACIAL_HAIR, styled_only = TRUE)) : target_human.facial_hairstyle == "Shaved")
+		if(!target_human.has_hair(head = FALSE))
 			to_chat(user, span_warning("Already clean-shaven!"))
 			return
 
@@ -660,7 +656,7 @@
 			to_chat(user, span_warning("There is no hair to shave!"))
 			return
 
-		if(hairlike_hair ? !length(noggin.get_hairlike_features(EXTERNAL_RESTYLE_HAIR, styled_only = TRUE)) : (target_human.hairstyle == "Bald" || target_human.hairstyle == "Balding Hair" || target_human.hairstyle == "Skinhead"))
+		if(!target_human.has_hair(face = FALSE) || ((noggin.head_flags & HEAD_HAIR) && (target_human.hairstyle == "Balding Hair" || target_human.hairstyle == "Skinhead")))
 			to_chat(user, span_warning("There is not enough hair left to shave!"))
 			return
 
