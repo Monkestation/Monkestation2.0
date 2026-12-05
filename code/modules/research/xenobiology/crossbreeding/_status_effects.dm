@@ -630,14 +630,9 @@
 		cooldown--
 		return ..()
 	cooldown = max_cooldown
-	var/list/batteries = list()
-	for(var/obj/item/stock_parts/power_store/cell/C in owner.get_all_contents())
-		if(C.charge < C.maxcharge)
-			batteries += C
-	if(batteries.len)
-		var/obj/item/stock_parts/power_store/cell/ToCharge = pick(batteries)
-		ToCharge.charge += min(ToCharge.maxcharge - ToCharge.charge, ToCharge.maxcharge/10) //10% of the cell, or to maximum.
-		to_chat(owner, span_notice("[linked_extract] discharges some energy into a device you have."))
+	var/obj/item/stock_parts/power_store/cell/charged = owner.recharge_random_cell(0.1) //10% of the cell, or to maximum.
+	if(charged)
+		to_chat(owner, span_notice("[linked_extract] discharges some energy into your [charged.get_host_name()] ([round(charged.percent())]%)."))
 	return ..()
 
 /obj/item/hothands

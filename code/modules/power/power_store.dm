@@ -187,6 +187,24 @@
 	return power_used
 
 /**
+ * Recharges the cell, then refreshes its holder so charge overlays update right away.
+ * Args:
+ * - amount: The energy to give to the cell in joules.
+ * Returns: The power given to the cell in joules.
+ */
+/obj/item/stock_parts/power_store/proc/passive_recharge(amount)
+	. = give(amount)
+	if(!.)
+		return
+	update_appearance()
+	if(!ismob(loc) && !isnull(loc))
+		loc.update_appearance()
+
+/// Name of the item this cell is powering, or the cell's own name if it isn't inside one.
+/obj/item/stock_parts/power_store/proc/get_host_name()
+	return isitem(loc) ? loc.name : name
+
+/**
  * Changes the charge of the cell.
  * Args:
  * - amount: The energy to give to the cell (can be negative).

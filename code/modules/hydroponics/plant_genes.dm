@@ -442,19 +442,15 @@
 	SIGNAL_HANDLER
 
 	to_chat(eater, span_notice("You feel energized as you bite into [our_plant]."))
-	var/batteries_recharged = FALSE
+	var/list/recharged_devices = list()
 	var/obj/item/seeds/our_seed = our_plant.get_plant_seed()
 	for(var/obj/item/stock_parts/power_store/cell/found_cell in eater.get_all_contents())
 		var/newcharge = min(our_seed.potency * 0.01 * found_cell.maxcharge, found_cell.maxcharge)
 		if(found_cell.charge < newcharge)
-			found_cell.charge = newcharge
-			if(isobj(found_cell.loc))
-				var/obj/cell_location = found_cell.loc
-				cell_location.update_appearance() //update power meters and such
-			found_cell.update_appearance()
-			batteries_recharged = TRUE
-	if(batteries_recharged)
-		to_chat(eater, span_notice("Your batteries are recharged!"))
+			found_cell.passive_recharge(newcharge - found_cell.charge)
+			recharged_devices += "[found_cell.get_host_name()] ([round(found_cell.percent())]%)"
+	if(length(recharged_devices))
+		to_chat(eater, span_notice("Your batteries are recharged: [english_list(recharged_devices)]."))
 
 /*
  * Makes the plant glow. Makes the plant in tray glow, too.
