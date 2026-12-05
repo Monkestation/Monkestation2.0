@@ -1017,18 +1017,13 @@
 
 	update_draw_color()
 
-	if(!owner)
+	if(!is_creating || !owner)
 		return
 
 	// There should technically to be an ishuman(owner) check here, but it is absent because no basetype carbons use bodyparts
 	// No, xenos don't actually use bodyparts. Don't ask.
 	var/mob/living/carbon/human/human_owner = owner
-	// Limbs styled by a DNA feature (like vox skin tones) take the style of whoever they're on whenever they update, so an attached limb looks like its new body
-	if(is_creating || limb_style_feature)
-		update_limb_style(human_owner)
-	if(!is_creating)
-		return
-
+	update_limb_style(human_owner)
 	limb_gender = (human_owner.physique == MALE) ? "m" : "f"
 	if(HAS_TRAIT(human_owner, TRAIT_USES_SKINTONES))
 		skin_tone = human_owner.skin_tone

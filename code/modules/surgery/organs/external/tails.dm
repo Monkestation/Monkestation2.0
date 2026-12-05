@@ -249,6 +249,7 @@
 	palette = /datum/color_palette/generic_colors
 	palette_key = MUTANT_COLOR_SECONDARY
 	fallback_key = MUTANT_COLOR // like floran leaves, the markings take the mutant color if there's no secondary one
+	draw_on_husks = HUSK_OVERLAY_GRAYSCALE
 	/// The skin tone of the body this tail grew on, which it keeps when transplanted or severed
 	var/skin_tone = "lime"
 	/// The mob this tail grew on, see /obj/item/organ/external/tail/var/original_owner
@@ -275,7 +276,10 @@
 	var/mutable_appearance/tail = mutable_appearance('icons/mob/human/species/vox/tails.dmi', "m_tail_vox_[wagging_prefix][update_skin_tone(limb)]_[layer_index]", layer = layer_real)
 	if(sprite_datum.icon_state != "plain")
 		var/mutable_appearance/markings = mutable_appearance(sprite_datum.icon, "m_[wagging_prefix]vox_tail_markings_[sprite_datum.icon_state]_[layer_index]")
-		markings.color = COLOR_MATRIX_ADD(draw_color)
+		if(should_huskify(limb))
+			huskify_image(markings, limb) // grey like the husked tail under them
+		else
+			markings.color = COLOR_MATRIX_ADD(draw_color)
 		tail.overlays += markings
 	return tail
 
