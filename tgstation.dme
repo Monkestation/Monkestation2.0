@@ -4828,7 +4828,6 @@
 #include "code\modules\clothing\outfits\plasmaman.dm"
 #include "code\modules\clothing\outfits\special.dm"
 #include "code\modules\clothing\outfits\standard.dm"
-#include "code\modules\clothing\outfits\vox.dm"
 #include "code\modules\clothing\outfits\vr.dm"
 #include "code\modules\clothing\outfits\vv_outfit.dm"
 #include "code\modules\clothing\shoes\_shoes.dm"

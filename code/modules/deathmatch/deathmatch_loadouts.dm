@@ -21,7 +21,7 @@
 
 	if(!isnull(species_override))
 		user.set_species(species_override)
-	else if(isplasmaman(user) && plasmaman_outfit) //plasmamen get lit on fire and die. Other species that need gear to live get it from give_important_for_life() below
+	else if(!isnull(user.dna.species.outfit_important_for_life) && plasmaman_outfit) //plasmamen get lit on fire and die
 		if(isnull(l_hand) || isnull(r_hand))
 			uniform = plasmaman_outfit::uniform
 			gloves = plasmaman_outfit::gloves
@@ -35,9 +35,9 @@
 
 		else // If both hands are taken, just turn them human
 			user.set_species(/datum/species/human)
-	// Only plasmamen need this before the loadout goes on. Vox get their mask and tank from post_equip_species_outfit() once it's on,
-	// so the tank goes on their belt or in a pocket, not in a hand the loadout wants.
-	if(isplasmaman(user))
+	// A whole outfit like the plasmaman one has to go on before the loadout. Species that only need gear on top, like vox,
+	// get it from post_equip_species_outfit() once the loadout is on, so their tank doesn't take a hand the loadout wants.
+	if(!isnull(user.dna.species.outfit_important_for_life))
 		user.dna.species.give_important_for_life(user) //i think its worth it to let plasmemes play DM at the cost of outfits
 
 	for(var/datum/action/act as anything in spells_to_add)

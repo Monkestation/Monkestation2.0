@@ -68,7 +68,10 @@
 		spawned_mob.faction = faction
 	if(ishuman(spawned_mob))
 		var/mob/living/carbon/human/spawned_human = spawned_mob
-		spawned_human.dna.species.give_important_for_life(spawned_human) // for preventing plasmamen from combusting immediately upon spawning
+		// For preventing plasmamen from combusting immediately upon spawning. Their envirosuit has to go on before the outfit,
+		// species that only need gear on top of it (like vox) get theirs from post_equip_species_outfit() in equip()
+		if(spawned_human.dna.species.outfit_important_for_life)
+			spawned_human.dna.species.give_important_for_life(spawned_human)
 		spawned_human.underwear = "Nude"
 		spawned_human.undershirt = "Nude"
 		spawned_human.socks = "Nude"
@@ -118,6 +121,9 @@
 					CRASH("outfit_override var on [mob_name] spawner has incorrect values! it must be an assoc list with outfit \"var\" = path | null")
 				outfit.vars[outfit_var] = outfit_override[outfit_var]
 		spawned_human.equipOutfit(outfit)
+	else if(ishuman(spawned_mob))
+		var/mob/living/carbon/human/spawned_human = spawned_mob
+		spawned_human.dna.species.post_equip_species_outfit(spawned_human) // no outfit to do it, so species gear like vox internals is given here
 
 ///these mob spawn subtypes do not trigger until attacked by a ghost.
 /obj/effect/mob_spawn/ghost_role
@@ -282,7 +288,8 @@
 	spawned_human?.client?.prefs?.safe_transfer_prefs_to(spawned_human)
 	spawned_human.dna.update_dna_identity()
 	spawned_human.mind?.name = spawned_human.real_name // the mind gets initialized with the random name given as a result of the parent create() so we need to readjust it
-	spawned_human.dna.species.give_important_for_life(spawned_human) // make sure they get plasmaman/vox internals etc before anything else
+	if(spawned_human.dna.species.outfit_important_for_life) // the plasmaman envirosuit goes on before anything else, vox internals come after the outfit
+		spawned_human.dna.species.give_important_for_life(spawned_human)
 
 	if(loadout_enabled)
 		spawned_human.equip_outfit_and_loadout(outfit, spawned_human.client.prefs)

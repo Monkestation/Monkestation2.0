@@ -36,7 +36,6 @@
 	skinned_type = /obj/item/stack/sheet/animalhide/vox
 	exotic_bloodtype = BLOOD_TYPE_VOX
 	species_language_holder = /datum/language_holder/vox
-	outfit_important_for_life = /datum/outfit/vox
 	changesource_flags = MIRROR_BADMIN | WABBAJACK | MIRROR_MAGIC | MIRROR_PRIDE | ERT_SPAWN | RACE_SWAP | SLIME_EXTRACT
 	breathid = "n2"
 	inherent_respiration_type = RESPIRATION_N2
@@ -97,9 +96,16 @@
 	human.set_eye_color("#17fdfb")
 	human.update_body(is_creating = TRUE)
 
-/// Any outfit gets vox their mask and nitrogen tank, see equip_internals()
+/// A vox mask and nitrogen tank fit on top of anything, see equip_internals()
+/datum/species/vox/give_important_for_life(mob/living/carbon/human/human_to_equip, visuals_only = FALSE)
+	equip_internals(human_to_equip, /obj/item/clothing/mask/breath/vox, /obj/item/tank/internals/emergency_oxygen/vox, visuals_only)
+
+/datum/species/vox/needs_gear_for_life()
+	return TRUE
+
+/// So any outfit, admin and ERT ones included, comes with them
 /datum/species/vox/post_equip_species_outfit(mob/living/carbon/human/equipping, visuals_only = FALSE)
-	equip_internals(equipping, /obj/item/clothing/mask/breath/vox, /obj/item/tank/internals/emergency_oxygen/vox, visuals_only)
+	give_important_for_life(equipping, visuals_only)
 
 /// Jobs swap them for the mask and tank picked in the preferences
 /datum/species/vox/apply_gear_preferences(mob/living/carbon/human/equipping, datum/preferences/used_pref, visuals_only = FALSE)
@@ -137,7 +143,11 @@
 			tank = carried_tank
 		else if(carried_tank.type == /obj/item/tank/internals/emergency_oxygen/vox)
 			default_tank = carried_tank
-	if(!tank)
+	if(tank)
+		// Given before an outfit, a bare body could only hold it. Once the outfit is on, it moves to a slot if one is free.
+		if(equipping.is_holding(tank) && equipping.equip_to_appropriate_slot(tank))
+			equipping.update_held_items()
+	else
 		// A default tank in a hand is swapped out first, so the new tank can take that hand
 		if(default_tank && equipping.is_holding(default_tank))
 			QDEL_NULL(default_tank)

@@ -52,7 +52,8 @@
 
 	if(isobserver(candidate) && mentor?.client?.prefs)
 		mentor.client.prefs.apply_prefs_to(mentor)
-		mentor.dna.species.give_important_for_life(mentor)
+		if(mentor.dna.species.outfit_important_for_life) // the plasmaman envirosuit goes on before the outfit, vox internals come after it
+			mentor.dna.species.give_important_for_life(mentor)
 	mentor.equipOutfit(/datum/outfit/allmightyjanitor)
 
 	var/datum/action/cooldown/spell/self_destruct/new_spell = new /datum/action/cooldown/spell/self_destruct(mentor.mind || mentor)
