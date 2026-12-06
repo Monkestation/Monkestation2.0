@@ -141,3 +141,83 @@
   - map: standardizes robotics across all maps to contain a RoboTech and Positronic
       Alert Console.
   - map: Lead Poisoning Station also gets a RoboDrobe.
+2026-12-05:
+  Absolucy:
+  - refactor: Redid the plant DNA editor's UI to be a proper tgui window now.
+  - qol: The seed extractor UI should be much less laggy with thousands of seeds.
+  - code_imp: (Maia-J) feature keys are no longer magical strings floating around
+      the codebase and use proper defines
+  - refactor: (Maia-J) DNA blocks are now handled with singleton datums.
+  - bugfix: (Seven) Paradox clones (and changelings) now properly copy hair gradients
+      and heterochromia eye colors.
+  - code_imp: (CabinetOnFire) Improved performance of corpse spawners
+  - balance: (Melbert) HARS cannot spawn as an innate gene - it will only show up
+      in scrambled DNA (such as from the DNA console)
+  - balance: (ElGitificador) mutations coming from most random mutation sources can
+      now be saved in dna consoles
+  - qol: (Melbert) Height is now an element of DNA, meaning it can be changed via
+      genetics or radstorms and is carried between genetic copies (Changelings, etc)
+  - refactor: (Melbert) Refactored species unique organs slightly, particularly how
+      they are set up at game start. Report any oddities, like invisible tails or
+      wings
+  - refactor: (SmArtKar) Refactored genetic meltdown code into datums, making it more
+      extendable.
+  - rscadd: (carlarctg) Chance to become crab on nonlethal DNA meltdown
+  - refactor: (Melbert) Refactored dna injectors (both the ones that change appearance
+      and activate mutations), report any oddities with them like failing to revert
+      your appearance or mutations not applying correctly
+  - code_imp: (Melbert) Ever so slightly changed how diseases tick, report any oddities
+  - code_imp: (Melbert) Ever so slightly changed how some species mechanics tick,
+      like golems and slimes, report any oddities
+  - code_imp: (Melbert) The code behind printing appearance modifying dna injectors
+      from genetics has changed, report any oddities
+  - code_imp: (Melbert) Some backend transformation sting code changed slightly, report
+      any oddities
+  - code_imp: (Melbert) Zombie "idle" groaning is now tied to the tongue rather than
+      the species itself
+  - admin: (Melbert) Force-injecting someone with HARS give an admin alert, the same
+      as force-injecting someone with Monkey
+  - bugfix: (Melbert) Several methods of copying DNA (including transformation sting)
+      mistakenly copied "active mutations", this has been fixed
+  - refactor: (Time-Green) Lizard and moth markings now use the bodypart overlay system
+  - bugfix: (Melbert) Non-humans should look less transparent while in space
+  - balance: (SmArtKar) Husked mobs now keep some of their bodypart overlays, such
+      as snouts, tails and horns
+  - balance: husked lizards and moths keep their markings, in grey
+  - bugfix: markings follow the limb they're on, so missing or robotic limbs don't
+      show them and a reattached limb takes on its new owner's markings
+  - rscdel: apids no longer have moth markings
+  - bugfix: scrambling someone's identity changes their hair and skin again, not their
+      tail and horns
+  - bugfix: dyed hair no longer reverts the next time genetics or a sting touches
+      your dna
+  - bugfix: replica pod clones get the donor's blood type
+  - bugfix: full heals that are meant to cure bad mutations actually remove them now
+  - bugfix: shadekin, ethereal and satyr tails don't get swapped for the wrong sprite
+      when your dna updates
+  - bugfix: devil bodies and ash drake blood actually remove cat tails
+  - rscdel: Borgs can no longer bump open confession/curator-style doors.
+  - balance: magdumping brains no longer destroys them. if you wanna RR someone, put
+      some effort into it - go throw the brain into lava or blow it up or just hide
+      it in a toilet or something.
+  EnterTheJake:
+  - balance: Lone operatives now spawn with 4 spare Bulldog magazines in their MODsuit
+      storage.
+  - config: Blood Brother can now be redeemed with a low threat antag token.
+  - balance: Lizards and their subspecies no longer catch diseases from eating rats,
+      drinking infected blood or eating germy food.
+  - server: Nuclear operative uplink purchases are now logged separately from traitor
+      purchases.
+  - bugfix: Becoming a traitor or contractor no longer takes over the nuke op uplink
+      you're carrying.
+  - bugfix: Losing traitor or contractor no longer deletes your nuke op uplink.
+  Longestarmlonglaw:
+  - rscadd: The allstar hitscan laser cannon used by security now has an accelerator
+      mode shot (It's not hitscan though, and is bound to the same 1 second firing
+      delay as the normal mode)
+  - balance: Laser cannons of all types require 2 hands to shoot
+  - code_imp: Laser cannons now share a base type. This base type is the OG laser
+      cannon from 2016 before it got changed into being an accerlator cannon. Maybe
+      if you ask the admins nicely enough you can experience soul?
+  chumtoadmonke:
+  - rscadd: Added character headshots
