@@ -449,7 +449,7 @@
 	for(var/datum/design/blueprint as anything in disky.blueprints)
 		if(!blueprint)
 			continue
-		if(blueprint.build_type & (AUTOLATHE|PROTOLATHE))
+		if(blueprint.build_type & AUTOLATHE)
 			imported_designs[blueprint.id] = TRUE
 		else
 			LAZYADD(not_imported, blueprint.name)

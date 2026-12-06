@@ -358,11 +358,8 @@ const TechwebDiskMenu = (props) => {
             </Tabs>
           </Flex.Item>
           <Flex.Item align="center">
-            {(diskType === 'tech' || diskType === 'design') && (
-              <Button
-                icon="save"
-                onClick={() => act('loadTech', { type: diskType })}
-              >
+            {diskType === 'tech' && (
+              <Button icon="save" onClick={() => act('loadTech')}>
                 Web &rarr; Disk
               </Button>
             )}
@@ -372,6 +369,14 @@ const TechwebDiskMenu = (props) => {
             >
               Disk &rarr; Web
             </Button>
+            {diskType === 'design' && (
+              <Button
+                icon="trash"
+                onClick={() => act('eraseDisk', { type: diskType })}
+              >
+                Erase
+              </Button>
+            )}
             <Button
               icon="eject"
               onClick={() => {
@@ -404,17 +409,160 @@ const TechwebDesignDisk = (props) => {
   const { act, data } = useRemappedBackend();
   const { design_cache, d_disk } = data;
   const { blueprints } = d_disk;
+  const [selectedDesign, setSelectedDesign] = useLocalState(
+    'designDiskSelect',
+    null,
+  );
+  const [showModal, setShowModal] = useLocalState('showDesignModal', -1);
+  const [designSearch, setDesignSearch] = useLocalState('designDiskSearch', '');
+
+  const closeModal = () => {
+    setShowModal(-1);
+    setSelectedDesign(null);
+    setDesignSearch('');
+  };
+
+  const designIds = sortBy((id) => design_cache[id].name.toLowerCase())(
+    (d_disk.writable_designs || []).filter(
+      (id) => id.toLowerCase() !== 'error' && design_cache[id],
+    ),
+  );
+  const query = (designSearch || '').trim().toLowerCase();
+  const filteredIds = query
+    ? designIds.filter((id) =>
+        design_cache[id].name.toLowerCase().includes(query),
+      )
+    : designIds;
+  const storedIds = blueprints.filter((x) => x !== null);
+  const freeSlots = blueprints.length - storedIds.length;
 
   return (
     <>
+      {showModal >= 0 && (
+        <Modal width="26em">
+          <Flex direction="column" className="Techweb__DesignModal">
+            <Flex.Item>
+              <b>Slot {showModal + 1}</b>
+              {blueprints[showModal] !== null && (
+                <>
+                  {' '}
+                  (currently holds{' '}
+                  <i>{design_cache[blueprints[showModal]].name}</i>, which will
+                  be overwritten)
+                </>
+              )}
+            </Flex.Item>
+            <Flex.Item>
+              <Input
+                autoFocus
+                fluid
+                value={designSearch}
+                onChange={(value) => setDesignSearch(value)}
+                placeholder="Search designs..."
+                expensive
+              />
+            </Flex.Item>
+            <Flex.Item
+              style={{
+                maxHeight: '18em',
+                overflowY: 'auto',
+              }}
+            >
+              {filteredIds.length === 0 && (
+                <Box color="label" italic>
+                  No researched designs match &quot;{designSearch}&quot;.
+                </Box>
+              )}
+              {filteredIds.map((id) => (
+                <Button
+                  key={id}
+                  fluid
+                  selected={selectedDesign === id}
+                  onClick={() => setSelectedDesign(id)}
+                  onDoubleClick={() => {
+                    act('writeDesign', {
+                      slot: showModal + 1,
+                      selectedDesign: id,
+                    });
+                    closeModal();
+                  }}
+                >
+                  <span
+                    className={`${design_cache[id].class} Techweb__DesignIcon`}
+                  />
+                  {design_cache[id].name}
+                  {storedIds.includes(id) && (
+                    <Box as="span" color="label" ml={1}>
+                      (already on disk)
+                    </Box>
+                  )}
+                </Button>
+              ))}
+            </Flex.Item>
+            <Flex.Item color="label">
+              {filteredIds.length} of {designIds.length} designs shown. Click
+              to pick, double-click to save immediately.
+            </Flex.Item>
+            <Flex.Item align="center">
+              <Button onClick={closeModal}>Cancel</Button>
+              <Button
+                icon="save"
+                disabled={selectedDesign === null}
+                onClick={() => {
+                  act('writeDesign', {
+                    slot: showModal + 1,
+                    selectedDesign: selectedDesign,
+                  });
+                  closeModal();
+                }}
+              >
+                Save to Slot
+              </Button>
+            </Flex.Item>
+          </Flex>
+        </Modal>
+      )}
+      <Box mb={1} ml={1} color="label">
+        {freeSlots} of {blueprints.length} slots free
+      </Box>
       {blueprints.map((x, i) => (
-        <Section key={i} title={`Slot ${i + 1}`}>
-          {(x === null && 'Empty') || (
+        <Section
+          key={i}
+          title={`Slot ${i + 1}`}
+          buttons={
             <>
-              Contains the design for <b>{design_cache[x].name}</b>:<br />
+              {x !== null && (
+                <Button
+                  icon="upload"
+                  onClick={() => act('uploadDesignSlot', { slot: i + 1 })}
+                >
+                  Upload Design to Web
+                </Button>
+              )}
+              <Button icon="save" onClick={() => setShowModal(i)}>
+                {x !== null ? 'Overwrite Slot' : 'Load Design to Slot'}
+              </Button>
+              {x !== null && (
+                <Button
+                  icon="trash"
+                  onClick={() => act('clearDesignSlot', { slot: i + 1 })}
+                >
+                  Clear Slot
+                </Button>
+              )}
+            </>
+          }
+        >
+          {(x === null && (
+            <Box color="label" italic>
+              Empty
+            </Box>
+          )) || (
+            <>
               <span
                 className={`${design_cache[x].class} Techweb__DesignIcon`}
               />
+              <b>{design_cache[x].name}</b>
             </>
           )}
         </Section>
