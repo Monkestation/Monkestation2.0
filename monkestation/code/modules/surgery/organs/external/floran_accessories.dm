@@ -14,7 +14,7 @@
 
 /datum/bodypart_overlay/mutant/floran_leaves
 	layers = list(EXTERNAL_ADJACENT = BODY_ADJ_LAYER)
-	feature_key = "floran_leaves"
+	feature_key = FEATURE_FLORAN_LEAVES
 	color_source = ORGAN_COLOR_MUTSECONDARY
 
 	palette = /datum/color_palette/generic_colors
@@ -22,16 +22,15 @@
 	fallback_key = MUTANT_COLOR
 
 
-/datum/bodypart_overlay/mutant/floran_leaves/get_global_feature_list()
-	return GLOB.floran_leaves_list
-
 /datum/bodypart_overlay/mutant/floran_leaves/get_base_icon_state()
 	return sprite_datum.icon_state
 
-/datum/bodypart_overlay/mutant/floran_leaves/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner)
+/datum/bodypart_overlay/mutant/floran_leaves/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner, mob/living/carbon/owner)
+	if(!..())
+		return FALSE
 	var/mob/living/carbon/human/human = bodypart_owner.owner
 	if(!istype(human))
 		return TRUE
-	. = ..()
+	. = TRUE
 	if(human.wear_suit && (human.wear_suit.flags_inv & HIDEJUMPSUIT))
 		return FALSE

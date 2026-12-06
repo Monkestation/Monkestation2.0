@@ -16,21 +16,20 @@
 		EXTERNAL_FRONT = BODY_FRONT_LAYER,
 		EXTERNAL_BEHIND = BODY_BEHIND_LAYER,
 	)
-	feature_key = "anime_top"
-
-/datum/bodypart_overlay/mutant/anime_head/get_global_feature_list()
-	return GLOB.anime_top_list
+	feature_key = FEATURE_ANIME_TOP
 
 /datum/bodypart_overlay/mutant/anime_head/get_base_icon_state()
 	return sprite_datum.icon_state
 
-/datum/bodypart_overlay/mutant/anime_head/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner)
+/datum/bodypart_overlay/mutant/anime_head/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner, mob/living/carbon/owner)
+	if(!..())
+		return FALSE
 	var/mob/living/carbon/human/human = bodypart_owner.owner
 	if(!istype(human))
 		return TRUE
 	if(human.head?.flags_inv & HIDEEARS)
 		return FALSE
-	return ..()
+	return TRUE
 
 /obj/item/organ/external/anime_middle
 	name = "anime implants"
@@ -50,21 +49,20 @@
 		EXTERNAL_FRONT = BODY_FRONT_LAYER,
 		EXTERNAL_BEHIND = BODY_BEHIND_LAYER,
 	)
-	feature_key = "anime_middle"
-
-/datum/bodypart_overlay/mutant/anime_middle/get_global_feature_list()
-	return GLOB.anime_middle_list
+	feature_key = FEATURE_ANIME_MIDDLE
 
 /datum/bodypart_overlay/mutant/anime_middle/get_base_icon_state()
 	return sprite_datum.icon_state
 
-/datum/bodypart_overlay/mutant/anime_middle/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner)
+/datum/bodypart_overlay/mutant/anime_middle/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner, mob/living/carbon/owner)
+	if(!..())
+		return FALSE
 	var/mob/living/carbon/human/human = bodypart_owner.owner
 	if(!istype(human))
 		return TRUE
 	if(human.wear_suit?.flags_inv & HIDEJUMPSUIT)
 		return FALSE
-	return ..()
+	return TRUE
 
 /obj/item/organ/external/anime_bottom
 	name = "anime implants"
@@ -84,15 +82,14 @@
 		EXTERNAL_FRONT = BODY_FRONT_LAYER,
 		EXTERNAL_BEHIND = BODY_BEHIND_LAYER,
 	)
-	feature_key = "anime_bottom"
-
-/datum/bodypart_overlay/mutant/anime_bottom/get_global_feature_list()
-	return GLOB.anime_bottom_list
+	feature_key = FEATURE_ANIME_BOTTOM
 
 /datum/bodypart_overlay/mutant/anime_bottom/get_base_icon_state()
 	return sprite_datum.icon_state
 
-/datum/bodypart_overlay/mutant/anime_bottom/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner)
+/datum/bodypart_overlay/mutant/anime_bottom/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner, mob/living/carbon/owner)
+	if(!..())
+		return FALSE
 	var/mob/living/carbon/human/human = bodypart_owner.owner
 	if(!istype(human))
 		return TRUE
@@ -100,7 +97,7 @@
 		return FALSE
 	if(human.wear_suit?.flags_inv & HIDEJUMPSUIT)
 		return FALSE
-	return ..()
+	return TRUE
 
 /obj/item/organ/external/anime_halo
 	name = "anime halo projector"
@@ -135,11 +132,8 @@
 		EXTERNAL_FRONT = BODY_FRONT_LAYER,
 		EXTERNAL_BEHIND = BODY_BEHIND_LAYER,
 	)
-	feature_key = "anime_halo"
+	feature_key = FEATURE_ANIME_HALO
 	overlay_flags = NONE
-
-/datum/bodypart_overlay/mutant/anime_halo/get_global_feature_list()
-	return GLOB.anime_halo_list
 
 /datum/bodypart_overlay/mutant/anime_halo/get_base_icon_state()
 	return sprite_datum.icon_state
@@ -152,10 +146,12 @@
 	halo_emissive_overlay.pixel_z = -16
 	return halo_emissive_overlay
 
-/datum/bodypart_overlay/mutant/anime_halo/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner)
+/datum/bodypart_overlay/mutant/anime_halo/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner, mob/living/carbon/owner)
+	if(!..())
+		return FALSE
 	var/mob/living/carbon/human/human = bodypart_owner.owner
 	if(!istype(human))
 		return TRUE
 	if((human.head?.flags_inv & HIDEEARS) || (human.stat == DEAD))
 		return FALSE
-	return ..()
+	return TRUE
