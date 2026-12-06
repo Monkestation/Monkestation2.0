@@ -77,6 +77,7 @@
 
 /datum/plant_gene/core/lifespan
 	name = "Lifespan"
+	icon = FA_ICON_HOURGLASS_HALF
 	value = 25
 
 /datum/plant_gene/core/lifespan/apply_stat(obj/item/seeds/our_seed)
@@ -84,6 +85,7 @@
 
 /datum/plant_gene/core/endurance
 	name = "Endurance"
+	icon = FA_ICON_HEART
 	value = 15
 
 /datum/plant_gene/core/endurance/apply_stat(obj/item/seeds/our_seed)
@@ -91,6 +93,7 @@
 
 /datum/plant_gene/core/production
 	name = "Production Speed"
+	icon = FA_ICON_ARROWS_ROTATE
 	value = 6
 
 /datum/plant_gene/core/production/apply_stat(obj/item/seeds/our_seed)
@@ -98,6 +101,7 @@
 
 /datum/plant_gene/core/maturation
 	name = "Maturation Speed"
+	icon = FA_ICON_SEEDLING
 	value = 6
 
 /datum/plant_gene/core/maturation/apply_stat(obj/item/seeds/S)
@@ -105,6 +109,7 @@
 
 /datum/plant_gene/core/yield
 	name = "Yield"
+	icon = FA_ICON_WHEAT_AWN
 	value = 3
 
 /datum/plant_gene/core/yield/apply_stat(obj/item/seeds/our_seed)
@@ -112,6 +117,7 @@
 
 /datum/plant_gene/core/potency
 	name = "Potency"
+	icon = FA_ICON_FLASK
 	value = 10
 
 /datum/plant_gene/core/potency/apply_stat(obj/item/seeds/our_seed)
@@ -119,6 +125,7 @@
 
 /datum/plant_gene/core/weed_rate
 	name = "Weed Growth Rate"
+	icon = FA_ICON_LEAF
 	value = 1
 
 /datum/plant_gene/core/weed_rate/apply_stat(obj/item/seeds/our_seed)
@@ -126,6 +133,7 @@
 
 /datum/plant_gene/core/weed_chance
 	name = "Weed Vulnerability"
+	icon = FA_ICON_SHIELD_HALVED
 	value = 5
 
 /datum/plant_gene/core/weed_chance/apply_stat(obj/item/seeds/our_seed)

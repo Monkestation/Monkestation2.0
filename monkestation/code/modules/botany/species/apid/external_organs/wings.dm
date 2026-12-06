@@ -36,16 +36,15 @@
 
 ///Moth wing bodypart overlay, including burn functionality!
 /datum/bodypart_overlay/mutant/wings/apid
-	feature_key = "apid_wings"
+	feature_key = FEATURE_APID_WINGS
 	layers = list(
 		EXTERNAL_BEHIND = BODY_BEHIND_LAYER,
 		EXTERNAL_FRONT = BODY_FRONT_LAYER,
 	)
 
-/datum/bodypart_overlay/mutant/wings/apid/get_global_feature_list()
-	return GLOB.apid_wings_list
-
-/datum/bodypart_overlay/mutant/wings/apid/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner)
+/datum/bodypart_overlay/mutant/wings/apid/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner, mob/living/carbon/owner)
+	if(!..())
+		return FALSE
 	var/mob/living/carbon/human/human = bodypart_owner.owner
 	if(!istype(human))
 		return TRUE
