@@ -6,6 +6,12 @@
 	/// If TRUE, this creature's abilities can be triggered by the rider while mounted
 	var/can_use_abilities = FALSE
 	var/list/shared_action_buttons = list()
+	/// Shall we require riders to go through the riding minigame if they arent in our friends list
+	var/require_minigame = FALSE
+	/// Do we use vehicle_move_delay or default to mob's own movespeed?
+	var/uses_native_speed = FALSE
+	/// flag that determine how our ai acts while ridden
+	var/ai_behavior_while_ridden = RIDING_PAUSE_AI_PLANNING | RIDING_PAUSE_AI_MOVEMENT
 
 /datum/component/riding/creature/Initialize(mob/living/riding_mob, force = FALSE, ride_check_flags = NONE, potion_boost = FALSE)
 	if(!isliving(parent))
@@ -30,7 +36,7 @@
 	if(isanimal(parent))
 		var/mob/living/simple_animal/simple_parent = parent
 		simple_parent.stop_automated_movement = FALSE
-	REMOVE_TRAIT(parent, TRAIT_AI_PAUSED, REF(src))
+	parent.remove_traits(list(TRAIT_AI_PAUSED, TRAIT_AI_MOVEMENT_HALTED), REF(src))
 	return ..()
 
 /datum/component/riding/creature/RegisterWithParent()
@@ -78,7 +84,10 @@
 	rider.layer = initial(rider.layer)
 	if(can_be_driven)
 		//let the player take over if they should be controlling movement
-		ADD_TRAIT(ridden, TRAIT_AI_PAUSED, REF(src))
+		if(ai_behavior_while_ridden & RIDING_PAUSE_AI_PLANNING)
+			ADD_TRAIT(ridden, TRAIT_AI_PAUSED, REF(src))
+		if(ai_behavior_while_ridden & RIDING_PAUSE_AI_MOVEMENT)
+			ADD_TRAIT(ridden, TRAIT_AI_MOVEMENT_HALTED, REF(src))
 	return ..()
 
 /datum/component/riding/creature/vehicle_mob_unbuckle(mob/living/formerly_ridden, mob/living/former_rider, force = FALSE)
@@ -87,7 +96,7 @@
 		former_rider.log_message("is no longer riding [key_name(formerly_ridden)].", LOG_GAME, color="pink")
 	remove_abilities(former_rider)
 	if(!formerly_ridden.buckled_mobs.len)
-		REMOVE_TRAIT(formerly_ridden, TRAIT_AI_PAUSED, REF(src))
+		formerly_ridden.remove_traits(list(TRAIT_AI_PAUSED, TRAIT_AI_MOVEMENT_HALTED), REF(src))
 	// We gotta reset those layers at some point, don't we?
 	former_rider.layer = MOB_LAYER
 	formerly_ridden.layer = MOB_LAYER
@@ -108,6 +117,12 @@
 	COOLDOWN_START(src, vehicle_move_cooldown, (last_move_diagonal ? 2 : 1) * move_delay()) // monkestation edit: use move_delay() proc instead of raw vehicle_move_delay var
 	return ..()
 
+/datum/component/riding/creature/move_delay()
+	if(!uses_native_speed)
+		return ..()
+	var/mob/living/living_parent = parent
+	return living_parent.cached_multiplicative_slowdown
+
 /datum/component/riding/creature/keycheck(mob/user)
 	if(!keytype)
 		return TRUE
@@ -126,7 +141,7 @@
 		return user.is_holding_item_of_type(keytype)
 
 /// Yeets the rider off, used for animals and cyborgs, redefined for humans who shove their piggyback rider off
-/datum/component/riding/creature/proc/force_dismount(mob/living/rider, gentle = FALSE)
+/datum/component/riding/creature/proc/force_dismount(mob/living/rider, gentle = FALSE, throw_range, throw_speed)
 	var/atom/movable/movable_parent = parent
 	movable_parent.unbuckle_mob(rider)
 
@@ -140,11 +155,11 @@
 	if(gentle)
 		rider.visible_message(span_warning("[rider] is thrown clear of [movable_parent]!"), \
 		span_warning("You're thrown clear of [movable_parent]!"))
-		rider.throw_at(target, 8, 3, movable_parent, gentle = TRUE)
+		rider.throw_at(target, throw_range || 8, throw_speed || 3, movable_parent, gentle = TRUE)
 	else
 		rider.visible_message(span_warning("[rider] is thrown violently from [movable_parent]!"), \
 		span_warning("You're thrown violently from [movable_parent]!"))
-		rider.throw_at(target, 14, 5, movable_parent, gentle = FALSE)
+		rider.throw_at(target, throw_range || 14, throw_speed || 5, movable_parent, gentle = FALSE)
 
 /// If we're a cyborg or animal and we spin, we yeet whoever's on us off us
 /datum/component/riding/creature/proc/check_emote(mob/living/user, datum/emote/emote)
@@ -221,6 +236,16 @@
 	else if(ride_check_flags & CARRIER_NEEDS_ARM) // fireman
 		human_parent.buckle_lying = 90
 
+/datum/component/riding/creature/handle_buckle(mob/living/rider)
+	. = ..()
+	var/mob/living/ridden = parent
+	if(!require_minigame || ridden.has_ally(rider))
+		return
+	ridden.Shake(pixelshiftx = 1, pixelshifty = 0, duration = 1 SECONDS)
+	ridden.spin(spintime = 1 SECONDS, speed = 1)
+	ridden.balloon_alert(rider, "tries to shake you off!")
+	new /datum/riding_minigame(ridden, rider)
+
 /datum/component/riding/creature/human/RegisterWithParent()
 	. = ..()
 	RegisterSignal(parent, COMSIG_HUMAN_EARLY_UNARMED_ATTACK, PROC_REF(on_host_unarmed_melee))
@@ -295,7 +320,7 @@
 		TEXT_WEST =  list(0, 0),
 	)
 
-/datum/component/riding/creature/human/force_dismount(mob/living/rider)
+/datum/component/riding/creature/human/force_dismount(mob/living/rider, gentle = FALSE, throw_range, throw_speed)
 	var/atom/movable/seat = parent
 	seat.unbuckle_mob(rider)
 	rider.Paralyze(1 SECONDS)
@@ -667,3 +692,94 @@
 /datum/component/riding/creature/ed_bot/nukie/ride_check(mob/living/rider, consequences = TRUE)
 	var/mob/living/basic/bot/secbot/my_bot = parent
 	return my_bot.faction_check_atom(rider)
+
+/datum/component/riding/creature/raptor
+	require_minigame = TRUE
+	uses_native_speed = TRUE
+	ride_check_flags = RIDER_NEEDS_ARM | UNBUCKLE_DISABLED_RIDER
+
+/datum/component/riding/creature/raptor/Initialize(mob/living/riding_mob, force = FALSE, ride_check_flags = NONE, potion_boost = FALSE)
+	. = ..()
+	RegisterSignal(parent, COMSIG_PROJECTILE_PREHIT, PROC_REF(on_bullet_hit))
+	RegisterSignal(parent, COMSIG_MOB_AFTER_APPLY_DAMAGE, PROC_REF(on_attacked))
+
+/datum/component/riding/creature/raptor/proc/on_bullet_hit(atom/target, obj/projectile/hit_projectile)
+	SIGNAL_HANDLER
+
+	if(hit_projectile.armor_flag == ENERGY)
+		freak_out()
+
+/datum/component/riding/creature/raptor/proc/on_attacked(mob/living/source, damage_dealt, damagetype, def_zone, blocked, wound_bonus, bare_wound_bonus, sharpness, attack_direction, obj/item/attacking_item)
+	SIGNAL_HANDLER
+
+	if(damagetype == STAMINA)
+		freak_out()
+
+/datum/component/riding/creature/raptor/proc/freak_out()
+	var/mob/living/living_parent = parent
+	if(lavaland_equipment_pressure_check(get_turf(living_parent)) || !length(living_parent.buckled_mobs))
+		return
+	living_parent.balloon_alert_to_viewers("freaks out!")
+	living_parent.spin(spintime = 2 SECONDS, speed = 1)
+	for(var/mob/living/buckled_mob in living_parent.buckled_mobs)
+		force_dismount(buckled_mob, throw_range = 2, gentle = TRUE)
+
+/datum/component/riding/creature/raptor/get_rider_offsets_and_layers(pass_index, mob/offsetter)
+	return list(
+		TEXT_NORTH = list(-1, 7),
+		TEXT_SOUTH = list(2, 10),
+		TEXT_EAST =  list(0, 7),
+		TEXT_WEST =  list(0, 7),
+	)
+
+/datum/component/riding/creature/raptor/get_parent_offsets_and_layers()
+	return list(
+		TEXT_NORTH = list(0, 0, MOB_BELOW_PIGGYBACK_LAYER),
+		TEXT_SOUTH = list(0, 0, MOB_ABOVE_PIGGYBACK_LAYER),
+		TEXT_EAST =  list(0, 0, MOB_BELOW_PIGGYBACK_LAYER),
+		TEXT_WEST =  list(0, 0, MOB_BELOW_PIGGYBACK_LAYER),
+	)
+
+/datum/component/riding/creature/raptor/combat
+	ai_behavior_while_ridden = RIDING_PAUSE_AI_MOVEMENT
+
+/datum/component/riding/creature/raptor/healer/vehicle_mob_buckle(mob/living/ridden, mob/living/rider, force)
+	RegisterSignal(rider, COMSIG_MOB_STATCHANGE, PROC_REF(on_buckled_stat_change))
+	return ..()
+
+/datum/component/riding/creature/raptor/healer/vehicle_mob_unbuckle(mob/living/formerly_ridden, mob/living/former_rider, force)
+	UnregisterSignal(former_rider, COMSIG_MOB_STATCHANGE)
+	return ..()
+
+/datum/component/riding/creature/raptor/healer/proc/on_buckled_stat_change(mob/living/source, new_stat, old_stat)
+	SIGNAL_HANDLER
+
+	var/mob/living/basic/raptor/raptor = source.buckled
+	if (!istype(raptor)) // what
+		UnregisterSignal(source, COMSIG_MOB_STATCHANGE)
+		return
+
+	// Heal the owner and flee whatever might've attacked them
+	if (new_stat == CONSCIOUS || new_stat == DEAD || old_stat != CONSCIOUS || !raptor.ai_controller)
+		ADD_TRAIT(raptor, TRAIT_AI_PAUSED, REF(src))
+		return
+
+	REMOVE_TRAIT(raptor, TRAIT_AI_PAUSED, REF(src))
+	// Rip bozo, but you're not our friend
+	if (source in raptor.ai_controller.blackboard[BB_FRIENDS_LIST])
+		raptor.ai_controller.set_blackboard_key(BB_INJURED_RAPTOR, source)
+
+	for (var/mob/living/possible_hostile in view(5, raptor))
+		if (IS_UNCONSCIOUS_OR_CRIT(possible_hostile) || possible_hostile.invisibility > raptor.see_invisible || source.faction_check_atom(possible_hostile))
+			continue
+		raptor.ai_controller.set_blackboard_key(BB_BASIC_MOB_FLEE_TARGET, possible_hostile)
+		break
+
+/datum/component/riding/creature/raptor/small/get_rider_offsets_and_layers(pass_index, mob/offsetter)
+	return list(
+		TEXT_NORTH = list(-1, 5),
+		TEXT_SOUTH = list(2, 8),
+		TEXT_EAST =  list(0, 5),
+		TEXT_WEST =  list(0, 5),
+	)
+

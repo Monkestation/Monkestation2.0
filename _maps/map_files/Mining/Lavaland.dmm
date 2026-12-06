@@ -64,6 +64,10 @@
 "ak" = (
 /turf/closed/mineral/random/volcanic,
 /area/lavaland/surface/outdoors/unexplored/danger)
+"al" = (
+/obj/structure/ore_container/food_trough/raptor_trough,
+/turf/open/misc/asteroid/basalt/lava_land_surface,
+/area/lavaland/surface/outdoors)
 "am" = (
 /obj/structure/sign/poster/official/random/directional/west,
 /turf/open/misc/asteroid/basalt/lava_land_surface,
@@ -79,6 +83,17 @@
 /obj/effect/spawner/random/maintenance,
 /turf/open/floor/plating,
 /area/mine/maintenance/living/south)
+"ap" = (
+/obj/structure/table/wood,
+/obj/item/raptor_dex,
+/obj/item/raptor_dex{
+	pixel_y = 7
+	},
+/obj/item/raptor_dex{
+	pixel_y = 13
+	},
+/turf/open/misc/asteroid/basalt/lava_land_surface,
+/area/lavaland/surface/outdoors)
 "aq" = (
 /obj/machinery/camera/autoname/directional/east{
 	network = list("labor")
@@ -94,6 +109,23 @@
 /obj/item/clothing/glasses/meson,
 /turf/open/floor/iron/dark,
 /area/mine/storage/public)
+"ar" = (
+/obj/structure/table/wood,
+/obj/item/flashlight/lantern/on,
+/turf/open/misc/asteroid/basalt/lava_land_surface,
+/area/lavaland/surface/outdoors)
+"as" = (
+/obj/item/flashlight/lantern/on,
+/turf/open/misc/asteroid/basalt/lava_land_surface,
+/area/lavaland/surface/outdoors)
+"at" = (
+/obj/effect/spawner/random/lavaland_mob/raptor/baby,
+/turf/open/misc/asteroid/basalt/lava_land_surface,
+/area/lavaland/surface/outdoors)
+"au" = (
+/obj/effect/spawner/random/lavaland_mob/raptor/young,
+/turf/open/misc/asteroid/basalt/lava_land_surface,
+/area/lavaland/surface/outdoors)
 "av" = (
 /obj/machinery/computer/arcade/orion_trail{
 	dir = 4
@@ -53722,12 +53754,12 @@ pU
 TP
 pU
 dU
+al
 pU
 pU
 pU
 pU
-pU
-pU
+al
 pU
 pU
 TP
@@ -54492,7 +54524,7 @@ pU
 pU
 TP
 pU
-pU
+at
 pU
 pU
 pU
@@ -54756,7 +54788,7 @@ dU
 dU
 dU
 pU
-pU
+au
 pU
 TP
 pU
@@ -55007,7 +55039,7 @@ Ah
 Kb
 dU
 pU
-pU
+as
 pU
 pU
 pU
@@ -55266,7 +55298,7 @@ pU
 pU
 pU
 pU
-pU
+au
 pU
 pU
 pU
@@ -55525,9 +55557,9 @@ pU
 pU
 pU
 pU
+au
 pU
-pU
-pU
+as
 dU
 TP
 pU
@@ -56032,7 +56064,7 @@ pU
 pU
 pU
 TP
-pU
+ap
 pU
 pU
 pU
@@ -56289,7 +56321,7 @@ pU
 pU
 pU
 TP
-pU
+ar
 dU
 pU
 pU
@@ -56297,7 +56329,7 @@ dU
 dU
 pU
 pU
-pU
+al
 pU
 Ci
 ZO
@@ -56549,7 +56581,7 @@ Kb
 ts
 Ci
 pU
-pU
+al
 pU
 pU
 pU

@@ -11889,7 +11889,7 @@
 /obj/structure/railing,
 /obj/structure/flora/grass/jungle,
 /obj/structure/flora/bush/flowers_br,
-/obj/structure/ore_container/gutlunch_trough,
+/obj/structure/ore_container/food_trough/gutlunch_trough,
 /turf/open/floor/grass,
 /area/station/hallway/secondary/exit/departure_lounge)
 "dBO" = (
@@ -32605,7 +32605,7 @@
 /obj/structure/railing,
 /obj/structure/flora/grass/jungle,
 /obj/structure/flora/bush/flowers_yw,
-/obj/structure/ore_container/gutlunch_trough,
+/obj/structure/ore_container/food_trough/gutlunch_trough,
 /turf/open/floor/grass,
 /area/station/hallway/secondary/exit/departure_lounge)
 "jlk" = (
