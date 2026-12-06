@@ -185,7 +185,7 @@
 	RETURN_TYPE(/image)
 	var/eyeless_icon_state = "eyes_missing"
 	// Heads with eyes of their own can have their own empty sockets
-	var/eyeless_icon = (eyes_icon && icon_exists(eyes_icon, eyeless_icon_state)) ? eyes_icon : 'icons/mob/species/human/human_face.dmi'
+	var/eyeless_icon = get_eyes_icon(eyeless_icon_state)
 
 	var/image/eyeless_overlay
 	if(can_rotate)

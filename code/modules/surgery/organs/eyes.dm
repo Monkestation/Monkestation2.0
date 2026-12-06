@@ -148,7 +148,7 @@
 		return list()
 
 	var/obj/item/bodypart/head/my_head = parent.get_bodypart(BODY_ZONE_HEAD)
-	var/eye_icon = my_head?.eyes_icon || 'icons/mob/species/human/human_face.dmi'
+	var/eye_icon = my_head ? my_head.get_eyes_icon("[eye_icon_state]_l") : 'icons/mob/species/human/human_face.dmi'
 
 	var/mutable_appearance/eye_left = mutable_appearance(eye_icon, "[eye_icon_state]_l", -BODY_LAYER)
 	var/mutable_appearance/eye_right = mutable_appearance(eye_icon, "[eye_icon_state]_r", -BODY_LAYER)

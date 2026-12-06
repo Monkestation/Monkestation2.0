@@ -44,7 +44,7 @@
 	var/real_name = ""
 	/// Flags related to appearance, such as hair, lips, etc
 	var/head_flags = HEAD_ALL_FEATURES
-	/// Icon file our eyes are drawn from, or null for the human face icon. It belongs to the head, so heads of other species keep their own eyes.
+	/// Icon file our eyes are drawn from, or null for the human face icon. It belongs to the head, so heads of other species keep their own eyes. See get_eyes_icon().
 	var/eyes_icon
 
 
@@ -237,7 +237,7 @@
 		// eyes
 		// This is a bit of copy/paste code from eyes.dm:generate_body_overlay
 		if(eyes?.eye_icon_state && (head_flags & HEAD_EYESPRITES))
-			var/eye_icon = eyes_icon || 'icons/mob/species/human/human_face.dmi'
+			var/eye_icon = get_eyes_icon("[eyes.eye_icon_state]_l")
 			var/image/eye_left = image(eye_icon, "[eyes.eye_icon_state]_l", -BODY_LAYER, SOUTH)
 			var/image/eye_right = image(eye_icon, "[eyes.eye_icon_state]_r", -BODY_LAYER, SOUTH)
 			if(head_flags & HEAD_EYECOLOR)
@@ -261,11 +261,19 @@
 				worn_face_offset?.apply_offset(eye_static)
 				. += eye_static
 		else if(!eyes && (head_flags & HEAD_EYEHOLES))
-			var/no_eyes_icon = (eyes_icon && icon_exists(eyes_icon, "eyes_missing")) ? eyes_icon : 'icons/mob/species/human/human_face.dmi'
-			var/image/no_eyes = image(no_eyes_icon, "eyes_missing", -BODY_LAYER, SOUTH)
+			var/image/no_eyes = image(get_eyes_icon("eyes_missing"), "eyes_missing", -BODY_LAYER, SOUTH)
 			worn_face_offset?.apply_offset(no_eyes)
 			. += no_eyes
 	return
+
+/**
+ * Returns the icon file an eye sprite with this icon state is drawn from in this head: our eyes_icon if it has the state, or else the human face.
+ * Eyes our own file has no sprite for, like moth eyes in a vox head, are drawn as they are on humans.
+ */
+/obj/item/bodypart/head/proc/get_eyes_icon(icon_state)
+	if(eyes_icon && icon_exists(eyes_icon, icon_state))
+		return eyes_icon
+	return 'icons/mob/species/human/human_face.dmi'
 
 /**
  * Returns the overlays this head draws over any eyes in it that aren't colored by the eye color, like the fixed part of vox eyes.

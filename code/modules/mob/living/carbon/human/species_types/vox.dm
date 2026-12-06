@@ -190,9 +190,12 @@
 	))
 	if(is_type_in_typecache(item, mismatched_sprites) || !is_type_in_list(item, fitted_types[item_slot]))
 		return null
-	// Greyscale items generate their worn sprite from a vox shaped config if there is one (see GLOB.fitted_greyscale_configs), which only fits vox legs
+	// Greyscale items generate their worn sprite from a vox shaped config if there is one (see GLOB.fitted_greyscale_configs).
+	// Configs for what's worn on the legs (jumpsuits, sneakers) are drawn for vox legs, and only take the vox shape on them.
+	// Other slots are already fitted to the limbs that decide them, see get_custom_worn_fit().
 	if(item.greyscale_config_worn)
-		if(ishuman(wearer) && !(id in wearer.get_fitting_limb_ids(LOADOUT_ITEM_SHOES)))
+		var/static/list/leg_shaped_slots = list(LOADOUT_ITEM_UNIFORM, LOADOUT_ITEM_SUIT, LOADOUT_ITEM_SHOES)
+		if(ishuman(wearer) && (item_slot in leg_shaped_slots) && !(id in wearer.get_fitting_limb_ids(LOADOUT_ITEM_SHOES)))
 			return null
 		var/fitted_config = GLOB.fitted_greyscale_configs[id]?[item.greyscale_config_worn]
 		if(!fitted_config || !item.greyscale_colors)
