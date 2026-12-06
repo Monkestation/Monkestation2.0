@@ -294,7 +294,7 @@ GAME_VERB_PROC(/mob, Cell, "Cell", "Admin")
 		message = "<span class='emote'><b>[src]</b> [message]</span>"
 
 	for(var/mob/M in hearers)
-		if(!M.client)
+		if(!M.client && !HAS_TRAIT(M, TRAIT_RELAYS_MESSAGES))
 			continue
 
 		//This entire if/else chain could be in two lines but isn't for readibilties sake.

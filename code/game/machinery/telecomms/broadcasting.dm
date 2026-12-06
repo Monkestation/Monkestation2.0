@@ -212,6 +212,8 @@
 		spans -= blacklisted_spans
 		hearer.Hear(rendered, virt, language, message, frequency, spans, message_mods, message_range = INFINITY)
 
+	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_RADIO_BROADCAST, radios, receive, virt, language, message, frequency, spans - blacklisted_spans, message_mods)
+
 	// This following recording is intended for research and feedback in the use of department radio channels
 	if(length(receive))
 		SSblackbox.LogBroadcast(frequency)

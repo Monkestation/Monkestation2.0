@@ -20219,16 +20219,6 @@
 /obj/effect/turf_decal/tile/blue/half/contrasted,
 /turf/open/floor/iron/dark,
 /area/centcom/central_command_areas/medical)
-"cyV" = (
-/obj/structure/bloodsucker/bloodthrone,
-/obj/effect/turf_decal/siding/wood{
-	dir = 1
-	},
-/obj/effect/turf_decal/siding/wood{
-	dir = 10
-	},
-/turf/open/floor/wood,
-/area/centcom/central_command_areas/adminroom)
 "cAA" = (
 /obj/structure/chair/office/light{
 	dir = 1
@@ -20602,6 +20592,10 @@
 /obj/structure/bonfire/prelit,
 /obj/effect/spawner/random/trash/cigbutt,
 /turf/open/floor/plating/rust,
+/area/centcom/central_command_areas/adminroom)
+"dam" = (
+/obj/item/flashlight/flare/candle/amber,
+/turf/open/floor/carpet/red,
 /area/centcom/central_command_areas/adminroom)
 "dbJ" = (
 /obj/machinery/door/airlock/centcom{
@@ -24703,11 +24697,6 @@
 	},
 /turf/open/water/arena,
 /area/centcom/central_command_areas/admin)
-"juk" = (
-/obj/item/flashlight/flare/candle/amber,
-/obj/structure/closet/crate/coffin/meatcoffin,
-/turf/open/floor/carpet/red,
-/area/centcom/central_command_areas/adminroom)
 "juR" = (
 /turf/open/misc/dirt/station,
 /area/centcom/central_command_areas/admin)
@@ -27218,6 +27207,15 @@
 /obj/machinery/chem_heater/withbuffer,
 /turf/open/floor/iron/dark/textured_large,
 /area/centcom/syndicate_mothership/golden_eye)
+"nNi" = (
+/obj/effect/turf_decal/siding/wood{
+	dir = 1
+	},
+/obj/effect/turf_decal/siding/wood{
+	dir = 10
+	},
+/turf/open/floor/wood,
+/area/centcom/central_command_areas/adminroom)
 "nNv" = (
 /obj/structure/window/spawner/directional/west,
 /obj/structure/closet/secure_closet/freezer/fridge,
@@ -30766,10 +30764,6 @@
 	},
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/admin)
-"tyk" = (
-/obj/structure/closet/crate/coffin/meatcoffin,
-/turf/open/floor/lowered/iron/pool/cobble/side,
-/area/centcom/central_command_areas/adminroom)
 "tyZ" = (
 /obj/machinery/light/cold/directional/east,
 /obj/effect/turf_decal/siding/thinplating_new/dark/corner{
@@ -33165,6 +33159,19 @@
 	},
 /turf/open/floor/carpet/orange,
 /area/centcom/central_command_areas/admin)
+"xsl" = (
+/obj/structure/table/reinforced,
+/obj/machinery/recharger{
+	pixel_y = 4
+	},
+/obj/effect/turf_decal/trimline/red/real_red/filled/line{
+	dir = 10
+	},
+/obj/item/gun/energy/laser/cannon/accelerator{
+	pixel_y = -8
+	},
+/turf/open/floor/iron/dark,
+/area/centcom/central_command_areas/admin)
 "xte" = (
 /obj/machinery/light/directional/west,
 /obj/effect/turf_decal/siding/wideplating_new/dark{
@@ -33208,19 +33215,6 @@
 	},
 /turf/open/floor/iron/dark/herringbone,
 /area/centcom/central_command_areas/evacuation)
-"xxE" = (
-/obj/structure/table/reinforced,
-/obj/machinery/recharger{
-	pixel_y = 4
-	},
-/obj/effect/turf_decal/trimline/red/real_red/filled/line{
-	dir = 10
-	},
-/obj/item/gun/energy/laser/cannon/accelerator{
-	pixel_y = -8
-	},
-/turf/open/floor/iron/dark,
-/area/centcom/central_command_areas/admin)
 "xxR" = (
 /obj/machinery/reagentgrinder{
 	pixel_x = -1;
@@ -67921,7 +67915,7 @@ exa
 exa
 exa
 qja
-cyV
+nNi
 qag
 hkq
 jCt
@@ -68702,7 +68696,7 @@ gRi
 wBU
 uTO
 dPS
-tyk
+tou
 qja
 aOn
 aaa
@@ -69207,7 +69201,7 @@ exa
 exa
 qja
 dtm
-juk
+dam
 qja
 hkq
 fGN
@@ -76662,7 +76656,7 @@ aOn
 aOn
 cDv
 uVO
-xxE
+xsl
 aOn
 bUo
 laS

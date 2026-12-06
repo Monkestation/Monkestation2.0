@@ -179,7 +179,7 @@ at the cost of risking a vicious bite.**/
 			overlayicon = "altar_pants2"
 		if(ALTAR_STAGETHREE)
 			overlayicon = "altar_pants3"
-	var/mutable_appearance/pants_overlay = mutable_appearance(icon, overlayicon)
+	var/mutable_appearance/pants_overlay = mutable_appearance('icons/obj/cult/structures.dmi', overlayicon)
 	pants_overlay.appearance_flags = RESET_COLOR
 	pants_overlay.color = pants_color
 	. += pants_overlay
@@ -230,6 +230,18 @@ at the cost of risking a vicious bite.**/
 	if(user.incapacitated() || !user.Adjacent(src))
 		return FALSE
 	return TRUE
+
+// fake vampire rack for maint, it just makes pants lmao
+/obj/structure/destructible/cult/pants_altar/vampire
+	name = "ominous rack"
+	desc = "An iron frame fitted with heavy straps. Whatever it's for, you don't want to find out."
+	icon = 'icons/obj/antags/vampire/vamp_obj.dmi'
+	icon_state = "ominous_rack"
+	light_outer_range = 0
+
+/obj/structure/destructible/cult/pants_altar/vampire/update_icon_state()
+	. = ..()
+	icon_state = initial(icon_state)
 
 /obj/item/clothing/under/pants/slacks/altar
 	name = "strange pants"
