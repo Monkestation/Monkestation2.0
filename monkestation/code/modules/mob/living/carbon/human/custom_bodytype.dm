@@ -67,9 +67,9 @@ GLOBAL_LIST_EMPTY(species_clothing_fallback_cache)
 	return fit?[CUSTOM_WORN_FIT_ICON]
 
 /**
- * Like generate_custom_worn_icon(), but also tells which limbs the sprite is fitted to, for overlays that need to match their shape like blood.
+ * Like generate_custom_worn_icon(), but also tells which limbs the sprite is fitted to, for things that depend on their shape,
+ * like blood (see /obj/item/clothing/proc/get_fitted_limb_id()) and limb-shaped items (see /mob/living/carbon/human/proc/limbs_fit_item()).
  * Returns list(CUSTOM_WORN_FIT_ICON = fitted sprite, CUSTOM_WORN_FIT_LIMB_ID = id of the limbs it's fitted to), or null to use the default human icon.
- * Pass the limb id to /obj/item/proc/build_worn_icon() as fitted_limb_id.
  * * wearer: whose limbs it's fitted to, if it's not the mob the item is on yet, like when checking it fits (see /mob/living/carbon/human/proc/limbs_fit_item())
  */
 /datum/species/proc/get_custom_worn_fit(item_slot, obj/item/item, mob/living/carbon/human/wearer)

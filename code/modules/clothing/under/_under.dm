@@ -99,7 +99,7 @@
 
 	return .
 
-/obj/item/clothing/under/worn_overlays(mutable_appearance/standing, isinhands = FALSE, icon_file, bodyshape = NONE, fitted_limb_id)
+/obj/item/clothing/under/worn_overlays(mutable_appearance/standing, isinhands = FALSE, icon_file, bodyshape = NONE)
 	. = ..()
 	if(isinhands)
 		return
@@ -108,7 +108,7 @@
 		. += mutable_appearance('icons/effects/item_damage.dmi', "damageduniform")
 	if(accessory_overlay)
 		. += accessory_overlay
-	var/mutable_appearance/blood_overlay = get_blood_overlay("uniform", fitted_limb_id)
+	var/mutable_appearance/blood_overlay = get_blood_overlay("uniform", icon_file)
 	if(blood_overlay)
 		. += blood_overlay
 

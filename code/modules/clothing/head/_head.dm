@@ -67,7 +67,7 @@
 
 
 
-/obj/item/clothing/head/worn_overlays(mutable_appearance/standing, isinhands = FALSE, icon_file, bodyshape = NONE, fitted_limb_id)
+/obj/item/clothing/head/worn_overlays(mutable_appearance/standing, isinhands = FALSE, icon_file, bodyshape = NONE)
 	. = ..()
 	if(isinhands)
 		return
@@ -75,7 +75,7 @@
 	if(damaged_clothes)
 		. += mutable_appearance('icons/effects/item_damage.dmi', "damagedhelmet")
 
-	var/mutable_appearance/blood_overlay = get_blood_overlay("helmet", fitted_limb_id)
+	var/mutable_appearance/blood_overlay = get_blood_overlay("helmet", icon_file)
 	if(blood_overlay)
 		. += blood_overlay
 

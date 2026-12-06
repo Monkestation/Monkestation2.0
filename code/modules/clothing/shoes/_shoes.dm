@@ -46,7 +46,7 @@
 			playsound(user, 'sound/items/weapons/genhit2.ogg', 50, TRUE)
 		return BRUTELOSS
 
-/obj/item/clothing/shoes/worn_overlays(mutable_appearance/standing, isinhands = FALSE, icon_file, bodyshape = NONE, fitted_limb_id)
+/obj/item/clothing/shoes/worn_overlays(mutable_appearance/standing, isinhands = FALSE, icon_file, bodyshape = NONE)
 	. = ..()
 	if(isinhands)
 		return
@@ -54,7 +54,7 @@
 	if(damaged_clothes)
 		. += mutable_appearance('icons/effects/item_damage.dmi', "damagedshoe")
 
-	var/mutable_appearance/blood_overlay = get_blood_overlay("shoe", fitted_limb_id)
+	var/mutable_appearance/blood_overlay = get_blood_overlay("shoe", icon_file)
 	if(blood_overlay)
 		. += blood_overlay
 

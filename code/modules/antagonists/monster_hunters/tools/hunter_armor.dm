@@ -56,7 +56,6 @@
 	override_state = null,
 	override_file = null,
 	bodyshape = NONE,
-	fitted_limb_id = null,
 )
 	var/mob/living/carbon/human/wearer = loc
 	if(!isinhands && istype(wearer) && wearer.physique != MALE)
@@ -91,7 +90,6 @@
 	override_state = null,
 	override_file = null,
 	bodyshape = NONE,
-	fitted_limb_id = null,
 )
 	var/mob/living/carbon/human/wearer = loc
 	if(!isinhands && istype(wearer) && wearer.physique != MALE)
