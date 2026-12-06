@@ -80,7 +80,7 @@ GLOBAL_LIST_EMPTY(species_clothing_fallback_cache)
 		limb_ids = list(id)
 	for(var/limb_id in limb_ids)
 		var/datum/species/limb_species = (limb_id == id) ? src : GLOB.species_prototypes[GLOB.species_list[limb_id]]
-		var/fitted_icon = limb_species?.get_fitted_worn_icon(item_slot, item)
+		var/fitted_icon = limb_species?.get_fitted_worn_icon(item_slot, item, wearer)
 		if(fitted_icon)
 			return list(CUSTOM_WORN_FIT_ICON = fitted_icon, CUSTOM_WORN_FIT_LIMB_ID = limb_id)
 	return null
@@ -90,8 +90,9 @@ GLOBAL_LIST_EMPTY(species_clothing_fallback_cache)
  * Arguments:
  * * item_slot: The slot we're updating. One of LOADOUT_ITEM_HEAD, etc.
  * * item: The item being rendered.
+ * * wearer: whose limbs it's fitted to, see get_custom_worn_fit(). Not always item.loc yet, like when checking it fits.
  */
-/datum/species/proc/get_fitted_worn_icon(item_slot, obj/item/item)
+/datum/species/proc/get_fitted_worn_icon(item_slot, obj/item/item, mob/living/carbon/human/wearer)
 	// If already set (possibly by us, or manually, use it.)
 	var/icon/final_icon = get_custom_worn_icon(item_slot, item)
 	if(final_icon && icon_exists(final_icon, item.worn_icon_state || item.icon_state))

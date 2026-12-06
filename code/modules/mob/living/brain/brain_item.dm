@@ -617,8 +617,10 @@
 	icon = 'icons/obj/species/vox/organs.dmi'
 	icon_state = "cortical-stack"
 	decay_factor = 0
-	// Unclonable in whatever body it's in, and on its own
-	organ_traits = list(TRAIT_ADVANCEDTOOLUSER, TRAIT_LITERATE, TRAIT_CAN_STRIP, TRAIT_NO_CLONE)
+
+/obj/item/organ/internal/brain/vox/Initialize(mapload)
+	. = ..()
+	organ_traits += TRAIT_NO_CLONE
 
 /obj/item/organ/internal/brain/vox/emp_act(severity)
 	. = ..()

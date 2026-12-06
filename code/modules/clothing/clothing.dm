@@ -717,6 +717,8 @@ BLIND     // can't see anything
  * Greyscale fitted sprites match because the greyscale subsystem hands out the same cached file for the same colors.
  */
 /obj/item/clothing/proc/get_fitted_limb_id(icon_file)
+	if(!icon_file)
+		return null
 	var/mob/living/carbon/human/wearer = loc
 	if(!ishuman(wearer) || !(wearer.bodyshape & BODYSHAPE_CUSTOM))
 		return null

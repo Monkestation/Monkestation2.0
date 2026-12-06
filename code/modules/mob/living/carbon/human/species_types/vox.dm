@@ -164,7 +164,7 @@
 	equipping.open_internals(tank)
 
 /// Fitted sprites only exist for some kinds of items. Anything else is drawn with its normal sprite.
-/datum/species/vox/get_fitted_worn_icon(item_slot, obj/item/item)
+/datum/species/vox/get_fitted_worn_icon(item_slot, obj/item/item, mob/living/carbon/human/wearer)
 	var/static/list/fitted_types = list(
 		LOADOUT_ITEM_UNIFORM = list(/obj/item/clothing/under),
 		LOADOUT_ITEM_SUIT = list(/obj/item/clothing/suit),
@@ -188,17 +188,10 @@
 		/obj/item/clothing/under/rank/cargo/tech/nova,
 		/obj/item/storage/backpack/deforest_medkit,
 	))
-	// Items with a vox sprite in a file of their own
-	var/static/list/item_worn_icons = list(
-		/obj/item/clothing/mask/breath/octus = 'icons/mob/clothing/donator/mask_vox.dmi',
-	)
-	if(item_worn_icons[item.type])
-		return item_worn_icons[item.type]
 	if(is_type_in_typecache(item, mismatched_sprites) || !is_type_in_list(item, fitted_types[item_slot]))
 		return null
 	// Greyscale jumpsuits and sneakers generate their worn sprite from a vox shaped config, which only fits vox legs
 	if(item.greyscale_config_worn)
-		var/mob/living/carbon/human/wearer = item.loc
 		if(ishuman(wearer) && !(id in wearer.get_fitting_limb_ids(LOADOUT_ITEM_SHOES)))
 			return null
 		var/static/list/fitted_configs = list(
