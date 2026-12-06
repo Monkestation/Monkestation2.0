@@ -389,6 +389,19 @@
 	taste_sensitivity = 32
 	liked_foodtypes = GROSS | MEAT | RAW | GORE
 	disliked_foodtypes = NONE
+	/// Spooky growls we sometimes play while alive
+	var/static/list/spooks = list(
+		'sound/effects/hallucinations/growl1.ogg',
+		'sound/effects/hallucinations/growl2.ogg',
+		'sound/effects/hallucinations/growl3.ogg',
+		'sound/effects/hallucinations/veryfar_noise.ogg',
+		'sound/effects/hallucinations/wail.ogg',
+	)
+
+/obj/item/organ/internal/tongue/zombie/on_life(seconds_per_tick, times_fired)
+	. = ..()
+	if(owner.stat == CONSCIOUS && SPT_PROB(2, seconds_per_tick))
+		playsound(owner, pick(spooks), 50, TRUE, 10)
 
 // List of english words that translate to zombie phrases
 GLOBAL_LIST_INIT(english_to_zombie, list())
