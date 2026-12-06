@@ -262,13 +262,6 @@ There are several things that need to be remembered:
 			return fitted_icon
 	return accessory.icon
 
-/// Returns the blood.dmi icon state for a bloody bare hand. Arms of a different shape can have their own, like vox claws.
-/mob/living/carbon/human/proc/get_bloody_hand_state(arm_zone, side)
-	var/obj/item/bodypart/arm = get_bodypart(arm_zone)
-	if(arm && icon_exists('icons/effects/blood.dmi', "bloodyhands_[arm.limb_id]_[side]"))
-		return "bloodyhands_[arm.limb_id]_[side]"
-	return "bloodyhands_[side]"
-
 /mob/living/carbon/human/update_worn_gloves()
 	remove_overlay(GLOVES_LAYER)
 
@@ -283,11 +276,11 @@ There are several things that need to be remembered:
 		// When byond gives us filters that respect dirs we can just use an alpha mask for this but until then, two icons weeeee
 		var/mutable_appearance/hands_combined = mutable_appearance(layer = -GLOVES_LAYER, appearance_flags = KEEP_TOGETHER)
 		if(has_left_hand(check_disabled = FALSE))
-			var/mutable_appearance/blood_overlay = mutable_appearance('icons/effects/blood.dmi', get_bloody_hand_state(BODY_ZONE_L_ARM, "left"))
+			var/mutable_appearance/blood_overlay = mutable_appearance('icons/effects/blood.dmi', get_limb_shaped_icon_state('icons/effects/blood.dmi', "bloodyhands_left", get_bodypart(BODY_ZONE_L_ARM)?.limb_id))
 			blood_overlay.color = get_blood_dna_color()
 			hands_combined.overlays += blood_overlay
 		if(has_right_hand(check_disabled = FALSE))
-			var/mutable_appearance/blood_overlay = mutable_appearance('icons/effects/blood.dmi', get_bloody_hand_state(BODY_ZONE_R_ARM, "right"))
+			var/mutable_appearance/blood_overlay = mutable_appearance('icons/effects/blood.dmi', get_limb_shaped_icon_state('icons/effects/blood.dmi', "bloodyhands_right", get_bodypart(BODY_ZONE_R_ARM)?.limb_id))
 			blood_overlay.color = get_blood_dna_color()
 			hands_combined.overlays += blood_overlay
 

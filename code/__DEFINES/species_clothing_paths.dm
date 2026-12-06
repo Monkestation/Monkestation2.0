@@ -36,8 +36,6 @@
 #define VOX_GLOVES_FILE 'icons/mob/clothing/species/vox/gloves.dmi'
 ///The dmi containing vox hats
 #define VOX_HEAD_FILE 'icons/mob/clothing/species/vox/head.dmi'
-///The dmi containing vox helmets
-#define VOX_HELMET_FILE 'icons/mob/clothing/species/vox/helmet.dmi'
 ///The dmi containing vox masks
 #define VOX_MASK_FILE 'icons/mob/clothing/species/vox/mask.dmi'
 ///The dmi containing vox glasses

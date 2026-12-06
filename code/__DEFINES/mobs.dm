@@ -258,18 +258,6 @@
 	"nebula" = 'icons/mob/human/species/vox/bodyparts_nebula.dmi', \
 	"plum" = 'icons/mob/human/species/vox/bodyparts_plum.dmi', \
 )
-/// The color each vox skin tone is shown with in the preferences palette: skin tone -> hex color
-#define VOX_SKIN_TONE_HEX list( \
-	"azure" = "#124746", \
-	"brown" = "#774c22", \
-	"crimson" = "#a32e2e", \
-	"emerald" = "#04572d", \
-	"grey" = "#4a514b", \
-	"lime" = "#617b0f", \
-	"mossy" = "#626d0d", \
-	"nebula" = "#5a4787", \
-	"plum" = "#564759", \
-)
 
 // Health/damage defines
 #define MAX_LIVING_HEALTH 100

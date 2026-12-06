@@ -696,10 +696,7 @@ BLIND     // can't see anything
 	if (!GET_ATOM_BLOOD_DNA_LENGTH(src))
 		return
 
-	var/blood_icon_state = "[blood_state]blood"
-	var/fitted_limb_id = get_fitted_limb_id(icon_file)
-	if(fitted_limb_id && icon_exists('icons/effects/blood.dmi', "[blood_icon_state]_[fitted_limb_id]"))
-		blood_icon_state = "[blood_icon_state]_[fitted_limb_id]"
+	var/blood_icon_state = get_limb_shaped_icon_state('icons/effects/blood.dmi', "[blood_state]blood", get_fitted_limb_id(icon_file))
 	var/mutable_appearance/blood_overlay = mutable_appearance('icons/effects/blood.dmi', blood_icon_state)
 
 	blood_overlay.color = get_blood_dna_color()

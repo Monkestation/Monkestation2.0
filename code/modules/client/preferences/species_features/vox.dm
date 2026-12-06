@@ -36,7 +36,18 @@
 	return display_names
 
 /datum/preference/choiced/skin_tone/vox/get_choice_hex(choice)
-	var/static/list/skin_tones_to_hex = VOX_SKIN_TONE_HEX
+	// The color each skin tone is shown with in the palette
+	var/static/list/skin_tones_to_hex = list(
+		"azure" = "#124746",
+		"brown" = "#774c22",
+		"crimson" = "#a32e2e",
+		"emerald" = "#04572d",
+		"grey" = "#4a514b",
+		"lime" = "#617b0f",
+		"mossy" = "#626d0d",
+		"nebula" = "#5a4787",
+		"plum" = "#564759",
+	)
 	return skin_tones_to_hex[choice]
 
 /datum/preference/choiced/skin_tone/vox/apply_to_human(mob/living/carbon/human/target, value)

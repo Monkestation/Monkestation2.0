@@ -15,6 +15,10 @@
 	/// Use a typepath here, not an instance.
 	var/datum/material/material_skin
 
+	/// An optional var for a worn config drawn for limbs of another shape: the id of those limbs, like SPECIES_VOX.
+	/// Such a config is a subtype of the config it's fitted from, see GLOB.fitted_greyscale_configs.
+	var/fitted_limb_id
+
 	///////////////////////////////////////////////////////////////////////////////////////////
 	// Do not set any further vars, the json file specified above is what generates the object
 

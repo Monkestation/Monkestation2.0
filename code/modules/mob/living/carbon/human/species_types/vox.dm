@@ -190,32 +190,17 @@
 	))
 	if(is_type_in_typecache(item, mismatched_sprites) || !is_type_in_list(item, fitted_types[item_slot]))
 		return null
-	// Greyscale jumpsuits and sneakers generate their worn sprite from a vox shaped config, which only fits vox legs
+	// Greyscale items generate their worn sprite from a vox shaped config if there is one (see GLOB.fitted_greyscale_configs), which only fits vox legs
 	if(item.greyscale_config_worn)
 		if(ishuman(wearer) && !(id in wearer.get_fitting_limb_ids(LOADOUT_ITEM_SHOES)))
 			return null
-		var/static/list/fitted_configs = list(
-			/datum/greyscale_config/jumpsuit/worn = /datum/greyscale_config/jumpsuit/worn/vox,
-			/datum/greyscale_config/jumpsuit_prison_worn = /datum/greyscale_config/jumpsuit_prison_worn/vox,
-			/datum/greyscale_config/sneakers/worn = /datum/greyscale_config/sneakers/worn/vox,
-			/datum/greyscale_config/sneakers_orange/worn = /datum/greyscale_config/sneakers_orange/worn/vox,
-		)
-		var/fitted_config = fitted_configs[item.greyscale_config_worn]
+		var/fitted_config = GLOB.fitted_greyscale_configs[id]?[item.greyscale_config_worn]
 		if(!fitted_config || !item.greyscale_colors)
 			return null
 		return SSgreyscale.GetColoredIconByType(fitted_config, item.greyscale_colors)
-	var/worn_state = item.worn_icon_state || item.icon_state
-	// Helmets have a file of their own. Some hats and helmets were drawn in each other's file, so both get checked.
-	var/list/icon_files = list(custom_worn_icons[item_slot])
-	if(item_slot == LOADOUT_ITEM_HEAD)
-		var/is_helmet = istype(item, /obj/item/clothing/head/helmet) && !istype(item, /obj/item/clothing/head/helmet/space/vox)
-		if(is_helmet)
-			icon_files.Insert(1, VOX_HELMET_FILE)
-		else
-			icon_files += VOX_HELMET_FILE
-	for(var/icon_file in icon_files)
-		if(icon_exists(icon_file, worn_state))
-			return icon_file
+	var/icon_file = custom_worn_icons[item_slot]
+	if(icon_exists(icon_file, item.worn_icon_state || item.icon_state))
+		return icon_file
 	return null
 
 /// Fitted to the box: breath masks become ones that fit a beak, the nitrogen tank matches the box's tank size,
