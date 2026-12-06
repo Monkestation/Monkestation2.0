@@ -285,3 +285,9 @@ return TRUE
 	unit_name = "black tar heroin"
 	export_types = list(/obj/item/reagent_containers/blacktar)
 	include_subtypes = FALSE
+
+/datum/export/heroin/breadseed
+	cost = CARGO_CRATE_VALUE * 0.1
+	unit_name = "black tar heroin"
+	export_types = list(/obj/item/seeds/poppy/opium)
+	include_subtypes = FALSE
