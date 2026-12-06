@@ -68,10 +68,7 @@
 		spawned_mob.faction = faction
 	if(ishuman(spawned_mob))
 		var/mob/living/carbon/human/spawned_human = spawned_mob
-		// For preventing plasmamen from combusting immediately upon spawning. Their envirosuit has to go on before the outfit,
-		// species that only need gear on top of it (like vox) get theirs from post_equip_species_outfit() in equip()
-		if(spawned_human.dna.species.outfit_important_for_life)
-			spawned_human.dna.species.give_important_for_life(spawned_human)
+		spawned_human.dna.species.give_important_for_life(spawned_human) // for preventing plasmamen from combusting immediately upon spawning
 		spawned_human.underwear = "Nude"
 		spawned_human.undershirt = "Nude"
 		spawned_human.socks = "Nude"
@@ -288,8 +285,7 @@
 	spawned_human?.client?.prefs?.safe_transfer_prefs_to(spawned_human)
 	spawned_human.dna.update_dna_identity()
 	spawned_human.mind?.name = spawned_human.real_name // the mind gets initialized with the random name given as a result of the parent create() so we need to readjust it
-	if(spawned_human.dna.species.outfit_important_for_life) // the plasmaman envirosuit goes on before anything else, vox internals come after the outfit
-		spawned_human.dna.species.give_important_for_life(spawned_human)
+	spawned_human.dna.species.give_important_for_life(spawned_human) // make sure they get plasmaman/vox internals etc before anything else
 
 	if(loadout_enabled)
 		spawned_human.equip_outfit_and_loadout(outfit, spawned_human.client.prefs)

@@ -1090,18 +1090,15 @@ GLOBAL_LIST_EMPTY(features_by_species)
 	return
 
 /**
- * Gives us the gear we need to survive.
- *
- * By default this equips outfit_important_for_life. That replaces what's worn in those slots, so it has to go on before any other outfit.
- * Species that only need gear on top of anything, like vox, override this and call it from post_equip_species_outfit() instead.
+ * Equip the outfit required for life. Replaces items currently worn.
  */
-/datum/species/proc/give_important_for_life(mob/living/carbon/human/human_to_equip, visuals_only = FALSE)
+/datum/species/proc/give_important_for_life(mob/living/carbon/human/human_to_equip)
 	if(!outfit_important_for_life)
 		return
 
-	human_to_equip.equipOutfit(outfit_important_for_life, visuals_only)
+	human_to_equip.equipOutfit(outfit_important_for_life)
 
-/// Returns whether we need gear to survive, see give_important_for_life(). Minigames turn these species human, and cursed items skip them.
+/// Returns whether we need gear to survive, like plasmamen and vox. Minigames turn these species human, and cursed items skip them.
 /datum/species/proc/needs_gear_for_life()
 	return !isnull(outfit_important_for_life)
 

@@ -112,8 +112,7 @@ GAME_VERB(/mob/dead/new_player, observe, "Observe", "IC")
 
 	if(tutorial_body?.client?.prefs)
 		tutorial_body.client.prefs.apply_prefs_to(tutorial_body)
-		if(tutorial_body.dna.species.outfit_important_for_life) // the plasmaman envirosuit goes on before the outfit, vox internals come after it
-			tutorial_body.dna.species.give_important_for_life(tutorial_body)
+		tutorial_body.dna.species.give_important_for_life(tutorial_body)
 	tutorial_body.equipOutfit(/datum/outfit/ghost_player)
 
 	QDEL_NULL(mind)

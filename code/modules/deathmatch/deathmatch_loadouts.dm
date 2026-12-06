@@ -35,10 +35,7 @@
 
 		else // If both hands are taken, just turn them human
 			user.set_species(/datum/species/human)
-	// A whole outfit like the plasmaman one has to go on before the loadout. Species that only need gear on top, like vox,
-	// get it from post_equip_species_outfit() once the loadout is on, so their tank doesn't take a hand the loadout wants.
-	if(!isnull(user.dna.species.outfit_important_for_life))
-		user.dna.species.give_important_for_life(user) //i think its worth it to let plasmemes play DM at the cost of outfits
+	user.dna.species.give_important_for_life(user) //i think its worth it to let plasmemes play DM at the cost of outfits
 
 	for(var/datum/action/act as anything in spells_to_add)
 		var/datum/action/new_ability = new act(user)

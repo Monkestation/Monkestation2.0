@@ -96,16 +96,12 @@
 	human.set_eye_color("#17fdfb")
 	human.update_body(is_creating = TRUE)
 
-/// A vox mask and nitrogen tank fit on top of anything, see equip_internals()
-/datum/species/vox/give_important_for_life(mob/living/carbon/human/human_to_equip, visuals_only = FALSE)
-	equip_internals(human_to_equip, /obj/item/clothing/mask/breath/vox, /obj/item/tank/internals/emergency_oxygen/vox, visuals_only)
-
 /datum/species/vox/needs_gear_for_life()
 	return TRUE
 
-/// So any outfit, admin and ERT ones included, comes with them
+/// Any outfit, admin and ERT ones included, gets vox their mask and nitrogen tank, see equip_internals()
 /datum/species/vox/post_equip_species_outfit(mob/living/carbon/human/equipping, visuals_only = FALSE)
-	give_important_for_life(equipping, visuals_only)
+	equip_internals(equipping, /obj/item/clothing/mask/breath/vox, /obj/item/tank/internals/emergency_oxygen/vox, visuals_only)
 
 /// Jobs swap them for the mask and tank picked in the preferences
 /datum/species/vox/apply_gear_preferences(mob/living/carbon/human/equipping, datum/preferences/used_pref, visuals_only = FALSE)
