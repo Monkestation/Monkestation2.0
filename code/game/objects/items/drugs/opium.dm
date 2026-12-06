@@ -155,7 +155,6 @@
 	return ..()
 
 /datum/reagent/drug/copium/on_mob_life(mob/living/carbon/affected_mob, seconds_per_tick, times_fired)
-	//affected_mob.stamina.adjust(-5 * REM * seconds_per_tick, 0)
 	if(SPT_PROB(10, seconds_per_tick))
 		switch(rand(1, 2))
 			if(1)
@@ -165,7 +164,7 @@
 	return ..()
 
 /datum/reagent/drug/opium/overdose_process(mob/living/affected_mob, seconds_per_tick, metabolization_ratio)
-	affected_mob.adjustOrganLoss(ORGAN_SLOT_BRAIN, 0.5 * seconds_per_tick * metabolization_ratio, required_organ_flag = affected_organ_flags)
+	affected_mob.adjustOrganLoss(ORGAN_SLOT_BRAIN, rand(1, 4) * REM * seconds_per_tick, required_organ_flag = affected_organ_flags)
 return TRUE
 
 // HEROIN
@@ -226,75 +225,6 @@ return TRUE
 	for(var/i in 2 to created_volume) // we make double
 		new /obj/item/reagent_containers/blacktar(location)
 
-/obj/item/food/drug/opium
-	name = "opium"
-	desc = "A little of it, taken as much as a grain of ervum is a pain-easer, and a sleep-causer, and a digester... \
-	but being drank too much it hurts, making spacemen lethargical, and it kills."
-	icon_state = "opium"
-	tastes = list("amber", "a bitter vanilla")
-	food_reagents = list(
-		/datum/reagent/medicine/painkiller/morphine = 10,
-		/datum/reagent/consumable/sugar = 1
-	)
-
-/// makes the opium food ITEM
-/datum/chemical_reaction/opium
-	required_reagents = list(/datum/reagent/drug/opium = 5)
-	required_temp = 200 // cool it down
-	// reaction_flags = REACTION_INSTANT
-	reaction_tags = REACTION_TAG_EASY | REACTION_TAG_CHEMICAL
-
-/datum/chemical_reaction/opium/on_reaction(datum/reagents/holder, datum/equilibrium/reaction, created_volume)
-	var/location = get_turf(holder.my_atom)
-	for(var/i in 1 to created_volume)
-		new /obj/item/food/drug/opium(location)
-
-/obj/item/food/drug/opium/examine()
-	. = ..()
-	if(reagents.get_reagent_amount(/datum/reagent/medicine/painkiller/morphine) >= 10)
-		. += span_notice("The opium is large and rich in fragrance; it needs no further refinement.")
-	else
-		. += span_notice("The opium is still small, and can be pressed together with more to increase its potency and richness.")
-
-///obj/item/food/drug/opium/Initialize(mapload) // For narcotics and black market purchases, pure and proper.
-//	. = ..()
-//	icon_state = pick("opium1", "opium2", "opium3", "opium4", "opium5")
-//	ADD_TRAIT(src, TRAIT_CONTRABAND, INNATE_TRAIT)
-
-/obj/item/food/drug/opium/raw/Initialize(mapload, potency) // Randomizes amount depending upon potency.
-	. = ..()
-	reagents.clear_reagents()
-	var/mult = max(potency / 20, 1) // 20 = base, 100 = 5x, 200 = 10x
-	reagents.add_reagent(/datum/reagent/medicine/painkiller/morphine, (rand(4, 25) / 10) * mult)
-	reagents.add_reagent(/datum/reagent/consumable/sugar, rand(1, 7) / 10)
-
-/obj/item/food/drug/opium/raw/interact_with_atom(obj/item/I, mob/user) // allows for combining opium up to 10u, refining it until rich and fragrant.
-	if(istype(I, /obj/item/food/drug/opium/raw))
-		var/obj/item/food/drug/opium/raw/other = I
-
-		var/current = reagents.get_reagent_amount(/datum/reagent/medicine/painkiller/morphine)
-		if(current >= 10)
-			to_chat(user, span_notice("This chunk can't hold any more."))
-			return TRUE
-
-		var/capacity_left = 10 - current
-		var/transferred = other.reagents.trans_to(src, capacity_left)
-
-		if(transferred > 0)
-			var/overflow = reagents.get_reagent_amount(/datum/reagent/medicine/painkiller/morphine) - 10
-			if(overflow > 0)
-				reagents.trans_to(other, overflow)
-
-			to_chat(user, span_notice("You press the chunks of opium together, enriching them."))
-			if(!other.reagents.total_volume)
-				qdel(other)
-		else
-			to_chat(user, span_notice("The opium cannot be pressed together further."))
-
-		return TRUE
-
-	return ..()
-
 /obj/item/reagent_containers/blacktar
 	name = "black tar heroin"
 	desc = "A rock of black tar heroin, an impure, freebase form of heroin."
@@ -354,10 +284,4 @@ return TRUE
 	cost = CARGO_CRATE_VALUE * 0.4
 	unit_name = "black tar heroin"
 	export_types = list(/obj/item/reagent_containers/blacktar)
-	include_subtypes = FALSE
-
-/datum/export/opium
-	cost = CARGO_CRATE_VALUE * 0.25
-	unit_name = "opium"
-	export_types = list(/obj/item/food/drug/opium)
 	include_subtypes = FALSE
