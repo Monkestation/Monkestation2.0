@@ -955,12 +955,13 @@
 	hoodtype = /obj/item/clothing/head/hooded/occult
 
 // Donation reward for Octus
-/obj/item/clothing/mask/breath/vox/octus
+/obj/item/clothing/mask/breath/octus
 	name = "sinister visor"
 	desc = "Skrektastic."
 	icon = 'icons/obj/clothing/donator/masks.dmi'
 	worn_icon = 'icons/mob/clothing/donator/mask.dmi'
 	icon_state = "death"
+	worn_icon_state = "octus" // also the name of its vox fitted sprite, the vox mask file has a "death" of its own
 	actions_types = null
 	adjustable = FALSE
 

@@ -241,8 +241,8 @@ GLOBAL_LIST_EMPTY(features_by_species)
 	var/maxhealthmod = 1
 	///Path to BODYSHAPE_CUSTOM species worn icons. An assoc list of ITEM_SLOT_X => /icon
 	var/list/custom_worn_icons = list()
-	///Override of the eyes icon file, used for Monkeys.
-	var/eyes_icon
+	/// Choiced and color preferences for features the magic mirror lets you pick after changing into this species, like vox markings. See /obj/structure/mirror/proc/choose_species_features()
+	var/list/mirror_race_change_features
 	///our color palette
 	var/datum/color_palette/color_palette
 
@@ -687,10 +687,11 @@ GLOBAL_LIST_EMPTY(features_by_species)
 			var/datum/sprite_accessory/underwear/underwear = SSaccessories.underwear_list[species_human.underwear]
 			var/mutable_appearance/underwear_overlay
 			if(underwear)
-				if(species_human.dna.species.sexes && species_human.physique == FEMALE && (underwear.gender == MALE))
+				var/underwear_icon = species_human.get_underwear_icon(underwear, LOADOUT_ITEM_UNDERWEAR)
+				if(underwear_icon == underwear.icon && species_human.dna.species.sexes && species_human.physique == FEMALE && (underwear.gender == MALE))
 					underwear_overlay = mutable_appearance(wear_female_version(underwear.icon_state, underwear.icon, underwear.icon, FEMALE_UNIFORM_FULL), layer = -BODY_LAYER)
 				else
-					underwear_overlay = mutable_appearance(underwear.icon, underwear.icon_state, -BODY_LAYER)
+					underwear_overlay = mutable_appearance(underwear_icon, underwear.icon_state, -BODY_LAYER)
 				if(!underwear.use_static)
 					underwear_overlay.color = species_human.underwear_color
 				standing += underwear_overlay
@@ -699,10 +700,11 @@ GLOBAL_LIST_EMPTY(features_by_species)
 			var/datum/sprite_accessory/undershirt/undershirt = SSaccessories.undershirt_list[species_human.undershirt]
 			if(undershirt)
 				var/mutable_appearance/working_shirt
-				if(species_human.dna.species.sexes && species_human.physique == FEMALE)
+				var/undershirt_icon = species_human.get_underwear_icon(undershirt, LOADOUT_ITEM_UNDERSHIRT)
+				if(undershirt_icon == undershirt.icon && species_human.dna.species.sexes && species_human.physique == FEMALE)
 					working_shirt = mutable_appearance(wear_female_version(undershirt.icon_state, undershirt.icon, undershirt.icon), layer = -BODY_LAYER)
 				else
-					working_shirt = mutable_appearance(undershirt.icon, undershirt.icon_state, layer = -BODY_LAYER)
+					working_shirt = mutable_appearance(undershirt_icon, undershirt.icon_state, layer = -BODY_LAYER)
 				standing += working_shirt
 
 		if(species_human.socks && species_human.num_legs >= 2 && !(species_human.bodyshape & BODYSHAPE_DIGITIGRADE))
@@ -710,10 +712,11 @@ GLOBAL_LIST_EMPTY(features_by_species)
 			//MONKESTATION EDITS FOR COLOURABLE SOCKS
 			var/mutable_appearance/socks_overlay
 			if(socks)
-				if(species_human.dna.species.sexes && species_human.physique == FEMALE && species_human.get_bodypart(BODY_ZONE_CHEST)?.is_dimorphic)
+				var/socks_icon = species_human.get_underwear_icon(socks, LOADOUT_ITEM_SOCKS)
+				if(socks_icon == socks.icon && species_human.dna.species.sexes && species_human.physique == FEMALE && species_human.get_bodypart(BODY_ZONE_CHEST)?.is_dimorphic)
 					socks_overlay = mutable_appearance(wear_female_version(socks.icon_state, socks.icon, socks.icon, FEMALE_UNIFORM_FULL), layer = -BODY_LAYER)
 				else
-					socks_overlay = mutable_appearance(socks.icon, socks.icon_state, layer = -BODY_LAYER)
+					socks_overlay = mutable_appearance(socks_icon, socks.icon_state, layer = -BODY_LAYER)
 				if(!socks.use_static)
 					socks_overlay.color = species_human.socks_color
 				standing += socks_overlay
@@ -904,6 +907,14 @@ GLOBAL_LIST_EMPTY(features_by_species)
 
 	return new_features
 
+/**
+ * Returns extra messages for bare-handed suicides in combat mode, or null if we have none.
+ * Each is a full sentence about the suicider, like "[suicider] is jamming [suicider.p_their()] claws into [suicider.p_their()] eye sockets!".
+ * The caller adds the "It looks like they're trying to commit suicide." after them.
+ */
+/datum/species/proc/get_suicide_messages(mob/living/carbon/human/suicider)
+	return null
+
 /datum/species/proc/spec_death(gibbed, mob/living/carbon/human/H)
 	return
 
@@ -928,6 +939,12 @@ GLOBAL_LIST_EMPTY(features_by_species)
 			excused = TRUE
 		if(!excused)
 			return FALSE
+
+	// After the slot check, so items are only called the wrong shape for slots they could go in
+	if(!H.limbs_fit_item(I, slot))
+		if(!disable_warning)
+			to_chat(H, span_warning("[I] is shaped for a different body, it won't fit you."))
+		return FALSE
 
 	switch(slot)
 		if(ITEM_SLOT_HANDS)
@@ -1060,8 +1077,16 @@ GLOBAL_LIST_EMPTY(features_by_species)
 /datum/species/proc/pre_equip_species_outfit(datum/job/job, mob/living/carbon/human/equipping, visuals_only = FALSE)
 	return
 
+/// Returns what replaces the mask, tank and medipen of a survival box handed to us, see survival_box_overrides. Override to fit them to the box.
+/datum/species/proc/get_survival_box_overrides(obj/item/storage/box/survival/box)
+	return survival_box_overrides
+
 /// Equips species-relevant gear after putting on an outfit.
 /datum/species/proc/post_equip_species_outfit(mob/living/carbon/human/equipping, visuals_only = FALSE)
+	return
+
+/// Swaps species-relevant gear for what the player picked in their preferences, like the vox mask and tank. Called once a job's outfit and loadout are on.
+/datum/species/proc/apply_gear_preferences(mob/living/carbon/human/equipping, datum/preferences/used_pref, visuals_only = FALSE)
 	return
 
 /**
@@ -1072,6 +1097,10 @@ GLOBAL_LIST_EMPTY(features_by_species)
 		return
 
 	human_to_equip.equipOutfit(outfit_important_for_life)
+
+/// Returns whether we need gear to survive, like plasmamen and vox. Minigames turn these species human, and cursed items skip them.
+/datum/species/proc/needs_gear_for_life()
+	return !isnull(outfit_important_for_life)
 
 /**
  * Species based handling for irradiation
@@ -1098,9 +1127,11 @@ GLOBAL_LIST_EMPTY(features_by_species)
 		source.domutcheck()
 
 	if(time_since_irradiated > RAD_MOB_HAIRLOSS && SPT_PROB(RAD_MOB_HAIRLOSS_PROB, seconds_per_tick))
-		var/obj/item/bodypart/head/head = source.get_bodypart(BODY_ZONE_HEAD)
-		if(!(source.hairstyle == "Bald") && (head?.head_flags & (HEAD_HAIR|HEAD_FACIAL_HAIR)))
-			to_chat(source, span_danger("Your hair starts to fall out in clumps..."))
+		if(source.has_hair())
+			// Heads that can't grow hair lose their hair-like features instead, like vox quills
+			var/obj/item/bodypart/head/head = source.get_bodypart(BODY_ZONE_HEAD)
+			var/obj/item/organ/external/hairlike_feature = LAZYACCESS(head.get_hairlike_features(EXTERNAL_RESTYLE_HAIR | EXTERNAL_RESTYLE_FACIAL_HAIR, styled_only = TRUE), 1)
+			to_chat(source, span_danger("Your [hairlike_feature ? "[hairlike_feature.name] start" : "hair starts"] to fall out in clumps..."))
 			addtimer(CALLBACK(src, PROC_REF(go_bald), source), 5 SECONDS)
 
 /**
@@ -1112,9 +1143,7 @@ GLOBAL_LIST_EMPTY(features_by_species)
 /datum/species/proc/go_bald(mob/living/carbon/human/target)
 	if(QDELETED(target)) //may be called from a timer
 		return
-	target.set_facial_hairstyle("Shaved", update = FALSE)
-	target.set_hairstyle("Bald", update = FALSE)
-	target.update_body_parts()
+	target.shave()
 
 //////////////////
 // ATTACK PROCS //

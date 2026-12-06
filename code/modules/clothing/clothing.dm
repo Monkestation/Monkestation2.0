@@ -686,12 +686,18 @@ BLIND     // can't see anything
 	set_armor(get_armor().generate_new_with_modifiers(list(ARMOR_ALL = -bonus)))
 	return ..()
 
-/// Returns a list of overlays with our blood, if we're bloodied
-/obj/item/clothing/proc/get_blood_overlay(blood_state, bodyshape = NONE)
-	if (!GET_ATOM_BLOOD_DECAL_LENGTH(src))
+/**
+ * Returns our blood overlay for when we're worn, or null if we have no blood on us.
+ * Any blood leaves a stain: it's colored by the blood that colors items, so blood that doesn't (like slime or H2O blood) leaves a plain grey one.
+ * * blood_state: the blood.dmi state before "blood", like "uniform" for "uniformblood"
+ * * icon_file: the file our worn sprite is drawn from. If it's a sprite fitted to our wearer's limbs, their shape can have blood of its own, like "uniformblood_vox"
+ */
+/obj/item/clothing/proc/get_blood_overlay(blood_state, icon_file)
+	if (!GET_ATOM_BLOOD_DNA_LENGTH(src))
 		return
 
-	var/mutable_appearance/blood_overlay = mutable_appearance('icons/effects/blood.dmi', "[blood_state]blood")
+	var/blood_icon_state = get_limb_shaped_icon_state('icons/effects/blood.dmi', "[blood_state]blood", get_fitted_limb_id(icon_file))
+	var/mutable_appearance/blood_overlay = mutable_appearance('icons/effects/blood.dmi', blood_icon_state)
 
 	blood_overlay.color = get_blood_dna_color()
 
@@ -701,3 +707,22 @@ BLIND     // can't see anything
 		blood_overlay.overlays += emissive_overlay
 
 	return blood_overlay
+
+/**
+ * Returns the id of the limbs our worn sprite is fitted to (see /datum/species/proc/get_custom_worn_fit()), or null if it isn't fitted.
+ * * icon_file: the file our worn sprite is drawn from. It's only fitted if that's the fitted sprite, and not a fallback like a rolled down uniform's.
+ * Greyscale fitted sprites match because the greyscale subsystem hands out the same cached file for the same colors.
+ */
+/obj/item/clothing/proc/get_fitted_limb_id(icon_file)
+	if(!icon_file)
+		return null
+	var/mob/living/carbon/human/wearer = loc
+	if(!ishuman(wearer) || !(wearer.bodyshape & BODYSHAPE_CUSTOM))
+		return null
+	var/fitting_slot = item_slot_to_fitting_slot(wearer.get_slot_by_item(src))
+	if(!fitting_slot)
+		return null
+	var/list/fit = wearer.dna.species.get_custom_worn_fit(fitting_slot, src)
+	if(!fit || fit[CUSTOM_WORN_FIT_ICON] != icon_file)
+		return null
+	return fit[CUSTOM_WORN_FIT_LIMB_ID]

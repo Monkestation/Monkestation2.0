@@ -1,0 +1,104 @@
+// Vox limbs aren't greyscale: each skin tone is a limb style with its own icon file (VOX_SKIN_TONE_ICONS), picked by the vox skin tone DNA feature.
+
+/obj/item/bodypart/head/vox
+	icon_static = 'icons/mob/human/species/vox/bodyparts_lime.dmi'
+	icon_husk = 'icons/mob/human/species/vox/husk.dmi'
+	husk_type = "vox"
+	husk_color = null
+	limb_id = SPECIES_VOX
+	is_dimorphic = FALSE
+	should_draw_greyscale = FALSE
+	bodyshape = BODYSHAPE_HUMANOID | BODYSHAPE_CUSTOM
+	limb_style_feature = FEATURE_VOX_SKIN_TONE
+	style_icons = VOX_SKIN_TONE_ICONS
+	head_flags = HEAD_EYESPRITES | HEAD_EYECOLOR | HEAD_EYEHOLES | HEAD_DEBRAIN
+	eyes_icon = 'icons/mob/human/species/vox/eyes.dmi'
+
+/// Part of the eyes in a vox head is never colored, whatever eyes they are: green, or blue for some skin tones
+/obj/item/bodypart/head/vox/get_eye_static_overlays(dropped = FALSE)
+	var/static/list/blue_static_skin_tones = list("crimson", "mossy")
+	var/static_state = "eyes_static_[(get_drawn_limb_style() in blue_static_skin_tones) ? "blue" : "green"]"
+	if(dropped)
+		return list(image(eyes_icon, static_state, -BODY_LAYER, SOUTH))
+	return list(mutable_appearance(eyes_icon, static_state, -BODY_LAYER))
+
+/obj/item/bodypart/chest/vox
+	icon_static = 'icons/mob/human/species/vox/bodyparts_lime.dmi'
+	icon_husk = 'icons/mob/human/species/vox/husk.dmi'
+	husk_type = "vox"
+	husk_color = null
+	limb_id = SPECIES_VOX
+	is_dimorphic = FALSE
+	should_draw_greyscale = FALSE
+	bodyshape = BODYSHAPE_HUMANOID | BODYSHAPE_CUSTOM
+	limb_style_feature = FEATURE_VOX_SKIN_TONE
+	style_icons = VOX_SKIN_TONE_ICONS
+	ass_image = 'icons/ass/assvox.png'
+
+/obj/item/bodypart/arm/left/vox
+	icon_static = 'icons/mob/human/species/vox/bodyparts_lime.dmi'
+	icon_husk = 'icons/mob/human/species/vox/husk.dmi'
+	husk_type = "vox"
+	husk_color = null
+	limb_id = SPECIES_VOX
+	should_draw_greyscale = FALSE
+	bodyshape = BODYSHAPE_HUMANOID | BODYSHAPE_CUSTOM
+	limb_style_feature = FEATURE_VOX_SKIN_TONE
+	style_icons = VOX_SKIN_TONE_ICONS
+	unarmed_attack_verbs = list("scratch", "claw")
+	unarmed_attack_verbs_continuous = list("scratches", "claws")
+	unarmed_attack_effect = ATTACK_EFFECT_CLAW
+	unarmed_attack_sound = 'sound/items/weapons/slash.ogg'
+	unarmed_miss_sound = 'sound/items/weapons/slashmiss.ogg'
+
+/obj/item/bodypart/arm/right/vox
+	icon_static = 'icons/mob/human/species/vox/bodyparts_lime.dmi'
+	icon_husk = 'icons/mob/human/species/vox/husk.dmi'
+	husk_type = "vox"
+	husk_color = null
+	limb_id = SPECIES_VOX
+	should_draw_greyscale = FALSE
+	bodyshape = BODYSHAPE_HUMANOID | BODYSHAPE_CUSTOM
+	limb_style_feature = FEATURE_VOX_SKIN_TONE
+	style_icons = VOX_SKIN_TONE_ICONS
+	unarmed_attack_verbs = list("scratch", "claw")
+	unarmed_attack_verbs_continuous = list("scratches", "claws")
+	unarmed_attack_effect = ATTACK_EFFECT_CLAW
+	unarmed_attack_sound = 'sound/items/weapons/slash.ogg'
+	unarmed_miss_sound = 'sound/items/weapons/slashmiss.ogg'
+
+/obj/item/bodypart/leg/left/vox
+	icon_static = 'icons/mob/human/species/vox/bodyparts_lime.dmi'
+	icon_husk = 'icons/mob/human/species/vox/husk.dmi'
+	husk_type = "vox"
+	husk_color = null
+	limb_id = SPECIES_VOX
+	should_draw_greyscale = FALSE
+	bodyshape = BODYSHAPE_HUMANOID | BODYSHAPE_CUSTOM
+	limb_style_feature = FEATURE_VOX_SKIN_TONE
+	style_icons = VOX_SKIN_TONE_ICONS
+	footprint_sprite = FOOTPRINT_SPRITE_CLAWS
+
+/obj/item/bodypart/leg/right/vox
+	icon_static = 'icons/mob/human/species/vox/bodyparts_lime.dmi'
+	icon_husk = 'icons/mob/human/species/vox/husk.dmi'
+	husk_type = "vox"
+	husk_color = null
+	limb_id = SPECIES_VOX
+	should_draw_greyscale = FALSE
+	bodyshape = BODYSHAPE_HUMANOID | BODYSHAPE_CUSTOM
+	limb_style_feature = FEATURE_VOX_SKIN_TONE
+	style_icons = VOX_SKIN_TONE_ICONS
+	footprint_sprite = FOOTPRINT_SPRITE_CLAWS
+
+/// Vox body markings. The sprites are dark, their color from the vox palette gets added to them.
+/datum/bodypart_overlay/simple/body_marking/vox
+	dna_feature_key = FEATURE_VOX_BODY_MARKINGS
+
+/datum/bodypart_overlay/simple/body_marking/vox/set_appearance(name, set_color, datum/dna/dna)
+	. = ..()
+	var/datum/color_palette/vox/palette = dna?.color_palettes[/datum/color_palette/vox]
+	draw_color = palette?.return_color("body_markings")
+
+/datum/bodypart_overlay/simple/body_marking/vox/color_image(image/overlay, obj/item/bodypart/limb, layer_index)
+	overlay.color = COLOR_MATRIX_ADD(draw_color)

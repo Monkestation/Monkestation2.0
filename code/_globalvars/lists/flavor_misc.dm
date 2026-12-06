@@ -1,3 +1,6 @@
+/// Vox skin tones, the limb styles vox limbs are drawn in (from the FEATURE_VOX_SKIN_TONE DNA feature): skin tone -> bodypart icon file
+GLOBAL_LIST_INIT(vox_skin_tones, VOX_SKIN_TONE_ICONS)
+
 GLOBAL_LIST_INIT(color_list_ethereal, list(
 	"Blue" = "#3399ff",
 	"Bright Yellow" = "#ffff99",

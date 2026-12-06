@@ -34,7 +34,7 @@
 	context[SCREENTIP_CONTEXT_ALT_RMB] =  "[cover_accessories ? "Uncover" : "Cover"] accessories"
 	return CONTEXTUAL_SCREENTIP_SET
 
-/obj/item/clothing/neck/worn_overlays(mutable_appearance/standing, isinhands = FALSE)
+/obj/item/clothing/neck/worn_overlays(mutable_appearance/standing, isinhands = FALSE, icon_file)
 	. = ..()
 	if(isinhands)
 		return
@@ -42,9 +42,8 @@
 	if(body_parts_covered & HEAD)
 		if(damaged_clothes)
 			. += mutable_appearance('icons/effects/item_damage.dmi', "damagedmask")
-		if(GET_ATOM_BLOOD_DNA_LENGTH(src))
-			var/mutable_appearance/blood_overlay = mutable_appearance('icons/effects/blood.dmi', "maskblood")
-			blood_overlay.color = get_blood_dna_color(GET_ATOM_BLOOD_DNA(src))
+		var/mutable_appearance/blood_overlay = get_blood_overlay("mask", icon_file)
+		if(blood_overlay)
 			. += blood_overlay
 
 	if(cover_accessories)

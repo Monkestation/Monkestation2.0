@@ -8,6 +8,7 @@ import {
   type FeatureValueProps,
   StandardizedPalette,
 } from './base';
+import { skin_tone } from './character_preferences/skin_tone';
 
 const eyePresets = {
   // these need to be short color (3 byte) compatible
@@ -323,4 +324,78 @@ export const feature_fish_tail_color: Feature<string> = {
 export const feature_cerulean_frills: FeatureToggle = {
   name: 'Fish frills',
   component: CheckboxInput,
+};
+
+// The same palette as the human skin tone, the server sends the same data (see /datum/preference/choiced/skin_tone/vox)
+export const feature_vox_skin_tone: typeof skin_tone = {
+  name: 'Skin Tone',
+  component: skin_tone.component,
+};
+
+export const feature_vox_quills: FeatureChoiced = {
+  name: 'Quillstyle',
+  small_supplemental: false,
+  component: FeatureDropdownInput,
+};
+
+export const feature_vox_quills_color: Feature<string> = {
+  name: 'Quill Color',
+  small_supplemental: true,
+  description: "The color of your character's quills.",
+  component: FeatureColorInput,
+};
+
+export const feature_vox_facial_quills: FeatureChoiced = {
+  name: 'Facial Quillstyle',
+  small_supplemental: false,
+  component: FeatureDropdownInput,
+};
+
+export const feature_vox_facial_quills_color: Feature<string> = {
+  name: 'Facial Quill Color',
+  small_supplemental: true,
+  description: "The color of your character's facial quills.",
+  component: FeatureColorInput,
+};
+
+export const feature_vox_quills_gradient: FeatureChoiced = {
+  name: 'Quill Gradient',
+  component: FeatureDropdownInput,
+};
+
+export const feature_vox_quills_gradient_color: Feature<string> = {
+  name: 'Quill Gradient Color',
+  component: FeatureColorInput,
+};
+
+export const feature_vox_body_markings: FeatureChoiced = {
+  name: 'Body Markings',
+  component: FeatureDropdownInput,
+};
+
+export const feature_vox_body_markings_color: Feature<string> = {
+  name: 'Body Markings Color',
+  component: FeatureColorInput,
+};
+
+export const feature_vox_tail_markings: FeatureChoiced = {
+  name: 'Tail Markings',
+  component: FeatureDropdownInput,
+};
+
+export const feature_vox_tail_markings_color: Feature<string> = {
+  name: 'Tail Markings Color',
+  component: FeatureColorInput,
+};
+
+export const feature_vox_tank_type: FeatureChoiced = {
+  name: 'N₂ Tank',
+  description: 'The nitrogen tank your character starts the shift with.',
+  component: FeatureDropdownInput,
+};
+
+export const feature_vox_mask: FeatureChoiced = {
+  name: 'Mask',
+  description: 'The breath mask your character starts the shift with.',
+  component: FeatureDropdownInput,
 };

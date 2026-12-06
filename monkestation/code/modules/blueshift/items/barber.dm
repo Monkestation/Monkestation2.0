@@ -212,6 +212,28 @@
 		to_chat(user, span_warning("You stop, look down at what you're currently holding and ponder to yourself, \"This is probably to be used on their hair or their facial hair.\""))
 		return
 
+	// Heads that can't grow hair get their hair-like features (vox quills) sculpted instead
+	var/obj/item/bodypart/head/noggin = target_human.get_bodypart(BODY_ZONE_HEAD)
+	var/list/hairlike_features = list()
+	if(location == BODY_ZONE_HEAD && noggin && !(noggin.head_flags & HEAD_HAIR))
+		for(var/obj/item/organ/external/feature as anything in noggin.get_hairlike_features(EXTERNAL_RESTYLE_HAIR | EXTERNAL_RESTYLE_FACIAL_HAIR))
+			hairlike_features[capitalize(feature.name)] = feature
+	if(length(hairlike_features))
+		if(!get_location_accessible(target_human, BODY_ZONE_HEAD))
+			balloon_alert(user, "the headgear is in the way!")
+			return
+		var/obj/item/organ/external/feature = hairlike_features[hairlike_features[1]]
+		if(length(hairlike_features) > 1)
+			var/selected_part = tgui_alert(user, "Please select which part of [target_human] you would like to sculpt!", "It's sculpting time!", assoc_to_keys(hairlike_features) + "Cancel")
+			if(!selected_part || selected_part == "Cancel")
+				return
+			feature = hairlike_features[selected_part]
+		var/is_facial = feature.restyle_flags & EXTERNAL_RESTYLE_FACIAL_HAIR
+		playsound(target_human, 'monkestation/code/modules/blueshift/sounds/haircut.ogg', 100)
+		if(feature.attempt_feature_restyle(src, user, target_human, BODY_ZONE_HEAD, feature.restyle_flags, is_facial ? facial_haircut_duration : haircut_duration))
+			new /obj/effect/decal/cleanable/hair(get_turf(src))
+		return
+
 	if(target_human.hairstyle == "Bald" && target_human.facial_hairstyle == "Shaved")
 		balloon_alert(user, "what hair? They have none!")
 		return
@@ -570,10 +592,8 @@
 	return BRUTELOSS
 
 /obj/item/razor/proc/shave(mob/living/carbon/human/target_human, location = BODY_ZONE_PRECISE_MOUTH)
-	if(location == BODY_ZONE_PRECISE_MOUTH)
-		target_human.set_facial_hairstyle("Shaved", update = TRUE)
-	else
-		target_human.set_hairstyle("Bald", update = TRUE)
+	var/facial = (location == BODY_ZONE_PRECISE_MOUTH)
+	target_human.shave(head = !facial, face = facial)
 
 	playsound(loc, 'sound/items/unsheath.ogg', 20, TRUE)
 
@@ -602,7 +622,8 @@
 			to_chat(user, span_warning("The mask is in the way!"))
 			return
 
-		if(!(noggin.head_flags & HEAD_FACIAL_HAIR))
+		var/hairlike_facial = length(noggin.get_hairlike_features(EXTERNAL_RESTYLE_FACIAL_HAIR))
+		if(!(noggin.head_flags & HEAD_FACIAL_HAIR) && !hairlike_facial)
 			to_chat(user, span_warning("There is no facial hair to style!"))
 			return
 
@@ -610,7 +631,7 @@
 			to_chat(user, span_warning("[target_human] is just way too shaved. Like, really really shaved."))
 			return
 
-		if(target_human.facial_hairstyle == "Shaved")
+		if(!target_human.has_hair(head = FALSE))
 			to_chat(user, span_warning("Already clean-shaven!"))
 			return
 
@@ -630,11 +651,12 @@
 			to_chat(user, span_warning("The headgear is in the way!"))
 			return
 
-		if(!(noggin.head_flags & HEAD_HAIR))
+		var/hairlike_hair = length(noggin.get_hairlike_features(EXTERNAL_RESTYLE_HAIR))
+		if(!(noggin.head_flags & HEAD_HAIR) && !hairlike_hair)
 			to_chat(user, span_warning("There is no hair to shave!"))
 			return
 
-		if(target_human.hairstyle == "Bald" || target_human.hairstyle == "Balding Hair" || target_human.hairstyle == "Skinhead")
+		if(!target_human.has_hair(face = FALSE) || ((noggin.head_flags & HEAD_HAIR) && (target_human.hairstyle == "Balding Hair" || target_human.hairstyle == "Skinhead")))
 			to_chat(user, span_warning("There is not enough hair left to shave!"))
 			return
 
@@ -742,31 +764,42 @@
 /obj/item/hairbrush/proc/brush(mob/living/target, mob/user)
 	if(ishuman(target))
 		var/mob/living/carbon/human/human_target = target
-		var/obj/item/bodypart/head = human_target.get_bodypart(BODY_ZONE_HEAD)
+		var/obj/item/bodypart/head/head = human_target.get_bodypart(BODY_ZONE_HEAD)
 
 		// Don't brush if you can't reach their head or cancel the action
 		if(!head)
 			to_chat(user, span_warning("[human_target] has no head!"))
 			return
+		// Heads that grow hair-like features instead of hair (like vox quills) get those brushed
+		var/list/hairlike_features = head.get_hairlike_features(EXTERNAL_RESTYLE_HAIR)
+		var/hair_name = "hair"
+		if(length(hairlike_features))
+			var/obj/item/organ/external/hairlike_feature = hairlike_features[1]
+			hair_name = hairlike_feature.name
 		if(human_target.is_mouth_covered(ITEM_SLOT_HEAD))
-			to_chat(user, span_warning("You can't brush [human_target]'s hair while [human_target.p_their()] head is covered!"))
+			to_chat(user, span_warning("You can't brush [human_target]'s [hair_name] while [human_target.p_their()] head is covered!"))
 			return
 		if(!do_after(user, brush_speed, human_target))
 			return
 
 		// Do 1 brute to their head if they're bald. Should've been more careful.
-		if(human_target.hairstyle == "Bald" || human_target.hairstyle == "Skinhead" && is_species(human_target, /datum/species/human)) //It can be assumed most anthros have hair on them!
+		var/bald
+		if(length(hairlike_features))
+			bald = !human_target.has_hair(face = FALSE)
+		else
+			bald = human_target.hairstyle == "Bald" || (human_target.hairstyle == "Skinhead" && is_species(human_target, /datum/species/human)) //It can be assumed most anthros have hair on them!
+		if(bald)
 			human_target.visible_message(span_warning("[usr] scrapes the bristles uncomfortably over [human_target]'s scalp."), span_warning("You scrape the bristles uncomfortably over [human_target]'s scalp."))
 			head.receive_damage(1)
 			return
 
 		// Brush their hair
 		if(human_target == user)
-			human_target.visible_message(span_notice("[usr] brushes [usr.p_their()] hair!"), span_notice("You brush your hair."))
+			human_target.visible_message(span_notice("[usr] brushes [usr.p_their()] [hair_name]!"), span_notice("You brush your [hair_name]."))
 			human_target.add_mood_event("brushed", /datum/mood_event/brushed/self)
 		else
-			user.visible_message(span_notice("[usr] brushes [human_target]'s hair!"), span_notice("You brush [human_target]'s hair."), ignored_mobs=list(human_target))
-			human_target.show_message(span_notice("[usr] brushes your hair!"), MSG_VISUAL)
+			user.visible_message(span_notice("[usr] brushes [human_target]'s [hair_name]!"), span_notice("You brush [human_target]'s [hair_name]."), ignored_mobs=list(human_target))
+			human_target.show_message(span_notice("[usr] brushes your [hair_name]!"), MSG_VISUAL)
 			human_target.add_mood_event("brushed", /datum/mood_event/brushed, user)
 
 	else if(istype(target, /mob/living/basic/pet))

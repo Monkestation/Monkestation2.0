@@ -118,6 +118,9 @@
 					CRASH("outfit_override var on [mob_name] spawner has incorrect values! it must be an assoc list with outfit \"var\" = path | null")
 				outfit.vars[outfit_var] = outfit_override[outfit_var]
 		spawned_human.equipOutfit(outfit)
+	else if(ishuman(spawned_mob))
+		var/mob/living/carbon/human/spawned_human = spawned_mob
+		spawned_human.dna.species.post_equip_species_outfit(spawned_human) // no outfit to do it, so species gear like vox internals is given here
 
 ///these mob spawn subtypes do not trigger until attacked by a ghost.
 /obj/effect/mob_spawn/ghost_role

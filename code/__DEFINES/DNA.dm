@@ -68,6 +68,11 @@
 #define FEATURE_EARS_AVIAN "ears_avian"
 #define FEATURE_TAIL_AVIAN "tail_avian"
 #define FEATURE_IPC_SCREEN "ipc_screen"
+#define FEATURE_VOX_QUILLS "vox_quills"
+#define FEATURE_VOX_FACIAL_QUILLS "vox_facial_quills"
+#define FEATURE_VOX_TAIL_MARKINGS "vox_tail_markings"
+#define FEATURE_VOX_BODY_MARKINGS "vox_body_markings"
+#define FEATURE_VOX_SKIN_TONE "vox_skin_tone"
 
 // Other
 #define FEATURE_WINGS "wings"
@@ -189,6 +194,8 @@
 #define ORGAN_SLOT_EXTERNAL_FLUFF "fluff"
 #define ORGAN_SLOT_EXTERNAL_FEATHERS "feathers"
 #define ORGAN_SLOT_EXTERNAL_EARS "external_ears"
+#define ORGAN_SLOT_EXTERNAL_VOX_QUILLS "vox_quills"
+#define ORGAN_SLOT_EXTERNAL_VOX_FACIAL_QUILLS "vox_facial_quills"
 
 /// Xenomorph organ slots
 #define ORGAN_SLOT_XENO_ACIDGLAND "acid_gland"

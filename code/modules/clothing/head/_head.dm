@@ -75,9 +75,8 @@
 	if(damaged_clothes)
 		. += mutable_appearance('icons/effects/item_damage.dmi', "damagedhelmet")
 
-	if(GET_ATOM_BLOOD_DNA_LENGTH(src))
-		var/mutable_appearance/blood_overlay = mutable_appearance('icons/effects/blood.dmi', "helmetblood")
-		blood_overlay.color = get_blood_dna_color(GET_ATOM_BLOOD_DNA(src))
+	var/mutable_appearance/blood_overlay = get_blood_overlay("helmet", icon_file)
+	if(blood_overlay)
 		. += blood_overlay
 
 	if(contents && can_stack_hat)

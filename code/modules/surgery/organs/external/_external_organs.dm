@@ -21,6 +21,8 @@
 	var/obj/item/bodypart/ownerlimb
 	///If not null, overrides the appearance with this sprite accessory datum
 	var/sprite_accessory_override
+	///If TRUE, we're still added when our feature is "None", and draw nothing. For features that can be restyled back from nothing, like vox quills
+	var/kept_without_style = FALSE
 
 	///Set to EXTERNAL_BEHIND, EXTERNAL_FRONT or EXTERNAL_ADJACENT if you want to draw one of those layers as the object sprite. FALSE to use your own
 	///This will not work if it doesn't have a limb to generate it's icon with
@@ -141,6 +143,9 @@
 		stack_trace("passed a null path or mob to 'should_external_organ_apply_to'")
 		return FALSE
 
+	if(initial(organpath.kept_without_style))
+		return TRUE
+
 	var/datum/bodypart_overlay/mutant/bodypart_overlay = initial(organpath.bodypart_overlay)
 	var/feature_key = !isnull(bodypart_overlay) && initial(bodypart_overlay.feature_key)
 	if(isnull(feature_key))
@@ -160,14 +165,23 @@
 	var/datum/dna_block/feature/feature_block = GLOB.dna_feature_blocks[dna_block]
 	bodypart_overlay.set_appearance_from_name(feature_list[deconstruct_block(feature_block.get_block(features), length(feature_list))])
 
-///If you need to change an external_organ for simple one-offs, use this. Pass the accessory type : /datum/accessory/something
-/obj/item/organ/external/proc/simple_change_sprite(accessory_type)
+/**
+ * If you need to change an external_organ for simple one-offs, use this. Pass the accessory type : /datum/accessory/something
+ * * update: whether our owner is redrawn now. Pass FALSE when changing several at once, and redraw them yourself after.
+ */
+/obj/item/organ/external/proc/simple_change_sprite(accessory_type, update = TRUE)
 	var/datum/sprite_accessory/typed_accessory = accessory_type //we only take types for maintainability
 
 	bodypart_overlay.set_appearance(typed_accessory)
 
 	if(owner) //are we in a person?
-		owner.update_body_parts()
+		if(ishuman(owner) && bodypart_overlay.feature_key) // keep their DNA in sync, so the new look survives DNA changes
+			var/mob/living/carbon/human/human_owner = owner
+			human_owner.dna.features[bodypart_overlay.feature_key] = bodypart_overlay.sprite_datum.name
+			if(dna_block)
+				human_owner.dna.update_uf_block(dna_block)
+		if(update)
+			owner.update_body_parts()
 	else if(ownerlimb) //are we in a limb?
 		ownerlimb.update_icon_dropped()
 	//else if(use_mob_sprite_as_obj_sprite) //are we out in the world, unprotected by flesh?

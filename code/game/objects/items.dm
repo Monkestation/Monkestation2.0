@@ -171,6 +171,9 @@
 	var/list/attack_verb_simple
 	///list() of species types, if a species cannot put items in a certain slot, but species type is in list, it will be able to wear that item
 	var/list/species_exception = null
+	///list() of limb ids (like SPECIES_VOX) this item is shaped for. If set, it can only be worn when the limbs that decide how its slot is worn
+	///have one of these ids, see /mob/living/carbon/human/proc/limbs_fit_item(). Like vox magclaws, which need vox legs.
+	var/list/required_limb_ids = null
 	///This is a bitfield that defines what variations exist for bodyparts like Digi legs. See: code\_DEFINES\inventory.dm
 	var/supports_variations_flags = NONE
 	/// This is a bitfield that defines which bodyshapes this item is capable of rendering, used by build_worn_icon()

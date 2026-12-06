@@ -339,6 +339,7 @@
 	sent_mob.adjust_dizzy(10 SECONDS)
 	sent_mob.set_eye_blur_if_lower(100 SECONDS)
 	sent_mob.dna.species.give_important_for_life(sent_mob) // so plasmamen do not get left for dead
+	sent_mob.dna.species.post_equip_species_outfit(sent_mob) // and vox get internals
 
 	new /obj/effect/pod_landingzone(return_turf, return_pod)
 

@@ -1656,3 +1656,38 @@
 /datum/greyscale_config/plasmaman_suit/worn/doublebelt
 	name = "Plasmaman Double Belt Suit (Worn)"
 	json_config = 'code/datums/greyscale/json_configs/plasmaman/suit/doublebelt/plasmaman_suit_doublebelt_worn.json'
+
+/// Worn configs fitted to limbs of another shape, see /datum/greyscale_config/var/fitted_limb_id: limb id -> list(config it's fitted from -> fitted config)
+GLOBAL_LIST_INIT(fitted_greyscale_configs, init_fitted_greyscale_configs())
+
+/proc/init_fitted_greyscale_configs()
+	var/list/fitted_configs = list()
+	for(var/datum/greyscale_config/config_type as anything in subtypesof(/datum/greyscale_config))
+		var/limb_id = initial(config_type.fitted_limb_id)
+		if(!limb_id)
+			continue
+		LAZYINITLIST(fitted_configs[limb_id])
+		fitted_configs[limb_id][type2parent(config_type)] = config_type
+	return fitted_configs
+
+// Vox shaped worn sprites, see /datum/species/vox/get_fitted_worn_icon()
+
+/datum/greyscale_config/jumpsuit/worn/vox
+	name = "Jumpsuit (Worn, Vox)"
+	icon_file = 'icons/mob/clothing/species/vox/greyscale.dmi'
+	fitted_limb_id = SPECIES_VOX
+
+/datum/greyscale_config/jumpsuit_prison_worn/vox
+	name = "Worn Prison Jumpsuit (Vox)"
+	icon_file = 'icons/mob/clothing/species/vox/greyscale.dmi'
+	fitted_limb_id = SPECIES_VOX
+
+/datum/greyscale_config/sneakers/worn/vox
+	name = "Sneakers (Worn, Vox)"
+	icon_file = 'icons/mob/clothing/species/vox/greyscale.dmi'
+	fitted_limb_id = SPECIES_VOX
+
+/datum/greyscale_config/sneakers_orange/worn/vox
+	name = "Orange Sneakers (Worn, Vox)"
+	icon_file = 'icons/mob/clothing/species/vox/greyscale.dmi'
+	fitted_limb_id = SPECIES_VOX

@@ -1332,6 +1332,13 @@ GLOBAL_LIST_EMPTY(transformation_animation_objects)
 		compile_icon_states_cache(file)
 	return !isnull(GLOB.icon_states_cache_lookup[file][state])
 
+/// Returns the version of an icon state drawn for limbs of another shape, "[icon_state]_[limb_id]" (like "shoeblood_vox"),
+/// if the icon file has one, or else the icon state itself.
+/proc/get_limb_shaped_icon_state(file, icon_state, limb_id)
+	if(limb_id && icon_exists(file, "[icon_state]_[limb_id]"))
+		return "[icon_state]_[limb_id]"
+	return icon_state
+
 /// Cached, rustg-based alternative to icon_states()
 /proc/icon_states_fast(file)
 	if(isnull(file))

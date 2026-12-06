@@ -147,7 +147,7 @@
 	var/turf/spawn_point = pick(get_adjacent_open_turfs(get_turf(src)))
 	var/mob/living/carbon/human/player_mob = new(spawn_point)
 	new_team_member.prefs.safe_transfer_prefs_to(player_mob, is_antag = TRUE)
-	if(player_mob.dna.species.outfit_important_for_life)
+	if(player_mob.dna.species.needs_gear_for_life())
 		player_mob.set_species(/datum/species/human)
 	player_mob.PossessByPlayer(new_team_member.ckey)
 	if(isnull(ctf_player_component))

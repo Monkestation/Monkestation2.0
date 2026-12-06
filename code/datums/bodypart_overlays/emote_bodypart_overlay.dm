@@ -15,6 +15,8 @@
 
 /datum/bodypart_overlay/simple/emote/get_image(obj/item/bodypart/limb, layer_index, layer_real)
 	var/image/image = ..()
+	// Limbs of a different shape can have their own version of the emote, like vox tears
+	image.icon_state = get_limb_shaped_icon_state(icon, icon_state, limb?.limb_id)
 	feature_offset?.apply_offset(image)
 	return image
 
