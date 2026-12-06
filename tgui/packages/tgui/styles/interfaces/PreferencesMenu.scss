@@ -194,6 +194,71 @@ $department_map: (
     }
   }
 
+  &__Markings {
+    &__zones {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: var(--space-m);
+
+      // tgui spaces nested sections apart and pulls the first one up, which knocks grid cells out of line
+      & > .Section,
+      & > .Section:first-child {
+        margin: 0;
+      }
+    }
+
+    &__row {
+      padding: var(--space-xs) 0;
+
+      & + & {
+        box-shadow: 0 -1px 0 hsla(0, 0%, 100%, 0.06);
+      }
+    }
+
+    // the spritesheet cell is 32px, drawn at 2x
+    &__thumbnail {
+      width: 64px;
+      height: 64px;
+      overflow: hidden;
+      border-radius: var(--border-radius-medium);
+      background-color: hsla(0, 0%, 0%, 0.25);
+      outline: 1px solid hsla(0, 0%, 100%, 0.1);
+      outline-offset: -1px;
+
+      & > * {
+        transform: scale(2);
+        transform-origin: top left;
+        image-rendering: pixelated;
+      }
+    }
+
+    &__grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      gap: var(--space-s);
+    }
+
+    &__choice {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: var(--space-s);
+      white-space: normal;
+      height: 100%;
+
+      .PreferencesMenu__Markings__thumbnail {
+        margin: 0 auto;
+      }
+    }
+
+    &__choiceName {
+      margin-top: var(--space-xs);
+      text-align: center;
+      line-height: 1.2;
+      text-wrap: balance;
+    }
+  }
+
   &__Quirks {
     &__QuirkList {
       scrollbar-color: var(--color-grey) transparent;

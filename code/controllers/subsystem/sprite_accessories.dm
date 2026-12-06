@@ -44,9 +44,15 @@ SUBSYSTEM_DEF(accessories) // just 'accessories' for brevity
 	//All features, indexed by feature key, then name of the sprite accessory to the datum iteslf
 	var/list/list/feature_list
 
+	/// Every /datum/limb_marking, indexed by name
+	var/list/limb_markings
+	/// Body zone to the names of every limb marking with a sprite for it, as an assoc lookup
+	var/list/limb_markings_by_zone
+
 /datum/controller/subsystem/accessories/PreInit() // this stuff NEEDS to be set up before GLOB for preferences and stuff to work so this must go here. sorry
 	setup_lists()
 	init_hair_gradients()
+	init_limb_markings()
 
 /// Sets up all of the lists for later utilization in the round and building sprites.
 /// In an ideal world we could tack everything that just needed `DEFAULT_SPRITE_LIST` into static variables on the top, but due to the initialization order
@@ -139,6 +145,32 @@ SUBSYSTEM_DEF(accessories) // just 'accessories' for brevity
 			hair_gradients_list[gradient.name] = gradient
 		if(gradient.gradient_category & GRADIENT_APPLIES_TO_FACIAL_HAIR)
 			facial_hair_gradients_list[gradient.name] = gradient
+
+/datum/controller/subsystem/accessories/proc/init_limb_markings()
+	limb_markings = list()
+	// icon_exists() reads a GLOB cache, and GLOB doesn't exist yet this early
+	var/list/states_by_icon = list()
+	for(var/datum/limb_marking/marking_type as anything in subtypesof(/datum/limb_marking))
+		if(isnull(initial(marking_type.name)))
+			continue
+		var/datum/limb_marking/marking = new marking_type
+		var/list/states = states_by_icon["[marking.icon]"]
+		if(isnull(states))
+			states = list()
+			for(var/state in icon_states(marking.icon))
+				states[state] = TRUE
+			states_by_icon["[marking.icon]"] = states
+		marking.icon_states = states
+		limb_markings[marking.name] = marking
+
+	limb_markings_by_zone = list()
+	for(var/zone in BODY_ZONES_ALL)
+		var/list/names = list()
+		for(var/marking_name, marking in limb_markings)
+			var/datum/limb_marking/zone_marking = marking
+			if(zone_marking.fits_zone(zone))
+				names[marking_name] = TRUE
+		limb_markings_by_zone[zone] = names
 
 /// This reads the applicable sprite accessory datum's subtypes and adds it to the subsystem's list of sprite accessories.
 /// The boolean `add_blank` argument just adds a "None" option to the list of sprite accessories, like if a felinid doesn't want a tail or something, typically good for gated-off things.

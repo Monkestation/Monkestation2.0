@@ -15,7 +15,6 @@ import {
   Popper,
   Stack,
 } from '../../components';
-import { CharacterPreview } from '../common/CharacterPreview';
 import { DeleteCharacterPopup } from './DeleteCharacterPopup';
 import {
   createSetPreference,
@@ -24,6 +23,7 @@ import {
   type ServerData,
 } from './data';
 import { MultiNameInput, NameInput } from './names';
+import { PreferencesPreview } from './PreferencesPreview';
 import features from './preferences/features';
 import {
   type FeatureChoicedServerData,
@@ -43,6 +43,8 @@ const CLOTHING_SELECTION_MULTIPLIER = 5.2;
 
 const CharacterControls = (props: {
   handleRotate: () => void;
+  showClothes: boolean;
+  handleToggleClothes: () => void;
   handleOpenSpecies: () => void;
   gender: Gender;
   setGender: (gender: Gender) => void;
@@ -58,6 +60,17 @@ const CharacterControls = (props: {
           fontSize="22px"
           icon="undo"
           tooltip="Rotate"
+          tooltipPosition="top"
+        />
+      </Stack.Item>
+
+      <Stack.Item>
+        <Button
+          onClick={props.handleToggleClothes}
+          fontSize="22px"
+          icon="shirt"
+          selected={props.showClothes}
+          tooltip={props.showClothes ? 'Hide clothes' : 'Show clothes'}
           tooltipPosition="top"
         />
       </Stack.Item>
@@ -668,6 +681,8 @@ export const MainPage = (props: { openSpecies: () => void }) => {
                       handleRotate={() => {
                         act('rotate');
                       }}
+                      showClothes={!!data.show_job_clothes}
+                      handleToggleClothes={() => act('toggle_preview_clothes')}
                       setGender={createSetPreference(act, 'gender')}
                       showGender={
                         currentSpeciesData ? !!currentSpeciesData.sexes : true
@@ -684,7 +699,7 @@ export const MainPage = (props: { openSpecies: () => void }) => {
                   </Stack.Item>
 
                   <Stack.Item grow>
-                    <CharacterPreview
+                    <PreferencesPreview
                       height="100%"
                       id={data.character_preview_view}
                     />

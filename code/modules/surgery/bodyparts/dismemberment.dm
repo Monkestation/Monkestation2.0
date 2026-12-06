@@ -359,6 +359,7 @@
 	if(ishuman(new_limb_owner))
 		var/mob/living/carbon/human/human_owner = new_limb_owner
 		human_owner.dna.species.add_body_markings_to_limb(human_owner, src)
+	update_limb_markings()
 	if(held_index)
 		if(held_index > new_limb_owner.hand_bodyparts.len)
 			new_limb_owner.hand_bodyparts.len = held_index

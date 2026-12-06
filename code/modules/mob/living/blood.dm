@@ -320,7 +320,8 @@
 	blood_data["real_name"] = real_name
 	if (dna)
 		blood_data["blood_DNA"] = dna.unique_enzymes
-		blood_data["features"] = dna.features
+		blood_data["features"] = dna.features.Copy()
+		blood_data["limb_markings"] = deep_copy_list(dna.limb_markings)
 
 	blood_data["quirks"] = list()
 	for(var/datum/quirk/quirk as anything in quirks)
