@@ -99,6 +99,7 @@
 /atom/movable/screen/fullscreen/color_vision/heroin_color
 	color = "#444444"
 
+// OPIUM BASE
 /datum/reagent/drug/opium
 	name = "Opium"
 	description = "A extract from opium poppies. Puts the user in a slightly euphoric state."
@@ -106,6 +107,7 @@
 	overdose_threshold = 30
 	ph = 8
 	taste_description = "flowers"
+	inverse_chem = /datum/reagent/drug/copium
 	addiction_types = list(/datum/addiction/opioids = 30)
 
 /datum/reagent/drug/opium/on_mob_life(mob/living/carbon/affected_mob, seconds_per_tick, metabolization_ratio)
@@ -138,6 +140,35 @@
 	metabolizer.remove_status_effect(/datum/status_effect/grouped/screwy_hud/fake_healthy, type)
 	metabolizer.clear_fullscreen("heroin_euphoria")
 
+// COPIUM
+/datum/reagent/drug/copium
+	name = "Copium"
+	description = "A strange substance that makes the user 'cope and seethe' about 'the game'."
+	color = "#3f391b"
+	overdose_threshold = 5 // cope
+	ph = 0
+	taste_description = "coping and seetheing"
+	addiction_types = list(/datum/addiction/opioids = 30)
+
+/datum/reagent/drug/copium/on_mob_add(mob/living/carbon/affected_mob)
+	affected_mob.say("This game fucking sucks!!", forced = /datum/reagent/drug/copium)
+	return ..()
+
+/datum/reagent/drug/copium/on_mob_life(mob/living/carbon/affected_mob, seconds_per_tick, times_fired)
+	//affected_mob.stamina.adjust(-5 * REM * seconds_per_tick, 0)
+	if(SPT_PROB(10, seconds_per_tick))
+		switch(rand(1, 2))
+			if(1)
+				affected_mob.say(pick("This server is out to get me", "Security is metagrudging me!!", "I dont suck at the game idiot, YOU powergame", "ADMIN GRIEFING ME HALP", ";Is anyone else lagging REALLY hard?", "why yy is server time dilation so high rn", "Wheres this server hosted? Antarctica?", "I wanna antagroll", "Seethe and cope, loser", "Can we remove slimepeople from the code pls?", "FUCK THIS GAME"), forced = /datum/reagent/drug/copium)
+			if(2)
+				to_chat(affected_mob, span_warning(pick("You're better than anybody else on this server.", "You should call the admin a slur.", "This game sucks. Let's play something else.", "You have the urge to welderbomb security.")))
+	return ..()
+
+/datum/reagent/drug/opium/overdose_process(mob/living/affected_mob, seconds_per_tick, metabolization_ratio)
+	affected_mob.adjustOrganLoss(ORGAN_SLOT_BRAIN, 0.5 * seconds_per_tick * metabolization_ratio, required_organ_flag = affected_organ_flags)
+return TRUE
+
+// HEROIN
 /datum/reagent/drug/opium/heroin
 	name = "Heroin"
 	description = "She's like heroin to me, she's like heroin to me! She cannot... miss a vein!"
@@ -146,7 +177,7 @@
 	ph = 6
 	taste_description = "flowers"
 	chemical_flags = REAGENT_CAN_BE_SYNTHESIZED
-	inverse_chem = /datum/reagent/drug/opium/blacktar/liquid
+	// inverse_chem = /datum/reagent/drug/opium/blacktar/liquid
 	metabolized_traits = list(TRAIT_ANALGESIA) // heroin removes all your pain
 
 /datum/reagent/drug/opium/heroin/on_mob_life(mob/living/carbon/affected_mob, seconds_per_tick, metabolization_ratio)
@@ -185,14 +216,14 @@
 	name = "liquid black tar heroin"
 
 /datum/chemical_reaction/blacktar
-	required_reagents = list(/datum/reagent/drug/opium/blacktar/liquid = 5)
+	required_reagents = list(/datum/reagent/drug/opium/heroin = 10, /datum/reagent/water = 5, /datum/reagent/ash = 10) // dirty the heroin to maximise export efficiency
 	required_temp = 480
 	// reaction_flags = REACTION_INSTANT
 	reaction_tags = REACTION_TAG_EASY | REACTION_TAG_CHEMICAL
 
 /datum/chemical_reaction/blacktar/on_reaction(datum/reagents/holder, datum/equilibrium/reaction, created_volume)
 	var/location = get_turf(holder.my_atom)
-	for(var/i in 1 to created_volume)
+	for(var/i in 2 to created_volume) // we make double
 		new /obj/item/reagent_containers/blacktar(location)
 
 /obj/item/food/drug/opium
@@ -205,7 +236,6 @@
 		/datum/reagent/medicine/painkiller/morphine = 10,
 		/datum/reagent/consumable/sugar = 1
 	)
-
 
 /// makes the opium food ITEM
 /datum/chemical_reaction/opium
@@ -327,7 +357,7 @@
 	include_subtypes = FALSE
 
 /datum/export/opium
-	cost = CARGO_CRATE_VALUE * 1
+	cost = CARGO_CRATE_VALUE * 0.25
 	unit_name = "opium"
 	export_types = list(/obj/item/food/drug/opium)
 	include_subtypes = FALSE
