@@ -36,6 +36,7 @@
 	skinned_type = /obj/item/stack/sheet/animalhide/vox
 	exotic_bloodtype = BLOOD_TYPE_VOX
 	species_language_holder = /datum/language_holder/vox
+	color_palette = /datum/color_palette/vox
 	changesource_flags = MIRROR_BADMIN | WABBAJACK | MIRROR_MAGIC | MIRROR_PRIDE | ERT_SPAWN | RACE_SWAP | SLIME_EXTRACT
 	breathid = "n2"
 	inherent_respiration_type = RESPIRATION_N2

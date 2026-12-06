@@ -243,12 +243,12 @@
 	. += markings
 
 /// The tail is drawn in the skin tone of the body it grew on, with its markings (the sprite accessory) on top.
-/// The markings sprites are dark, the secondary mutant color gets added to them.
+/// The markings sprites are dark, their color from the vox palette gets added to them.
 /datum/bodypart_overlay/mutant/tail/vox
 	feature_key = FEATURE_VOX_TAIL_MARKINGS
-	palette = /datum/color_palette/generic_colors
-	palette_key = MUTANT_COLOR_SECONDARY
-	fallback_key = MUTANT_COLOR // like floran leaves, the markings take the mutant color if there's no secondary one
+	palette = /datum/color_palette/vox
+	palette_key = "tail_markings"
+	fallback_key = "body_markings"
 	draw_on_husks = HUSK_OVERLAY_GRAYSCALE
 	/// The skin tone of the body this tail grew on, which it keeps when transplanted or severed
 	var/skin_tone = "lime"

@@ -9010,6 +9010,7 @@
 #include "monkestation\code\modules\the_fabled_dna_changes\species_color_pallettes\_color_pallette.dm"
 #include "monkestation\code\modules\the_fabled_dna_changes\species_color_pallettes\generic_palette.dm"
 #include "monkestation\code\modules\the_fabled_dna_changes\species_color_pallettes\ornithids.dm"
+#include "monkestation\code\modules\the_fabled_dna_changes\species_color_pallettes\vox.dm"
 #include "monkestation\code\modules\the_wolf_inside_of_me\bodyparts.dm"
 #include "monkestation\code\modules\the_wolf_inside_of_me\organs.dm"
 #include "monkestation\code\modules\the_wolf_inside_of_me\species.dm"

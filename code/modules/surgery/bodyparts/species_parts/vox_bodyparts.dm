@@ -91,14 +91,14 @@
 	style_icons = VOX_SKIN_TONE_ICONS
 	footprint_sprite = FOOTPRINT_SPRITE_CLAWS
 
-/// Vox body markings. The sprites are dark, the mutant color gets added to them.
+/// Vox body markings. The sprites are dark, their color from the vox palette gets added to them.
 /datum/bodypart_overlay/simple/body_marking/vox
 	dna_feature_key = FEATURE_VOX_BODY_MARKINGS
 
 /datum/bodypart_overlay/simple/body_marking/vox/set_appearance(name, set_color, datum/dna/dna)
 	. = ..()
-	var/datum/color_palette/generic_colors/palette = dna?.color_palettes[/datum/color_palette/generic_colors]
-	draw_color = palette?.return_color(MUTANT_COLOR)
+	var/datum/color_palette/vox/palette = dna?.color_palettes[/datum/color_palette/vox]
+	draw_color = palette?.return_color("body_markings")
 
 /datum/bodypart_overlay/simple/body_marking/vox/color_image(image/overlay, obj/item/bodypart/limb, layer_index)
 	overlay.color = COLOR_MATRIX_ADD(draw_color)

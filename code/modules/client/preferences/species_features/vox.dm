@@ -156,7 +156,7 @@
 	if(relevant_external_organ in target.dna.species.external_organs)
 		target.set_hair_gradient_color(value, update = FALSE)
 
-/// Colored by the mutant color, see /datum/preference/color/vox_body_markings_color
+/// Colored by /datum/preference/color/vox_body_markings_color
 /datum/preference/choiced/species_feature/vox_body_markings
 	savefile_key = "feature_vox_body_markings"
 	savefile_identifier = PREFERENCE_CHARACTER
@@ -167,44 +167,38 @@
 /datum/preference/choiced/species_feature/vox_body_markings/create_default_value()
 	return SPRITE_ACCESSORY_NONE
 
-// Vox markings are colored by the mutant colors, which these set under marking names. Vox don't have the
-// mutant color traits, so the normal mutant color preferences aren't theirs. Any color works: it's added to dark sprites.
+// Vox marking colors live in the vox color palette (/datum/color_palette/vox), which reads these.
+// Any color works: it's added to dark sprites. They also write the palette, for the magic mirror's race change.
 
 /datum/preference/color/vox_body_markings_color
-	priority = PREFERENCE_PRIORITY_BODY_TYPE
 	savefile_key = "feature_vox_body_markings_color"
 	savefile_identifier = PREFERENCE_CHARACTER
 	category = PREFERENCE_CATEGORY_SECONDARY_FEATURES
 	relevant_body_markings = /datum/bodypart_overlay/simple/body_marking/vox
 
 /datum/preference/color/vox_body_markings_color/apply_to_human(mob/living/carbon/human/target, value)
-	if(!(relevant_body_markings in target.dna.species.body_markings))
-		return
-	var/datum/color_palette/generic_colors/palette = target.dna.color_palettes[/datum/color_palette/generic_colors]
-	palette?.mutant_color = value
+	var/datum/color_palette/vox/palette = target.dna.color_palettes[/datum/color_palette/vox]
+	palette?.body_markings = value
 
 /datum/preference/color/vox_body_markings_color/get_value_from_human(mob/living/carbon/human/target)
-	var/datum/color_palette/generic_colors/palette = target.dna.color_palettes[/datum/color_palette/generic_colors]
-	return palette?.mutant_color
+	var/datum/color_palette/vox/palette = target.dna.color_palettes[/datum/color_palette/vox]
+	return palette?.body_markings
 
 /datum/preference/color/vox_tail_markings_color
-	priority = PREFERENCE_PRIORITY_BODY_TYPE
 	savefile_key = "feature_vox_tail_markings_color"
 	savefile_identifier = PREFERENCE_CHARACTER
 	category = PREFERENCE_CATEGORY_SECONDARY_FEATURES
 	relevant_external_organ = /obj/item/organ/external/tail/vox
 
 /datum/preference/color/vox_tail_markings_color/apply_to_human(mob/living/carbon/human/target, value)
-	if(!(relevant_external_organ in target.dna.species.external_organs))
-		return
-	var/datum/color_palette/generic_colors/palette = target.dna.color_palettes[/datum/color_palette/generic_colors]
-	palette?.mutant_color_secondary = value
+	var/datum/color_palette/vox/palette = target.dna.color_palettes[/datum/color_palette/vox]
+	palette?.tail_markings = value
 
 /datum/preference/color/vox_tail_markings_color/get_value_from_human(mob/living/carbon/human/target)
-	var/datum/color_palette/generic_colors/palette = target.dna.color_palettes[/datum/color_palette/generic_colors]
-	return palette?.mutant_color_secondary
+	var/datum/color_palette/vox/palette = target.dna.color_palettes[/datum/color_palette/vox]
+	return palette?.tail_markings
 
-/// Colored by the secondary mutant color, see /datum/preference/color/vox_tail_markings_color
+/// Colored by /datum/preference/color/vox_tail_markings_color
 /datum/preference/choiced/species_feature/vox_tail_markings
 	savefile_key = "feature_vox_tail_markings"
 	savefile_identifier = PREFERENCE_CHARACTER
