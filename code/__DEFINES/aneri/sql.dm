@@ -22,7 +22,7 @@
 	if(closed)
 		return FALSE
 	closed = TRUE
-	ANERI_CALL(sql_pool_del, src)
+	ANERI_CALL(sql_pool_del, ANERI_KEY)
 	return TRUE
 
 /// Returns a new query. Use `?` placeholders with a list of values, or `:name` placeholders with an assoc list.
@@ -218,7 +218,7 @@
 	ANERI_CALL(sql_transaction_new, src, pool, timeout, idle_timeout)
 
 /datum/sql_transaction/Destroy()
-	ANERI_CALL(sql_transaction_del, src)
+	ANERI_CALL(sql_transaction_del, ANERI_KEY)
 	return ..()
 
 /// Returns a new statement in this transaction. Arguments work like `/datum/sql_pool/proc/query`.
@@ -246,7 +246,7 @@
 	var/datum/sql_query/query = new(pool, src, commit ? "COMMIT" : "ROLLBACK")
 	query.callback_target = target
 	query.callback = callback
-	query.id = ANERI_CALL(sql_transaction_end, src, commit, query.timeout)
+	query.id = ANERI_CALL(sql_transaction_end, ANERI_KEY, commit, query.timeout)
 	__aneri_sql_queries[query.id] = query
 	return query
 

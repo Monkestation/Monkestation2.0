@@ -8,6 +8,8 @@
 
 #define ANERI (__aneri || __detect_aneri())
 #define ANERI_CALL(name, args...) __ANERI_EXT(__aneri_##name, "byond:" + #name)(args)
+/// The key of a `/datum/aneri`, as the two arguments its exports take. Use it inside the datum's own procs.
+#define ANERI_KEY __aneri_key_high, __aneri_key_low
 
 /// Deletes every Rust-side object, cancels background work, and closes log files.
 /// Call it first thing in `/world/New()` and `/world/Del()`.
