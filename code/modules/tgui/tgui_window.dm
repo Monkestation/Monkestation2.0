@@ -114,6 +114,9 @@
 				inline_assets_str += "Byond.loadCss('[url]', true);\n"
 			else if(copytext(name, -3) == ".js")
 				inline_assets_str += "Byond.loadJs('[url]', true);\n"
+			// keyed by the bundle's url, since that's what shows up in stack traces
+			else if(copytext(name, -4) == ".map")
+				inline_assets_str += "(Byond.sourceMaps ||= {})\['[SSassets.transport.get_asset_url(copytext(name, 1, -4))]'] = '[url]';\n"
 		asset.send(client)
 	if(length(inline_assets_str))
 		inline_assets_str = "<script>\n" + inline_assets_str + "</script>\n"
