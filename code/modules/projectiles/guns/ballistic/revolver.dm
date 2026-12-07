@@ -58,7 +58,7 @@
 /obj/item/gun/ballistic/revolver/Initialize(mapload)
 	. = ..()
 	if(can_fan_fire)
-		AddComponent(/datum/component/automatic_fire, fan_shot_delay, allow_akimbo = FALSE, right_click = TRUE)
+		AddComponent(/datum/component/automatic_fire, fan_shot_delay, allow_akimbo = FALSE, right_click = TRUE, double_tap_speedup = FALSE)
 
 /// Fanning the hammer takes the off hand, which has to be empty (a wielding grip counts as empty).
 /obj/item/gun/ballistic/revolver/proc/has_fanning_hand(mob/living/user)
@@ -500,7 +500,7 @@ GAME_VERB(/obj/item/gun/ballistic/revolver, spin, "Spin Chamber", "Object")
 	icon = 'icons/obj/guns/guns.dmi'
 	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/cylinder/rev45l
 	obj_flags = UNIQUE_RENAME
-	desc_controls = "Use in hand to cock or lower the hammer, and alt-click to unload. Hold right-click in combat mode, with a free off hand and a worn holster, to fan the hammer for continuous, inaccurate fire."
+	desc_controls = "Use in hand to cock or lower the hammer, it has to be cocked before every shot. Alt-click to unload. Hold right-click in combat mode, with a free off hand and a worn holster, to fan the hammer instead: continuous fire without cocking, but far less accurate and 20% weaker."
 	single_action = TRUE
 	can_fan_fire = TRUE
 
@@ -563,7 +563,7 @@ GAME_VERB(/obj/item/gun/ballistic/revolver, spin, "Spin Chamber", "Object")
 /obj/item/gun/ballistic/revolver/big_iron
 	name = "\proper Big Iron"
 	desc = "No rest for the wicked."
-	desc_controls = "Left click fire, hold right click in combat mode, with a free off hand and a worn holster, to fan the hammer for continuous fire, activate in hand to reload from... somewhere."
+	desc_controls = "Left click to fire. Hold right-click in combat mode, with a free off hand and a worn holster, to fan the hammer for continuous fire, at the cost of accuracy and 20% of the damage. Activate in hand to reload from... somewhere."
 	fire_sound = 'sound/items/weapons/gun/revolver/shot.ogg'
 	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/cylinder/big_iron
 	can_suppress = FALSE

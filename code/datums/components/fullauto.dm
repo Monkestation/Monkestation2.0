@@ -15,6 +15,8 @@
 	/// Should dual wielding be allowed?
 	var/allow_akimbo
 	var/right_click = FALSE
+	/// Whether TRAIT_DOUBLE_TAP halves the delay between our shots. Turn off for guns that already fire as fast as they should, like a fanned revolver.
+	var/double_tap_speedup = TRUE
 
 	///windup autofire vars
 	///Whether the delay between shots increases over time, simulating a spooling weapon
@@ -31,7 +33,7 @@
 	var/timerid
 	COOLDOWN_DECLARE(next_shot_cd)
 
-/datum/component/automatic_fire/Initialize(autofire_shot_delay, windup_autofire, windup_autofire_reduction_multiplier, windup_autofire_cap, windup_spindown, allow_akimbo = TRUE, right_click = FALSE)
+/datum/component/automatic_fire/Initialize(autofire_shot_delay, windup_autofire, windup_autofire_reduction_multiplier, windup_autofire_cap, windup_spindown, allow_akimbo = TRUE, right_click = FALSE, double_tap_speedup = TRUE)
 	. = ..()
 	if(!isgun(parent))
 		return COMPONENT_INCOMPATIBLE
@@ -41,6 +43,7 @@
 		src.autofire_shot_delay = autofire_shot_delay
 	src.allow_akimbo = allow_akimbo
 	src.right_click = right_click
+	src.double_tap_speedup = double_tap_speedup
 	if(windup_autofire)
 		src.windup_autofire = windup_autofire
 		src.windup_autofire_reduction_multiplier = windup_autofire_reduction_multiplier
@@ -260,7 +263,7 @@
 		next_delay = clamp(next_delay - current_windup_reduction, round(autofire_shot_delay * windup_autofire_cap), autofire_shot_delay)
 		current_windup_reduction = (current_windup_reduction + autofire_shot_delay * windup_autofire_reduction_multiplier)
 		timerid = addtimer(CALLBACK(src, PROC_REF(windup_reset), FALSE), windup_spindown, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_STOPPABLE)
-	if(HAS_TRAIT(shooter, TRAIT_DOUBLE_TAP))
+	if(double_tap_speedup && HAS_TRAIT(shooter, TRAIT_DOUBLE_TAP))
 		next_delay = max(round(next_delay * 0.5, world.tick_lag), world.tick_lag)
 	COOLDOWN_START(src, next_shot_cd, next_delay)
 	if(SEND_SIGNAL(parent, COMSIG_AUTOFIRE_SHOT, target, shooter, allow_akimbo, mouse_parameters) & COMPONENT_AUTOFIRE_SHOT_SUCCESS)
