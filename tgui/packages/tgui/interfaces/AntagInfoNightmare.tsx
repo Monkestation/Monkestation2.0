@@ -76,9 +76,8 @@ export const AntagInfoNightmare = (props) => {
                   Your twisted appendage. It will consume the light of what it
                   touches, be it victim or object. When unobstructed by bright
                   light, it&apos;ll lash out at anything dim in your vicinity,
-                  completely hiding you in the shadows. After 7 seconds of
-                  being in jaunt, stabbing a foe will stun them or do extra
-                  damage.
+                  completely hiding you in the shadows. After 7 seconds of being
+                  in jaunt, stabbing a foe will stun them or do extra damage.
                 </LabeledList.Item>
               </LabeledList>
             </Section>

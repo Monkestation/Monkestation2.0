@@ -60,6 +60,6 @@ export const tgui_say_light_mode: FeatureToggle = {
 export const see_headshots: FeatureToggle = {
   name: 'See character headshots/artwork',
   category: 'UI',
-  description: 'If you want to see other players\' headshots.',
+  description: "If you want to see other players' headshots.",
   component: CheckboxInput,
 };
