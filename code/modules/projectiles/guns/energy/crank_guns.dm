@@ -82,7 +82,7 @@
 	shaded_charge = 1
 	charge_sections = 1
 	projectile_damage_multiplier = 1.5
-	projectile_speed_multiplier = 2
+	projectile_speed_multiplier = 3
 
 /obj/item/gun/energy/disabler/smoothbore/Initialize(mapload)
 	. = ..()
