@@ -1,4 +1,4 @@
-/datum/preference/choiced/moth_antennae
+/datum/preference/choiced/species_feature/moth_antennae
 	savefile_key = "feature_moth_antennae"
 	savefile_identifier = PREFERENCE_CHARACTER
 	category = PREFERENCE_CATEGORY_FEATURES
@@ -6,10 +6,7 @@
 	should_generate_icons = TRUE
 	relevant_external_organ = /obj/item/organ/external/antennae
 
-/datum/preference/choiced/moth_antennae/init_possible_values()
-	return assoc_to_keys_features(GLOB.moth_antennae_list)
-
-/datum/preference/choiced/moth_antennae/icon_for(value)
+/datum/preference/choiced/species_feature/moth_antennae/icon_for(value)
 	var/static/datum/universal_icon/moth_head
 
 	if (isnull(moth_head))
@@ -17,7 +14,7 @@
 		moth_head.blend_icon(uni_icon('icons/mob/species/human/human_face.dmi', "motheyes_l"), ICON_OVERLAY)
 		moth_head.blend_icon(uni_icon('icons/mob/species/human/human_face.dmi', "motheyes_r"), ICON_OVERLAY)
 
-	var/datum/sprite_accessory/antennae = GLOB.moth_antennae_list[value]
+	var/datum/sprite_accessory/antennae = SSaccessories.feature_list[FEATURE_MOTH_ANTENNAE][value]
 	var/datum/universal_icon/icon_with_antennae = moth_head.copy()
 
 	if(!isnull(antennae) && antennae.icon_state != SPRITE_ACCESSORY_NONE)
@@ -28,21 +25,14 @@
 
 	return icon_with_antennae
 
-/datum/preference/choiced/moth_antennae/apply_to_human(mob/living/carbon/human/target, value)
-	target.dna.features["moth_antennae"] = value
-
-/datum/preference/choiced/moth_markings
+/datum/preference/choiced/species_feature/moth_markings
 	savefile_key = "feature_moth_markings"
 	savefile_identifier = PREFERENCE_CHARACTER
 	category = PREFERENCE_CATEGORY_FEATURES
-	main_feature_name = "Body markings"
 	should_generate_icons = TRUE
-	relevant_mutant_bodypart = "moth_markings"
+	relevant_body_markings = /datum/bodypart_overlay/simple/body_marking/moth
 
-/datum/preference/choiced/moth_markings/init_possible_values()
-	return assoc_to_keys_features(GLOB.moth_markings_list)
-
-/datum/preference/choiced/moth_markings/icon_for(value)
+/datum/preference/choiced/species_feature/moth_markings/icon_for(value)
 	var/static/list/body_parts = list(
 		BODY_ZONE_HEAD,
 		BODY_ZONE_CHEST,
@@ -65,7 +55,7 @@
 		moth_body.blend_icon(uni_icon('icons/mob/species/human/human_face.dmi', "motheyes_l"), ICON_OVERLAY)
 		moth_body.blend_icon(uni_icon('icons/mob/species/human/human_face.dmi', "motheyes_r"), ICON_OVERLAY)
 
-	var/datum/sprite_accessory/markings = GLOB.moth_markings_list[value]
+	var/datum/sprite_accessory/markings = SSaccessories.feature_list[FEATURE_MOTH_MARKINGS][value]
 	var/datum/universal_icon/icon_with_markings = moth_body.copy()
 
 	if(!isnull(markings) && markings.icon_state != SPRITE_ACCESSORY_NONE)
@@ -85,10 +75,7 @@
 
 	return icon_with_markings
 
-/datum/preference/choiced/moth_markings/apply_to_human(mob/living/carbon/human/target, value)
-	target.dna.features["moth_markings"] = value
-
-/datum/preference/choiced/moth_wings
+/datum/preference/choiced/species_feature/moth_wings
 	savefile_key = "feature_moth_wings"
 	savefile_identifier = PREFERENCE_CHARACTER
 	category = PREFERENCE_CATEGORY_FEATURES
@@ -96,21 +83,15 @@
 	should_generate_icons = TRUE
 	relevant_external_organ = /obj/item/organ/external/wings/moth
 
-/datum/preference/choiced/moth_wings/init_possible_values()
-	return assoc_to_keys_features(GLOB.moth_wings_list)
-
-/datum/preference/choiced/moth_wings/icon_for(value)
-	var/datum/sprite_accessory/moth_wings = GLOB.moth_wings_list[value]
+/datum/preference/choiced/species_feature/moth_wings/icon_for(value)
+	var/datum/sprite_accessory/moth_wings = SSaccessories.feature_list[FEATURE_MOTH_WINGS][value]
 
 	if(isnull(moth_wings) || moth_wings.icon_state == SPRITE_ACCESSORY_NONE)
 		return uni_icon('icons/mob/landmarks.dmi', "x")
 
 	return uni_icon(moth_wings.icon, "m_moth_wings_[moth_wings.icon_state]_BEHIND")
 
-/datum/preference/choiced/moth_wings/apply_to_human(mob/living/carbon/human/target, value)
-	target.dna.features["moth_wings"] = value
-
-/datum/preference/choiced/moth_wings/compile_constant_data()
+/datum/preference/choiced/species_feature/moth_wings/compile_constant_data()
 	var/list/data = ..()
 	data[SUPPLEMENTAL_FEATURE_KEY] = list("wing_color")
 	return data
@@ -122,7 +103,7 @@
 	default_null = TRUE
 	allows_nulls = TRUE
 
-/datum/preference/choiced/moth_antennae/compile_constant_data()
+/datum/preference/choiced/species_feature/moth_antennae/compile_constant_data()
 	var/list/data = ..()
 	data[SUPPLEMENTAL_FEATURE_KEY] = list("antennae_color")
 	return data

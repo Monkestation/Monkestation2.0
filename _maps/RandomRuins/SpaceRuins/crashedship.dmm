@@ -369,7 +369,7 @@
 "pP" = (
 /obj/machinery/porta_turret{
 	dir = 8;
-	installation = /obj/item/gun/energy/lasercannon
+	installation = /obj/item/gun/energy/laser/cannon/accelerator
 	},
 /obj/effect/mapping_helpers/atom_injector/obj_flag{
 	inject_flags = 1;
@@ -471,7 +471,7 @@
 /obj/effect/turf_decal/trimline/brown/line,
 /obj/machinery/porta_turret{
 	dir = 8;
-	installation = /obj/item/gun/energy/lasercannon
+	installation = /obj/item/gun/energy/laser/cannon/accelerator
 	},
 /obj/effect/mapping_helpers/atom_injector/obj_flag{
 	inject_flags = 1;
@@ -1029,7 +1029,7 @@
 	},
 /obj/machinery/porta_turret{
 	dir = 8;
-	installation = /obj/item/gun/energy/lasercannon
+	installation = /obj/item/gun/energy/laser/cannon/accelerator
 	},
 /obj/effect/mapping_helpers/atom_injector/obj_flag{
 	inject_flags = 1;
