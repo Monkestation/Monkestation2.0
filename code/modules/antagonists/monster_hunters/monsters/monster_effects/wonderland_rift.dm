@@ -38,12 +38,19 @@
 /obj/effect/bnnuy/examine(mob/user)
 	. = ..()
 	if(hunter_antag)
-		. += span_info("Use your hunter weapon to tear it open. ") + span_warning("Anyone nearby will see you do it!")
+		var/tool_hint = hunter_antag.rabbit_style ? "Use your bare hands to tear it open. " : "Use your hunter weapon to tear it open. "
+		. += span_info(tool_hint) + span_warning("Anyone nearby will see you do it!")
 		. += span_info("You have opened [hunter_antag.rabbits_spotted] out of 5 rifts.")
 
 /obj/effect/bnnuy/attack_hand(mob/living/user, list/modifiers)
 	if(user?.mind != hunter_mind)
 		return SECONDARY_ATTACK_CALL_NORMAL
+	if(istype(GET_ACTIVE_MARTIAL_ART(user), /datum/martial_art/ordinary_rabbit))
+		if(user.is_holding_items())
+			balloon_alert(user, "free your other hand!")
+			return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+		open_rift(user, null)
+		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 	balloon_alert(user, "use your hunter weapon!")
 	return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 
@@ -55,10 +62,20 @@
 	if(!istype(tool, /obj/item/melee/trick_weapon))
 		balloon_alert(user, "use your hunter weapon!")
 		return ITEM_INTERACT_BLOCKING
+	open_rift(user, tool)
+	return ITEM_INTERACT_SUCCESS
+
+/// Channels opening this rift with either a trick weapon or The Ordinary Rabbit's bare hands.
+/obj/effect/bnnuy/proc/open_rift(mob/living/user, obj/item/tool)
+	if(being_used || DOING_INTERACTION_WITH_TARGET(user, src))
+		return FALSE
 	// gonna have to try a bit harder than that to interrupt them
 	ADD_TRAIT(user, TRAIT_PUSHIMMUNE, REF(src))
 	balloon_alert(user, "tearing it open...")
-	user.visible_message(span_danger("[user] stabs [tool] into the ground, beginning to slice through something unseen!"))
+	if(tool)
+		user.visible_message(span_danger("[user] stabs [tool] into the ground, beginning to slice through something unseen!"))
+	else
+		user.visible_message(span_danger("[user] digs [user.p_their()] bare fingers into the ground, beginning to tear through something unseen!"))
 	var/obj/effect/abstract/wonderland_tear/tear = new(loc, user)
 	var/list/rift_images = list()
 	if(far_image)
@@ -76,14 +93,21 @@
 		tear.fizzle()
 		for(var/image/rift_image as anything in rift_images)
 			animate(rift_image, transform = matrix(), time = 0.2 SECONDS)
-		return ITEM_INTERACT_SUCCESS
+		return FALSE
 	tear.burst()
 	being_used = TRUE
-	user.visible_message(
-		span_danger("[user] plunges [tool] deep into the ground, tearing it open!"),
-		span_notice("You plunge [tool] deep into the ground, slicing the rift open!"),
-		span_hear("You hear loud, echoing slicing!")
-	)
+	if(tool)
+		user.visible_message(
+			span_danger("[user] plunges [tool] deep into the ground, tearing it open!"),
+			span_notice("You plunge [tool] deep into the ground, slicing the rift open!"),
+			span_hear("You hear loud, echoing slicing!"),
+		)
+	else
+		user.visible_message(
+			span_danger("[user] drives [user.p_their()] hands deep into the ground, ripping it open!"),
+			span_notice("You drive your hands deep into the ground, ripping the rift open!"),
+			span_hear("You hear loud, echoing tearing!"),
+		)
 	spotted(user)
 	SEND_SIGNAL(hunter_antag, COMSIG_GAIN_INSIGHT)
 	new /obj/effect/anomaly/dimensional/wonderland/rift(get_turf(src), null, FALSE)
@@ -93,7 +117,7 @@
 	update_bnnuy_image()
 	update_far_image(user)
 	QDEL_IN(src, 8 SECONDS)
-	return ITEM_INTERACT_SUCCESS
+	return TRUE
 
 /obj/effect/bnnuy/proc/spawn_wonderland_rabbits()
 	var/opened = hunter_antag.rabbits_spotted

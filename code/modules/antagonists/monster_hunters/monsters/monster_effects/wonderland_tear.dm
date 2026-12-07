@@ -49,10 +49,15 @@
 /obj/effect/abstract/wonderland_tear/proc/pulse()
 	pulses++
 	if(!QDELETED(cutter))
-		cutter.do_attack_animation(loc)
 		var/obj/item/weapon = cutter.get_active_held_item()
 		if(weapon?.hitsound)
+			cutter.do_attack_animation(loc)
 			playsound(loc, weapon.hitsound, vol = 50, vary = TRUE, pressure_affected = FALSE)
+		else if(!weapon)
+			cutter.do_attack_animation(loc, ATTACK_EFFECT_CLAW)
+			playsound(loc, pick('sound/effects/wounds/blood1.ogg', 'sound/effects/wounds/blood2.ogg', 'sound/effects/footstep/hardclaw1.ogg'), vol = 50, vary = TRUE, pressure_affected = FALSE)
+		else
+			cutter.do_attack_animation(loc)
 
 	do_cognitohazard_thing()
 
