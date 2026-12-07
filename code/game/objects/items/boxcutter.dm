@@ -3,6 +3,7 @@
 	desc = "A tool for cutting boxes, or throats."
 	icon = 'icons/obj/boxcutter.dmi'
 	icon_state = "boxcutter"
+	icon_angle = -90
 	inhand_icon_state = "boxcutter"
 	base_icon_state = "boxcutter"
 	lefthand_file = 'icons/mob/inhands/equipment/boxcutter_lefthand.dmi'
@@ -36,7 +37,7 @@
 		throwforce_on = 4, \
 		throw_speed_on = throw_speed, \
 		sharpness_on = SHARP_EDGED, \
-		hitsound_on = 'sound/weapons/bladeslice.ogg', \
+		hitsound_on = 'sound/items/weapons/bladeslice.ogg', \
 		w_class_on = WEIGHT_CLASS_NORMAL, \
 		attack_verb_continuous_on = list("cuts", "stabs", "slashes"), \
 		attack_verb_simple_on = list("cut", "stab", "slash"), \

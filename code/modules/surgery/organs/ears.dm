@@ -68,7 +68,7 @@
 		deaf = max(deaf - (0.5 * seconds_per_tick), 0)
 		if((damage > low_threshold) && SPT_PROB(damage / 60, seconds_per_tick))
 			adjustEarDamage(0, 4)
-			SEND_SOUND(owner, sound('sound/weapons/flash_ring.ogg'))
+			SEND_SOUND(owner, sound('sound/items/weapons/flash_ring.ogg'))
 
 	update_hearing_loss()
 
@@ -139,16 +139,25 @@
 	. = ..()
 	if(istype(ear_owner) && ear_owner.dna)
 		color = ear_owner.hair_color
-		ear_owner.dna.features["ears"] = ear_owner.dna.species.mutant_bodyparts["ears"] = "Cat"
-		ear_owner.dna.update_uf_block(DNA_EARS_BLOCK)
+		ear_owner.dna.features[FEATURE_EARS] = ear_owner.dna.species.mutant_bodyparts[FEATURE_EARS] = "Cat"
+		ear_owner.dna.update_uf_block(/datum/dna_block/feature/accessory/ears)
 		ear_owner.update_body()
 
 /obj/item/organ/internal/ears/cat/on_remove(mob/living/carbon/human/ear_owner)
 	. = ..()
 	if(istype(ear_owner) && ear_owner.dna)
 		color = ear_owner.hair_color
-		ear_owner.dna.species.mutant_bodyparts -= "ears"
+		ear_owner.dna.species.mutant_bodyparts -= FEATURE_EARS
 		ear_owner.update_body()
+
+/obj/item/organ/internal/ears/shadekin
+	name = "shadekin ears"
+	desc = "The ears of a shadekin, their large size means they're more sensitive to sound than most other species."
+	icon = 'icons/obj/clothing/head/costume.dmi'
+	worn_icon = 'icons/mob/clothing/head/costume.dmi'
+	icon_state = "kitty"
+	visual = TRUE
+	damage_multiplier = 1.5
 
 /obj/item/organ/internal/ears/penguin
 	name = "penguin ears"
@@ -158,13 +167,13 @@
 	. = ..()
 	if(istype(ear_owner))
 		to_chat(ear_owner, span_notice("You suddenly feel like you've lost your balance."))
-		ear_owner.AddElement(/datum/element/waddling)
+		ear_owner.AddElementTrait(TRAIT_WADDLING, ORGAN_TRAIT, /datum/element/waddling)
 
 /obj/item/organ/internal/ears/penguin/on_remove(mob/living/carbon/human/ear_owner)
 	. = ..()
 	if(istype(ear_owner))
 		to_chat(ear_owner, span_notice("Your sense of balance comes back to you."))
-		ear_owner.RemoveElement(/datum/element/waddling)
+		REMOVE_TRAIT(ear_owner, TRAIT_WADDLING, ORGAN_TRAIT)
 
 /obj/item/organ/internal/ears/bronze
 	name = "tin ears"

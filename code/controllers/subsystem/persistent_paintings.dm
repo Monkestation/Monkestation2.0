@@ -102,8 +102,10 @@
 
 SUBSYSTEM_DEF(persistent_paintings)
 	name = "Persistent Paintings"
-	init_order = INIT_ORDER_PERSISTENT_PAINTINGS
 	flags = SS_NO_FIRE
+	dependencies = list(
+		/datum/controller/subsystem/persistence,
+	)
 
 	/// A list of painting frames that this controls
 	var/list/obj/structure/sign/painting/painting_frames = list()
@@ -168,6 +170,7 @@ SUBSYSTEM_DEF(persistent_paintings)
 
 		var/list/pdata = painting.to_json()
 		pdata["ref"] = REF(painting)
+		pdata["creator_name"] = html_decode(pdata["creator_name"])
 		UNTYPED_LIST_ADD(admin_painting_data, pdata)
 
 /**

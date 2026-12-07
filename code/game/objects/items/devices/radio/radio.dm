@@ -17,6 +17,7 @@
 	throw_speed = 3
 	throw_range = 7
 	w_class = WEIGHT_CLASS_SMALL
+	resistance_flags = FIRE_PROOF // OH SHIT FUCK ALL THE EXPENSIVE RARE HEADSETS ARE MELTING TO OUR HEADS
 	custom_materials = list(/datum/material/iron=SMALL_MATERIAL_AMOUNT * 0.75, /datum/material/glass=SMALL_MATERIAL_AMOUNT * 0.25)
 
 	///if FALSE, broadcasting and listening dont matter and this radio shouldnt do anything
@@ -299,10 +300,10 @@
 		return
 	if(!talking_movable.try_speak(message))
 		return
-	//MONKESTATION EDIT START
-	if(istype(get_area(src), /area/centcom/heretic_sacrifice))
+
+	var/area/our_area = get_area(src)
+	if(our_area.area_flags & AREA_BLOCKS_OUTGOING_RADIO)
 		return
-	//MONKESTATION EDIT STOP
 
 	if(use_command)
 		spans |= SPAN_COMMAND
@@ -381,7 +382,7 @@
 	// Okay, the signal was never processed, send a mundane broadcast.
 	signal.data["compression"] = 0
 	signal.transmission_method = TRANSMISSION_RADIO
-	signal.levels = SSmapping.get_connected_levels(T)
+	signal.levels = get_telecomms_levels(T)
 	signal.broadcast()
 
 /obj/item/radio/Hear(message, atom/movable/speaker, message_language, raw_message, radio_freq, list/spans, list/message_mods = list(), message_range)
@@ -414,7 +415,7 @@
 	// deny checks
 	if (levels != RADIO_NO_Z_LEVEL_RESTRICTION)
 		var/turf/position = get_turf(src)
-		if(!position || !(position.z in levels))
+		if(!position || !((position.z in levels) || warped_room_in_levels(position, levels)))
 			return FALSE
 
 	if (input_frequency == FREQ_SYNDICATE && !syndie)
@@ -567,6 +568,18 @@
 	set_on(TRUE)
 	return TRUE
 
+/// Sends an uncompressed subspace transmission that all radios on connected z-levels can hear.
+/// Bypasses tcomms servers - this is mainly used for the radio host.
+/obj/item/radio/proc/universal_transmission(datum/signal/subspace/vocal/signal)
+	var/turf/our_turf = get_turf(src)
+	if (signal.data["done"] && (our_turf.z in signal.levels))
+		return
+	signal.data["compression"] = 0
+	signal.transmission_method = TRANSMISSION_SUBSPACE
+	signal.levels = SSmapping.get_connected_levels(our_turf)
+	signal.broadcast()
+
+
 ///////////////////////////////
 //////////Borg Radios//////////
 ///////////////////////////////
@@ -577,6 +590,7 @@
 	subspace_transmission = TRUE
 	subspace_switchable = TRUE
 	dog_fashion = null
+	canhear_range = 0
 
 /obj/item/radio/borg/resetChannels()
 	. = ..()

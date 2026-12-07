@@ -12,6 +12,54 @@
 /obj/item/gun/energy/laser/give_manufacturer_examine()
 	AddElement(/datum/element/manufacturer_examine, COMPANY_ALLSTAR)
 
+/obj/item/gun/energy/laser/cannon
+	name = "laser cannon"
+	desc = "A heavy duty laser cannon." //OG laser cannon from 2016. 40 damage lasers per shot... welcome back. Sadly it's admin only
+	icon_state = "lasercannon"
+	inhand_icon_state = null
+	worn_icon_state = null
+	force = 10
+	weapon_weight = WEAPON_HEAVY
+	slot_flags = ITEM_SLOT_BACK | ITEM_SLOT_SUITSTORE
+	ammo_type = list(/obj/item/ammo_casing/energy/laser/heavy)
+	ammo_x_offset = 3
+	shaded_charge = FALSE
+
+/obj/item/gun/energy/laser/cannon/Initialize(mapload)
+	. = ..()
+	AddComponent(/datum/component/scope, range_modifier = 3)
+
+/obj/item/gun/energy/laser/cannon/hitscan
+	name = "\improper Allstar SC-1B laser cannon"
+	desc = "An advanced energy-based laser cannon that fires heavily concentrated beams of light which pass through glass and thin metal."
+	ammo_type = list(/obj/item/ammo_casing/energy/laser/hitscan, /obj/item/ammo_casing/energy/laser/accelerator)
+
+/obj/item/gun/energy/laser/cannon/accelerator
+	name = "accelerator laser cannon"
+	desc = "An advanced laser cannon that does more damage the farther away the target is." //Findable in space ruins
+	ammo_type = list(/obj/item/ammo_casing/energy/laser/accelerator)
+	pin = null
+
+/obj/item/ammo_casing/energy/laser/accelerator
+	projectile_type = /obj/projectile/beam/laser/accelerator
+	e_cost = LASER_SHOTS(4, STANDARD_CELL_CHARGE) // triple cost
+	delay = 2 SECONDS
+	select_name = "accelerator"
+	fire_sound = 'sound/items/weapons/lasercannonfire.ogg'
+	firing_effect_type = null
+
+/obj/projectile/beam/laser/accelerator
+	name = "accelerator laser"
+	icon_state = null
+	hitscan = TRUE
+	range = 255
+	damage = 6
+	var/damage_cap = 75
+
+/obj/projectile/beam/laser/accelerator/reduce_range()
+	..()
+	damage = min(damage + 7, damage_cap)
+
 /obj/item/gun/energy/laser/lasrifle
 	name = "laser rifle"
 	desc = "An extremely accurate and deadly pulsed laser weapon based upon a vastly older original design. Unfortunately, it's optics were crippled by penny-pinching, so the dropoff is significant."
@@ -20,7 +68,7 @@
 	righthand_file = 'icons/mob/inhands/weapons/guns_righthand.dmi'
 	inhand_icon_state = "lasrifle"
 	fire_delay = 10
-	fire_sound = 'sound/weapons/gun/shotgun/shot.ogg'
+	fire_sound = 'sound/items/weapons/gun/shotgun/shot.ogg'
 	fire_sound_volume = 90
 	ammo_type = list(/obj/item/ammo_casing/energy/laser/lasrifle)
 
@@ -47,6 +95,7 @@
 	icon_state = "retro"
 	desc = "An older model of the basic lasergun, no longer used by Nanotrasen's private security or military forces. Nevertheless, it is still quite deadly and easy to maintain, making it a favorite amongst pirates and other outlaws."
 	ammo_x_offset = 3
+	inhand_icon_state = null
 
 /obj/item/gun/energy/laser/retro/give_manufacturer_examine()
 	AddElement(/datum/element/manufacturer_examine, COMPANY_REMOVED)
@@ -91,6 +140,8 @@
 /obj/item/gun/energy/laser/captain/scattershot
 	name = "scatter shot laser rifle"
 	icon_state = "lasercannon"
+	inhand_icon_state = null
+	worn_icon_state = null
 	w_class = WEIGHT_CLASS_BULKY
 	inhand_icon_state = "laser"
 	desc = "An industrial-grade heavy-duty laser rifle with a modified laser lens to scatter its shot into multiple smaller lasers. The inner-core can self-charge for theoretically infinite use."
@@ -121,43 +172,20 @@
 	ammo_type = list(/obj/item/ammo_casing/energy/laser/scatter/disabler, /obj/item/ammo_casing/energy/electrode)
 	automatic_charge_overlays = FALSE
 
-///Laser Cannon
+/obj/item/gun/energy/laser/scatter/shotty/compact
+	name = "compact laser shotgun"
+	desc = "Equipped with a refraction kit for projectile seperation, and easy to carry and stow. Unfortunately, this is at the cost of trigger speed, accuracy and some damage. \n\
+		Shame, really, or it would be perfect..."
+	icon_state = "cshotgunc"
+	worn_icon_state = "clshotgun"
+	w_class = WEIGHT_CLASS_NORMAL
+	pin = /obj/item/firing_pin
+	recoil = 1
+	ammo_type = list(/obj/item/ammo_casing/energy/laser/scatter/weak)
 
-/obj/item/gun/energy/lasercannon
-	name = "accelerator laser cannon"
-	desc = "An advanced laser cannon that does more damage the farther away the target is."
-	icon_state = "lasercannon"
-	inhand_icon_state = "laser"
-	worn_icon_state = null
-	w_class = WEIGHT_CLASS_BULKY
-	force = 10
-	flags_1 = CONDUCT_1
-	slot_flags = ITEM_SLOT_BACK
-	ammo_type = list(/obj/item/ammo_casing/energy/laser/accelerator)
-	pin = null
-	ammo_x_offset = 3
-
-/obj/item/gun/energy/lasercannon/give_manufacturer_examine()
-	AddElement(/datum/element/manufacturer_examine, COMPANY_ALLSTAR)
-
-/obj/item/ammo_casing/energy/laser/accelerator
-	projectile_type = /obj/projectile/beam/laser/accelerator
-	select_name = "accelerator"
-	fire_sound = 'sound/weapons/lasercannonfire.ogg'
-
-/obj/projectile/beam/laser/accelerator
-	name = "accelerator laser"
-	icon_state = "scatterlaser"
-	range = 255
-	damage = 6
-	var/size_per_tile = 0.1
-	var/max_scale = 4
-
-/obj/projectile/beam/laser/accelerator/reduce_range()
-	..()
-	damage += 7
-	transform = matrix()
-	transform *= min(1 + (maximum_range - range) * size_per_tile, max_scale)
+/obj/item/gun/energy/laser/scatter/shotty/compact/shoot_live_shot(mob/living/user)
+	. = ..()
+	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(playsound), src, 'sound/items/weapons/gun/shotgun/rack.ogg', 30, TRUE), 0.2 SECONDS)
 
 ///X-ray gun
 
@@ -183,12 +211,11 @@
 	ammo_x_offset = 2
 	selfcharge = TRUE
 	gun_flags = NOT_A_REAL_GUN
+	inhand_icon_state = null
+	has_manufacturer = FALSE
 
 /obj/item/gun/energy/laser/bluetag/hitscan
 	ammo_type = list(/obj/item/ammo_casing/energy/laser/bluetag/hitscan)
-
-/obj/item/gun/energy/laser/bluetag/give_manufacturer_examine()
-	return
 
 /obj/item/gun/energy/laser/redtag
 	name = "laser tag gun"
@@ -201,12 +228,11 @@
 	ammo_x_offset = 2
 	selfcharge = TRUE
 	gun_flags = NOT_A_REAL_GUN
+	inhand_icon_state = null
+	has_manufacturer = FALSE
 
 /obj/item/gun/energy/laser/redtag/hitscan
 	ammo_type = list(/obj/item/ammo_casing/energy/laser/redtag/hitscan)
-
-/obj/item/gun/energy/laser/redtag/give_manufacturer_examine()
-	return
 
 //Inferno and Cryo Pistols
 

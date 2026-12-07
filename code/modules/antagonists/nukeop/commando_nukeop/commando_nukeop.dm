@@ -10,7 +10,7 @@
 
 	preview_outfit = /datum/outfit/commando_operative
 
-	preview_outfit_behind = /datum/outfit/syndicate/junior
+	preview_outfit_behind = /datum/outfit/nuclear_operative_junior
 
 	/// In the preview icon, a nuclear fission explosive device, only appearing if there's an icon state for it.
 	nuke_icon_state = "old_nuclearbomb_base"
@@ -117,7 +117,7 @@
 
 /datum/antagonist/nukeop/commando/leader/proc/ask_name()
 	var/randomname = pick(GLOB.operative_aliases)
-	var/newname = tgui_input_text(owner.current, "You are the commando operative [title]. Please choose an operator name for your team.", "Name change", randomname, MAX_NAME_LEN)
+	var/newname = tgui_input_text(owner.current, "You are the commando operative [title]. Please choose an operator name for your team.", "Name change", randomname, MAX_NAME_LEN, encode = FALSE)
 	if (!newname)
 		newname = randomname
 	else

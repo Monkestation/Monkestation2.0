@@ -3,6 +3,12 @@
 /obj/structure/plaque/static_plaque
 	engraved = TRUE
 
+/obj/structure/plaque/static_plaque/Initialize(mapload)
+	. = ..()
+	if(isopenturf(loc) && !isProbablyWallMounted(src))
+		SET_PLANE_IMPLICIT(src, FLOOR_PLANE)
+		layer = HIGH_TURF_LAYER
+
 /obj/structure/plaque/static_plaque/atmos
 	name = "\improper FEA Atmospherics Division plaque"
 	desc = "This plaque commemorates the fall of the Atmos FEA division. For all the charred, dizzy, and brittle men who have died in its hands."
@@ -198,6 +204,22 @@
 	name = "\improper AI developers plaque"
 	desc = "Next to the extremely long list of names and job titles, there is a drawing of a little child. The child appears to be disabled. Beneath the image, someone has scratched the word \"PACKETS\"."
 	icon_state = "kiddieplaque"
+
+/obj/structure/sign/plaques/ai_password
+	name = "\improper AI default password"
+	desc = "This plaque contains the default password for AI control consoles onboard this station."
+	var/control_code = "BUG"
+
+/obj/structure/sign/plaques/ai_password/Initialize(mapload)
+	. = ..()
+	control_code = GLOB.ai_control_code
+
+/obj/structure/sign/plaques/ai_password/examine(mob/living/user)
+	. = ..()
+	if(Adjacent(user))
+		. += span_notice("The following digits are stamped into the plaque: [control_code]")
+	else
+		. += span_notice("You must be closer to read the code.")
 
 /obj/structure/sign/plaques/kiddie/devils_tooth
 	name = "\improper Devil's Tooth Plaque"

@@ -1,6 +1,5 @@
 /datum/mutation/firebreath
 	name = "Fire Breath"
-//	desc = "An ancient mutation that gives lizards breath of fire."
 	desc = "An ancient mutation found in lizard DNA that gives the host ability to breathe fire."
 	quality = POSITIVE
 	difficulty = 12
@@ -11,7 +10,14 @@
 	instability = 30
 	energy_coeff = 1
 	power_coeff = 1
-	synchronizer_coeff = 1 // MONKESTATION ADDITION
+	synchronizer_coeff = 1
+	conflicts = list(/datum/mutation/firebreath/unstable)
+
+/datum/mutation/firebreath/unstable
+	name = "Unstable Fire Breath"
+	desc = "An unstable mutation that gives subjects the ability to make fire in their lungs and expel it. It is more unstable than lizards native fire breath."
+	instability = 50
+	conflicts = list(/datum/mutation/firebreath)
 
 /datum/mutation/firebreath/setup()
 	. = ..()
@@ -26,13 +32,13 @@
 
 	to_modify.cone_levels += 2  // Cone fwooshes further, and...
 	to_modify.self_throw_range += 1 // the breath throws the user back more
-	to_modify.synchronized = GET_MUTATION_SYNCHRONIZER(src) // MONKESTATION ADDITION
+	to_modify.synchronized = GET_MUTATION_SYNCHRONIZER(src)
 
 /datum/action/cooldown/spell/cone/staggered/fire_breath
 	name = "Fire Breath"
 	desc = "You breathe a cone of fire directly in front of you."
 	button_icon_state = "fireball0"
-	sound = 'sound/magic/demon_dies.ogg' //horrifying lizard noises
+	sound = 'sound/effects/magic/demon_dies.ogg' //horrifying lizard noises
 
 	school = SCHOOL_EVOCATION
 	cooldown_time = 40 SECONDS
@@ -44,7 +50,7 @@
 	respect_density = TRUE
 	/// The range our user is thrown backwards after casting the spell
 	var/self_throw_range = 1
-	var/synchronized = 1 // MONKESTATION ADDITION
+	var/synchronized = 1
 
 /datum/action/cooldown/spell/cone/staggered/fire_breath/before_cast(atom/cast_on)
 	. = ..()
@@ -58,8 +64,7 @@
 	if(!our_lizard.is_mouth_covered())
 		return
 
-//	our_lizard.adjust_fire_stacks(cone_levels) // MONKESTATION EDIT OLD
-	our_lizard.adjust_fire_stacks(cone_levels * synchronized) // MONKESTATION EDIT NEW
+	our_lizard.adjust_fire_stacks(cone_levels * synchronized)
 	our_lizard.ignite_mob()
 	to_chat(our_lizard, span_warning("Something in front of your mouth catches fire!"))
 
@@ -96,6 +101,6 @@
 	target_mob.adjust_fire_stacks(max(2, 5 - level))
 	target_mob.ignite_mob()
 
-/datum/action/cooldown/spell/cone/staggered/firebreath/do_obj_cone_effect(obj/target_obj, atom/caster, level)
+/datum/action/cooldown/spell/cone/staggered/fire_breath/do_obj_cone_effect(obj/target_obj, atom/caster, level)
 	// Further out objects experience less exposed_temperature and exposed_volume
 	target_obj.fire_act(max(500, 900 - (100 * level)), max(50, 200 - (50 * level)))

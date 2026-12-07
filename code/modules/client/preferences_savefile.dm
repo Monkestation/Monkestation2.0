@@ -5,7 +5,7 @@
 // You do not need to raise this if you are adding new values that have sane defaults.
 // Only raise this value when changing the meaning/format/name/layout of an existing value
 // where you would want the updater procs below to run
-#define SAVEFILE_VERSION_MAX 44
+#define SAVEFILE_VERSION_MAX 47
 
 /*
 SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Carn
@@ -94,6 +94,20 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	if (current_version < 44)
 		key_bindings -= "show_names"
 
+	if(current_version < 45)
+		if("swap_hands" in key_bindings)
+			var/keys = key_bindings["swap_hands"]
+			key_bindings -= "swap_hands"
+			key_bindings["swap_hands_row"] = keys
+
+	if(current_version < 46)
+		// wield is unbound by default now, shift+x goes to swapping between rows of hands like tg
+		var/list/wield_keys = key_bindings["keybinding_living_toggle_wield"]
+		if("ShiftX" in wield_keys)
+			wield_keys -= "ShiftX"
+			if(!length(key_bindings["swap_hands_column"]))
+				key_bindings["swap_hands_column"] = list("ShiftX")
+
 /datum/preferences/proc/update_character(current_version, list/save_data)
 	if (current_version < 41)
 		migrate_character_to_tgui_prefs_menu()
@@ -103,6 +117,36 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 	if (current_version < 43)
 		migrate_legacy_sound_toggles(savefile)
+
+	if(current_version < 47)
+		// Gourmand is a personality now, the quirk got renamed so they don't share a name
+		if("Gourmand" in all_quirks)
+			all_quirks -= "Gourmand"
+			all_quirks += "Big Appetite"
+		migrate_quirk_to_personality(
+			quirk_to_migrate = "Extrovert",
+			new_typepath = /datum/personality/extrovert,
+		)
+		migrate_quirk_to_personality(
+			quirk_to_migrate = "Introvert",
+			new_typepath = /datum/personality/introvert,
+		)
+		migrate_quirk_to_personality(
+			quirk_to_migrate = "Bad Touch",
+			new_typepath = /datum/personality/aloof,
+		)
+		migrate_quirk_to_personality(
+			quirk_to_migrate = "Apathetic",
+			new_typepath = /datum/personality/apathetic,
+		)
+		migrate_quirk_to_personality(
+			quirk_to_migrate = "Snob",
+			new_typepath = /datum/personality/snob,
+		)
+		migrate_quirk_to_personality(
+			quirk_to_migrate = "Spiritual",
+			new_typepath = /datum/personality/spiritual,
+		)
 
 /// checks through keybindings for outdated unbound keys and updates them
 /datum/preferences/proc/check_keybindings()
@@ -173,12 +217,17 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		fcopy(savefile.path, bacpath) //byond helpfully lets you use a savefile for the first arg.
 		return FALSE
 
+	// jobs
+	enabled_characters = savefile.get_entry("enabled_characters", enabled_characters)
+	job_preferences_overall = savefile.get_entry("job_preferences_overall", job_preferences_overall)
+	default_character = savefile.get_entry("default_character", default_character)
+
 	apply_all_client_preferences()
 
 	//general preferences
 	lastchangelog = savefile.get_entry("lastchangelog", lastchangelog)
 	be_special = savefile.get_entry("be_special", be_special)
-	default_slot = savefile.get_entry("default_slot", default_slot)
+	active_slot = savefile.get_entry("default_slot", active_slot)
 	chat_toggles = savefile.get_entry("chat_toggles", chat_toggles)
 	toggles = savefile.get_entry("toggles", toggles)
 	ignoring = savefile.get_entry("ignoring", ignoring)
@@ -197,8 +246,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 			parsed_favs += path
 	favorite_outfits = unique_list(parsed_favs)
 
-	load_metacoins(parent_ckey)
-	load_inventory(parent_ckey)
+	load_metacoins_and_inventory(parent_ckey)
 
 	load_preferences_monkestation() //MONKESTATION ADDITION - Monkestation-specific data
 
@@ -223,14 +271,17 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 	//Sanitize
 	lastchangelog = sanitize_text(lastchangelog, initial(lastchangelog))
-	default_slot = sanitize_integer(default_slot, 1, max_save_slots, initial(default_slot))
+	active_slot = sanitize_integer(active_slot, 1, max_save_slots, initial(active_slot))
 	toggles = sanitize_integer(toggles, 0, SHORT_REAL_LIMIT-1, initial(toggles))
 	be_special = sanitize_be_special(SANITIZE_LIST(be_special))
 	key_bindings = sanitize_keybindings(key_bindings)
 	favorite_outfits = SANITIZE_LIST(favorite_outfits)
+	job_preferences_overall = sanitize_job_preferences(job_preferences_overall)
+	enabled_characters = sanitize_enabled_characters(enabled_characters)
+	default_character = sanitize_default_character(default_character)
 
 	if(needs_update >= 0 || needs_update_monkestation >= 0) //save the updated version //MONKESTATION EDIT - Modular updates
-		var/old_default_slot = default_slot
+		var/old_default_slot = active_slot
 		var/old_max_save_slots = max_save_slots
 
 		for (var/slot in savefile.get_entry()) //but first, update all current character slots.
@@ -240,12 +291,15 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 			if (!slotnum)
 				continue
 			max_save_slots = max(max_save_slots, slotnum) //so we can still update byond member slots after they lose memeber status
-			default_slot = slotnum
+			active_slot = slotnum
 			if (load_character())
 				save_character()
-		default_slot = old_default_slot
+		active_slot = old_default_slot
 		max_save_slots = old_max_save_slots
 		save_preferences()
+
+	if (read_preference(/datum/preference/choiced/character_role_select_mode) != CHARACTER_ROLE_MODE_PER_CHAR)
+		job_preferences = job_preferences_overall
 
 	return TRUE
 
@@ -269,13 +323,16 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 	savefile.set_entry("lastchangelog", lastchangelog)
 	savefile.set_entry("be_special", be_special)
-	savefile.set_entry("default_slot", default_slot)
+	savefile.set_entry("default_slot", active_slot)
 	savefile.set_entry("toggles", toggles)
 	savefile.set_entry("chat_toggles", chat_toggles)
 	savefile.set_entry("ignoring", ignoring)
 	savefile.set_entry("key_bindings", key_bindings)
 	savefile.set_entry("hearted_until", (hearted_until > world.realtime ? hearted_until : null))
 	savefile.set_entry("favorite_outfits", favorite_outfits)
+	savefile.set_entry("enabled_characters", enabled_characters)
+	savefile.set_entry("job_preferences_overall", job_preferences_overall)
+	savefile.set_entry("default_character", default_character)
 	save_preferences_monkestation()
 	savefile.save()
 	return TRUE
@@ -283,10 +340,10 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 /datum/preferences/proc/load_character(slot)
 	SHOULD_NOT_SLEEP(TRUE)
 	if(!slot)
-		slot = default_slot
-	slot = sanitize_integer(slot, 1, max_save_slots, initial(default_slot))
-	if(slot != default_slot)
-		default_slot = slot
+		slot = active_slot
+	slot = sanitize_integer(slot, 1, max_save_slots, initial(active_slot))
+	if(slot != active_slot)
+		active_slot = slot
 		savefile.set_entry("default_slot", slot)
 
 	var/tree_key = "character[slot]"
@@ -309,7 +366,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	randomise = save_data?["randomise"]
 
 	//Load prefs
-	job_preferences = save_data?["job_preferences"]
+	job_preferences_character = save_data?["job_preferences"]
 
 	//Quirks
 	all_quirks = save_data?["all_quirks"]
@@ -327,16 +384,14 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 	//Sanitize
 	randomise = SANITIZE_LIST(randomise)
-	job_preferences = SANITIZE_LIST(job_preferences)
 	all_quirks = SANITIZE_LIST(all_quirks)
 
-	//Validate job prefs
-	for(var/j in job_preferences)
-		if(job_preferences[j] != JP_LOW && job_preferences[j] != JP_MEDIUM && job_preferences[j] != JP_HIGH)
-			job_preferences -= j
-
+	job_preferences_character = sanitize_job_preferences(job_preferences_character)
 	all_quirks = SSquirks.filter_invalid_quirks(SANITIZE_LIST(all_quirks))
 	validate_quirks()
+
+	if (read_preference(/datum/preference/choiced/character_role_select_mode) == CHARACTER_ROLE_MODE_PER_CHAR)
+		job_preferences = job_preferences_character
 
 	return TRUE
 
@@ -344,7 +399,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	SHOULD_NOT_SLEEP(TRUE)
 	if(!path)
 		return FALSE
-	var/tree_key = "character[default_slot]"
+	var/tree_key = "character[active_slot]"
 	if(!(tree_key in savefile.get_entry()))
 		savefile.set_entry(tree_key, list())
 	var/save_data = savefile.get_entry(tree_key)
@@ -373,7 +428,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	save_data["randomise"] = randomise
 
 	//Write prefs
-	save_data["job_preferences"] = job_preferences
+	save_data["job_preferences"] = job_preferences_character
 
 	//Quirks
 	save_data["all_quirks"] = all_quirks
@@ -393,19 +448,20 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		preference_middleware.on_new_character(usr)
 
 	character_preview_view?.update_body()
+	SSstatpanels.update_job_estimation(ckey = parent.ckey) // update the job estimations with their new char
 
 /datum/preferences/proc/remove_current_slot()
 	PRIVATE_PROC(TRUE)
 
 	var/closest_slot
-	for (var/other_slot in default_slot - 1 to 1 step -1)
+	for (var/other_slot in active_slot - 1 to 1 step -1)
 		var/save_data = savefile.get_entry("character[other_slot]")
 		if (!isnull(save_data))
 			closest_slot = other_slot
 			break
 
 	if (isnull(closest_slot))
-		for (var/other_slot in default_slot + 1 to max_save_slots)
+		for (var/other_slot in active_slot + 1 to max_save_slots)
 			var/save_data = savefile.get_entry("character[other_slot]")
 			if (!isnull(save_data))
 				closest_slot = other_slot
@@ -415,7 +471,13 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		stack_trace("remove_current_slot() being called when there are no slots to go to, the client should prevent this")
 		return
 
-	savefile.remove_entry("character[default_slot]")
+	if (active_slot == default_character)
+		default_character = closest_slot
+	if (active_slot == latejoin_overrride_character)
+		latejoin_overrride_character = 0
+	enabled_characters.RemoveAll(active_slot)
+	enabled_character_names = null
+	savefile.remove_entry("character[active_slot]")
 	tainted_character_profiles = TRUE
 	switch_to_slot(closest_slot)
 
@@ -427,6 +489,31 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 			output += role
 
 	return output.len == input_be_special.len ? input_be_special : output
+
+/datum/preferences/proc/sanitize_job_preferences(list/input_job_preferences)
+	var/alist/job_prefs = SANITIZE_LIST(input_job_preferences)
+	//Validate job prefs
+	for(var/j in job_prefs)
+		if(job_prefs[j] != JP_LOW && job_prefs[j] != JP_MEDIUM && job_prefs[j] != JP_HIGH)
+			job_prefs -= j
+	return job_prefs
+
+/datum/preferences/proc/sanitize_enabled_characters(list/input_enabled_characters)
+	var/list/enabled_characters = SANITIZE_LIST(input_enabled_characters)
+	for (var/i in 1 to length(enabled_characters))
+		enabled_characters[i] = sanitize_integer(enabled_characters[i], 1, max_save_slots, -1)
+		if (enabled_characters[i] == -1)
+			continue
+		if (isnull(savefile.get_entry("character[enabled_characters[i]]")))
+			enabled_characters[i] = -1
+	enabled_characters.RemoveAll(-1)
+	return enabled_characters
+
+/datum/preferences/proc/sanitize_default_character(input_default_character)
+	var/default_character = sanitize_integer(input_default_character, 1, max_save_slots, initial(src.default_character))
+	if (isnull(savefile.get_entry("character[default_character]")))
+		return 1
+	return default_character
 
 /proc/sanitize_keybindings(value)
 	var/list/base_bindings = sanitize_islist(value,list())

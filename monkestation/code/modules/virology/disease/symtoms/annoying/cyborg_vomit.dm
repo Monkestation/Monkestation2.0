@@ -11,7 +11,7 @@
 	if(prob(90))		//90% chance for just oil
 		mob.visible_message(span_danger("[mob.name] vomits up some oil!"))
 		mob.adjustToxLoss(-3)
-		var/obj/effect/decal/cleanable/oil/oil = new /obj/effect/decal/cleanable/oil(get_turf(mob))
+		var/obj/effect/decal/cleanable/blood/oil/oil = new /obj/effect/decal/cleanable/blood/oil(get_turf(mob))
 		playsound(oil, 'sound/effects/splat.ogg', 50, 1)
 		mob.Stun(0.5 SECONDS)
 	else				//10% chance for a random bot!
@@ -19,9 +19,9 @@
 		sleep(100)
 		var/list/possible_bots = list(
 			/mob/living/basic/bot/medbot,
-			/mob/living/simple_animal/bot/secbot,
-			/mob/living/simple_animal/bot/floorbot,
-			/mob/living/simple_animal/bot/buttbot
+			/mob/living/basic/bot/secbot,
+			/mob/living/basic/bot/repairbot,
+			/mob/living/basic/bot/buttbot
 		)
 		var/chosen_bot = pick(possible_bots)
 		var/mob/living/newbot = new chosen_bot(get_turf(mob))

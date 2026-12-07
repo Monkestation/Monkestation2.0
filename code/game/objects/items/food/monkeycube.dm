@@ -24,7 +24,7 @@
 		return
 	spawned_mob = shaken_mob
 	user.balloon_alert_to_viewers("shakes \the [src]!")
-	playsound(src, 'sound/effects/can_shake.ogg', vol = 40, vary = TRUE)
+	playsound(src, 'sound/items/can/can_shake.ogg', vol = 40, vary = TRUE)
 	user.log_message("shook [src], agitating [spawned_mob] into [shaken_mob]", LOG_ATTACK)
 
 /obj/item/food/monkeycube/proc/Expand()
@@ -41,7 +41,7 @@
 
 	var/mob/living/bananas
 	if(ispath(spawned_mob, /mob/living/carbon/human/species/monkey))
-		bananas = new spawned_mob(drop_location(), TRUE, spammer)
+		bananas = new spawned_mob(drop_location(), null, TRUE, spammer)
 	else
 		bananas = new spawned_mob(drop_location())
 

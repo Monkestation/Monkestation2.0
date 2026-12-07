@@ -150,14 +150,15 @@
 	for(var/i in 1 to 3)
 		if(do_after(user, boulder_size * 1 SECONDS, src))
 			user.apply_damage(10, STAMINA)
-			playsound(src, 'sound/weapons/genhit.ogg', 50, TRUE)
+			playsound(src, 'sound/items/weapons/genhit.ogg', 50, TRUE)
 	produce_boulder(TRUE)
 	visible_message(span_notice("You've successfully produced a boulder! Boy are your arms tired."))
 
 /obj/structure/ore_vent/attack_basic_mob(mob/user, list/modifiers)
 	. = ..()
-	if(!HAS_TRAIT(user, TRAIT_BOULDER_BREAKER))
+	if(HAS_TRAIT(user, TRAIT_BOULDER_BREAKER))
 		produce_boulder(TRUE)
+		return TRUE
 
 /obj/structure/ore_vent/is_buckle_possible(mob/living/target, force, check_loc)
 	. = ..()
@@ -299,6 +300,7 @@
 		var/point_reward_val = (MINER_POINT_MULTIPLIER * boulder_size) - MINER_POINT_MULTIPLIER // We remove the base value of discovering the vent
 		user_id_card.registered_account.mining_points += point_reward_val
 		user_id_card.registered_account.bank_card_talk("You have been awarded [point_reward_val] mining points for your efforts.")
+		GLOB.lavaland_points_generated += point_reward_val
 	node.pre_escape() //Visually show the drone is done and flies away.
 	node = null
 	add_overlay(mutable_appearance('monkestation/code/modules/factory_type_beat/icons/terrain.dmi', "well", ABOVE_MOB_LAYER, src, GAME_PLANE))
@@ -363,6 +365,7 @@
 			return
 		user_id_card.registered_account.mining_points += (MINER_POINT_MULTIPLIER)
 		user_id_card.registered_account.bank_card_talk("You've been awarded [MINER_POINT_MULTIPLIER] mining points for discovery of an ore vent.")
+		GLOB.lavaland_points_generated += (MINER_POINT_MULTIPLIER)
 		return
 
 	if(scan_only) //Placed here to allow rewards
@@ -385,11 +388,14 @@
 	for(var/i in 1 to 5) // Clears the surroundings of the ore vent before starting wave defense.
 		if(QDELETED(src))
 			return
-		for(var/turf/closed/mineral/rock in oview(i))
+		for(var/turf/rock in oview(i, src))
 			if(istype(rock, /turf/open/misc/asteroid) && prob(35)) // so it's too common
 				new /obj/effect/decal/cleanable/rubble(rock)
+			if(!ismineralturf(rock))
+				continue
 			if(prob(100 - (i * 15)))
-				rock.gets_drilled(user, FALSE)
+				var/turf/closed/mineral/drillable = rock
+				drillable.gets_drilled(user, FALSE)
 				if(prob(50))
 					new /obj/effect/decal/cleanable/rubble(rock)
 		sleep(0.6 SECONDS)
@@ -533,7 +539,7 @@
 	defending_mobs = list(
 		/mob/living/basic/mining/lobstrosity,
 		/mob/living/basic/mining/legion/snow/spawner_made,
-		/mob/living/simple_animal/hostile/asteroid/polarbear,
+		/mob/living/basic/mining/polarbear,
 		/mob/living/basic/mining/wolf,
 	)
 	ore_vent_options = list(
@@ -546,7 +552,7 @@
 		/mob/living/basic/mining/lobstrosity,
 		/mob/living/basic/mining/legion/snow/spawner_made,
 		/mob/living/basic/mining/ice_demon,
-		/mob/living/simple_animal/hostile/asteroid/polarbear,
+		/mob/living/basic/mining/polarbear,
 		/mob/living/basic/mining/wolf,
 	)
 	ore_vent_options = list(

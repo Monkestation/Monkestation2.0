@@ -1,6 +1,5 @@
 #define DAMAGE_WATER_STACKS 5
 #define REGEN_WATER_STACKS 1
-#define HEALTH_HEALED 2.5
 
 /datum/species/oozeling
 	name = "\improper Oozeling"
@@ -17,18 +16,19 @@
 	mutantbrain = /obj/item/organ/internal/brain/slime
 	mutantears = /obj/item/organ/internal/ears/jelly
 	mutantlungs = /obj/item/organ/internal/lungs/slime
+	smoker_lungs = /obj/item/organ/internal/lungs/slime/slime_smoker
 	mutanttongue = /obj/item/organ/internal/tongue/jelly
 	mutantheart = /obj/item/organ/internal/heart/slime
 	inherent_traits = list(
 		TRAIT_MUTANT_COLORS,
 		TRAIT_EASYDISMEMBER,
-		TRAIT_NOFIRE,
 		TRAIT_SPLEENLESS_METABOLISM,
 		TRAIT_FOOD_ABSORPTION,
 	)
 
+	inherent_biotypes = MOB_ORGANIC|MOB_SLIME|MOB_HUMANOID
 	meat = /obj/item/food/meat/slab/human/mutant/slime
-	exotic_bloodtype = /datum/blood_type/slime
+	exotic_bloodtype = BLOOD_TYPE_TOX
 	inert_mutation = /datum/mutation/acid_touch
 	coldmod = 6   // = 3x cold damage
 	heatmod = 0.5 // = 1/4x heat damage
@@ -48,8 +48,6 @@
 	/// Typepaths of the default oozeling actions to give.
 	var/static/list/default_actions = list(
 		/datum/action/cooldown/slime_washing,
-		/datum/action/cooldown/slime_hydrophobia,
-		/datum/action/innate/core_signal,
 	)
 	/// Typepaths of extra actions to give to all oozelings.
 	var/list/extra_actions = list()
@@ -71,6 +69,8 @@
 /datum/species/oozeling/on_species_gain(mob/living/carbon/slime, datum/species/old_species, pref_load)
 	. = ..()
 	RegisterSignal(slime, COMSIG_ATOM_EXPOSE_REAGENTS, PROC_REF(on_reagent_expose))
+	RegisterSignal(slime, COMSIG_ATOM_ITEM_INTERACTION, PROC_REF(on_item_interaction))
+	RegisterSignal(slime, COMSIG_LIVING_LIFE, PROC_REF(on_life))
 	for(var/action_type in default_actions + extra_actions)
 		var/datum/action/action = new action_type(src)
 		action.Grant(slime)
@@ -80,7 +80,7 @@
 		slime.set_nutrition(rand(NUTRITION_LEVEL_FED, NUTRITION_LEVEL_START_MAX))
 
 /datum/species/oozeling/on_species_loss(mob/living/carbon/human/former_slime, datum/species/new_species, pref_load)
-	UnregisterSignal(former_slime, COMSIG_ATOM_EXPOSE_REAGENTS)
+	UnregisterSignal(former_slime, list(COMSIG_ATOM_EXPOSE_REAGENTS, COMSIG_ATOM_ITEM_INTERACTION, COMSIG_LIVING_LIFE))
 	QDEL_LIST(actions_given)
 	. = ..()
 	former_slime.blood_volume = clamp(former_slime.blood_volume, BLOOD_VOLUME_SAFE, BLOOD_VOLUME_NORMAL)
@@ -100,31 +100,37 @@
 		if(findname(.))
 			. = .(gender, TRUE, lastname, ++attempts)
 
-//////
-/// HEALING SECTION
-/// Handles passive healing and water damage.
-
-/datum/species/oozeling/spec_life(mob/living/carbon/human/slime, seconds_per_tick, times_fired)
-	. = ..()
-	if(HAS_TRAIT(slime, TRAIT_GODMODE) || slime.blood_volume <= 0)
+/datum/species/oozeling/proc/on_life(mob/living/carbon/human/slime, seconds_per_tick, times_fired)
+	SIGNAL_HANDLER
+	if(HAS_TRAIT(slime, TRAIT_STASIS) || HAS_TRAIT(slime, TRAIT_GODMODE) || slime.blood_volume <= 0)
 		return
 	if(!HAS_TRAIT(slime, TRAIT_NOHUNGER) && slime.nutrition <= NUTRITION_LEVEL_HUNGRY && !IS_BLOODSUCKER(slime)) // bloodsuckers have snowflake nutrition handling
 		spec_slime_hunger(slime, seconds_per_tick)
-	if(!HAS_TRAIT(slime, TRAIT_SLIME_HYDROPHOBIA))
-		spec_slime_wetness(slime, seconds_per_tick)
+	spec_slime_wetness(slime, seconds_per_tick)
+
+/// Checks if the oozeling is hydrophobic due to having 20 oozeling wet stacks.
+/datum/species/oozeling/proc/is_slime_hydrophobic(mob/living/carbon/human/slime)
+	var/datum/status_effect/fire_handler/wet_stacks/oozeling/slime_wetness = slime.has_status_effect(/datum/status_effect/fire_handler/wet_stacks/oozeling)
+	return slime_wetness?.stacks >= HYDROPHOBIA_WETNESS_STACKS
 
 /// Handles slimes losing blood from having wet stacks.
 /datum/species/oozeling/proc/spec_slime_wetness(mob/living/carbon/human/slime, seconds_per_tick)
-	var/datum/status_effect/fire_handler/wet_stacks/wetness = locate() in slime.status_effects // locate should be slightly faster in theory, as this has no subtypes hopefully, so we don't need to check ids
+	var/datum/status_effect/fire_handler/wet_stacks/wetness = slime.has_status_effect(/datum/status_effect/fire_handler/wet_stacks)
+
 	if(!wetness)
 		return
 
-	if(wetness.stacks > DAMAGE_WATER_STACKS)
-		remove_blood_volume(slime, 2 * seconds_per_tick)
-		slime.balloon_alert(slime, "too wet, dry off!")
-		if(SPT_PROB(25, seconds_per_tick))
+	if(water_damage_multiplier(slime) <= 0)
+		return
+
+	if(wetness.stacks >= DAMAGE_WATER_STACKS)
+		remove_blood_volume(slime, 10 * seconds_per_tick)
+		if(COOLDOWN_FINISHED(src, wet_alert_cooldown))
+			slime.balloon_alert(slime, "too wet, dry off!")
 			slime.visible_message(span_danger("[slime]'s form begins to lose cohesion, seemingly diluting with the water!"), span_warning("The water starts to dilute your body, dry it off!"))
-	else if(wetness.stacks > REGEN_WATER_STACKS && SPT_PROB(25, seconds_per_tick)) //Used for old healing system. Maybe use later? For now increase loss for being soaked.
+			COOLDOWN_START(src, wet_alert_cooldown, 2 SECONDS)
+
+	else if(wetness.stacks > REGEN_WATER_STACKS && SPT_PROB(25, seconds_per_tick))
 		to_chat(slime, span_warning("You can't pull your body together, it is dripping wet!"))
 		remove_blood_volume(slime, seconds_per_tick)
 		slime.balloon_alert(slime, "you're dripping wet!")
@@ -141,6 +147,7 @@
 	if(slime.nutrition <= NUTRITION_LEVEL_STARVING)
 		if(!eating)
 			slime.blood_volume = max(slime.blood_volume - (4 * seconds_per_tick), 0)
+			slime.adjust_nutrition(3.5 * seconds_per_tick)
 		if(COOLDOWN_FINISHED(src, starvation_alert_cooldown))
 			to_chat(slime, span_danger("You're starving! Get some food!"))
 			slime.balloon_alert(slime, "you're starving!")
@@ -162,10 +169,6 @@
 		slimesucker.AddBloodVolume(-amount)
 	else
 		slime.blood_volume = max(slime.blood_volume - amount, 0)
-
-///////
-/// CHEMICAL HANDLING
-/// Here's where slimes heal off plasma and where they hate drinking water.
 
 // values shamelessly stolen from `get_insulation()`
 #define WATER_PROTECTION_HEAD 0.3
@@ -223,46 +226,50 @@
 		return COMPONENT_NO_EXPOSE_REAGENTS
 	return NONE
 
-/datum/species/oozeling/handle_chemical(datum/reagent/chem, mob/living/carbon/human/slime, seconds_per_tick, times_fired)
-	// slimes use plasma to fix wounds, and if they have enough blood, organs
-	var/static/list/organs_we_mend = list(
-		ORGAN_SLOT_BRAIN,
-		ORGAN_SLOT_LUNGS,
-		ORGAN_SLOT_LIVER,
-		ORGAN_SLOT_STOMACH,
-		ORGAN_SLOT_EYES,
-		ORGAN_SLOT_EARS,
+/datum/species/oozeling/proc/on_item_interaction(mob/living/carbon/human/slime, mob/living/user, obj/item/tool, list/modifiers)
+	SIGNAL_HANDLER
+	if(!istype(tool, /obj/item/coin) || (user.istate & ISTATE_HARM))
+		return NONE
+	if(DOING_INTERACTION_WITH_TARGET(user, slime))
+		return ITEM_INTERACT_BLOCKING
+	INVOKE_ASYNC(src, PROC_REF(absorb_coin), slime, user, tool)
+	return ITEM_INTERACT_SUCCESS
+
+/datum/species/oozeling/proc/absorb_coin(mob/living/carbon/human/slime, mob/living/user, obj/item/coin/coin)
+	if(slime.nutrition >= NUTRITION_LEVEL_FULL)
+		user.balloon_alert(user, "too full!")
+		return
+	if(SEND_SIGNAL(slime, COMSIG_CARBON_ATTEMPT_EAT, coin) & COMSIG_CARBON_BLOCK_EAT)
+		return
+
+	var/membrane_zones = CHEST|HEAD|ARMS|HANDS|LEGS|FEET
+	var/covered_zones = NONE
+	for(var/obj/item/clothing/worn in slime.get_equipped_items())
+		covered_zones |= worn.body_parts_covered
+	if((covered_zones & membrane_zones) == membrane_zones && slime.is_mouth_covered())
+		to_chat(user, span_warning("You have to expose the membrane on [user == slime ? "your" : slime.p_their()] body."))
+		return
+
+	if(user != slime)
+		slime.visible_message(
+			span_danger("[user] attempts to feed [slime] [coin]."),
+			span_userdanger("[user] attempts to feed you [coin]."),
+		)
+		if(!do_after(user, 3 SECONDS, slime))
+			return
+
+	slime.adjust_nutrition(10 * sqrt(max(coin.value, 1))) // yumy
+	playsound(slime, 'sound/items/eatfood.ogg', rand(10, 50), TRUE)
+	slime.visible_message(
+		span_notice("[slime] absorbs [coin] into [slime.p_their()] body."),
+		span_notice("You absorb [coin] into your body."),
 	)
-	if(chem.type == /datum/reagent/toxin/plasma || chem.type == /datum/reagent/toxin/hot_ice)
-		if(slime.getBruteLoss() || slime.getFireLoss())
-			if(!HAS_TRAIT(slime, TRAIT_SLIME_HYDROPHOBIA) && slime.get_skin_temperature() > slime.bodytemp_cold_damage_limit)
-				var/list/to_heal = rand(2) ? list(BRUTE, BURN) : list(BURN, BRUTE) // Randomize what is healed first
-				slime.heal_ordered_damage(HEALTH_HEALED * REM * seconds_per_tick, to_heal)
-				slime.reagents.remove_reagent(chem.type, min(chem.volume * 0.22, 10))
-			else
-				to_chat(slime, span_purple("Your membrane is too viscous to mend its wounds..."))
-		if(slime.blood_volume > BLOOD_VOLUME_SLIME_SPLIT)
-			slime.adjustOrganLoss(
-				pick(organs_we_mend),
-				-2 * seconds_per_tick,
-			)
-		if(SPT_PROB(5, seconds_per_tick))
-			to_chat(slime, span_purple("Your body's thirst for plasma is quenched, your inner and outer membrane using it to regenerate."))
-
-	else if(chem.type == /datum/reagent/water)
-		if(HAS_TRAIT(slime, TRAIT_SLIME_HYDROPHOBIA) || HAS_TRAIT(slime, TRAIT_GODMODE) || slime.blood_volume <= 0)
-			return ..()
-
-		remove_blood_volume(slime, 3 * seconds_per_tick)
-		chem.holder?.remove_reagent(chem.type, min(chem.volume * 0.22, 10))
-		if(SPT_PROB(25, seconds_per_tick))
-			to_chat(slime, span_warning("The water starts to weaken and adulterate your insides!"))
-
-		return TRUE
-
-	return ..()
+	qdel(coin)
 
 /datum/species/oozeling/proc/water_exposure(mob/living/carbon/human/slime, check_clothes = TRUE, quiet_if_protected = FALSE)
+	if(!COOLDOWN_FINISHED(src, water_exposure_cooldown))
+		return FALSE
+	COOLDOWN_START(src, water_exposure_cooldown, 0.1 SECONDS)
 	var/water_multiplier = 1
 	// thick clothing won't protect you if you just drink or inject tho
 	if(check_clothes)
@@ -272,14 +279,15 @@
 			if(!quiet_if_protected)
 				to_chat(slime, span_warning("The water fails to penetrate your thick clothing!"))
 			return FALSE
-	if(HAS_TRAIT(slime, TRAIT_SLIME_HYDROPHOBIA))
+
+	slime.adjust_wet_stacks(-HYDROPHOBIA_WATER_EXPOSURE_COST, /datum/status_effect/fire_handler/wet_stacks/oozeling)
+
+	if(is_slime_hydrophobic(slime))
 		if(!quiet_if_protected)
 			to_chat(slime, span_warning("Water splashes against your oily membrane and rolls right off your body!"))
 		return FALSE
-	if(!COOLDOWN_FINISHED(src, water_exposure_cooldown))
-		return FALSE
-	COOLDOWN_START(src, water_exposure_cooldown, 0.1 SECONDS)
-	remove_blood_volume(slime, 30 * water_multiplier)
+
+	remove_blood_volume(slime, 40 * water_multiplier)
 	if(COOLDOWN_FINISHED(src, water_alert_cooldown))
 		slime.visible_message(
 			span_warning("[slime]'s form melts away from the water!"),
@@ -301,15 +309,9 @@
 		),
 		list(
 			SPECIES_PERK_TYPE = SPECIES_POSITIVE_PERK,
-			SPECIES_PERK_ICON = "burn",
-			SPECIES_PERK_NAME = "Incombustible",
-			SPECIES_PERK_DESC = "[plural_form] cannot be set aflame.",
-		),
-		list(
-			SPECIES_PERK_TYPE = SPECIES_POSITIVE_PERK,
 			SPECIES_PERK_ICON = "shield-alt",
 			SPECIES_PERK_NAME = "Fire Resilience",
-			SPECIES_PERK_DESC = "[plural_form] are resilient to flames, and burn damage.",
+			SPECIES_PERK_DESC = "[plural_form] have an outer membrane that is semi-resistant to flames, and burn damage. Water and prolonged flame exposure will errode this membrane.",
 		),
 		list(
 			SPECIES_PERK_TYPE = SPECIES_POSITIVE_PERK,
@@ -322,6 +324,12 @@
 			SPECIES_PERK_ICON = "hand",
 			SPECIES_PERK_NAME = "Limb Manipulation",
 			SPECIES_PERK_DESC = "[plural_form] are able to consume and regrow their limbs at will, if they have enough blood to do so.",
+		),
+		list(
+			SPECIES_PERK_TYPE = SPECIES_NEUTRAL_PERK,
+			SPECIES_PERK_ICON = "coins",
+			SPECIES_PERK_NAME = "Coin Absorption",
+			SPECIES_PERK_DESC = "[plural_form] can absorb coins for nourishment. The more a coin is worth, the more filling it is.",
 		),
 		list(
 			SPECIES_PERK_TYPE = SPECIES_NEUTRAL_PERK,
@@ -352,3 +360,6 @@
 	)
 
 	return to_add
+
+#undef REGEN_WATER_STACKS
+#undef DAMAGE_WATER_STACKS

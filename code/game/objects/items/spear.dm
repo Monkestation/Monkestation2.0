@@ -2,6 +2,7 @@
 /obj/item/spear
 	icon = 'icons/obj/weapons/spear.dmi'
 	icon_state = "spearglass0"
+	icon_angle = -45
 	lefthand_file = 'icons/mob/inhands/weapons/polearms_lefthand.dmi'
 	righthand_file = 'icons/mob/inhands/weapons/polearms_righthand.dmi'
 	name = "spear"
@@ -15,7 +16,7 @@
 	embed_type = /datum/embedding/spear
 	armour_penetration = 30
 	custom_materials = list(/datum/material/iron = HALF_SHEET_MATERIAL_AMOUNT, /datum/material/glass= HALF_SHEET_MATERIAL_AMOUNT * 2)
-	hitsound = 'sound/weapons/bladeslice.ogg'
+	hitsound = 'sound/items/weapons/bladeslice.ogg'
 	attack_verb_continuous = list("attacks", "pokes", "jabs", "tears", "lacerates", "gores")
 	attack_verb_simple = list("attack", "poke", "jab", "tear", "lacerate", "gore")
 	sharpness = SHARP_POINTY // Monke, spears are actually pointy.
@@ -153,7 +154,7 @@
 	. += span_notice("Alt-click to set your war cry.")
 
 /obj/item/spear/explosive/click_alt(mob/user)
-	var/input = tgui_input_text(user, "What do you want your war cry to be? You will shout it when you hit someone in melee.", "War Cry", max_length = 50)
+	var/input = tgui_input_text(user, "What do you want your war cry to be? You will shout it when you hit someone in melee.", "War Cry", max_length = 50, encode = FALSE)
 	if(input)
 		war_cry = input
 	return CLICK_ACTION_SUCCESS
@@ -192,22 +193,20 @@
 	if(!isliving(target))
 		return
 	var/mob/living/stabbed = target
-	if(istype(stabbed, /mob/living/simple_animal/hostile/illusion))
+	if(istype(stabbed, /mob/living/basic/illusion))
 		return
 	if(stabbed.stat == CONSCIOUS && prob(50))
-		var/mob/living/simple_animal/hostile/illusion/fake_clone = new(user.loc)
-		fake_clone.faction = user.faction.Copy()
-		fake_clone.copy_parent(user, 100, user.health/2.5, 12, 30)
-		fake_clone.GiveTarget(stabbed)
+		var/mob/living/basic/illusion/fake_clone = new(user.loc)
+		fake_clone.full_setup(user, target_mob = stabbed, life = 10 SECONDS, hp = user.health / 2.5, damage = 12, replicate = 30)
 
 /*
  * Bone Spear
  */
 /obj/item/spear/bonespear //Blatant imitation of spear, but made out of bone. Not valid for explosive modification.
-	icon = 'monkestation/icons/obj/items_and_weapons.dmi' //Monkestation Edit
-	worn_icon = 'monkestation/icons/mob/clothing/back.dmi'
-	lefthand_file = 'monkestation/icons/mob/inhands/weapons/melee_lefthand.dmi'
-	righthand_file = 'monkestation/icons/mob/inhands/weapons/melee_righthand.dmi' //End Of Monke Edit
+	icon = 'icons/obj/items_and_weapons.dmi' //Monkestation Edit
+	worn_icon = 'icons/mob/clothing/back.dmi'
+	lefthand_file = 'icons/mob/inhands/weapons/melee_lefthand.dmi'
+	righthand_file = 'icons/mob/inhands/weapons/melee_righthand.dmi' //End Of Monke Edit
 	icon_state = "bone_spear0"
 	base_icon_state = "bone_spear0"
 	icon_prefix = "bone_spear"

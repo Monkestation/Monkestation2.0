@@ -2,7 +2,7 @@ GLOBAL_LIST_EMPTY(initalized_ocean_areas)
 /area/ocean
 	name = "Ocean"
 
-	icon = 'monkestation/icons/obj/effects/liquid.dmi'
+	icon = 'icons/obj/effects/liquid.dmi'
 	base_icon_state = "ocean"
 	icon_state = "ocean_area"
 	alpha = 120
@@ -29,19 +29,19 @@ GLOBAL_LIST_EMPTY(initalized_ocean_areas)
 	base_lighting_alpha = 0
 
 /area/ruin/ocean
-	has_gravity = TRUE
+	default_gravity = STANDARD_GRAVITY
 
 /area/ruin/ocean/listening_outpost
-	area_flags = UNIQUE_AREA
+	area_flags = NONE
 
 /area/ruin/ocean/bunker
-	area_flags = UNIQUE_AREA
+	area_flags = NONE
 
 /area/ruin/ocean/bioweapon_research
-	area_flags = UNIQUE_AREA
+	area_flags = NONE
 
 /area/ruin/ocean/mining_site
-	area_flags = UNIQUE_AREA
+	area_flags = NONE
 
 /area/ocean/near_station_powered
 	requires_power = FALSE
@@ -62,12 +62,11 @@ GLOBAL_LIST_EMPTY(initalized_ocean_areas)
 
 /turf/open/floor/plating/ocean
 	plane = FLOOR_PLANE
-	layer = TURF_LAYER
 	force_no_gravity = FALSE
 	gender = PLURAL
 	name = "ocean sand"
 	baseturfs = /turf/open/floor/plating/ocean
-	icon = 'monkestation/icons/turf/seafloor.dmi'
+	icon = 'icons/turf/seafloor.dmi'
 	icon_state = "seafloor"
 	base_icon_state = "seafloor"
 	footstep = FOOTSTEP_SAND
@@ -79,12 +78,11 @@ GLOBAL_LIST_EMPTY(initalized_ocean_areas)
 
 	upgradable = FALSE
 	attachment_holes = FALSE
+	can_slice_apart = FALSE
 
 	resistance_flags = INDESTRUCTIBLE
 
 	overwrites_attack_by = TRUE
-
-	astar_weight = 50
 
 	var/static/obj/effect/abstract/ocean_overlay/static_overlay
 	var/static/list/ocean_reagents = list(/datum/reagent/water = 10)
@@ -153,7 +151,7 @@ GLOBAL_LIST_EMPTY(initalized_ocean_areas)
 	switch(passed_mode)
 		if(RCD_FLOORWALL)
 			to_chat(user, span_notice("You build a floor."))
-			PlaceOnTop(/turf/open/floor/plating, flags = CHANGETURF_INHERIT_AIR)
+			place_on_top(/turf/open/floor/plating, flags = CHANGETURF_INHERIT_AIR)
 			return TRUE
 		if(RCD_CATWALK)
 			to_chat(user, span_notice("You build a catwalk."))
@@ -184,7 +182,7 @@ GLOBAL_LIST_EMPTY(initalized_ocean_areas)
 		else
 			to_chat(user, span_notice("You reinforce \the [src]."))
 			playsound(src, 'sound/items/deconstruct.ogg', 80, TRUE)
-			PlaceOnTop(/turf/open/floor/plating, flags = CHANGETURF_INHERIT_AIR)
+			place_on_top(/turf/open/floor/plating, flags = CHANGETURF_INHERIT_AIR)
 
 	else if(istype(C, /obj/item/trench_ladder_kit) && catwalk && is_safe())
 		to_chat(user, span_notice("You begin constructing a ladder..."))
@@ -284,7 +282,7 @@ GLOBAL_LIST_EMPTY(initalized_ocean_areas)
 		var/obj/item/vent_package/attacking = C
 		attacking.deploy(src)
 /obj/effect/abstract/ocean_overlay
-	icon = 'monkestation/icons/obj/effects/liquid.dmi'
+	icon = 'icons/obj/effects/liquid.dmi'
 	icon_state = "ocean"
 	base_icon_state = "ocean"
 	plane = AREA_PLANE //Same as weather, etc.
@@ -315,7 +313,7 @@ GLOBAL_LIST_EMPTY(initalized_ocean_areas)
 /turf/open/floor/plating/ocean/proc/mob_fall(datum/source, mob/M)
 	SIGNAL_HANDLER
 	var/turf/T = source
-	playsound(T, 'monkestation/sound/effects/splash.ogg', 50, 0)
+	playsound(T, 'sound/effects/splash_loud.ogg', 50, 0)
 	if(iscarbon(M))
 		var/mob/living/carbon/C = M
 		to_chat(C, span_userdanger("You fall in the water!"))
@@ -335,10 +333,10 @@ GLOBAL_LIST_EMPTY(initalized_ocean_areas)
 			arrived.apply_status_effect(/datum/status_effect/ocean_affected)
 	if(prob(30))
 		var/sound_to_play = pick(list(
-			'monkestation/sound/effects/water_wade1.ogg',
-			'monkestation/sound/effects/water_wade2.ogg',
-			'monkestation/sound/effects/water_wade3.ogg',
-			'monkestation/sound/effects/water_wade4.ogg'
+			'sound/effects/water_wade1.ogg',
+			'sound/effects/water_wade2.ogg',
+			'sound/effects/water_wade3.ogg',
+			'sound/effects/water_wade4.ogg'
 			))
 		playsound(T, sound_to_play, 50, 0)
 
@@ -460,7 +458,7 @@ GLOBAL_LIST_EMPTY(the_lever)
 /turf/open/floor/plating/ocean/dark/rock
 	name = "rock"
 	baseturfs = /turf/open/floor/plating/ocean/dark/rock
-	icon = 'monkestation/icons/turf/seafloor.dmi'
+	icon = 'icons/turf/seafloor.dmi'
 	icon_state = "seafloor"
 	base_icon_state = "seafloor"
 	rand_variants = 0
@@ -470,7 +468,7 @@ GLOBAL_LIST_EMPTY(the_lever)
 
 /turf/open/floor/plating/ocean/dark/rock/warm/fissure
 	name = "fissure"
-	icon = 'monkestation/icons/turf/fissure.dmi'
+	icon = 'icons/turf/fissure.dmi'
 	icon_state = "fissure-0"
 	base_icon_state = "fissure"
 	smoothing_flags = SMOOTH_BITMASK
@@ -557,7 +555,7 @@ GLOBAL_LIST_EMPTY(the_lever)
 		var/mob/living/carbon/burn_carbon = burn_living
 		var/obj/item/clothing/burn_suit = burn_carbon.get_item_by_slot(ITEM_SLOT_OCLOTHING)
 		var/obj/item/clothing/burn_helmet = burn_carbon.get_item_by_slot(ITEM_SLOT_HEAD)
-		if(burn_suit?.clothing_flags & LAVAPROTECT && burn_helmet?.clothing_flags & LAVAPROTECT)
+		if(isclothing(burn_suit) && (burn_suit.clothing_flags & LAVAPROTECT) && isclothing(burn_helmet) && (burn_helmet.clothing_flags & LAVAPROTECT))
 			return LAVA_BE_PROCESSING
 
 	return LAVA_BE_BURNING
@@ -613,13 +611,15 @@ GLOBAL_LIST_EMPTY(the_lever)
 	base_lighting_alpha = 0
 	//map_generator = /datum/map_generator/ocean_generator
 	map_generator = /datum/map_generator/cave_generator/trench
-	area_flags = UNIQUE_AREA | CAVES_ALLOWED | FLORA_ALLOWED | MOB_SPAWN_ALLOWED | MEGAFAUNA_SPAWN_ALLOWED
+	area_flags = NONE
+	area_flags_mapping = UNIQUE_AREA | CAVES_ALLOWED | FLORA_ALLOWED | MOB_SPAWN_ALLOWED | MEGAFAUNA_SPAWN_ALLOWED
 
 
 /area/ocean/generated_above
 	icon_state = "ocean_gen_above"
 	map_generator = /datum/map_generator/ocean_generator
-	area_flags = UNIQUE_AREA | CAVES_ALLOWED | FLORA_ALLOWED | MOB_SPAWN_ALLOWED
+	area_flags = NONE
+	area_flags_mapping = UNIQUE_AREA | CAVES_ALLOWED | FLORA_ALLOWED | MOB_SPAWN_ALLOWED
 
 /turf/open/floor/plating/ocean/pit
 	name = "pit"
@@ -693,7 +693,7 @@ GLOBAL_LIST_EMPTY(the_lever)
 /turf/open/floor/plating/ocean/rock
 	name = "rock"
 	baseturfs = /turf/open/floor/plating/ocean/dark/rock
-	icon = 'monkestation/icons/turf/seafloor.dmi'
+	icon = 'icons/turf/seafloor.dmi'
 	icon_state = "seafloor"
 	base_icon_state = "seafloor"
 	rand_variants = 0
@@ -721,23 +721,33 @@ GLOBAL_VAR_INIT(lavaland_points_generated, 0)
 	initial_gas_mix = LAVALAND_DEFAULT_ATMOS
 	defer_change = TRUE
 
+/// The threshold of lavaland points that need to be surpassed before mineral chance starts to increase.
+#define LAVALAND_POINTS_CHANCE_THRESHOLD 55000
 
-/turf/closed/mineral/random/regrowth/New(loc, mineral_increase)
-	if(isnum(mineral_increase))
-		src.mineralChance += mineral_increase
-	. = ..()
+/// For each set of this amount of points, the regrow timer will decrease by 1 second.
+#define LAVALAND_POINTS_PER_SECOND 1000
+
+/// For each set of this amount of points beyond LAVALAND_POINTS_CHANCE_THRESHOLD, the mineral chance increases by 1.
+#define LAVALAND_POINTS_PER_CHANCE 1000
+
+/turf/closed/mineral/random/regrowth/Initialize(mapload)
+	if(GLOB.lavaland_points_generated > LAVALAND_POINTS_CHANCE_THRESHOLD)
+		var/mineral_increase = (GLOB.lavaland_points_generated - LAVALAND_POINTS_CHANCE_THRESHOLD) / LAVALAND_POINTS_PER_CHANCE
+		mineralChance = clamp(mineralChance + mineral_increase, 0, 100)
+	return ..()
 
 /turf/closed/mineral/random/regrowth/Destroy(force)
 	. = ..()
-	var/timer = max(1 MINUTES - round(max(1, GLOB.lavaland_points_generated) / 1000), 5 SECONDS)
+	var/timer = max(1 MINUTES - round(max(1, GLOB.lavaland_points_generated) / LAVALAND_POINTS_PER_SECOND), 5 SECONDS)
 	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(regrow_mineral), get_turf(src)), timer)
 
+/// Creates a regrowth material turf ontop of an another turf.
 /proc/regrow_mineral(turf/location)
-	var/mineral_increase = 0
-	if(GLOB.lavaland_points_generated > 55000)
-		mineral_increase = min(87, (GLOB.lavaland_points_generated - 55000) / 1000)
-	var/turf/closed/mineral/random/regrowth/regrowth_turf = location.ChangeTurf(/turf/closed/mineral/random/regrowth, flags = CHANGETURF_INHERIT_AIR)
-	regrowth_turf?.mineralChance += mineral_increase
+	location.place_on_top(/turf/closed/mineral/random/regrowth, flags = CHANGETURF_INHERIT_AIR)
+
+#undef LAVALAND_POINTS_CHANCE_THRESHOLD
+#undef LAVALAND_POINTS_PER_SECOND
+#undef LAVALAND_POINTS_PER_CHANCE
 
 /turf/closed/mineral/random/regrowth/underwater
 	turf_type = /turf/open/floor/plating/ocean/dark

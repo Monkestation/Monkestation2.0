@@ -168,6 +168,8 @@
 	set_content(output)
 
 /datum/browser/modal/alert/Topic(href,href_list)
+	if (user?.client && usr?.client != user.client)
+		return
 	if (href_list["close"] || !user || !user.client)
 		opentime = 0
 		return
@@ -255,7 +257,7 @@
 		addtimer(CALLBACK(src, PROC_REF(close)), timeout)
 
 /datum/browser/modal/proc/wait()
-	while (opentime && selectedbutton <= 0 && (!timeout || opentime+timeout > world.time))
+	while (opentime && selectedbutton <= 0 && !QDELETED(user) && (!timeout || opentime+timeout > world.time))
 		stoplag(1)
 
 /datum/browser/modal/listpicker
@@ -296,6 +298,8 @@
 	set_content(output)
 
 /datum/browser/modal/listpicker/Topic(href,href_list)
+	if (user?.client && usr?.client != user.client)
+		return
 	if (href_list["close"] || !user || !user.client)
 		opentime = 0
 		return
@@ -394,6 +398,8 @@
 	return dat
 
 /datum/browser/modal/preflikepicker/Topic(href,href_list)
+	if (user?.client && usr?.client != user.client)
+		return
 	if (href_list["close"] || !user || !user.client)
 		opentime = 0
 		return
@@ -472,16 +478,11 @@
 
 	winset(user, windowid, "on-close=\".windowclose [param]\"")
 
-
-
-// the on-close client verb
-// called when a browser popup window is closed after registering with proc/onclose()
-// if a valid atom reference is supplied, call the atom's Topic() with "close=1"
-// otherwise, just reset the client mob's machine var.
-//
-/client/verb/windowclose(atomref as text)
-	set hidden = TRUE // hide this verb from the user's panel
-	set name = ".windowclose" // no autocomplete on cmd line
+/// the on-close client verb
+/// called when a browser popup window is closed after registering with proc/onclose()
+/// if a valid atom reference is supplied, call the atom's Topic() with "close=1"
+/// otherwise, just reset the client mob's machine var.
+GAME_VERB_NATIVE(/client, windowclose, ".windowclose", null, atomref as text)
 
 	if(atomref != "null") // if passed a real atomref
 		var/hsrc = locate(atomref) // find the reffed atom

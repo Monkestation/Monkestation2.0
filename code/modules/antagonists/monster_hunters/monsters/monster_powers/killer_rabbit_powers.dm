@@ -3,11 +3,11 @@
  * On cast, makes a new rabbit.
  */
 /datum/action/cooldown/spell/rabbit_spawn
-	name = "Create Offspring"
+	name = "Conjure Bunnies"
 	button_icon_state = "killer_rabbit"
-	desc = "Give birth to a bunch of cute bunnies eager to suicide bomb the nearest enemy!"
+	desc = "Give life to a bunch of cute bunnies eager to suicide bomb the nearest enemy!"
 	cooldown_time = 3 SECONDS
-	button_icon = 'monkestation/icons/mob/rabbit.dmi'
+	button_icon = 'icons/mob/rabbit.dmi'
 	button_icon_state = "killer_rabbit"
 	spell_requirements = NONE
 
@@ -17,7 +17,7 @@
 	StartCooldown(360 SECONDS, 360 SECONDS)
 	for(var/i in 1 to 3)
 		var/mob/living/basic/killer_rabbit/rabbit = new(owner.drop_location())
-		rabbit.faction = owner.faction.Copy()
+		rabbit.faction |= REF(owner)
 	StartCooldown()
 
 /**
@@ -29,7 +29,7 @@
 	button_icon_state = "hole_effect_button"
 	cooldown_time = 3 SECONDS
 	desc = "Trip down enemies through the rabbit holes!"
-	button_icon = 'monkestation/icons/mob/rabbit.dmi'
+	button_icon = 'icons/mob/rabbit.dmi'
 	button_icon_state = "hole_effect_button"
 	spell_requirements = NONE
 
@@ -58,7 +58,7 @@
 
 /obj/projectile/red_rabbit
 	name = "Red Queen"
-	icon = 'monkestation/icons/obj/items/monster_hunter.dmi'
+	icon = 'icons/obj/items/monster_hunter.dmi'
 	icon_state = "locator"
 	damage = 20
 	armour_penetration = 100

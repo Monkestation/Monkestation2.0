@@ -12,8 +12,8 @@
 		/datum/pet_command/idle,
 		/datum/pet_command/free,
 		/datum/pet_command/follow,
-		/datum/pet_command/point_targeting/attack/chicken/ranged,
-		/datum/pet_command/point_targeting/fetch,
+		/datum/pet_command/attack/chicken/ranged,
+		/datum/pet_command/fetch,
 		/datum/pet_command/play_dead,
 	)
 
@@ -49,7 +49,7 @@
 	icon_state = "arcane_barrage"
 	damage = 10
 	damage_type = BURN
-	hitsound = 'sound/weapons/barragespellhit.ogg'
+	hitsound = 'sound/items/weapons/barragespellhit.ogg'
 
 
 /datum/action/cooldown/spell/pointed/projectile/arcane_barrage
@@ -57,7 +57,7 @@
 	desc = "This spell fires a series of arcane bolts at a target."
 	button_icon_state = "arcane_barrage"
 
-	sound = 'sound/magic/fireball.ogg'
+	sound = 'sound/effects/magic/fireball.ogg'
 	school = SCHOOL_EVOCATION
 	cooldown_time = 45 SECONDS
 

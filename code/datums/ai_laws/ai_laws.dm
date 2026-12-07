@@ -159,7 +159,7 @@ GLOBAL_VAR(round_default_lawset)
 
 /datum/ai_laws/custom/New() //This reads silicon_laws.txt and allows server hosts to set custom AI starting laws.
 	..()
-	for(var/line in world.file2list("[global.config.directory]/silicon_laws.txt"))
+	for(var/line in file2list("[global.config.directory]/silicon_laws.txt"))
 		if(!line)
 			continue
 		if(findtextEx(line,"#",1,2))
@@ -236,7 +236,14 @@ GLOBAL_VAR(round_default_lawset)
 	// If the owner is an antag (has a special role) they also shouldn't be wiped
 	if(owner?.mind?.special_role)
 		return FALSE
-	if (isAI(owner))
+
+	// If their MMI gave them a zeroth law, they should keep it unless the underlying MMI no longer has it.
+	if(iscyborg(owner))
+		var/mob/living/silicon/robot/cyborg_owner = owner
+		if(cyborg_owner.mmi?.force_cyborg_lawzero)
+			return FALSE
+
+	if(isAI(owner))
 		var/mob/living/silicon/ai/ai_owner = owner
 		if(ai_owner.deployed_shell?.mind?.special_role)
 			return FALSE
@@ -443,26 +450,27 @@ GLOBAL_VAR(round_default_lawset)
 /datum/ai_laws/proc/get_law_list(include_zeroth = FALSE, show_numbers = TRUE, render_html = TRUE)
 	var/list/data = list()
 
+	// laws are stored html-escaped, so the plain text version has to undo that
 	if (include_zeroth && zeroth)
-		data += "[show_numbers ? "0:" : ""] [render_html ? "<font color='#ff0000'><b>[zeroth]</b></font>" : zeroth]"
+		data += "[show_numbers ? "0:" : ""] [render_html ? "<font color='#ff0000'><b>[zeroth]</b></font>" : html_decode(zeroth)]"
 
 	for(var/law in hacked)
 		if (length(law) > 0)
-			data += "[show_numbers ? "[ion_num()]:" : ""] [render_html ? "<font color='#c00000'>[law]</font>" : law]"
+			data += "[show_numbers ? "[ion_num()]:" : ""] [render_html ? "<font color='#c00000'>[law]</font>" : html_decode(law)]"
 
 	for(var/law in ion)
 		if (length(law) > 0)
-			data += "[show_numbers ? "[ion_num()]:" : ""] [render_html ? "<font color='#547DFE'>[law]</font>" : law]"
+			data += "[show_numbers ? "[ion_num()]:" : ""] [render_html ? "<font color='#547DFE'>[law]</font>" : html_decode(law)]"
 
 	var/number = 1
 	for(var/law in inherent)
 		if (length(law) > 0)
-			data += "[show_numbers ? "[number]:" : ""] [law]"
+			data += "[show_numbers ? "[number]:" : ""] [render_html ? law : html_decode(law)]"
 			number++
 
 	for(var/law in supplied)
 		if (length(law) > 0)
-			data += "[show_numbers ? "[number]:" : ""] [render_html ? "<font color='#990099'>[law]</font>" : law]"
+			data += "[show_numbers ? "[number]:" : ""] [render_html ? "<font color='#990099'>[law]</font>" : html_decode(law)]"
 			number++
 	return data
 

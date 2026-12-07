@@ -57,7 +57,7 @@
 	access_log += "\[[get_timestamp()]\] [user_name] [entry]"
 
 /obj/machinery/computer/telecomms/traffic/ui_interact(mob/user, datum/tgui/ui)
-	if(is_banned_from(user.ckey, JOB_SIGNAL_TECHNICIAN))
+	if(is_banned_from(user.ckey, JOB_NETWORK_ADMIN) || is_banned_from(user.ckey, JOB_SIGNAL_TECHNICIAN))
 		to_chat(user, span_warning("You are banned from using the NTSL console"))
 		return "You are banned from using NTSL."
 
@@ -113,13 +113,18 @@
 
 	if(.)
 		return
-	playsound(src, "terminal_type", 15, FALSE)
+
+	playsound(src, SFX_TERMINAL_TYPE, 15, FALSE)
 	switch(action)
 		if("refresh_servers")
 			refresh_servers()
 			return TRUE
 		if("toggle_code_execution")
-			var/obj/machinery/telecomms/server/selected_server = locate(params["selected_server"])
+			if(!user_name)
+				return
+			var/obj/machinery/telecomms/server/selected_server = locate(params["selected_server"]) in servers
+			if(!selected_server)
+				return
 			selected_server.autoruncode = !selected_server.autoruncode
 			return TRUE
 		if("save_code")
@@ -179,7 +184,7 @@
 		servers.Add(new_server)
 
 /obj/machinery/computer/telecomms/traffic/proc/compile_all(mob/user)
-	if(is_banned_from(user.ckey, JOB_SIGNAL_TECHNICIAN))
+	if(is_banned_from(user.ckey, JOB_NETWORK_ADMIN) || is_banned_from(user.ckey, JOB_SIGNAL_TECHNICIAN))
 		return list("You are banned from using NTSL.")
 	if(!length(servers))
 		return list("No servers detected.")

@@ -9,6 +9,10 @@ SUBSYSTEM_DEF(wardrobe)
 	name = "Wardrobe"
 	wait = 1 SECONDS // This is more like a queue then anything else
 	flags = SS_BACKGROUND
+	dependencies = list(
+		/datum/controller/subsystem/atoms,
+		/datum/controller/subsystem/mapping,
+	)
 	runlevels = RUNLEVEL_LOBBY | RUNLEVELS_DEFAULT // We're going to fill up our cache while players sit in the lobby
 	/// How much to cache outfit items
 	/// Multiplier, 2 would mean cache enough items to stock 1 of each preloaded order twice, etc
@@ -250,6 +254,8 @@ SUBSYSTEM_DEF(wardrobe)
 	stock_info[WARDROBE_STOCK_CONTENTS] += object
 
 /datum/controller/subsystem/wardrobe/proc/provide_type(datum/requested_type, atom/movable/location)
+	if(!ispath(requested_type, /atom/movable))
+		CRASH("provide_type() was given [isnull(requested_type) ? "null" : requested_type], it needs an /atom/movable typepath!")
 	var/atom/movable/requested_object
 	var/list/stock_info = preloaded_stock[requested_type]
 	if(!stock_info)
@@ -314,7 +320,7 @@ SUBSYSTEM_DEF(wardrobe)
 	initial_callbacks[/obj/item/organ] = play_with
 
 	play_with = new /list(WARDROBE_CALLBACK_REMOVE)
-	play_with[WARDROBE_CALLBACK_REMOVE] = CALLBACK(null, TYPE_PROC_REF(/obj/item/storage/box/survival, wardrobe_removal))
+	play_with[WARDROBE_CALLBACK_REMOVE] = CALLBACK(null, TYPE_PROC_REF(/obj/item/storage/box/survival, apply_overrides))
 	initial_callbacks[/obj/item/storage/box/survival] = play_with
 
 /datum/controller/subsystem/wardrobe/proc/load_outfits()

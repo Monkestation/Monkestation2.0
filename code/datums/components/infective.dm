@@ -2,9 +2,13 @@
 	var/list/datum/disease/diseases //make sure these are the static, non-processing versions!
 	var/expire_time
 	var/required_clean_types = CLEAN_TYPE_DISEASE
+	/// The infection is weak and can only infect on consumption with small chance
+	var/is_weak = FALSE
+	/// Chance of weak infection on consumption
+	var/weak_infection_chance = 10
 
 
-/datum/component/infective/Initialize(list/datum/disease/_diseases, expire_in)
+/datum/component/infective/Initialize(list/datum/disease/_diseases, expire_in, weak = FALSE, weak_infection_chance = 10)
 	if(islist(_diseases))
 		diseases = _diseases
 	else
@@ -15,6 +19,12 @@
 
 	if(!ismovable(parent))
 		return COMPONENT_INCOMPATIBLE
+
+	is_weak = weak
+	src.weak_infection_chance = weak_infection_chance
+	if(is_weak && isitem(parent))
+		RegisterSignal(parent, COMSIG_FOOD_EATEN, PROC_REF(try_infect_eat))
+		return
 
 	var/static/list/disease_connections = list(
 		COMSIG_ATOM_ENTERED = PROC_REF(try_infect_crossed),
@@ -32,26 +42,49 @@
 		RegisterSignal(parent, COMSIG_FOOD_EATEN, PROC_REF(try_infect_eat))
 		if(istype(parent, /obj/item/reagent_containers/cup))
 			RegisterSignal(parent, COMSIG_GLASS_DRANK, PROC_REF(try_infect_drink))
+		if(isorgan(parent))
+			RegisterSignal(parent, COMSIG_ORGAN_IMPLANTED, PROC_REF(on_organ_insertion))
 	else if(istype(parent, /obj/effect/decal/cleanable/blood/gibs))
 		RegisterSignal(parent, COMSIG_GIBS_STREAK, PROC_REF(try_infect_streak))
+
+/datum/component/infective/proc/on_organ_insertion(obj/item/organ/target, mob/living/carbon/receiver)
+	SIGNAL_HANDLER
+
+	for(var/datum/disease/acute/disease in diseases)
+		receiver.infect_disease(disease, TRUE, "Insertion of infected organ")
+
+	qdel(src) // once organ is implanted delete the infective component
 
 /datum/component/infective/proc/try_infect_eat(datum/source, mob/living/eater, mob/living/feeder)
 	SIGNAL_HANDLER
 
-	/* TODO VIROLOGY: Convert to new diseases
-	for(var/V in diseases)
-		eater.ForceContractDisease(V)
-	try_infect(feeder, BODY_ZONE_L_ARM)
-	*/
+	for(var/datum/disease/acute/disease in diseases)
+		if(HAS_TRAIT(eater, TRAIT_STRONG_STOMACH))
+			break
+		if(is_weak && !prob(weak_infection_chance))
+			continue
+		if(!disease.has_required_infectious_organ(eater, ORGAN_SLOT_STOMACH))
+			continue
+
+		eater.infect_disease(disease, TRUE, "Consumption of infected food")
+
+	if(!is_weak)
+		try_infect(feeder, BODY_ZONE_L_ARM)
 
 /datum/component/infective/proc/try_infect_drink(datum/source, mob/living/drinker, mob/living/feeder)
 	SIGNAL_HANDLER
 
-	for(var/disease in diseases)
-		drinker.ForceContractDisease(disease)
-	var/appendage_zone = feeder.held_items.Find(source)
+	var/appendage_zone = feeder.get_held_index_of_item(source)
 	appendage_zone = appendage_zone == 0 ? BODY_ZONE_CHEST : appendage_zone % 2 ? BODY_ZONE_R_ARM : BODY_ZONE_L_ARM
 	try_infect(feeder, appendage_zone)
+
+	for(var/datum/disease/acute/disease in diseases)
+		if(HAS_TRAIT(drinker, TRAIT_STRONG_STOMACH))
+			break
+		if(!disease.has_required_infectious_organ(drinker, ORGAN_SLOT_STOMACH))
+			continue
+
+		drinker.infect_disease(disease, TRUE, "Consumption of infected drink")
 
 /datum/component/infective/proc/clean(datum/source, clean_types)
 	SIGNAL_HANDLER

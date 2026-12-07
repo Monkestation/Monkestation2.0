@@ -197,7 +197,7 @@
 /datum/outfit/deepstorage_syndicate
 	name = "Deep Storage Syndicate Agent"
 	id = /obj/item/card/id/advanced/chameleon
-	id_trim = /datum/id_trim/chameleon/operative
+	id_trim = /datum/id_trim/chameleon/operative/facility
 	uniform = /obj/item/clothing/under/syndicate
 	suit = /obj/item/clothing/suit/toggle/labcoat
 	back = /obj/item/storage/backpack
@@ -263,7 +263,7 @@
 	r_pocket = /obj/item/flashlight
 	belt = /obj/item/storage/belt/utility/full/engi
 	backpack_contents = list(
-		/obj/item/grenade/chem_grenade/smart_metal_foam = 3,
+		/obj/item/grenade/chem_grenade/smart_metalfoam = 3,
 		/obj/item/inducer = 1,
 	)
 	id_trim = /datum/id_trim/job/away/old/freeminer/engineer

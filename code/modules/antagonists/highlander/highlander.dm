@@ -6,6 +6,7 @@
 	can_elimination_hijack = ELIMINATION_ENABLED
 	suicide_cry = "FOR SCOTLAND!!" // If they manage to lose their no-drop stuff somehow
 	count_against_dynamic_roll_chance = FALSE
+	desensitized_modifier = DESENSITIZED_THRESHOLD * 0.2
 	/// Traits we apply/remove to our target on-demand.
 	var/static/list/applicable_traits = list(
 		TRAIT_NOBREATH,
@@ -100,5 +101,6 @@
 	robotlander.laws.clear_inherent_laws()
 	robotlander.laws.set_zeroth_law("THERE CAN BE ONLY ONE")
 	robotlander.laws.show_laws(robotlander)
-	robotlander.model.transform_to(/obj/item/robot_model/syndicate/kiltborg)
+	robotlander.apply_model(/obj/item/robot_model/highlander)
+	robotlander.apply_skin(robotlander.model.default_skin, TRUE, FALSE)
 	sword = locate(/obj/item/claymore/highlander/robot) in robotlander.model.basic_modules

@@ -1,5 +1,5 @@
 /// Number of times you need to cast on the rune to complete it
-//#define GRAND_RUNE_INVOKES_TO_COMPLETE 3 //monkestation removal
+#define GRAND_RUNE_INVOKES_TO_COMPLETE 3
 /// Base time to take to invoke one stage of the rune. This is done three times to complete the rune.
 #define BASE_INVOKE_TIME 7 SECONDS
 /// Time to add on to each step every time a previous rune is completed.
@@ -15,12 +15,14 @@
 	desc = "A flowing circle of shapes and runes is etched into the floor, the lines twist and move before your eyes."
 	icon = 'icons/effects/96x96.dmi'
 	icon_state = "wizard_rune"
-	pixel_x = -28
-	pixel_y = -33
+	pixel_x = -33
+	pixel_y = 16
+	pixel_z = -48
 	anchored = TRUE
 	interaction_flags_atom = INTERACT_ATOM_ATTACK_HAND | INTERACT_ATOM_ATTACK_PAW
 	resistance_flags = FIRE_PROOF | UNACIDABLE | ACID_PROOF
-	layer = SIGIL_LAYER
+	plane = FLOOR_PLANE
+	layer = RUNE_LAYER
 	/// How many prior grand rituals have been completed?
 	var/potency = 0
 	/// Time to take per invocation of rune.
@@ -35,6 +37,10 @@
 	var/cheese_sacrificed = 0
 	/// What kind of remains this rune leaves behind after completing invokation
 	var/remains_typepath = /obj/effect/decal/cleanable/grand_remains
+	///Weakref to our owning mind
+	var/datum/weakref/owning_mind
+	///How many times this rune needs to be invoked to complete
+	var/invokes_needed = GRAND_RUNE_INVOKES_TO_COMPLETE
 	/// Magic words you say to invoke the ritual
 	var/list/magic_words = list()
 	/// Things you might yell when invoking a rune
@@ -77,6 +83,7 @@
 	silicon_image.override = TRUE
 	add_alt_appearance(/datum/atom_hud/alternate_appearance/basic/silicons, "wizard_rune", silicon_image)
 	announce_rune()
+	ADD_TRAIT(src, TRAIT_MOPABLE, INNATE_TRAIT)
 
 /// I cast Summon Security
 /obj/effect/grand_rune/proc/announce_rune()
@@ -90,36 +97,37 @@
 
 /obj/effect/grand_rune/examine(mob/user)
 	. = ..()
-	if (times_invoked >= invokes_needed) //monkestation edit: replaced GRAND_RUNE_INVOKES_TO_COMPLETE with invokes_needed
+	if (times_invoked >= invokes_needed)
 		. += span_notice("Its power seems to have been expended.")
 		return
 	if(!IS_WIZARD(user))
 		return
-	. += span_notice("Invoke this rune [invokes_needed - times_invoked] more times to complete the ritual.")//monkestation edit: replaced GRAND_RUNE_INVOKES_TO_COMPLETE with invokes_needed
+	. += span_notice("Invoke this rune [invokes_needed - times_invoked] more times to complete the ritual.")
 
 /obj/effect/grand_rune/can_interact(mob/living/user)
 	. = ..()
 	if(!.)
 		return
-//monkestation edit start
+
 	if(!owning_mind && !IS_WIZARD(user))
 		return FALSE
 
 	else if(owning_mind && !(user.mind == owning_mind?.resolve()))
 		return FALSE
-//monkestation edit end
-//monkestation removal start
-	/*if(!IS_WIZARD(user))
-		return FALSE*/
-//monkestation removal end
+
 	if(is_in_use)
 		return FALSE
-	if (times_invoked >= invokes_needed) //monkestation edit: replaced GRAND_RUNE_INVOKES_TO_COMPLETE with invokes_needed
+
+	if (times_invoked >= invokes_needed)
 		return FALSE
+
 	return TRUE
 
 /obj/effect/grand_rune/interact(mob/living/user)
 	. = ..()
+	if(GLOB.wonderland_apocalypse)
+		to_chat(user, span_hearts_decree("Stop waving your arms at my floor. I said no tricks, and I meant yours most of all."))
+		return TRUE
 	INVOKE_ASYNC(src, PROC_REF(invoke_rune), user)
 	return TRUE
 
@@ -166,22 +174,24 @@
 	for(var/obj/machinery/light/light in orange(4, src.loc))
 		light.flicker()
 
-	if(times_invoked >= invokes_needed) //monkestation edit: replaced GRAND_RUNE_INVOKES_TO_COMPLETE with invokes_needed
+	if(times_invoked >= invokes_needed)
 		on_invocation_complete(user)
 		return
 	flick("[icon_state]_flash", src)
-	playsound(src,'sound/magic/staff_animation.ogg', 75, TRUE)
+	playsound(src,'sound/effects/magic/staff_animation.ogg', 75, TRUE)
 	INVOKE_ASYNC(src, PROC_REF(invoke_rune), user)
 
 /// Add special effects for casting a spell, basically you glow and hover in the air.
 /obj/effect/grand_rune/proc/add_channel_effect(mob/living/user)
 	user.AddElement(/datum/element/forced_gravity, 0)
 	user.add_filter("channeling_glow", 2, list("type" = "outline", "color" = spell_colour, "size" = 2))
+	ADD_TRAIT(user, TRAIT_MOVE_FLYING, REF(src))
 
 /// Remove special effects for casting a spell
 /obj/effect/grand_rune/proc/remove_channel_effect(mob/living/user)
 	user.RemoveElement(/datum/element/forced_gravity, 0)
 	user.remove_filter("channeling_glow")
+	REMOVE_TRAIT(user, TRAIT_MOVE_FLYING, REF(src))
 
 /obj/effect/grand_rune/proc/get_invoke_time()
 	return  (BASE_INVOKE_TIME) + (potency * (ADD_INVOKE_TIME))
@@ -189,7 +199,7 @@
 /// Called when you actually finish the damn thing
 /obj/effect/grand_rune/proc/on_invocation_complete(mob/living/user)
 	is_in_use = FALSE
-	playsound(src,'sound/magic/staff_change.ogg', 75, TRUE)
+	playsound(src,'sound/effects/magic/staff_change.ogg', 75, TRUE)
 	INVOKE_ASYNC(src, PROC_REF(summon_round_event), user) // Running the event sleeps
 	trigger_side_effects()
 	tear_reality()
@@ -274,7 +284,7 @@
 			new_influence.after_drain()
 		created++
 
-//#undef GRAND_RUNE_INVOKES_TO_COMPLETE //monkestation removal
+//#undef GRAND_RUNE_INVOKES_TO_COMPLETE
 
 #undef BASE_INVOKE_TIME
 #undef ADD_INVOKE_TIME
@@ -401,7 +411,7 @@
 	mergeable_decal = FALSE
 	resistance_flags = FIRE_PROOF | UNACIDABLE | ACID_PROOF
 	clean_type = CLEAN_TYPE_HARD_DECAL
-	layer = SIGIL_LAYER
+	layer = RUNE_LAYER
 
 /obj/effect/decal/cleanable/grand_remains/cheese
 	name = "cheese soot marks"

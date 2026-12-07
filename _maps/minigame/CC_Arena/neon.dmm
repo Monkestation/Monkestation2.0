@@ -4,8 +4,7 @@
 	dir = 8
 	},
 /obj/structure/railing{
-	dir = 1;
-	layer = 3.1
+	dir = 1
 	},
 /turf/open/floor/carpet/red,
 /area/centcom/tdome/arena/actual)
@@ -22,8 +21,7 @@
 /area/centcom/tdome/arena/actual)
 "fy" = (
 /obj/structure/railing{
-	dir = 1;
-	layer = 3.1
+	dir = 1
 	},
 /turf/open/floor/carpet/red,
 /area/centcom/tdome/arena/actual)
@@ -119,8 +117,7 @@
 	dir = 4
 	},
 /obj/structure/railing{
-	dir = 1;
-	layer = 3.1
+	dir = 1
 	},
 /turf/open/floor/carpet/blue,
 /area/centcom/tdome/arena/actual)
@@ -148,8 +145,7 @@
 	dir = 5
 	},
 /obj/structure/railing{
-	dir = 1;
-	layer = 3.1
+	dir = 1
 	},
 /obj/structure/railing{
 	dir = 4
@@ -215,6 +211,19 @@
 	},
 /turf/open/floor/carpet/neon/simple/red/nodots,
 /area/centcom/tdome/arena/actual)
+"rx" = (
+/obj/effect/portal/permanent{
+	color = "#800080";
+	id = "arenapurple"
+	},
+/obj/structure/grille/indestructible{
+	density = 0;
+	alpha = 0;
+	mouse_opacity = 0;
+	name = "magical camera grille (DO NOT DELETE)"
+	},
+/turf/open/floor/carpet/neon/simple/purple/nodots,
+/area/centcom/tdome/arena/actual)
 "rF" = (
 /obj/effect/turf_decal/siding/thinplating/light/corner{
 	dir = 4
@@ -222,16 +231,6 @@
 /obj/effect/turf_decal/siding/thinplating/dark{
 	dir = 10
 	},
-/turf/open/floor/fakespace{
-	density = 1
-	},
-/area/centcom/tdome/arena/actual)
-"rN" = (
-/obj/effect/turf_decal/siding/thinplating/dark,
-/obj/machinery/camera/motion/thunderdome{
-	pixel_x = 10
-	},
-/obj/structure/railing,
 /turf/open/floor/fakespace{
 	density = 1
 	},
@@ -305,8 +304,7 @@
 	dir = 8
 	},
 /obj/structure/railing{
-	dir = 1;
-	layer = 3.1
+	dir = 1
 	},
 /turf/open/floor/carpet/neon/simple/blue/nodots,
 /area/centcom/tdome/arena/actual)
@@ -335,8 +333,7 @@
 /area/centcom/tdome/arena/actual)
 "Ek" = (
 /obj/structure/railing{
-	dir = 1;
-	layer = 3.1
+	dir = 1
 	},
 /turf/open/floor/carpet/blue,
 /area/centcom/tdome/arena/actual)
@@ -406,8 +403,7 @@
 	dir = 4
 	},
 /obj/structure/railing{
-	dir = 1;
-	layer = 3.1
+	dir = 1
 	},
 /turf/open/floor/carpet/neon/simple/blue/nodots,
 /area/centcom/tdome/arena/actual)
@@ -436,8 +432,7 @@
 	dir = 1
 	},
 /obj/structure/railing{
-	dir = 1;
-	layer = 3.1
+	dir = 1
 	},
 /turf/open/floor/fakespace{
 	density = 1
@@ -522,8 +517,7 @@
 	dir = 9
 	},
 /obj/structure/railing{
-	dir = 1;
-	layer = 3.1
+	dir = 1
 	},
 /obj/structure/railing{
 	dir = 8
@@ -643,8 +637,8 @@ HK
 UK
 nB
 NQ
-rN
-nB
+Fp
+rx
 KY
 Kv
 Wl

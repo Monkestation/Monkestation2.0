@@ -17,6 +17,7 @@
 	mob_biotypes = MOB_ORGANIC | MOB_BEAST
 	health = 15
 	maxHealth = 15
+	biomass_value = 0.1
 	density = FALSE
 	gold_core_spawnable = FRIENDLY_SPAWN
 	speak_emote = list("sniffles", "twitches")
@@ -24,7 +25,7 @@
 	response_help_simple = "pet"
 	response_disarm_continuous = "gently pushes aside"
 	response_disarm_simple = "gently push aside"
-	attack_sound = 'sound/weapons/punch1.ogg'
+	attack_sound = 'sound/items/weapons/punch1.ogg'
 	attack_vis_effect = ATTACK_EFFECT_KICK
 	response_harm_continuous = "kicks"
 	response_harm_simple = "kick"
@@ -46,17 +47,18 @@
 		name = "bunny"
 
 /datum/ai_controller/basic_controller/rabbit
+	behavior_tree_json = "code/modules/mob/living/basic/farm_animals/rabbit.bt.json"
 	blackboard = list(
 		BB_TARGETING_STRATEGY = /datum/targeting_strategy/basic,
+		BB_BASIC_MOB_SPEAK_LINES = list(
+			BB_EMOTE_SAY = list("Mrrp.", "CHIRP!", "Mrrp?"),
+			BB_EMOTE_HEAR = list("hops."),
+			BB_EMOTE_SEE = list("hops around.", "bounces up and down."),
+			BB_SPEAK_CHANCE = 10,
+		),
 	)
 	ai_traits = STOP_MOVING_WHEN_PULLED
 	ai_movement = /datum/ai_movement/basic_avoidance
-	idle_behavior = /datum/idle_behavior/idle_random_walk
-	planning_subtrees = list(
-		/datum/ai_planning_subtree/random_speech/rabbit,
-		/datum/ai_planning_subtree/find_nearest_thing_which_attacked_me_to_flee,
-		/datum/ai_planning_subtree/flee_target,
-		)
 
 
 /// The easter subtype of rabbits, will lay eggs and say Eastery catchphrases.
@@ -87,11 +89,15 @@
 	)
 
 /datum/ai_controller/basic_controller/rabbit/easter
-	planning_subtrees = list(
-		/datum/ai_planning_subtree/random_speech/rabbit/easter,
-		/datum/ai_planning_subtree/find_nearest_thing_which_attacked_me_to_flee,
-		/datum/ai_planning_subtree/flee_target,
-		)
+	blackboard = list(
+		BB_TARGETING_STRATEGY = /datum/targeting_strategy/basic,
+		BB_BASIC_MOB_SPEAK_LINES = list(
+			BB_EMOTE_SAY = list("Hop into Easter!", "Come get your eggs!", "Prizes for everyone!"),
+			BB_EMOTE_HEAR = list("hops."),
+			BB_EMOTE_SEE = list("hops around.", "bounces up and down."),
+			BB_SPEAK_CHANCE = 10,
+		),
+	)
 
 
 /// Same deal as the standard easter subtype, but these ones are able to brave the cold of space with their handy gas mask.
@@ -102,13 +108,17 @@
 	icon_prefix = "space_rabbit"
 	ai_controller = /datum/ai_controller/basic_controller/rabbit/easter/space
 	unsuitable_atmos_damage = 0 // Zero because we are meant to survive in space.
-	bodytemp_cold_damage_limit = -1 // Minimum Allowable Body Temp, zero because we are meant to survive in space and we have a fucking RABBIT SPACE MASK.
-	bodytemp_heat_damage_limit = 1500 // Maximum Allowable Body Temp, 1500 because we might overheat and die in said RABBIT SPACE MASK.
+	minimum_survivable_temperature = 0 // Minimum Allowable Body Temp, zero because we are meant to survive in space and we have a fucking RABBIT SPACE MASK.
+	maximum_survivable_temperature = 1500 // Maximum Allowable Body Temp, 1500 because we might overheat and die in said RABBIT SPACE MASK.
 	unsuitable_cold_damage = 0 // Zero because we are meant to survive in space.
 
 /datum/ai_controller/basic_controller/rabbit/easter/space
-	planning_subtrees = list(
-		/datum/ai_planning_subtree/random_speech/rabbit/easter/space,
-		/datum/ai_planning_subtree/find_nearest_thing_which_attacked_me_to_flee,
-		/datum/ai_planning_subtree/flee_target,
-		)
+	blackboard = list(
+		BB_TARGETING_STRATEGY = /datum/targeting_strategy/basic,
+		BB_BASIC_MOB_SPEAK_LINES = list(
+			BB_EMOTE_SAY = list("Hmph mmph mmmph!", "Mmphe mmphe mmphe!", "Hmm mmm mmm!"),
+			BB_EMOTE_HEAR = list("hops."),
+			BB_EMOTE_SEE = list("hops around.", "bounces up and down."),
+			BB_SPEAK_CHANCE = 10,
+		),
+	)

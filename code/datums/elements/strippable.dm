@@ -36,6 +36,9 @@
 /datum/element/strippable/proc/mouse_drop_onto(datum/source, atom/over, mob/user)
 	SIGNAL_HANDLER
 
+	if(SEND_SIGNAL(source, COMSIG_MOB_STRIP_MENU_OPEN, over, user) & COMPONENT_BLOCK_STRIP_MENU_OPEN)
+		return
+
 	if (user == source)
 		return
 	if (over != user)
@@ -60,12 +63,6 @@
 
 	if (!isnull(should_strip_proc_path) && !call(source, should_strip_proc_path)(user))
 		return
-
-	// Snowflake for mob scooping
-	if (isliving(source))
-		var/mob/living/mob = source
-		if (mob.can_be_held && (user.grab_state == GRAB_AGGRESSIVE) && (user.pulling == source))
-			return
 
 	var/datum/strip_menu/strip_menu = LAZYACCESS(strip_menus, source)
 	if (isnull(strip_menu))
@@ -259,13 +256,17 @@
 	return finish_equip_mob(equipping, source, user)
 
 /datum/strippable_item/mob_item_slot/get_obscuring(atom/source)
-	if (iscarbon(source))
-		var/mob/living/carbon/carbon_source = source
-		return (carbon_source.check_obscured_slots() & item_slot) \
-			? STRIPPABLE_OBSCURING_COMPLETELY \
-			: STRIPPABLE_OBSCURING_NONE
+	if (!iscarbon(source))
+		return STRIPPABLE_OBSCURING_NONE
 
-	return FALSE
+	var/mob/living/carbon/carbon_source = source
+	if (hidden_slots_to_inventory_slots(carbon_source.obscured_slots) & item_slot)
+		return STRIPPABLE_OBSCURING_COMPLETELY
+
+	if (hidden_slots_to_inventory_slots(carbon_source.covered_slots) & item_slot)
+		return STRIPPABLE_OBSCURING_INACCESSIBLE
+
+	return STRIPPABLE_OBSCURING_NONE
 
 /datum/strippable_item/mob_item_slot/start_unequip(atom/source, mob/user)
 	. = ..()
@@ -361,8 +362,8 @@
 			LAZYSET(result, "interacting", TRUE)
 
 		var/obscuring = item_data.get_obscuring(owner)
-		if (obscuring != STRIPPABLE_OBSCURING_NONE)
-			LAZYSET(result, "obscured", obscuring)
+		LAZYSET(result, "obscured", obscuring)
+		if (obscuring != STRIPPABLE_OBSCURING_NONE && obscuring != STRIPPABLE_OBSCURING_INACCESSIBLE)
 			items[strippable_key] = result
 			continue
 
@@ -414,7 +415,8 @@
 			if (!strippable_item.should_show(owner, user))
 				return
 
-			if (strippable_item.get_obscuring(owner) == STRIPPABLE_OBSCURING_COMPLETELY)
+			var/obscured = strippable_item.get_obscuring(owner)
+			if (obscured == STRIPPABLE_OBSCURING_COMPLETELY || obscured == STRIPPABLE_OBSCURING_INACCESSIBLE)
 				return
 
 			var/item = strippable_item.get_item(owner)
@@ -480,7 +482,8 @@
 			if (!strippable_item.should_show(owner, user))
 				return
 
-			if (strippable_item.get_obscuring(owner) == STRIPPABLE_OBSCURING_COMPLETELY)
+			var/obscured = strippable_item.get_obscuring(owner)
+			if (obscured == STRIPPABLE_OBSCURING_COMPLETELY || obscured == STRIPPABLE_OBSCURING_INACCESSIBLE)
 				return
 
 			var/item = strippable_item.get_item(owner)

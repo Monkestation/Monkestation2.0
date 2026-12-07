@@ -49,6 +49,7 @@
 /datum/plant_gene/core
 	/// The number value of our core gene.
 	var/value = 0
+	mutability_flags = PLANT_GENE_REMOVABLE
 
 /datum/plant_gene/core/get_name()
 	return "[name] [value]"
@@ -76,6 +77,7 @@
 
 /datum/plant_gene/core/lifespan
 	name = "Lifespan"
+	icon = FA_ICON_HOURGLASS_HALF
 	value = 25
 
 /datum/plant_gene/core/lifespan/apply_stat(obj/item/seeds/our_seed)
@@ -83,6 +85,7 @@
 
 /datum/plant_gene/core/endurance
 	name = "Endurance"
+	icon = FA_ICON_HEART
 	value = 15
 
 /datum/plant_gene/core/endurance/apply_stat(obj/item/seeds/our_seed)
@@ -90,6 +93,7 @@
 
 /datum/plant_gene/core/production
 	name = "Production Speed"
+	icon = FA_ICON_ARROWS_ROTATE
 	value = 6
 
 /datum/plant_gene/core/production/apply_stat(obj/item/seeds/our_seed)
@@ -97,6 +101,7 @@
 
 /datum/plant_gene/core/maturation
 	name = "Maturation Speed"
+	icon = FA_ICON_SEEDLING
 	value = 6
 
 /datum/plant_gene/core/maturation/apply_stat(obj/item/seeds/S)
@@ -104,6 +109,7 @@
 
 /datum/plant_gene/core/yield
 	name = "Yield"
+	icon = FA_ICON_WHEAT_AWN
 	value = 3
 
 /datum/plant_gene/core/yield/apply_stat(obj/item/seeds/our_seed)
@@ -111,6 +117,7 @@
 
 /datum/plant_gene/core/potency
 	name = "Potency"
+	icon = FA_ICON_FLASK
 	value = 10
 
 /datum/plant_gene/core/potency/apply_stat(obj/item/seeds/our_seed)
@@ -118,6 +125,7 @@
 
 /datum/plant_gene/core/weed_rate
 	name = "Weed Growth Rate"
+	icon = FA_ICON_LEAF
 	value = 1
 
 /datum/plant_gene/core/weed_rate/apply_stat(obj/item/seeds/our_seed)
@@ -125,6 +133,7 @@
 
 /datum/plant_gene/core/weed_chance
 	name = "Weed Vulnerability"
+	icon = FA_ICON_SHIELD_HALVED
 	value = 5
 
 /datum/plant_gene/core/weed_chance/apply_stat(obj/item/seeds/our_seed)
@@ -914,7 +923,7 @@
 	icon = FA_ICON_FACE_LAUGH_SQUINT
 	mutability_flags = PLANT_GENE_REMOVABLE | PLANT_GENE_MUTATABLE | PLANT_GENE_GRAFTABLE
 	/// Sounds that play when this trait triggers
-	var/list/sounds = list('sound/items/SitcomLaugh1.ogg', 'sound/items/SitcomLaugh2.ogg', 'sound/items/SitcomLaugh3.ogg')
+	var/list/sounds = list('sound/items/sitcom_laugh/SitcomLaugh1.ogg', 'sound/items/sitcom_laugh/SitcomLaugh2.ogg', 'sound/items/sitcom_laugh/SitcomLaugh3.ogg')
 
 /datum/plant_gene/trait/plant_laughter/on_new_plant(obj/item/our_plant, newloc)
 	. = ..()
@@ -957,7 +966,7 @@
 	if(!.)
 		return
 
-	googly = mutable_appearance('icons/obj/hydroponics/harvest.dmi', "eyes")
+	googly = mutable_appearance('icons/obj/service/hydroponics/harvest.dmi', "eyes")
 	googly.appearance_flags = RESET_COLOR
 	our_plant.add_overlay(googly)
 

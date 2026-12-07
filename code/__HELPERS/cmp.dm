@@ -10,11 +10,23 @@
 /proc/cmp_text_dsc(a,b)
 	return sorttext(a,b)
 
+/// Sorts lists from shortest to longest
+/proc/cmp_list_len_asc(list/a, list/b)
+	return length(a) - length(b)
+
+/// Sorts lists from longest to shortest
+/proc/cmp_list_len_dsc(list/a, list/b)
+	return length(b) - length(a)
+
 /proc/cmp_name_asc(atom/a, atom/b)
 	return sorttext(b.name, a.name)
 
 /proc/cmp_name_dsc(atom/a, atom/b)
 	return sorttext(a.name, b.name)
+
+/// Sorts atoms alphabetically by their initial name
+/proc/cmp_init_name_asc(atom/a, atom/b)
+	return sorttext(initial(b.name), initial(a.name))
 
 /proc/cmp_records_asc(datum/record/a, datum/record/b)
 	return sorttext(b.name, a.name)
@@ -48,7 +60,10 @@
 	return cmp_numeric_asc(a.get_exp_living(TRUE), b.get_exp_living(TRUE))
 
 /proc/cmp_subsystem_init(datum/controller/subsystem/a, datum/controller/subsystem/b)
-	return initial(b.init_order) - initial(a.init_order) //uses initial() so it can be used on types
+	return a.init_order - b.init_order
+
+/proc/cmp_subsystem_init_stage(datum/controller/subsystem/a, datum/controller/subsystem/b)
+	return initial(a.init_stage) - initial(b.init_stage)
 
 /proc/cmp_subsystem_display(datum/controller/subsystem/a, datum/controller/subsystem/b)
 	return sorttext(b.name, a.name)
@@ -179,3 +194,39 @@
 
 /proc/cmp_deathmatch_mods(datum/deathmatch_modifier/a, datum/deathmatch_modifier/b)
 	return sorttext(b.name, a.name)
+
+/proc/cmp_mob_playtime_asc(mob/a, mob/b)
+	return cmp_numeric_asc(a?.client?.get_exp_living(TRUE), b?.client?.get_exp_living(TRUE))
+
+/proc/cmp_mob_playtime_dsc(mob/a, mob/b)
+	return cmp_numeric_dsc(a?.client?.get_exp_living(TRUE), b?.client?.get_exp_living(TRUE))
+
+/// Sorts between two wounds, descending by their severity.
+/// Use when you want a list of most to least severe wounds.
+/proc/cmp_wound_severity_dsc(datum/wound/a, datum/wound/b)
+	return cmp_numeric_dsc(a.severity, b.severity)
+
+/// Used to sort overtime in profiling data.
+/proc/sort_overtime_dsc(list/a, list/b)
+	return b["over"] - a["over"]
+
+///Tracks are sorted by genre then by title inside that.
+/proc/cmp_media_track_asc(datum/media_track/A, datum/media_track/B)
+	var/genre_sort = sorttext(B.genre || "Uncategorized", A.genre || "Uncategorized")
+	return genre_sort || sorttext(B.title, A.title)
+/**
+ * Orders fish types following this order (freshwater -> saltwater -> anadromous -> sulphuric water -> any water -> air)
+ * If both share the same required fluid type, they'll be ordered by name instead.
+ */
+/proc/cmp_fish_fluid(obj/item/fish/a, obj/item/fish/b)
+	var/static/list/fluids_priority = list(
+		AQUARIUM_FLUID_FRESHWATER,
+		AQUARIUM_FLUID_SALTWATER,
+		AQUARIUM_FLUID_ANADROMOUS,
+		AQUARIUM_FLUID_SULPHWATEVER,
+		AQUARIUM_FLUID_ANY_WATER,
+		AQUARIUM_FLUID_AIR,
+	)
+	var/position_a = fluids_priority.Find(initial(a.required_fluid_type))
+	var/position_b = fluids_priority.Find(initial(b.required_fluid_type))
+	return cmp_numeric_asc(position_a, position_b) || cmp_text_asc(initial(b.name), initial(a.name))

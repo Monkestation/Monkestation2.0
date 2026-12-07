@@ -45,13 +45,13 @@
 /obj/effect/timestop/Destroy()
 	QDEL_NULL(chronofield)
 	if(!hidden)
-		playsound(src, 'sound/magic/timeparadox2.ogg', 75, TRUE, frequency = -1) //reverse!
+		playsound(src, 'sound/effects/magic/timeparadox2.ogg', 75, TRUE, frequency = -1) //reverse!
 	return ..()
 
 /obj/effect/timestop/proc/timestop()
 	target = get_turf(src)
 	if(!hidden)
-		playsound(src, 'sound/magic/timeparadox2.ogg', 75, TRUE, -1)
+		playsound(src, 'sound/effects/magic/timeparadox2.ogg', 75, TRUE, -1)
 	chronofield = new (src, freezerange, TRUE, immune, antimagic_flags, channelled)
 	if(!channelled)
 		QDEL_IN(src, duration)
@@ -212,7 +212,7 @@
 /datum/proximity_monitor/advanced/timestop/proc/freeze_mob(mob/living/victim)
 	frozen_mobs += victim
 	victim.apply_status_effect(/datum/status_effect/time_stopped)
-	SSmove_manager.stop_looping(victim) //stops them mid pathing even if they're stunimmune //This is really dumb
+	GLOB.move_manager.stop_looping(victim) //stops them mid pathing even if they're stunimmune //This is really dumb
 	if(isanimal(victim))
 		var/mob/living/simple_animal/animal_victim = victim
 		animal_victim.toggle_ai(AI_OFF)
@@ -221,7 +221,7 @@
 			hostile_victim.LoseTarget()
 	else if(isbasicmob(victim))
 		var/mob/living/basic/basic_victim = victim
-		basic_victim.ai_controller?.set_ai_status(AI_STATUS_OFF)
+		basic_victim.ai_controller?.force_ai_off()
 
 /datum/proximity_monitor/advanced/timestop/proc/unfreeze_mob(mob/living/victim)
 	victim.remove_status_effect(/datum/status_effect/time_stopped)
@@ -231,7 +231,7 @@
 		animal_victim.toggle_ai(initial(animal_victim.AIStatus))
 	else if(isbasicmob(victim))
 		var/mob/living/basic/basic_victim = victim
-		basic_victim.ai_controller?.reset_ai_status()
+		basic_victim.ai_controller?.clear_forced_off()
 
 //you don't look quite right, is something the matter?
 /datum/proximity_monitor/advanced/timestop/proc/into_the_negative_zone(atom/A)

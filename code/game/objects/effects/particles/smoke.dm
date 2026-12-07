@@ -42,6 +42,13 @@
 	spawning = 2
 	velocity = list(0, 0.25, 0)
 
+/particles/smoke/steam/mald
+	icon_state = list("steam_1" = 1, "steam_2" = 1, "steam_3" = 2)
+	velocity = list(0, 0.25, 0)
+	lifespan = 1 SECONDS
+	fade = 0.5 SECONDS
+	position = list(-1, 12, 0)
+
 /particles/smoke/cig
 	icon_state = list("steam_1" = 2, "steam_2" = 1, "steam_3" = 1)
 	count = 1
@@ -100,3 +107,26 @@
 	fade = 0.5 SECONDS
 	velocity = list(0, 0.3, 0)
 
+
+/particles/hotspring_steam
+	icon = 'icons/effects/particles/smoke.dmi'
+	icon_state = list(
+		"steam_cloud_1" = 1,
+		"steam_cloud_2" = 1,
+		"steam_cloud_3" = 1,
+		"steam_cloud_4" = 1,
+		"steam_cloud_5" = 1,
+	)
+	color = "#FFFFFFAA"
+	count = 6
+	spawning = 0.5
+	lifespan = 3 SECONDS
+	fade = 1.2 SECONDS
+	fadein = 0.4 SECONDS
+	position = generator(GEN_BOX, list(-17,-15,0), list(24,15,0), NORMAL_RAND)
+	scale = generator(GEN_VECTOR, list(0.9,0.9), list(1.1,1.1), NORMAL_RAND)
+	drift = generator(GEN_SPHERE, list(-0.01,0), list(0.01,0.01), UNIFORM_RAND)
+	spin = generator(GEN_NUM, -3, 3, NORMAL_RAND)
+	gravity = list(0.05, 0.28)
+	friction = 0.3
+	grow = 0.037

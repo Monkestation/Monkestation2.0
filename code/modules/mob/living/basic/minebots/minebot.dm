@@ -9,7 +9,7 @@
 	status_flags = CANSTUN|CANKNOCKDOWN|CANPUSH
 	mouse_opacity = MOUSE_OPACITY_ICON
 	habitable_atmos  = list("min_oxy" = 0, "max_oxy" = 0, "min_plas" = 0, "max_plas" = 0, "min_co2" = 0, "max_co2" = 0, "min_n2" = 0, "max_n2" = 0)
-	bodytemp_cold_damage_limit = -1
+	minimum_survivable_temperature = 0
 	health = 125
 	maxHealth = 125
 	melee_damage_lower = 15
@@ -17,7 +17,7 @@
 	obj_damage = 10
 	attack_verb_continuous = "drills"
 	attack_verb_simple = "drill"
-	attack_sound = 'sound/weapons/circsawhit.ogg'
+	attack_sound = 'sound/items/weapons/circsawhit.ogg'
 	sentience_type = SENTIENCE_MINEBOT
 	speak_emote = list("states")
 	mob_biotypes = MOB_ROBOTIC
@@ -36,17 +36,20 @@
 		/datum/pet_command/automate_mining,
 		/datum/pet_command/free/minebot,
 		/datum/pet_command/follow,
-		/datum/pet_command/point_targeting/attack/minebot,
+		/datum/pet_command/attack/minebot,
 	)
 
 /mob/living/basic/mining_drone/Initialize(mapload)
 	. = ..()
 
-	var/static/list/death_drops = list(/obj/effect/decal/cleanable/robot_debris/old)
+	var/static/list/death_drops = list(/obj/effect/decal/cleanable/blood/gibs/robot_debris/old)
 	AddElement(/datum/element/death_drops, death_drops)
 	add_traits(list(TRAIT_LAVA_IMMUNE, TRAIT_ASHSTORM_IMMUNE), INNATE_TRAIT)
 	AddElement(/datum/element/footstep, FOOTSTEP_OBJ_ROBOT, 1, -6, sound_vary = TRUE)
-	AddComponent(/datum/component/tameable, food_types = list(/obj/item/stack/ore), tame_chance = 100, bonus_tame_chance = 5)
+	var/list/food_types = string_list(list(/obj/item/stack/ore))
+	AddComponent(/datum/component/tameable, food_types = food_types, tame_chance = 100, bonus_tame_chance = 5)
+	RegisterSignal(src, COMSIG_MOB_PRE_EAT, PROC_REF(on_pre_eat))
+	RegisterSignal(src, COMSIG_MOB_ATE, PROC_REF(on_eat))
 
 	var/datum/action/cooldown/mob_cooldown/minedrone/toggle_light/toggle_light_action = new(src)
 	var/datum/action/cooldown/mob_cooldown/minedrone/toggle_meson_vision/toggle_meson_vision_action = new(src)
@@ -125,6 +128,17 @@
 	if(istype(attack_target, /obj/item/stack/ore))
 		var/obj/item/target_ore = attack_target
 		target_ore.forceMove(src)
+
+// ore we bump into is collected, not eaten, and ore fed by hand gets stored
+/mob/living/basic/mining_drone/proc/on_pre_eat(datum/source, atom/food, mob/feeder)
+	SIGNAL_HANDLER
+	if(isnull(feeder))
+		return COMSIG_MOB_CANCEL_EAT
+
+/mob/living/basic/mining_drone/proc/on_eat(atom/source, atom/movable/food, mob/feeder)
+	SIGNAL_HANDLER
+	food.forceMove(src)
+	return COMSIG_MOB_TERMINATE_EAT
 
 /mob/living/basic/mining_drone/proc/drop_ore()
 	to_chat(src, span_notice("You dump your stored ore."))

@@ -5,7 +5,7 @@
 
 	preference = "feature_moth_wings"
 
-	dna_block = DNA_MOTH_WINGS_BLOCK
+	dna_block = /datum/dna_block/feature/accessory/moth_wing
 
 	bodypart_overlay = /datum/bodypart_overlay/mutant/wings/moth
 
@@ -42,10 +42,8 @@
 
 ///Checks if our wings are usable
 /obj/item/organ/external/wings/moth/proc/can_fly()
-	if(ishuman(owner))
-		var/mob/living/carbon/human/human_owner = owner
-		if(human_owner.wear_suit?.flags_inv & HIDEMUTWINGS)
-			return FALSE //Can't fly with hidden wings
+	if(owner.obscured_slots & HIDEMUTWINGS)
+		return FALSE //Can't fly with hidden wings
 	if(isspaceturf(owner.loc) || burnt)
 		return FALSE //No flight in space/burnt wings
 	return TRUE
@@ -54,7 +52,7 @@
 /obj/item/organ/external/wings/moth/proc/try_burn_wings(mob/living/carbon/human/human)
 	SIGNAL_HANDLER
 
-	if(!burnt && human.get_skin_temperature() >= CELCIUS_TO_KELVIN(175 CELCIUS) && human.fire_stacks > 0) //do not go into the extremely hot light. you will not survive
+	if(!burnt && human.bodytemperature >= 800 && human.fire_stacks > 0) //do not go into the extremely hot light. you will not survive
 		to_chat(human, span_danger("Your precious wings burn to a crisp!"))
 		human.add_mood_event("burnt_wings", /datum/mood_event/burnt_wings)
 
@@ -81,8 +79,13 @@
 
 ///Moth wing bodypart overlay, including burn functionality!
 /datum/bodypart_overlay/mutant/wings/moth
-	feature_key = "moth_wings"
-	layers = EXTERNAL_BEHIND | EXTERNAL_FRONT
+	feature_key = FEATURE_MOTH_WINGS
+	layers = list(
+		EXTERNAL_BEHIND = BODY_BEHIND_LAYER,
+		EXTERNAL_FRONT = BODY_FRONT_LAYER,
+	)
+	palette = /datum/color_palette/generic_colors
+	palette_key = "wing_color"
 	///Accessory datum of the burn sprite
 	var/datum/sprite_accessory/burn_datum = /datum/sprite_accessory/moth_wings/burnt_off
 	///Are we burned? If so we draw differently
@@ -93,13 +96,13 @@
 
 	burn_datum = fetch_sprite_datum(burn_datum)
 
-/datum/bodypart_overlay/mutant/wings/moth/get_global_feature_list()
-	return GLOB.moth_wings_list
-
-/datum/bodypart_overlay/mutant/wings/moth/can_draw_on_bodypart(mob/living/carbon/human/human)
-	if(!(human.wear_suit?.flags_inv & HIDEMUTWINGS) && !(human.wear_neck?.flags_inv & HIDEMUTWINGS))
+/datum/bodypart_overlay/mutant/wings/moth/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner, mob/living/carbon/owner)
+	if(!..())
+		return FALSE
+	var/mob/living/carbon/human/human = bodypart_owner.owner
+	if(!istype(human))
 		return TRUE
-	return FALSE
+	return !(human.obscured_slots & HIDEMUTWINGS)
 
 /datum/bodypart_overlay/mutant/wings/moth/get_base_icon_state()
 	return burnt ? burn_datum.icon_state : sprite_datum.icon_state

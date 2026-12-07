@@ -39,7 +39,7 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 		return
 
 #ifndef TESTING
-	if (lowertext(hsrc_command) == "_debug") //disable the integrated byond vv in the client side debugging tools since it doesn't respect vv read protections
+	if (LOWER_TEXT(hsrc_command) == "_debug") //disable the integrated byond vv in the client side debugging tools since it doesn't respect vv read protections
 		return
 #endif
 
@@ -51,7 +51,7 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 			return
 
 	// Rate limiting
-	if(!holder && href_list["window_id"] != "statbrowser")
+	if(!holder)
 		var/mtl = CONFIG_GET(number/minute_topic_limit)
 		if (mtl)
 			var/minute = round(world.time, 1 MINUTES)
@@ -72,7 +72,7 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 				return
 
 		var/stl = max(CONFIG_GET(number/second_topic_limit), CONFIG_GET(number/tgui_max_chunk_count))
-		if (stl)
+		if (stl && href_list["window_id"] != "statbrowser")
 			var/second = round(world.time, 1 SECONDS)
 			if (!topiclimiter)
 				topiclimiter = new(LIMITER_SIZE)
@@ -310,10 +310,10 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 	prefs.last_id = computer_id //these are gonna be used for banning
 
 	if(fexists(roundend_report_file()))
-		add_verb(src, /client/proc/show_previous_roundend_report)
+		ASSIGN_GAME_VERB(src, /client, show_previous_roundend_report)
 
 	if(fexists("data/server_last_roundend_report.html"))
-		add_verb(src, /client/proc/show_servers_last_roundend_report)
+		ASSIGN_GAME_VERB(src, /client, show_servers_last_roundend_report)
 
 	var/full_version = "[byond_version].[byond_build ? byond_build : "xxx"]"
 	log_access("Login: [key_name(src)] from [address ? address : "localhost"]-[computer_id] || BYOND v[full_version]")
@@ -373,7 +373,7 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 		connecting_admin = TRUE
 		deadmin_datum.activate()
 	else if(deadmin_datum)
-		add_verb(src, /client/proc/readmin)
+		ASSIGN_GAME_VERB(src, /client, readmin)
 		connecting_admin = TRUE
 	if(CONFIG_GET(flag/autoadmin))
 		if(!GLOB.admin_datums[ckey])
@@ -510,19 +510,13 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 	add_verbs_from_config()
 
 	// This needs to be before the client age from db is updated as it'll be updated by then.
-	var/datum/db_query/query_last_connected = SSdbcore.NewQuery(
-		"SELECT lastseen FROM [format_table_name("player")] WHERE ckey = :ckey",
-		list("ckey" = ckey)
-	)
-	if(query_last_connected.warn_execute() && length(query_last_connected.rows))
-		query_last_connected.NextRow()
-		var/time_stamp = query_last_connected.item[1]
-		var/unread_notes = get_message_output("note", ckey, FALSE, time_stamp)
+	var/list/player_row = load_player_row()
+	if(length(player_row))
+		var/unread_notes = get_message_output("note", ckey, FALSE, player_row[1])
 		if(unread_notes)
 			to_chat(src, unread_notes, type = MESSAGE_TYPE_ADMINPM, confidential = TRUE)
-	qdel(query_last_connected)
 
-	var/cached_player_age = set_client_age_from_db(tdata) //we have to cache this because other shit may change it and we need it's current value now down below.
+	var/cached_player_age = set_client_age_from_db(tdata, player_row) //we have to cache this because other shit may change it and we need it's current value now down below.
 	if (isnum(cached_player_age) && cached_player_age == -1) //first connection
 		if(!SSdbcore.Connect())
 			player_age = -1
@@ -559,7 +553,8 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 			send2tgs_adminless_only("new_byond_user", "[key_name(src)] (IP: [address], ID: [computer_id]) is a new BYOND account [account_age] day[(account_age == 1?"":"s")] old, created on [account_join_date].")
 	if(check_overwatch() && CONFIG_GET(flag/vpn_kick))
 		return
-	validate_key_in_db()
+	if(length(player_row))
+		validate_key_in_db(player_row[6])
 	// If we aren't already generating a ban cache, fire off a build request
 	// This way hopefully any users of request_ban_cache will never need to yield
 	if(!ban_cache_start && SSban_cache?.query_started)
@@ -595,7 +590,10 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 	if(!tooltips)
 		tooltips = new /datum/tooltip(src)
 
-	if(((player_age != -1) && player_age < CONFIG_GET(number/minimum_age)) && !(ckey in GLOB.interviews.approved_ckeys) && !is_mentor(src) && !is_admin(src))
+	var/required_living_minutes = CONFIG_GET(number/panic_bunker_living)
+	var/living_minutes = get_exp_living(TRUE)
+
+	if(((player_age != -1) && living_minutes < required_living_minutes && !(ckey in GLOB.interviews.approved_ckeys) && !is_mentor(src) && !is_admin(src)))
 		interviewee = TRUE
 		register_for_interview()
 
@@ -660,14 +658,16 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 	SSambience.remove_ambience_client(src)
 	SSmouse_entered.hovers -= src
 	SSping.currentrun -= src
+	SSsound_tokens.clients_needing_update -= src
+	SSsound_tokens.currentrun -= src
+	QDEL_NULL(imode)
 	QDEL_NULL(view_size)
 	QDEL_NULL(void)
 	QDEL_NULL(tooltips)
 	QDEL_NULL(loot_panel)
 	QDEL_NULL(xp_menu)
-	QDEL_NULL(parallax_rock)
-	QDEL_LIST(parallax_layers_cached)
-	parallax_layers = null
+	QDEL_LIST(parallax_instances)
+	eye_parallax = null
 	seen_messages = null
 	Master.UpdateTickRate()
 	if(cam_screen)
@@ -675,45 +675,58 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 	..() //Even though we're going to be hard deleted there are still some things that want to know the destroy is happening
 	return QDEL_HINT_HARDDEL_NOW
 
-/client/proc/set_client_age_from_db(connectiontopic)
+/**
+ * Reads the columns of this client's `player` row that login needs: lastseen, firstseen, days since firstseen,
+ * accountjoindate, days since accountjoindate, byond_key.
+ *
+ * Returns the row as a list, an empty list if the client has no row, or null if the query failed.
+ */
+/client/proc/load_player_row()
+	var/datum/db_query/query_player_row = SSdbcore.NewQuery(
+		"SELECT lastseen, firstseen, DATEDIFF(Now(), firstseen), accountjoindate, DATEDIFF(Now(), accountjoindate), byond_key FROM [format_table_name("player")] WHERE ckey = :ckey",
+		list("ckey" = ckey)
+	)
+	if(!query_player_row.warn_execute())
+		qdel(query_player_row)
+		return null
+	var/list/player_row = list()
+	if(query_player_row.NextRow())
+		player_row = query_player_row.item
+	qdel(query_player_row)
+	return player_row
+
+/client/proc/set_client_age_from_db(connectiontopic, list/player_row)
 	if (is_guest_key(src.key))
 		return
 	if(!SSdbcore.Connect())
+		return
+	if(isnull(player_row))
 		return
 	var/datum/db_query/query_get_related_ip = SSdbcore.NewQuery(
 		"SELECT ckey FROM [format_table_name("player")] WHERE ip = INET_ATON(:address) AND ckey != :ckey",
 		list("address" = address, "ckey" = ckey)
 	)
-	if(!query_get_related_ip.Execute())
-		qdel(query_get_related_ip)
-		return
-	related_accounts_ip = ""
-	while(query_get_related_ip.NextRow())
-		related_accounts_ip += "[query_get_related_ip.item[1]], "
-	qdel(query_get_related_ip)
 	var/datum/db_query/query_get_related_cid = SSdbcore.NewQuery(
 		"SELECT ckey FROM [format_table_name("player")] WHERE computerid = :computerid AND ckey != :ckey",
 		list("computerid" = computer_id, "ckey" = ckey)
 	)
-	if(!query_get_related_cid.Execute())
+	SSdbcore.QuerySelect(list(query_get_related_ip, query_get_related_cid))
+	if(query_get_related_ip.status != DB_QUERY_FINISHED || query_get_related_cid.status != DB_QUERY_FINISHED)
+		qdel(query_get_related_ip)
 		qdel(query_get_related_cid)
 		return
+	related_accounts_ip = ""
+	while(query_get_related_ip.NextRow())
+		related_accounts_ip += "[query_get_related_ip.item[1]], "
 	related_accounts_cid = ""
 	while (query_get_related_cid.NextRow())
 		related_accounts_cid += "[query_get_related_cid.item[1]], "
+	qdel(query_get_related_ip)
 	qdel(query_get_related_cid)
 
 	var/admin_rank = holder?.rank_names() || "Player"
 	var/new_player
-	var/datum/db_query/query_client_in_db = SSdbcore.NewQuery(
-		"SELECT 1 FROM [format_table_name("player")] WHERE ckey = :ckey",
-		list("ckey" = ckey)
-	)
-	if(!query_client_in_db.Execute())
-		qdel(query_client_in_db)
-		return
-
-	var/client_is_in_db = query_client_in_db.NextRow()
+	var/client_is_in_db = length(player_row)
 	// If we aren't an admin, and the flag is set (the panic bunker is enabled).
 	if(CONFIG_GET(flag/panic_bunker) && !holder && !GLOB.deadmins[ckey])
 		// The amount of hours needed to bypass the panic bunker.
@@ -741,7 +754,6 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 					to_chat_immediate(src, span_notice("Sending you to [panic_name ? panic_name : panic_addr]."))
 					winset(src, null, "command=.options")
 					src << link("[panic_addr]?redirect=1")
-				qdel(query_client_in_db)
 				qdel(src)
 				return
 
@@ -753,44 +765,35 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 			VALUES (:ckey, :key, Now(), :round_id, Now(), :round_id, INET_ATON(:ip), :computerid, :adminrank, :account_join_date)
 		"}, list("ckey" = ckey, "key" = key, "round_id" = GLOB.round_id, "ip" = address, "computerid" = computer_id, "adminrank" = admin_rank, "account_join_date" = account_join_date || null))
 		if(!query_add_player.Execute())
-			qdel(query_client_in_db)
 			qdel(query_add_player)
 			return
 		qdel(query_add_player)
 		if(!account_join_date)
 			account_join_date = "Error"
 			account_age = -1
-	qdel(query_client_in_db)
-	var/datum/db_query/query_get_client_age = SSdbcore.NewQuery(
-		"SELECT firstseen, DATEDIFF(Now(),firstseen), accountjoindate, DATEDIFF(Now(),accountjoindate) FROM [format_table_name("player")] WHERE ckey = :ckey",
-		list("ckey" = ckey)
-	)
-	if(!query_get_client_age.Execute())
-		qdel(query_get_client_age)
-		return
-	if(query_get_client_age.NextRow())
-		player_join_date = query_get_client_age.item[1]
-		player_age = text2num(query_get_client_age.item[2])
-		if(!account_join_date)
-			account_join_date = query_get_client_age.item[3]
-			account_age = text2num(query_get_client_age.item[4])
-			if(!account_age)
-				account_join_date = findJoinDate()
-				if(!account_join_date)
-					account_age = -1
-				else
-					var/datum/db_query/query_datediff = SSdbcore.NewQuery(
-						"SELECT DATEDIFF(Now(), :account_join_date)",
-						list("account_join_date" = account_join_date)
-					)
-					if(!query_datediff.Execute())
-						qdel(query_datediff)
-						qdel(query_get_client_age)
-						return
-					if(query_datediff.NextRow())
-						account_age = text2num(query_datediff.item[1])
+		player_row = load_player_row()
+		if(!length(player_row))
+			return
+	player_join_date = player_row[2]
+	player_age = text2num(player_row[3])
+	if(!account_join_date)
+		account_join_date = player_row[4]
+		account_age = text2num(player_row[5])
+		if(!account_age)
+			account_join_date = findJoinDate()
+			if(!account_join_date)
+				account_age = -1
+			else
+				var/datum/db_query/query_datediff = SSdbcore.NewQuery(
+					"SELECT DATEDIFF(Now(), :account_join_date)",
+					list("account_join_date" = account_join_date)
+				)
+				if(!query_datediff.Execute())
 					qdel(query_datediff)
-	qdel(query_get_client_age)
+					return
+				if(query_datediff.NextRow())
+					account_age = text2num(query_datediff.item[1])
+				qdel(query_datediff)
 	if(!new_player)
 		SSdbcore.FireAndForget(
 			"UPDATE [format_table_name("player")] SET lastseen = Now(), lastseen_round_id = :round_id, ip = INET_ATON(:ip), computerid = :computerid, lastadminrank = :admin_rank, accountjoindate = :account_join_date WHERE ckey = :ckey",
@@ -836,18 +839,7 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 		else
 			CRASH("Age check regex failed for [src.ckey]")
 
-/client/proc/validate_key_in_db()
-	var/sql_key
-	var/datum/db_query/query_check_byond_key = SSdbcore.NewQuery(
-		"SELECT byond_key FROM [format_table_name("player")] WHERE ckey = :ckey",
-		list("ckey" = ckey)
-	)
-	if(!query_check_byond_key.Execute())
-		qdel(query_check_byond_key)
-		return
-	if(query_check_byond_key.NextRow())
-		sql_key = query_check_byond_key.item[1]
-	qdel(query_check_byond_key)
+/client/proc/validate_key_in_db(sql_key)
 	if(key != sql_key)
 		var/list/http = world.Export("http://byond.com/members/[ckey]?format=text")
 		if(!http)
@@ -870,7 +862,7 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 /client/proc/add_system_note(system_ckey, message)
 	//check to see if we noted them in the last day.
 	var/datum/db_query/query_get_notes = SSdbcore.NewQuery(
-		"SELECT id FROM [format_table_name("messages")] WHERE type = 'note' AND targetckey = :targetckey AND adminckey = :adminckey AND timestamp + INTERVAL 1 DAY < NOW() AND deleted = 0 AND (expire_timestamp > NOW() OR expire_timestamp IS NULL)",
+		"SELECT id FROM [format_table_name("messages")] WHERE type = 'note' AND targetckey = :targetckey AND adminckey = :adminckey AND timestamp > NOW() - INTERVAL 1 DAY AND deleted = 0 AND (expire_timestamp > NOW() OR expire_timestamp IS NULL)",
 		list("targetckey" = ckey, "adminckey" = system_ckey)
 	)
 	if(!query_get_notes.Execute())
@@ -898,6 +890,8 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 
 /client/proc/check_overwatch()
 	var/failed = FALSE
+	var/required_living_minutes = CONFIG_GET(number/panic_bunker_living)
+	var/living_minutes = get_exp_living(TRUE)
 	SSoverwatch.CollectClientData(src)
 	failed = SSoverwatch.HandleClientAccessCheck(src)
 	SSoverwatch.HandleASNbanCheck(src)
@@ -914,11 +908,11 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 			if(string)
 				string += ", "
 			string += "Mobile Hostspot IP"
-	if(failed && !(ckey in GLOB.interviews.approved_ckeys) && !is_mentor(src) && !is_admin(src))
+	if(failed && !(ckey in GLOB.interviews.approved_ckeys) && !is_mentor(src) && !is_admin(src) && living_minutes < required_living_minutes)
 		message_admins(span_adminnotice("Proxy Detection: [key_name_admin(src)] Overwatch detected this is a [string]"))
 		interviewee = TRUE
 
-	if(ckey in GLOB.interviews.approved_ckeys)
+	if((ckey in GLOB.interviews.approved_ckeys) || living_minutes >= required_living_minutes)
 		return FALSE
 
 	return failed
@@ -1005,11 +999,11 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 	if (interviewee)
 		return
 	if(CONFIG_GET(flag/see_own_notes))
-		add_verb(src, /client/proc/self_notes)
+		ASSIGN_GAME_VERB(src, /client, self_notes)
 	if(CONFIG_GET(flag/use_exp_tracking))
-		add_verb(src, /client/proc/self_playtime)
+		ASSIGN_GAME_VERB(src, /client, self_playtime)
 	if(!CONFIG_GET(flag/forbid_preferences_export))
-		add_verb(src, /client/proc/export_preferences)
+		ASSIGN_GAME_VERB(src, /client, export_preferences)
 
 
 #undef UPLOAD_LIMIT
@@ -1078,7 +1072,12 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 		return
 	var/atom/old_eye = eye
 	eye = new_eye
+
+	// Draws to the default map
+	eye_parallax = create_parallax("")
+	eye_parallax.set_perspective(eye)
 	SEND_SIGNAL(src, COMSIG_CLIENT_SET_EYE, old_eye, new_eye)
+
 /**
  * Updates the keybinds for special keys
  *
@@ -1142,6 +1141,7 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 	mob.hud_used.screentip_text.update_view()
 	apply_clickcatcher()
 	mob.reload_fullscreen()
+
 	if (isliving(mob))
 		var/mob/living/M = mob
 		M.update_damage_hud()
@@ -1157,6 +1157,29 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 	generate_clickcatcher()
 	var/list/actualview = getviewsize(view)
 	void.UpdateGreed(actualview[1],actualview[2])
+
+/client/proc/apply_parallax()
+	if(length(parallax_instances))
+		screen |= parallax_instances
+
+/// Gets a parallax holder if one exists on the specified map
+/client/proc/get_parallax(map)
+	for(var/atom/movable/screen/parallax_home/instance as anything in parallax_instances)
+		if(instance.submap == map)
+			return instance
+
+/// Creates a new parallax holder if one does not already exist on the passed in map
+/client/proc/create_parallax(map)
+	var/atom/movable/screen/parallax_home/existing = get_parallax(map)
+	if(existing)
+		return existing
+	return new /atom/movable/screen/parallax_home(null, null, src, map)
+
+/// Deletes the parallax holder for the passed in map
+/client/proc/delete_parallax(map)
+	var/atom/movable/screen/parallax_home/existing = get_parallax(map)
+	if(existing)
+		qdel(existing)
 
 /client/proc/AnnouncePR(announcement)
 	if(prefs?.chat_toggles & CHAT_PULLR)
@@ -1201,6 +1224,18 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 		panel_tabs |= verb_to_init.category
 		verblist[++verblist.len] = list(verb_to_init.category, verb_to_init.name)
 	src.stat_panel.send_message("init_verbs", list(panel_tabs = panel_tabs, verblist = verblist))
+
+	var/list/panel_verbs = list()
+	for(var/procpath/verb_to_init as anything in verbstoprocess)
+		if(!verb_to_init || verb_to_init.hidden)
+			continue
+		var/datum/verb_metadata/meta = SSverbs.verbs_by_verb_path[verb_to_init]
+		if(!meta && !SSadmin_verbs.admin_verbs_by_verb_path[verb_to_init])
+			continue
+		if(meta?.src_based)
+			continue
+		panel_verbs += list(SSverbs.serialize_verb(verb_to_init))
+	tgui_panel?.window?.send_message("verbs/init", list("verbs" = panel_verbs))
 
 /client/proc/check_panel_loaded()
 	if(stat_panel.is_ready())
@@ -1310,11 +1345,7 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 	var/mob/dead/observer/observer = mob
 	observer.ManualFollow(target)
 
-/client/verb/stop_client_sounds()
-	set name = "Stop Sounds"
-	set category = "OOC"
-	set desc = "Stop Current Sounds"
-
+GAME_VERB_DESC(/client, stop_client_sounds, "Stop Sounds", "Stop Current Sounds", "OOC")
 	current_ambient_sound = null
 	SEND_SOUND(usr, sound(null))
 	tgui_panel?.stop_music()
@@ -1322,18 +1353,14 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 	GLOB.lobby_media.remove_listener(mob)
 	SSblackbox.record_feedback("nested tally", "preferences_verb", 1, list("Stop Self Sounds"))
 
-/client/verb/toggle_fullscreen()
-	set name = "Toggle Fullscreen"
-	set category = "OOC"
+GAME_VERB(/client, toggle_fullscreen, "Toggle Fullscreen", "OOC")
 
 	fullscreen = !fullscreen
 
 	winset(src, "mainwindow", "menu=;is-fullscreen=[fullscreen ? "true" : "false"]")
 	attempt_auto_fit_viewport()
 
-/client/verb/toggle_status_bar()
-	set name = "Toggle Status Bar"
-	set category = "OOC"
+GAME_VERB(/client, toggle_status_bar, "Toggle Status Bar", "OOC")
 
 	show_status_bar = !show_status_bar
 

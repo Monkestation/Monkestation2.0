@@ -21,7 +21,7 @@
 	cost = CARGO_CRATE_VALUE * 4
 	contains = list(
 		/mob/living/basic/bot/medbot = 2,
-		/mob/living/simple_animal/bot/floorbot = 2,
+		/mob/living/basic/bot/repairbot = 2,
 		/obj/item/tank/internals/emergency_oxygen = 5,
 		/obj/item/clothing/mask/breath = 5,
 	)
@@ -50,7 +50,7 @@
 	contains = list(/obj/item/clothing/suit/utility/fire/firefighter = 2,
 					/obj/item/clothing/mask/gas = 2,
 					/obj/item/flashlight = 2,
-					/obj/item/tank/internals/oxygen/red = 2,
+					/obj/item/tank/internals/oxygen/yellow = 2,
 					/obj/item/extinguisher/advanced = 2,
 					/obj/item/clothing/head/utility/hardhat/fire = 2,
 					/obj/item/clothing/gloves/color/black = 2,
@@ -81,9 +81,9 @@
 
 /datum/supply_pack/emergency/metalfoam
 	name = "Metal Foam Grenade Crate"
-	desc = "Seal up those pesky hull breaches with seven metal foam grenades."
+	desc = "Seal up those pesky hull breaches with fourteen metal foam grenades."
 	cost = CARGO_CRATE_VALUE * 2.4
-	contains = list(/obj/item/storage/box/metalfoam)
+	contains = list(/obj/item/storage/box/metalfoam = 2)
 	crate_name = "metal foam grenade crate"
 
 /datum/supply_pack/emergency/plasma_spacesuit

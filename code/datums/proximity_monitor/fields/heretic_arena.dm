@@ -56,7 +56,10 @@ GLOBAL_LIST_EMPTY(heretic_arenas)
 	. = ..()
 	recalculate_field(full_recalc = TRUE)
 	var/list/things_in_range = range(range)
+	var/turf/center = get_turf(host)
 	for(var/mob/living/carbon/human/human_in_range in things_in_range)
+		if(get_dist(human_in_range, center) >= range)
+			do_teleport(human_in_range, center, channel = TELEPORT_CHANNEL_FREE)
 		human_in_range.add_traits(given_immunities, HERETIC_ARENA_TRAIT)
 		contained_mobs += human_in_range
 		if(!IS_HERETIC(human_in_range))
@@ -108,7 +111,7 @@ GLOBAL_LIST_EMPTY(heretic_arenas)
 
 /// If we try to enter a space turf that has a mirage, we will block the movement
 /datum/proximity_monitor/advanced/heretic_arena/proc/on_pre_move(atom/movable/mover, atom/newloc)
-	if(locate(/obj/effect/abstract/mirage_holder) in newloc.contents)
+	if(locate(/atom/movable/mirage_holder) in newloc.contents)
 		return COMPONENT_MOVABLE_BLOCK_PRE_MOVE
 
 /// Blocks Z movement to new z levels

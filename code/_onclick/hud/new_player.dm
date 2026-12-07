@@ -1,4 +1,8 @@
+/// Maximum number of station trait buttons we will display, please think hard before creating scenarios where there are more than this
+#define MAX_STATION_TRAIT_BUTTONS_VERTICAL 3
+
 /datum/hud/new_player
+	var/list/shown_station_trait_buttons
 
 /datum/hud/new_player/New(mob/owner)
 	..()
@@ -9,9 +13,9 @@
 	if (owner.client.interviewee)
 		return
 
-	var/list/buttons = subtypesof(/atom/movable/screen/lobby)
+	var/list/buttons = valid_subtypesof(/atom/movable/screen/lobby)
 	for(var/atom/movable/screen/lobby/button_type as anything in buttons)
-		if(button_type::abstract_type == button_type || button_type::always_create != TRUE)
+		if(button_type::always_create != TRUE)
 			continue
 		var/atom/movable/screen/lobby/lobbyscreen = new button_type(our_hud = src)
 		lobbyscreen.SlowInit()
@@ -28,12 +32,66 @@
 	static_inventory += start_button
 	start_button.owner = REF(owner)
 
+/// Load and then display the buttons for relevant station traits
+/datum/hud/new_player/proc/show_station_trait_buttons()
+	if (!mymob?.client || mymob.client.interviewee || !length(GLOB.lobby_station_traits))
+		return
+	for (var/datum/station_trait/trait as anything in GLOB.lobby_station_traits)
+		if (QDELETED(trait) || !trait.can_display_lobby_button(mymob.client))
+			remove_station_trait_button(trait)
+			continue
+		if(LAZYACCESS(shown_station_trait_buttons, trait))
+			continue
+		var/atom/movable/screen/lobby/button/sign_up/sign_up_button = new(our_hud = src)
+		sign_up_button.owner = REF(mymob)
+		trait.setup_lobby_button(sign_up_button)
+		static_inventory |= sign_up_button
+		LAZYSET(shown_station_trait_buttons, trait, sign_up_button)
+		RegisterSignal(trait, COMSIG_QDELETING, PROC_REF(remove_station_trait_button))
+
+	place_station_trait_buttons()
+
+/// Display the buttosn for relevant station traits.
+/datum/hud/new_player/proc/place_station_trait_buttons()
+	if(hud_version != HUD_STYLE_STANDARD || !mymob?.client)
+		return
+
+	var/y_offset = -30
+	var/x_offset = -164
+	var/y_button_offset = -27
+	var/x_button_offset = 27
+	var/iteration = 0
+	for(var/trait in shown_station_trait_buttons)
+		var/atom/movable/screen/lobby/button/sign_up/sign_up_button = shown_station_trait_buttons[trait]
+		iteration++
+		sign_up_button.screen_loc = "TOP:[y_offset],CENTER:[x_offset]"
+		mymob.client.screen |= sign_up_button
+		if (iteration >= MAX_STATION_TRAIT_BUTTONS_VERTICAL)
+			iteration = 0
+			y_offset = -30
+			x_offset += x_button_offset
+		else
+			y_offset += y_button_offset
+
+/// Remove a station trait button, then re-order the rest.
+/datum/hud/new_player/proc/remove_station_trait_button(datum/station_trait/trait)
+	SIGNAL_HANDLER
+	var/atom/movable/screen/lobby/button/sign_up/button = LAZYACCESS(shown_station_trait_buttons, trait)
+	if(!button)
+		return
+	LAZYREMOVE(shown_station_trait_buttons, trait)
+	UnregisterSignal(trait, COMSIG_QDELETING)
+	static_inventory -= button
+	mymob?.client?.screen -= button
+	qdel(button)
+	place_station_trait_buttons()
+
 /atom/movable/screen/lobby
 	plane = SPLASHSCREEN_PLANE
 	layer = LOBBY_BUTTON_LAYER
 	screen_loc = "TOP,CENTER"
 	/// Do not instantiate if type matches this.
-	var/abstract_type = /atom/movable/screen/lobby
+	abstract_type = /atom/movable/screen/lobby
 	var/here
 	/// If true we will create this button every time the HUD is generated
 	var/always_create = TRUE
@@ -105,7 +163,7 @@
 	highlighted = FALSE
 	update_appearance(UPDATE_ICON_STATE)
 
-/atom/movable/screen/lobby/button/update_icon_state(updates)
+/atom/movable/screen/lobby/button/update_icon_state()
 	if(!enabled)
 		icon_state = "[base_icon_state]_disabled"
 	else if(highlighted)
@@ -202,7 +260,7 @@
 		var/client/new_client = new_player.client
 		if(new_client)
 			var/highest_job = new_client.prefs.GetHighestJobPreference()
-			var/ready_message = "Readying up as '[new_client.prefs.read_preference(/datum/preference/name/real_name)]'"
+			var/ready_message = "Readying up as '[new_client.prefs.get_enabled_character_names()]'"
 			if(length(highest_job))
 				ready_message += ", Highest occupation setting: [highest_job]"
 			to_chat(new_client, span_notice(ready_message))
@@ -210,9 +268,11 @@
 				new_client.readied_store = new(new_player)
 			new_client.readied_store.ui_interact(new_player)
 		addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(interview_safety), new_player, "readied up"), 1 SECONDS, TIMER_UNIQUE)
+		SSstatpanels.add_job_estimation(new_player)
 	else
 		new_player.ready = PLAYER_NOT_READY
 		base_icon_state = "not_ready"
+		SSstatpanels.remove_job_estimation(new_player)
 	update_appearance(UPDATE_ICON)
 
 ///Shown when the game has started
@@ -284,6 +344,38 @@
 	flick("[base_icon_state]_enabled", src)
 	set_button_status(TRUE)
 	UnregisterSignal(SSticker, COMSIG_TICKER_ENTER_PREGAME)
+
+/atom/movable/screen/lobby/button/tutorial
+	name = "Spawn in Tutorial Chamber."
+	screen_loc = "TOP, CENTER:-164"
+	icon = 'icons/hud/lobby/tutorial.dmi'
+	icon_state = "tutorial_disabled"
+	base_icon_state = "tutorial"
+	enabled = FALSE
+
+/atom/movable/screen/lobby/button/tutorial/Click(location, control, params)
+	. = ..()
+	if(!.)
+		return
+	if(!usr.client || usr.client.interviewee)
+		return
+
+	var/mob/dead/new_player/new_player = hud.mymob
+	new_player.enter_tutorial()
+
+/atom/movable/screen/lobby/button/tutorial/Initialize(mapload, datum/hud/hud_owner)
+	. = ..()
+	if(SSticker.current_state > GAME_STATE_STARTUP)
+		set_button_status(TRUE)
+	else
+		set_button_status(FALSE)
+		RegisterSignal(SSticker, COMSIG_TICKER_ENTER_PREGAME, PROC_REF(enable_tutorial))
+
+/atom/movable/screen/lobby/button/tutorial/proc/enable_tutorial()
+	SIGNAL_HANDLER
+	set_button_status(TRUE)
+	UnregisterSignal(SSticker, COMSIG_TICKER_ENTER_PREGAME)
+
 
 /atom/movable/screen/lobby/button/patreon_link
 	icon = 'icons/hud/lobby/bottom_buttons.dmi'
@@ -524,6 +616,8 @@
 	var/server_ip = "play.monkestation.com"
 	/// The port of this server.
 	var/server_port
+	/// Plexora ID of this server
+	var/server_id
 
 /atom/movable/screen/lobby/button/server/SlowInit(mapload)
 	. = ..()
@@ -531,15 +625,14 @@
 	update_appearance(UPDATE_ICON_STATE)
 
 /atom/movable/screen/lobby/button/server/proc/is_available()
-	var/time_info = time2text(world.realtime, "DDD hh")
-	var/day = copytext(time_info, 1, 4)
-	var/hour = text2num(copytext(time_info, 5))
-	if(!should_be_up(day, hour))
-		return FALSE
-	return TRUE
+	if(!SSplexora.enabled)
+	  // Defaults to enabled since there's no other source for if its up or not.
+		return TRUE
 
-/atom/movable/screen/lobby/button/server/proc/should_be_up(day, hour)
-	return TRUE
+	if(SSplexora.current_server_id == server_id)
+		return TRUE
+
+	return SSplexora.up_servers[server_id]
 
 /atom/movable/screen/lobby/button/server/Click(location, control, params)
 	. = ..()
@@ -555,17 +648,11 @@
 //HRP MONKE - Monkeris
 /atom/movable/screen/lobby/button/server/hrp
 	icon = 'icons/hud/lobby/sister_server_buttons_large.dmi'
-	base_icon_state = "erisbutton_serverwip"
+	base_icon_state = "erisbutton"
 	screen_loc = "TOP:-46,CENTER:+173"
-	server_name = "CEV-ERIS (HRP)"
+	server_name = "CEV-ERIS (MRP/HRP)"
 	server_port = HRP_PORT
-
-/atom/movable/screen/lobby/button/server/hrp/should_be_up(day, hour)
-	return FALSE
-
-/atom/movable/screen/lobby/button/server/hrp/update_icon_state(updates)
-	. = ..()
-	icon_state = base_icon_state
+	server_id = PLEXORA_SERVERID_MONKERIS
 
 //MAIN MONKE (MEDIUM RARE)
 /atom/movable/screen/lobby/button/server/mrp
@@ -574,13 +661,15 @@
 	enabled = TRUE
 	server_name = "Medium-Rare Roleplay (MRP)"
 	server_port = MRP_PORT
+	server_id = PLEXORA_SERVERID_MRP
 
 //MRP 2 MONKE (MEDIUM WELL)
 /atom/movable/screen/lobby/button/server/mrp2
 	screen_loc = "TOP:-117,CENTER:+173"
 	base_icon_state = "mrp2"
-	server_name = "Medium-Well (MRP)"
+	server_name = "Monke's Paw (MRP)"
 	server_port = MRP2_PORT
+	server_id = PLEXORA_SERVERID_MONKESPAW
 
 //bottom button is "TOP:-140,CENTER:+177"
 //The Vanderlin Project
@@ -590,18 +679,8 @@
 	screen_loc = "TOP:-147,CENTER:+179"
 	server_name = "Vanderlin"
 	server_port = VANDERLIN_PORT
+	server_id = PLEXORA_SERVERID_VANDERLIN
 	layer = LOBBY_BACKGROUND_LAYER
-
-/atom/movable/screen/lobby/button/server/vanderlin/should_be_up(day, hour)
-	return TRUE
-/*
-	switch(day)
-		if(FRIDAY)
-			return (hour >= 15)
-		if(SATURDAY, SUNDAY)
-			return TRUE
-	return FALSE
-*/
 
 //Monke button
 /atom/movable/screen/lobby/button/ook
@@ -613,7 +692,28 @@
 /atom/movable/screen/lobby/button/ook/Click(location, control, params)
 	. = ..()
 	if(.)
-		SEND_SOUND(usr, 'monkestation/sound/misc/menumonkey.ogg')
+		SEND_SOUND(usr, 'sound/misc/menumonkey.ogg')
+
+/atom/movable/screen/lobby/button/sign_up
+	icon = 'icons/hud/lobby/signup_button.dmi'
+	icon_state = "signup"
+	base_icon_state = "signup"
+	always_create = FALSE
+
+/atom/movable/screen/lobby/button/sign_up/Click(location, control, params)
+	. = ..()
+	if(.)
+		update_appearance(UPDATE_ICON)
+
+/atom/movable/screen/lobby/button/sign_up/MouseEntered(location, control, params)
+	. = ..()
+	if(QDELETED(src) || !desc)
+		return
+	openToolTip(usr, tip_src = src, params = params, title = name, content = desc,)
+
+/atom/movable/screen/lobby/button/sign_up/MouseExited()
+	. = ..()
+	closeToolTip(usr)
 
 /atom/movable/screen/lobby/overflow_alert
 	screen_loc = "TOP:-48,CENTER-2.7"
@@ -659,7 +759,7 @@
 
 /atom/movable/screen/lobby/overflow_alert/proc/initial_setup(datum/source)
 	SIGNAL_HANDLER
-	UnregisterSignal(SSstation, COMSIG_TICKER_ENTER_PREGAME)
+	UnregisterSignal(SSticker, COMSIG_TICKER_ENTER_PREGAME)
 	var/datum/station_trait/overflow_job_bureaucracy/overflow = locate() in SSstation.station_traits
 	overflow_job = overflow?.picked_job
 	if(overflow_job)
@@ -696,7 +796,9 @@
 	. = ..()
 	if(!. || !usr.client.is_localhost() || !check_rights_for(usr.client, R_SERVER))
 		return
-	SEND_SOUND(hud.mymob, sound('sound/effects/cartoon_splat.ogg', volume = 40))
+	SEND_SOUND(hud.mymob, sound('sound/effects/cartoon_sfx/cartoon_splat.ogg', volume = 40))
 	SSticker.start_immediately = TRUE
 	if(SSticker.current_state == GAME_STATE_STARTUP)
 		to_chat(usr, span_admin("The server is still setting up, but the round will be started as soon as possible."))
+
+#undef MAX_STATION_TRAIT_BUTTONS_VERTICAL

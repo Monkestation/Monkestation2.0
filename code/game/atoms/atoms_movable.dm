@@ -1,4 +1,5 @@
 /atom/movable
+	abstract_type = /atom/movable
 	layer = OBJ_LAYER
 	glide_size = 8
 	appearance_flags = TILE_BOUND|PIXEL_SCALE|LONG_GLIDE
@@ -52,9 +53,6 @@
 	 * do NOT add channels to this for little reason as it can add considerable memory usage.
 	 */
 	var/list/important_recursive_contents
-	///contains every client mob corresponding to every client eye in this container. lazily updated by SSparallax and is sparse:
-	///only the last container of a client eye has this list assuming no movement since SSparallax's last fire
-	var/list/client_mobs_in_contents
 
 	/// String representing the spatial grid groups we want to be held in.
 	/// acts as a key to the list of spatial grid contents types we exist in via SSspatial_grid.spatial_grid_categories.
@@ -69,7 +67,7 @@
 	var/movement_type = GROUND
 
 	var/atom/movable/pulling
-	var/grab_state = 0
+	var/grab_state = GRAB_PASSIVE
 	/// The strongest grab we can acomplish
 	var/max_grab = GRAB_PASSIVE
 	var/throwforce = 0
@@ -121,9 +119,6 @@
 	/// If TRUE, then this will be affected by things such as the "Bot Language Matrix Malfunction" station trait.
 	var/can_language_malfunction = TRUE
 
-	/// The weight for A* pathfinding added to turfs this atom is on.
-	var/astar_weight
-
 /mutable_appearance/emissive_blocker
 
 /mutable_appearance/emissive_blocker/New()
@@ -153,7 +148,7 @@
 	if (blocks_emissive)
 		if (blocks_emissive == EMISSIVE_BLOCK_UNIQUE)
 			render_target = ref(src)
-			em_block = new(src, render_target)
+			em_block = new(null, src)
 			overlays += em_block
 			if(managed_overlays)
 				if(islist(managed_overlays))
@@ -169,6 +164,8 @@
 		blocker.dir = dir
 		blocker.appearance_flags = appearance_flags | EMISSIVE_APPEARANCE_FLAGS
 		blocker.plane = GET_NEW_PLANE(EMISSIVE_PLANE, PLANE_TO_OFFSET(plane)) // Takes a light path through the normal macro for a microop
+		if (IS_TOPDOWN_PLANE(plane))
+			blocker.layer = TOPDOWN_TO_EMISSIVE_LAYER(layer)
 		// Ok so this is really cursed, but I want to set with this blocker cheaply while
 		// Still allowing it to be removed from the overlays list later
 		// So I'm gonna flatten it, then insert the flattened overlay into overlays AND the managed overlays list, directly
@@ -193,11 +190,28 @@
 		if(MOVABLE_LIGHT_BEAM)
 			AddComponent(/datum/component/overlay_lighting, is_directional = TRUE, is_beam = TRUE)
 
-	if(astar_weight && isturf(loc))
-		var/turf/turf_loc = loc
-		turf_loc.astar_weight += astar_weight
+	if(NAV_RELEVANT(src))
+		nav_dirty_footprint()
+
+/// Dirties every turf this covers, since a multi-tile movable spans more than its loc.
+/atom/movable/proc/nav_dirty_footprint()
+	for(var/turf/covered_turf in (isturf(loc) ? locs : list(get_turf(src))))
+		covered_turf.nav_dirty()
+
+/atom/movable/set_density(new_value)
+	. = ..()
+	if(isnull(.)) //no change
+		return
+
+	if(!(flags_1 & (NAV_IRRELEVANT_1 | NAV_ALWAYS_CONDITIONAL_1)))
+		if(isturf(loc))
+			nav_dirty_footprint()
 
 /atom/movable/Destroy(force)
+	//Update the navmap if the destroyed thing was nav relevant : )
+	if(NAV_RELEVANT(src))
+		nav_dirty_footprint()
+
 	QDEL_NULL(language_holder)
 	QDEL_NULL(em_block)
 
@@ -230,8 +244,6 @@
 
 	if(spatial_grid_key)
 		SSspatial_grid.force_remove_from_grid(src)
-
-	LAZYNULL(client_mobs_in_contents)
 
 #ifndef DISABLE_DREAMLUAU
 	// These lists cease existing when src does, so we need to clear any lua refs to them that exist.
@@ -267,9 +279,11 @@
 	// This saves several hundred milliseconds of init time.
 	if (blocks_emissive)
 		if (blocks_emissive == EMISSIVE_BLOCK_UNIQUE)
-			if(!em_block && !QDELETED(src))
+			if(em_block)
+				SET_PLANE(em_block, EMISSIVE_PLANE, src)
+			else if(!QDELETED(src))
 				render_target = ref(src)
-				em_block = new(src, render_target)
+				em_block = new(null, src)
 			return em_block
 		// Implied else if (blocks_emissive == EMISSIVE_BLOCK_NONE) -> return
 	// EMISSIVE_BLOCK_GENERIC == 0
@@ -285,7 +299,7 @@
 	SET_PLANE(underlay_appearance, PLANE_SPACE, generate_for)
 	if(!generate_for.render_target)
 		generate_for.render_target = ref(generate_for)
-	var/atom/movable/render_step/emissive_blocker/em_block = new(null, generate_for.render_target)
+	var/atom/movable/render_step/emissive_blocker/em_block = new(null, generate_for)
 	underlay_appearance.overlays += em_block
 	// We used it because it's convienient and easy, but it's gotta go now or it'll hang refs
 	QDEL_NULL(em_block)
@@ -591,7 +605,7 @@
 	if(!. || !isliving(moving_atom))
 		return
 	var/mob/living/pulled_mob = moving_atom
-	set_pull_offsets(pulled_mob, grab_state)
+	set_pull_offsets(pulled_mob, grab_state, animate = FALSE)
 
 /**
  * Checks if the pulling and pulledby should be stopped because they're out of reach.
@@ -784,8 +798,6 @@
 					setDir(first_step_dir)
 				else if(!inertia_moving)
 					newtonian_move(direct)
-				if(client_mobs_in_contents)
-					update_parallax_contents()
 			moving_diagonally = 0
 			return
 
@@ -859,11 +871,6 @@
 
 	if (!inertia_moving && momentum_change)
 		newtonian_move(movement_dir)
-	// If we ain't moving diagonally right now, update our parallax
-	// We don't do this all the time because diag movements should trigger one call to this, not two
-	// Waste of cpu time, and it fucks the animate
-	if (!moving_diagonally && client_mobs_in_contents)
-		update_parallax_contents()
 
 	SEND_SIGNAL(src, COMSIG_MOVABLE_MOVED, old_loc, movement_dir, forced, old_locs, momentum_change)
 
@@ -874,12 +881,6 @@
 
 	var/turf/old_turf = get_turf(old_loc)
 	var/turf/new_turf = get_turf(src)
-
-	if(astar_weight)
-		if(old_turf)
-			old_turf.astar_weight -= astar_weight
-		if(new_turf)
-			new_turf.astar_weight += astar_weight
 
 	if (old_turf?.z != new_turf?.z)
 		var/same_z_layer = (GET_TURF_PLANE_OFFSET(old_turf) == GET_TURF_PLANE_OFFSET(new_turf))
@@ -898,6 +899,18 @@
 
 		else if(new_turf && !old_turf)
 			SSspatial_grid.enter_cell(src, new_turf)
+
+	// Shit moving; mark em dirty if relevant
+	if(NAV_RELEVANT(src))
+		if(old_turf)
+			old_turf.nav_dirty()
+			if(new_turf && old_turf.z == new_turf.z && length(locs) > 1)
+				// the old footprint is the new one shifted back by how far we moved
+				for(var/turf/covered_turf in locs)
+					var/turf/old_covered_turf = locate(covered_turf.x + old_turf.x - new_turf.x, covered_turf.y + old_turf.y - new_turf.y, old_turf.z)
+					old_covered_turf?.nav_dirty()
+		if(new_turf && new_turf != old_turf)
+			nav_dirty_footprint()
 
 	return TRUE
 
@@ -997,15 +1010,6 @@
 					if(!length(recursive_contents[channel]))
 						SSspatial_grid.add_grid_awareness(location, channel)
 			recursive_contents[channel] |= arrived.important_recursive_contents[channel]
-
-/**
- * Returns a bitfield containing flags both present in `flags` arg and the `processing_move_loop_flags` move_packet variable.
- * Has no use outside of procs called within the movement proc chain.
- */
-/atom/movable/proc/check_move_loop_flags(flags)
-	if(!move_packet)
-		return NONE
-	return flags & move_packet.processing_move_loop_flags
 
 ///allows this movable to hear and adds itself to the important_recursive_contents list of itself and every movable loc its in
 /atom/movable/proc/become_hearing_sensitive(trait_source = TRAIT_GENERIC)
@@ -1327,7 +1331,9 @@
 		return // in case a signal interceptor broke or deleted the thing before we could process our hit
 	if(SEND_SIGNAL(hit_atom, COMSIG_ATOM_PREHITBY, src, throwingdatum) & COMSIG_HIT_PREVENTED)
 		return
-	return hit_atom.hitby(src, throwingdatum=throwingdatum, hitpush=hitpush)
+	var/caught = hit_atom.hitby(src, throwingdatum=throwingdatum, hitpush=hitpush)
+	SEND_SIGNAL(src, COMSIG_MOVABLE_POST_IMPACT, hit_atom, throwingdatum, caught)
+	return caught
 
 /atom/movable/hitby(atom/movable/hitting_atom, skipcatch, hitpush = TRUE, blocked, datum/thrownthing/throwingdatum)
 	if(!anchored && hitpush && (!throwingdatum || (throwingdatum.force >= (move_resist * MOVE_FORCE_PUSH_RATIO))))
@@ -1489,9 +1495,9 @@
 	return
 
 
-/atom/movable/proc/do_attack_animation(atom/attacked_atom, visual_effect_icon, obj/item/used_item, no_effect, fov_effect = TRUE)
+/atom/movable/proc/do_attack_animation(atom/attacked_atom, visual_effect_icon, obj/item/used_item, no_effect, fov_effect = TRUE, item_animation_override = null)
 	if(!no_effect && (visual_effect_icon || used_item))
-		do_item_attack_animation(attacked_atom, visual_effect_icon, used_item)
+		do_item_attack_animation(attacked_atom, visual_effect_icon, used_item, animation_type = item_animation_override)
 
 	if(attacked_atom == src)
 		return //don't do an animation if attacking self
@@ -1683,6 +1689,7 @@
 	SEND_SIGNAL(src, COMSIG_MOVABLE_SET_GRAB_STATE, newstate)
 	. = grab_state
 	grab_state = newstate
+	SEND_SIGNAL(pulling, COMSIG_MOVABLE_CHANGED_GRABBED_STATE, grab_state)
 	switch(grab_state) // Current state.
 		if(GRAB_PASSIVE)
 			pulling.remove_traits(list(TRAIT_IMMOBILIZED, TRAIT_HANDS_BLOCKED), CHOKEHOLD_TRAIT)
@@ -1790,3 +1797,42 @@
 	if(!("[REF(target)]" in faction_src))
 		faction_target -= "[REF(target)]" //same thing here.
 	return faction_check(faction_src, faction_target, TRUE)
+
+/// Returns TRUE if the ally (an atom or its REF) or allies in the list are in our faction list. If match_all is set, all of them have to be there.
+/atom/movable/proc/has_ally(ally_or_allies, match_all)
+	if(!LAZYLEN(faction))
+		return FALSE
+	if(!islist(ally_or_allies))
+		ally_or_allies = list(ally_or_allies)
+	for(var/ally in ally_or_allies)
+		var/ally_ref = isdatum(ally) ? REF(ally) : ally
+		var/found = (ally_ref in faction)
+		if(found != match_all)
+			return found
+	return match_all
+
+/// Returns TRUE if the faction or factions in the list are in our faction list. If match_all is set, all of them have to be there.
+/**
+ * Replaces the atom's faction list with the given list of factions, or clears it if the list is empty or null.
+ */
+/atom/movable/proc/set_faction(factions)
+	if (factions == faction) // Same list in memory - early return
+		return TRUE
+	if (!islist(factions) && !isnull(factions))
+		stack_trace("Tried to call set_faction on [src] with a non-list arg.")
+		return FALSE
+
+	if (!LAZYLEN(factions)) // empty list, should just null it in that case
+		LAZYNULL(faction)
+		return TRUE
+
+	faction = string_list(factions)
+	return TRUE
+
+/atom/movable/proc/has_faction(faction_or_factions, match_all)
+	if(!LAZYLEN(faction))
+		return FALSE
+	if(!islist(faction_or_factions))
+		return faction_or_factions in faction
+	var/match_count = length(faction & faction_or_factions)
+	return match_all ? (match_count == length(faction_or_factions)) : (match_count > 0)

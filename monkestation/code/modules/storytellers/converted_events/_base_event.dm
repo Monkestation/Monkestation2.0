@@ -19,10 +19,13 @@
 	var/list/extra_spawned_events
 	// Same as above
 	var/list/preferred_events
+	/// If set, setup() only considers these mobs instead of everyone who's eligible. Cleared once setup() is done with it.
+	var/list/candidate_pool
 
 /datum/round_event/antagonist/New(my_processing, datum/round_event_control/antagonist/event_controller)
 	. = ..()
 	if(istype(event_controller))
+		candidate_pool = event_controller.next_candidate_pool
 		if(event_controller.extra_spawned_events)
 			extra_spawned_events = fill_with_ones(event_controller.extra_spawned_events)
 		if(event_controller.preferred_events)
@@ -35,7 +38,9 @@
 	antag_datum = cast_control.antag_datum
 	restricted_roles = cast_control.restricted_roles
 	prompted_picking = cast_control.prompted_picking
-	var/list/possible_candidates = cast_control.get_candidates()
+	var/pool_was_handed_in = !isnull(candidate_pool)
+	var/list/possible_candidates = cast_control.get_candidates(candidate_pool)
+	candidate_pool = null
 	var/list/candidates = list()
 	if(cast_control == SSgamemode.current_roundstart_event && length(SSgamemode.roundstart_antag_minds))
 		log_storyteller("Running roundstart antagonist assignment, event type: [src.type], roundstart_antag_minds: [english_list(SSgamemode.roundstart_antag_minds)]")
@@ -47,15 +52,15 @@
 			SSgamemode.roundstart_antag_minds -= antag_mind
 			log_storyteller("Roundstart antag_mind, [key_name(antag_mind)]")
 
-	//guh
-	var/list/cliented_list = list()
-	for(var/mob/living/mob in possible_candidates)
-		cliented_list += mob.client
+	// the roll before spawn can pick more than the post-spawn count wants, those picks are already committed
+	antag_count = max(antag_count, length(candidates))
+	possible_candidates -= candidates
+	var/inherited_count = length(candidates)
 
-	if(length(cliented_list))
-		mass_adjust_antag_rep(cliented_list, 1)
-
-	var/list/weighted_candidates = return_antag_rep_weight(possible_candidates)
+	if(prompted_picking)
+		possible_candidates = SSgamemode.remove_recent_decliners(possible_candidates)
+	var/list/weighted_candidates = get_antag_roll_weights(possible_candidates)
+	var/list/pool_ckeys = assoc_to_keys(weighted_candidates)
 
 	while(length(weighted_candidates) && length(candidates) < antag_count) //both of these pick_n_take from weighted_candidates so this should be fine
 		if(prompted_picking)
@@ -66,17 +71,22 @@
 			var/mob/picked_mob = picked_client.mob
 			log_storyteller("Prompted antag event mob: [key_name(picked_mob)], special role: [picked_mob.mind?.special_role ? picked_mob.mind.special_role : "none"]")
 			if(picked_mob)
-				candidates |= SSpolling.poll_candidates(
+				var/list/accepted = SSpolling.poll_candidates(
 					question = "Would you like to be a [cast_control.name]?",
 					check_jobban = antag_flag,
 					role = antag_flag,
 					poll_time = 20 SECONDS,
 					group = list(picked_mob),
 					alert_pic = antag_datum,
-					role_name_text = lowertext(cast_control.name),
+					role_name_text = LOWER_TEXT(cast_control.name),
 					chat_text_border_icon = antag_datum,
 					show_candidate_amount = FALSE,
 				)
+				if(picked_mob in accepted)
+					candidates |= picked_mob
+				else
+					LAZYORASSOCLIST(SSgamemode.unanswered_antag_prompts, picked_ckey, antag_flag)
+					SSgamemode.antag_poll_declines[picked_ckey] = world.time
 		else
 			var/picked_ckey = pick_n_take_weighted(weighted_candidates)
 			var/client/picked_client = GLOB.directory[picked_ckey]
@@ -87,6 +97,10 @@
 			log_storyteller("Picked antag event mob: [key_name(picked_mob)], special role: [picked_mob.mind?.special_role ? picked_mob.mind.special_role : "none"]")
 			candidates |= picked_mob
 
+	// a pool handed in is a latejoiner alone, 1/1 would cancel out the cost of being picked
+	if(!pool_was_handed_in)
+		credit_antag_roll(pool_ckeys, (length(candidates) - inherited_count) * cast_control.antag_debt_cost)
+
 	var/list/picked_mobs = list()
 	for(var/i in 1 to antag_count)
 		if(!length(candidates))
@@ -96,7 +110,7 @@
 		var/mob/candidate = pick_n_take(candidates)
 		log_storyteller("Antag event spawned mob: [key_name(candidate)], special role: [candidate.mind?.special_role ? candidate.mind.special_role : "none"]")
 
-		candidate.client?.prefs.reset_antag_rep()
+		candidate.client?.prefs.adjust_antag_debt(-cast_control.antag_debt_cost)
 
 		if(!candidate.mind)
 			candidate.mind = new /datum/mind(candidate.key)
@@ -156,6 +170,7 @@
 /datum/round_event/antagonist/ghost/start()
 	for(var/datum/mind/antag_mind as anything in setup_minds)
 		add_datum_to_mind(antag_mind)
+		SEND_GLOBAL_SIGNAL(COMSIG_RULESET_BODY_GENERATED_FROM_GHOSTS, antag_mind.current)
 
 /datum/round_event/antagonist/ghost/setup()
 	var/datum/round_event_control/antagonist/cast_control = control
@@ -166,13 +181,6 @@
 	prompted_picking = cast_control.prompted_picking
 	var/list/candidates = cast_control.get_candidates()
 
-	//guh
-	var/list/cliented_list = list()
-	for(var/mob/living/mob as anything in candidates)
-		cliented_list += mob.client
-	if(length(cliented_list))
-		mass_adjust_antag_rep(cliented_list, 1)
-
 	if(prompted_picking)
 		candidates = SSpolling.poll_candidates(
 			question = "Would you like to be a [cast_control.name]?",
@@ -181,26 +189,15 @@
 			poll_time = 20 SECONDS,
 			group = candidates,
 			alert_pic = antag_datum,
-			role_name_text = lowertext(cast_control.name),
+			role_name_text = LOWER_TEXT(cast_control.name),
 			chat_text_border_icon = antag_datum,
 		)
 
-	var/list/weighted_candidates = return_antag_rep_weight(candidates)
-	var/selected_count = 0
-	while(length(weighted_candidates) && selected_count < antag_count)
-		var/candidate_ckey = pick_n_take_weighted(weighted_candidates)
-		var/client/candidate_client = GLOB.directory[candidate_ckey]
-		if(QDELETED(candidate_client) || QDELETED(candidate_client.mob))
-			continue
-		var/mob/candidate = candidate_client.mob
-
-		candidate_client.prefs?.reset_antag_rep()
-
+	for(var/mob/candidate as anything in pick_ghost_antags(candidates, antag_count))
 		if(!candidate.mind)
 			candidate.mind = new /datum/mind(candidate.key)
 		var/mob/living/carbon/human/new_human = make_body(candidate)
 		new_human.mind.special_role = antag_flag
 		new_human.mind.restricted_roles = restricted_roles
 		setup_minds += new_human.mind
-		selected_count++
 	setup = TRUE

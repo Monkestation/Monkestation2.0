@@ -1,5 +1,5 @@
 /datum/preference/choiced/glasses
-	category = PREFERENCE_CATEGORY_SECONDARY_FEATURES
+	category = PREFERENCE_CATEGORY_MANUALLY_RENDERED
 	savefile_key = "glasses"
 	savefile_identifier = PREFERENCE_CHARACTER
 	should_generate_icons = TRUE
@@ -9,9 +9,9 @@
 
 /datum/preference/choiced/glasses/icon_for(value)
 	if (value == "Random")
-		return icon('icons/effects/random_spawners.dmi', "questionmark")
+		return uni_icon('icons/effects/random_spawners.dmi', "questionmark")
 	else
-		return icon('icons/obj/clothing/glasses.dmi', "glasses_[lowertext(value)]")
+		return uni_icon('icons/obj/clothing/glasses.dmi', "glasses_[LOWER_TEXT(value)]")
 
 /datum/preference/choiced/glasses/is_accessible(datum/preferences/preferences)
 	if (!..(preferences))

@@ -2,7 +2,7 @@
  * Base class for underfloor plumbing machines that mess with floor liquids.
  */
 /obj/machinery/plumbing/floor_pump
-	icon = 'monkestation/icons/obj/structures/drains.dmi'
+	icon = 'icons/obj/structures/drains.dmi'
 	base_icon_state = "active_input"
 	icon_state = "active_input"
 	anchored = FALSE
@@ -45,7 +45,7 @@
 
 /obj/machinery/plumbing/floor_pump/update_appearance(updates)
 	. = ..()
-	layer = tile_placed ? GAS_SCRUBBER_LAYER : BELOW_OBJ_LAYER
+	layer = tile_placed ? BELOW_CATWALK_LAYER : BELOW_OBJ_LAYER
 	plane = tile_placed ? FLOOR_PLANE : GAME_PLANE
 
 /obj/machinery/plumbing/floor_pump/update_icon_state()

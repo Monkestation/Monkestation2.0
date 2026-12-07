@@ -50,12 +50,14 @@
 
 	if(active)
 		var/list/hold_list = owner.get_empty_held_indexes()
-		if(LAZYLEN(hold_list) == owner.held_items.len)
+		if(LAZYLEN(hold_list) == owner.get_num_hand_slots())
 			to_chat(owner, span_notice("You are not holding any items, your hands relax..."))
 			active = FALSE
 			return
-		for(var/obj/item/held_item as anything in owner.held_items)
-			if(!held_item)
+		RegisterSignal(owner, COMSIG_HUMAN_EQUIPPING_ITEM, PROC_REF(on_equipping_item))
+		for(var/obj/item/held_item as anything in owner.get_held_items())
+			if (held_item.type in ANTI_DROP_BLACKLIST())
+				to_chat(owner, span_notice("You can't seem to get a good grip on the [held_item]."))
 				continue
 			stored_items += held_item
 			to_chat(owner, span_notice("Your [owner.get_held_index_name(owner.get_held_index_of_item(held_item))]'s grip tightens."))
@@ -68,20 +70,25 @@
 
 /obj/item/organ/internal/cyberimp/brain/anti_drop/emp_act(severity)
 	. = ..()
-	if(!owner || . & EMP_PROTECT_SELF)
+	if(!owner || !active || . & EMP_PROTECT_SELF)
 		return
 	var/range = severity ? 10 : 5
-	var/atom/throw_target
-	if(active)
-		release_items()
-	for(var/obj/item/stored_item as anything in stored_items)
-		throw_target = pick(oview(range))
-		stored_item.throw_at(throw_target, range, 2)
-		to_chat(owner, span_warning("Your [owner.get_held_index_name(owner.get_held_index_of_item(stored_item))] spasms and throws the [stored_item.name]!"))
-	stored_items = list()
+	var/list/items_to_throw = stored_items.Copy()
+	active = FALSE
+	release_items()
+	for(var/obj/item/stored_item as anything in items_to_throw)
+		var/hand_name = owner.get_held_index_name(owner.get_held_index_of_item(stored_item))
+		if(!owner.dropItemToGround(stored_item) || QDELETED(stored_item))
+			continue
+		var/list/throw_targets = oview(range, owner)
+		if(length(throw_targets))
+			stored_item.throw_at(pick(throw_targets), range, 2)
+		to_chat(owner, span_warning("Your [hand_name] spasms and throws the [stored_item.name]!"))
 
 
 /obj/item/organ/internal/cyberimp/brain/anti_drop/proc/release_items()
+	if(owner)
+		UnregisterSignal(owner, COMSIG_HUMAN_EQUIPPING_ITEM)
 	for(var/obj/item/stored_item as anything in stored_items)
 		REMOVE_TRAIT(stored_item, TRAIT_NODROP, IMPLANT_TRAIT)
 		UnregisterSignal(stored_item, COMSIG_ITEM_DROPPED)
@@ -99,6 +106,11 @@
 	UnregisterSignal(source, COMSIG_ITEM_DROPPED)
 	stored_items -= source
 
+/obj/item/organ/internal/cyberimp/brain/anti_drop/proc/on_equipping_item(mob/living/carbon/human/source, obj/item/equip_target, slot)
+	SIGNAL_HANDLER
+	if(slot != ITEM_SLOT_HANDS && (equip_target in stored_items))
+		return COMPONENT_BLOCK_EQUIP
+
 /obj/item/organ/internal/cyberimp/brain/anti_drop/syndicate
 	name = "contraband anti-drop implant"
 	organ_flags = parent_type::organ_flags | ORGAN_HIDDEN
@@ -112,23 +124,26 @@
 	slot = ORGAN_SLOT_BRAIN_ANTISTUN
 
 	var/static/list/signalCache = list(
-		COMSIG_LIVING_STAMINA_STUN,
 		COMSIG_LIVING_STATUS_STUN,
-		COMSIG_LIVING_STATUS_KNOCKDOWN,
 		COMSIG_LIVING_STATUS_IMMOBILIZE,
 		COMSIG_LIVING_STATUS_PARALYZE,
-		COMSIG_LIVING_STATUS_DAZE,
 	)
 
-	var/stun_cap_amount = 40
+	///timer before the implant activates
+	var/stun_cap_amount = 1 SECONDS
+	///amount of time you are resistant to stuns and knockdowns
+	var/stun_resistance_time = 6 SECONDS
+	COOLDOWN_DECLARE(implant_cooldown)
 
 /obj/item/organ/internal/cyberimp/brain/anti_stun/on_remove(mob/living/carbon/implant_owner)
 	. = ..()
 	UnregisterSignal(implant_owner, signalCache)
+	UnregisterSignal(implant_owner, COMSIG_LIVING_STAMINA_STUN)
 
 /obj/item/organ/internal/cyberimp/brain/anti_stun/on_insert(mob/living/carbon/receiver)
 	. = ..()
 	RegisterSignals(receiver, signalCache, PROC_REF(on_signal))
+	RegisterSignal(receiver, COMSIG_LIVING_STAMINA_STUN, PROC_REF(on_stamcrit))
 
 /obj/item/organ/internal/cyberimp/brain/anti_stun/proc/on_signal(datum/source, amount)
 	SIGNAL_HANDLER
@@ -136,13 +151,32 @@
 	if(!(organ_flags & ORGAN_FAILING) && amount > 0)
 		addtimer(CALLBACK(src, PROC_REF(clear_stuns)), stun_cap_amount, TIMER_UNIQUE|TIMER_OVERRIDE)
 
+/obj/item/organ/internal/cyberimp/brain/anti_stun/proc/on_stamcrit(datum/source)
+	SIGNAL_HANDLER
+	if(!(organ_flags & ORGAN_FAILING))
+		addtimer(CALLBACK(src, PROC_REF(clear_stuns)), stun_cap_amount, TIMER_UNIQUE|TIMER_OVERRIDE)
+
 /obj/item/organ/internal/cyberimp/brain/anti_stun/proc/clear_stuns()
-	if(owner || !(organ_flags & ORGAN_FAILING))
-		owner.exit_stamina_stun()
-		owner.SetStun(0)
-		owner.SetKnockdown(0)
-		owner.SetImmobilized(0)
-		owner.SetParalyzed(0)
+	if(isnull(owner) || (organ_flags & ORGAN_FAILING) || !COOLDOWN_FINISHED(src, implant_cooldown))
+		return
+
+	owner.SetAllImmobility(0)
+	addtimer(CALLBACK(owner, TYPE_PROC_REF(/mob/living, SetAllImmobility), 0), stun_resistance_time)
+
+	do_sparks(5, 1, owner)
+
+	owner.add_traits(list(TRAIT_IGNOREDAMAGESLOWDOWN, TRAIT_BATON_RESISTANCE, TRAIT_STUNIMMUNE, TRAIT_CANT_STAMCRIT), REF(src))
+	addtimer(TRAIT_CALLBACK_REMOVE(owner, TRAIT_IGNOREDAMAGESLOWDOWN, REF(src)), stun_resistance_time)
+	addtimer(TRAIT_CALLBACK_REMOVE(owner, TRAIT_BATON_RESISTANCE, REF(src)), stun_resistance_time)
+	addtimer(TRAIT_CALLBACK_REMOVE(owner, TRAIT_STUNIMMUNE, REF(src)), stun_resistance_time)
+	addtimer(TRAIT_CALLBACK_REMOVE(owner, TRAIT_CANT_STAMCRIT, REF(src)), stun_resistance_time)
+
+	COOLDOWN_START(src, implant_cooldown, 60 SECONDS)
+	addtimer(CALLBACK(src, PROC_REF(implant_ready)),60 SECONDS)
+
+/obj/item/organ/internal/cyberimp/brain/anti_stun/proc/implant_ready()
+	if(owner)
+		to_chat(owner, span_purple("Your rebooter implant is ready."))
 
 /obj/item/organ/internal/cyberimp/brain/anti_stun/emp_act(severity)
 	. = ..()
@@ -153,6 +187,7 @@
 
 /obj/item/organ/internal/cyberimp/brain/anti_stun/proc/reboot()
 	organ_flags &= ~ORGAN_FAILING
+	implant_ready()
 
 /obj/item/organ/internal/cyberimp/brain/anti_stun/syndicate
 	name = "contraband CNS rebooter implant"
@@ -177,6 +212,11 @@
 	if(prob(60/severity))
 		to_chat(owner, span_warning("Your breathing tube suddenly closes!"))
 		owner.losebreath += 2
+
+/obj/item/organ/internal/cyberimp/mouth/breathing_tube/simple
+	name = "simple breathing tube implant"
+	desc = "This simple implant adds an internals connector to your back, allowing you to use internals without a mask."
+	organ_traits = list()
 
 //BOX O' IMPLANTS
 

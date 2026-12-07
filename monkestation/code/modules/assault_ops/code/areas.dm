@@ -39,17 +39,14 @@
 	name = "GoldenEye Satellite"
 	icon_state = "syndie-ship"
 	requires_power = FALSE
-	has_gravity = STANDARD_GRAVITY
-	area_flags = VALID_TERRITORY | UNIQUE_AREA | NOTELEPORT
+	default_gravity = STANDARD_GRAVITY
+	area_flags = VALID_TERRITORY | NOTELEPORT
 	ambientsounds = AMBIENCE_GENERIC
 
 /area/cruiser_dock/brig
 	name = "Cruiser Dock Prison"
 	color = COLOR_BLUE
 	ambientsounds = AMBIENCE_CREEPY
-
-/obj/machinery/door/poddoor/shutters
-	//smoothing_groups = SMOOTH_GROUP_SHUTTERS
 
 /turf/closed/wall/r_wall/syndicate/cruiser
 	canSmoothWith = SMOOTH_GROUP_SHUTTLE_PARTS + SMOOTH_GROUP_AIRLOCK + SMOOTH_GROUP_PLASTITANIUM_WALLS + SMOOTH_GROUP_SYNDICATE_WALLS

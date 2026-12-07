@@ -19,18 +19,19 @@
 		create_storage(storage_type = /datum/storage/pockets/shoes/clown)
 	LoadComponent(/datum/component/squeak, squeak_sound, 50, falloff_exponent = 20) //die off quick please
 	AddElement(/datum/element/swabable, CELL_LINE_TABLE_CLOWN, CELL_VIRUS_TABLE_GENERIC, rand(2,3), 0)
+	AddComponent(/datum/component/adjust_fishing_difficulty, 3) //Goofy
 
 /obj/item/clothing/shoes/clown_shoes/equipped(mob/living/user, slot)
 	. = ..()
 	if(slot & ITEM_SLOT_FEET)
 		if(enabled_waddle)
-			user.AddElement(/datum/element/waddling)
+			user.AddElementTrait(TRAIT_WADDLING, SHOES_TRAIT, /datum/element/waddling)
 		if(is_clown_job(user.mind?.assigned_role))
 			user.add_mood_event("clownshoes", /datum/mood_event/clownshoes)
 
 /obj/item/clothing/shoes/clown_shoes/dropped(mob/living/user)
 	. = ..()
-	user.RemoveElement(/datum/element/waddling)
+	REMOVE_TRAIT(user, TRAIT_WADDLING, SHOES_TRAIT)
 	if(is_clown_job(user.mind?.assigned_role))
 		user.clear_mood_event("clownshoes")
 
@@ -66,6 +67,10 @@
 	inhand_icon_state = "ducky_shoes"
 	squeak_sound = list('sound/effects/quack.ogg'=1) //quack quack quack quack
 
+/obj/item/clothing/shoes/clown_shoes/ducky_shoes/Initialize(mapload)
+	. = ..()
+	AddComponent(/datum/component/adjust_fishing_difficulty, -7) //deploy tactical duckling lure
+
 /obj/item/clothing/shoes/clown_shoes/cluwne
 	name = "cluwne shoes"
 	desc = "A sense of bloodlust washes over you as you wear these shoes. Ctrl-click to toggle waddle dampeners. Alt-click to toggle sound dampeners."
@@ -88,3 +93,31 @@
 	else
 		to_chat(user, span_notice("You switch off the sound dampener. The shoes are ready to squeak again."))
 	return CLICK_ACTION_SUCCESS
+
+/obj/item/clothing/shoes/clown_shoes/yellow
+	desc = "The prankster's standard-issue clowning shoes. But Yellow! Ctrl-click to toggle waddle dampeners."
+	name = "yellow clown shoes"
+	icon_state = "clown_yellow"
+
+/obj/item/clothing/shoes/clown_shoes/green_jester_shoes
+	name = "jester shoes"
+	desc = "Shoes that jingle with every step!!"
+	icon = 'icons/map_icons/clothing/shoes.dmi'
+	SETUP_MAP_ICONS("green_jester_shoes", "/obj/item/clothing/shoes/clown_shoes/green_jester_shoes")
+	greyscale_config = /datum/greyscale_config/green_jester_shoes
+	greyscale_config_worn = /datum/greyscale_config/green_jester_shoes_worn
+	greyscale_colors = "#E10000#01C204#E0D35C"
+	squeak_sound = list('sound/effects/jingle.ogg'=1) //jingle jingle jingle jingle
+	flags_1 = IS_PLAYER_COLORABLE_1
+
+/obj/item/clothing/shoes/clown_shoes/clown_jester_shoes
+	name = "clown jester shoes"
+	desc = "A court jester's shoes, updated with modern squeaking technology."
+	icon_state = "jester_shoes"
+	squeak_sound = list('sound/effects/clown_jingle1.ogg'=1, 'sound/effects/clown_jingle2.ogg'=1) //jingHONK jinglHONK jHONKgle jiHONKgle
+
+/obj/item/clothing/shoes/clown_shoes/harlequin_boots
+	name = "harlequin boots"
+	desc = "For the more serious clowns, Now with a internal bell"
+	icon_state = "harlequin_boots"
+	squeak_sound = list('sound/effects/clown_jingle1.ogg'=1, 'sound/effects/clown_jingle2.ogg'=1)

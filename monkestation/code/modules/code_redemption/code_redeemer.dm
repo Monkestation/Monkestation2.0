@@ -1,9 +1,6 @@
 GLOBAL_LIST_INIT(redeemed_codes, list())
 
-/client/verb/redeem_code()
-	set name = "Redeem Code"
-	set category = "OOC"
-	set desc = "Redeem a code given to you."
+GAME_VERB_DESC(/client, redeem_code, "Redeem Code", "Redeem a code given to you.", "OOC")
 	var/code = tgui_input_text(usr, "Please enter the code", "Code Redemption")
 	if(!code)
 		return
@@ -53,6 +50,7 @@ GLOBAL_LIST_INIT(redeemed_codes, list())
 		if(code in GLOB.redeemed_codes)
 			tgui_alert(usr, "Sorry the code you've tried to redeem has already been redeemed", "Code Redemption", list("Close"))
 			return
+		GLOB.redeemed_codes += code
 
 	var/path = GLOB.stored_codes[code]
 	var/list/list_path = params2list(path)

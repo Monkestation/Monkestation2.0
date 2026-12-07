@@ -13,7 +13,7 @@
 	attack_verb_continuous = "slashes"
 	attack_verb_simple = "slash"
 	gold_core_spawnable = HOSTILE_SPAWN
-	attack_sound = 'sound/weapons/bite.ogg'
+	attack_sound = 'sound/items/weapons/bite.ogg'
 	attack_vis_effect = ATTACK_EFFECT_BITE
 	melee_attack_cooldown = 1 SECONDS
 	faction = list(FACTION_NETHER)
@@ -27,7 +27,7 @@
 	lighting_cutoff_green = 25
 	lighting_cutoff_blue = 15
 
-	ai_controller = /datum/ai_controller/basic_controller/simple_hostile_obstacles
+	ai_controller = /datum/ai_controller/basic_controller/simple/simple_hostile_obstacles
 
 /mob/living/basic/creature/Initialize(mapload)
 	. = ..()

@@ -196,7 +196,7 @@ CIGARETTE PACKETS ARE IN FANCY.DM
 	if(!istype(glass)) //you can dip cigarettes into beakers
 		return NONE
 
-	if(glass.reagents.trans_to(src, chem_volume, transfered_by = user)) //if reagents were transfered, show the message
+	if(glass.reagents.trans_to(src, chem_volume, transferred_by = user)) //if reagents were transfered, show the message
 		to_chat(user, span_notice("You dip \the [src] into \the [glass]."))
 	//if not, either the beaker was empty, or the cigarette was full
 	else if(!glass.reagents.total_volume)
@@ -229,7 +229,7 @@ CIGARETTE PACKETS ARE IN FANCY.DM
 
 	attack_verb_continuous = string_list(list("burns", "singes"))
 	attack_verb_simple = string_list(list("burn", "singe"))
-	hitsound = 'sound/items/welder.ogg'
+	hitsound = 'sound/items/tools/welder.ogg'
 	damtype = BURN
 	force = 4
 	if(reagents?.get_reagent_amount(/datum/reagent/toxin/plasma) >= 2.5) // the plasma explodes when exposed to fire
@@ -662,7 +662,7 @@ CIGARETTE PACKETS ARE IN FANCY.DM
 // CIGARS //
 ////////////
 /obj/item/clothing/mask/cigarette/cigar
-	name = "premium cigar"
+	name = "cigar"
 	desc = "A brown roll of tobacco and... well, you're not quite sure. This thing's huge!"
 	icon_state = "cigaroff"
 	icon_on = "cigaron"
@@ -677,6 +677,11 @@ CIGARETTE PACKETS ARE IN FANCY.DM
 	list_reagents = list(/datum/reagent/drug/nicotine = 15)
 	choke_time_max = 40 SECONDS
 
+/// The cigar that spawns in premium cigar cases
+/obj/item/clothing/mask/cigarette/cigar/premium
+	name = "premium cigar"
+	//this is the version that actually spawns in premium cigar cases, the distinction is made so that the smoker quirk can differentiate between the default cigar box and its subtypes
+
 /obj/item/clothing/mask/cigarette/cigar/cohiba
 	name = "\improper Cohiba Robusto cigar"
 	desc = "There's little more you could want from a cigar."
@@ -686,16 +691,18 @@ CIGARETTE PACKETS ARE IN FANCY.DM
 	smoketime = 20 MINUTES
 	chem_volume = 60
 	list_reagents = list(/datum/reagent/drug/nicotine = 30)
+	type_butt = /obj/item/cigbutt/cigarbutt/cohiba
 
 /obj/item/clothing/mask/cigarette/cigar/havana
 	name = "premium Havanian cigar"
 	desc = "A cigar fit for only the best of the best."
-	icon_state = "cigar2off"
-	icon_on = "cigar2on"
-	icon_off = "cigar2off"
+	icon_state = "cigar3off"
+	icon_on = "cigar3on"
+	icon_off = "cigar3off"
 	smoketime = 30 MINUTES
 	chem_volume = 75
 	list_reagents = list(/datum/reagent/drug/nicotine = 45)
+	type_butt = /obj/item/cigbutt/cigarbutt/havana
 
 /obj/item/cigbutt
 	name = "cigarette butt"
@@ -706,10 +713,44 @@ CIGARETTE PACKETS ARE IN FANCY.DM
 	throwforce = 0
 	grind_results = list(/datum/reagent/carbon = 2)
 
+/obj/item/cigbutt/Initialize(mapload)
+	. = ..()
+	ADD_TRAIT(src, TRAIT_TRASH_ITEM, INNATE_TRAIT)
+
 /obj/item/cigbutt/cigarbutt
 	name = "cigar butt"
 	desc = "A manky old cigar butt."
 	icon_state = "cigarbutt"
+
+/obj/item/cigbutt/cigarbutt/cohiba
+	icon_state = "cigar2butt"
+
+/obj/item/cigbutt/cigarbutt/havana
+	icon_state = "cigar3butt"
+
+/obj/item/clothing/mask/cigarette/cigar/intern
+	name = "the Classic"
+	desc = "Founded by Johnathan 'Unpaid' Internship, these cigars have been made with only the finest possible ingredients that have been hand-picked and crafted since 1728."
+	icon_state = "intern_cigaroff"
+	icon_on = "intern_cigaron"
+	icon_off = "intern_cigaroff"
+	smoketime = 30 MINUTES
+	chem_volume = 60
+	list_reagents = list(/datum/reagent/drug/nicotine = 35, /datum/reagent/determination = 3)
+
+//purple edition contains random chems, like a maint pill. but purple cigar form.
+/obj/item/clothing/mask/cigarette/cigar/intern/purple
+	name = "the Prohibition"
+	desc = "Like the Roaring 20's, these Cigars offer a taste of your wild side. Make sure to avoid the coppers!"
+	icon_state = "intern_cigar_purpleoff"
+	icon_on = "intern_cigar_purpleon"
+	icon_off = "intern_cigar_purpleoff"
+	smoketime = 30 MINUTES
+	chem_volume = 60
+
+/obj/item/clothing/mask/cigarette/cigar/intern/purple/Initialize(mapload)
+	list_reagents = list(pick_weight(GLOB.weighted_random_reagents) = rand(1,5), /datum/reagent/drug/nicotine = 20) // Called before init because init actually makes the chems and we need to know what chems we are making before we do that
+	return ..()
 
 /////////////////
 //SMOKING PIPES//
@@ -776,7 +817,7 @@ CIGARETTE PACKETS ARE IN FANCY.DM
 	packeditem = to_smoke.name
 	update_name()
 	if(to_smoke.reagents)
-		to_smoke.reagents.trans_to(src, to_smoke.reagents.total_volume, transfered_by = user)
+		to_smoke.reagents.trans_to(src, to_smoke.reagents.total_volume, transferred_by = user)
 	smoketime = round(reagents.total_volume/1.5) MINUTES
 	qdel(to_smoke)
 
@@ -842,7 +883,8 @@ CIGARETTE PACKETS ARE IN FANCY.DM
 /obj/item/clothing/mask/vape
 	name = "\improper E-Cigarette"
 	desc = "A classy and highly sophisticated electronic cigarette, for classy and dignified gentlemen. A warning label reads \"Warning: Do not fill with flammable materials.\""//<<< i'd vape to that.
-	icon_state = "vape"
+	icon = 'icons/map_icons/clothing/mask.dmi'
+	SETUP_MAP_ICONS("vape", "/obj/item/clothing/mask/vape")
 	worn_icon_state = "vape_worn"
 	greyscale_config = /datum/greyscale_config/vape
 	greyscale_config_worn = /datum/greyscale_config/vape/worn
@@ -1030,33 +1072,41 @@ CIGARETTE PACKETS ARE IN FANCY.DM
 	handle_reagents()
 
 /obj/item/clothing/mask/vape/red
+	SETUP_MAP_ICONS("vape", "/obj/item/clothing/mask/vape/red")
 	greyscale_colors = "#A02525"
 	flags_1 = NONE
 
 /obj/item/clothing/mask/vape/blue
+	SETUP_MAP_ICONS("vape", "/obj/item/clothing/mask/vape/blue")
 	greyscale_colors = "#294A98"
 	flags_1 = NONE
 
 /obj/item/clothing/mask/vape/purple
+	SETUP_MAP_ICONS("vape", "/obj/item/clothing/mask/vape/purple")
 	greyscale_colors = "#9900CC"
 	flags_1 = NONE
 
 /obj/item/clothing/mask/vape/green
+	SETUP_MAP_ICONS("vape", "/obj/item/clothing/mask/vape/green")
 	greyscale_colors = "#3D9829"
 	flags_1 = NONE
 
 /obj/item/clothing/mask/vape/yellow
+	SETUP_MAP_ICONS("vape", "/obj/item/clothing/mask/vape/yellow")
 	greyscale_colors = "#DAC20E"
 	flags_1 = NONE
 
 /obj/item/clothing/mask/vape/orange
+	SETUP_MAP_ICONS("vape", "/obj/item/clothing/mask/vape/orange")
 	greyscale_colors = "#da930e"
 	flags_1 = NONE
 
 /obj/item/clothing/mask/vape/black
+	SETUP_MAP_ICONS("vape", "/obj/item/clothing/mask/vape/black")
 	greyscale_colors = "#2e2e2e"
 	flags_1 = NONE
 
 /obj/item/clothing/mask/vape/white
+	SETUP_MAP_ICONS("vape", "/obj/item/clothing/mask/vape/white")
 	greyscale_colors = "#DCDCDC"
 	flags_1 = NONE

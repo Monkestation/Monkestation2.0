@@ -27,6 +27,9 @@
 //What should vending machines charge when you buy something in-department.
 #define DEPARTMENT_DISCOUNT 0.2
 
+//the amount of credits collected by the vending machines that can be redeemed when restocking it.
+#define VENDING_CREDITS_COLLECTION_AMOUNT 0.2
+
 #define ACCOUNT_CIV "CIV"
 #define ACCOUNT_CIV_NAME "Civil Budget"
 #define ACCOUNT_ENG "ENG"
@@ -41,6 +44,10 @@
 #define ACCOUNT_CAR_NAME "Cargo Budget"
 #define ACCOUNT_SEC "SEC"
 #define ACCOUNT_SEC_NAME "Defense Budget"
+#define ACCOUNT_CMD "CMD"
+#define ACCOUNT_CMD_NAME "Command Budget"
+#define ACCOUNT_CC "CC"
+#define ACCOUNT_CC_NAME "Central Command Budget"
 
 #define IS_DEPARTMENTAL_CARD(card) (card in SSeconomy.dep_cards)
 #define IS_DEPARTMENTAL_ACCOUNT(account) (account in SSeconomy.departmental_accounts)
@@ -72,3 +79,6 @@
 #define PAYMENT_CLINICAL "clinical"
 #define PAYMENT_FRIENDLY "friendly"
 #define PAYMENT_ANGRY "angry"
+
+/// The name for the default type of money used in the code.
+#define MONEY_NAME "credits"

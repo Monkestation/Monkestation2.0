@@ -124,6 +124,7 @@
 	name = "primitive surgical drill"
 	icon = 'monkestation/code/modules/blueshift/icons/ashwalker_tools.dmi'
 	icon_state = "surgical_drill"
+	icon_angle = -45
 
 	greyscale_colors = null
 	greyscale_config = null
@@ -215,6 +216,7 @@
 	name = "primitive screwdriver"
 	icon = 'monkestation/code/modules/blueshift/icons/ashwalker_tools.dmi'
 	icon_state = "screwdriver"
+	icon_angle = -45
 
 	greyscale_colors = null
 	greyscale_config = null
@@ -316,7 +318,7 @@
 	to_chat(living_user, span_warning("[src] leaps from you satisfied and begins to grossly assemble itself!"))
 	var/type = pick(/obj/structure/spawner/lavaland, /obj/structure/spawner/lavaland/goliath, /obj/structure/spawner/lavaland/legion)
 	new type(user.loc)
-	playsound(get_turf(src), 'sound/magic/demon_attack1.ogg', 50, TRUE)
+	playsound(get_turf(src), 'sound/effects/magic/demon_attack1.ogg', 50, TRUE)
 	qdel(src)
 
 //ASH WEAPON

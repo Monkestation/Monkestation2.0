@@ -3,6 +3,7 @@
 	id = SPECIES_ETHEREAL
 	meat = /obj/item/food/meat/slab/human/mutant/ethereal
 	mutantlungs = /obj/item/organ/internal/lungs/ethereal
+	smoker_lungs = /obj/item/organ/internal/lungs/ethereal/ethereal_smoker
 	mutantstomach = /obj/item/organ/internal/stomach/ethereal
 	mutanteyes = /obj/item/organ/internal/eyes/ethereal
 	mutanttongue = /obj/item/organ/internal/tongue/ethereal
@@ -11,13 +12,11 @@
 	external_organs = list(
 		/obj/item/organ/external/ethereal_horns = "None",
 		/obj/item/organ/external/tail/ethereal = "None")
-	exotic_bloodtype = /datum/blood_type/crew/ethereal
+	exotic_bloodtype = BLOOD_TYPE_ETHEREAL
 	inert_mutation = /datum/mutation/overload
 
 	// Body temperature for ethereals is much higher then humans as they like hotter environments
 	bodytemp_normal = (BODYTEMP_NORMAL + 50)
-	temperature_homeostasis_speed = 3
-	temperature_normalization_speed = 1
 
 	siemens_coeff = 0.5 //They thrive on energy
 	payday_modifier = 1
@@ -105,7 +104,7 @@
 
 /datum/species/ethereal/randomize_features()
 	var/list/features = ..()
-	features["ethcolor"] = GLOB.color_list_ethereal[pick(GLOB.color_list_ethereal)]
+	features[FEATURE_ETHEREAL_COLOR] = GLOB.color_list_ethereal[pick(GLOB.color_list_ethereal)]
 	return features
 
 /datum/species/ethereal/spec_updatehealth(mob/living/carbon/human/ethereal)

@@ -21,7 +21,7 @@
 		if (9)
 			new /obj/effect/decal/cleanable/vomit/old(location)
 		if (10)
-			new /obj/effect/decal/cleanable/oil/slippery(location)
+			new /obj/effect/decal/cleanable/blood/oil/slippery(location)
 		else
 			new /obj/effect/decal/cleanable/dirt(location)
 	StartCooldown()
@@ -53,15 +53,17 @@
 		/datum/pet_command/free,
 		/datum/pet_command/protect_owner,
 		/datum/pet_command/follow,
-		/datum/pet_command/point_targeting/attack/mouse
+		/datum/pet_command/attack/mouse
 	)
+	/// Rat names already given out this round, so every rat gets a different one
+	var/static/list/used_rat_names = list()
 	/// Commands you can give to glockroaches
 	var/static/list/glockroach_commands = list(
 		/datum/pet_command/idle,
 		/datum/pet_command/free,
 		/datum/pet_command/protect_owner/glockroach,
 		/datum/pet_command/follow,
-		/datum/pet_command/point_targeting/attack/glockroach
+		/datum/pet_command/attack/glockroach
 	)
 
 /datum/action/cooldown/mob_cooldown/riot/Activate(atom/target)
@@ -74,7 +76,6 @@
  * * Convert nearby mice into aggressive rats.
  * * Convert nearby roaches into aggressive roaches.
  * * Convert nearby frogs into aggressive frogs.
- * * Spawn a single mouse if below the mouse cap.
  */
 /datum/action/cooldown/mob_cooldown/riot/proc/riot()
 	var/uplifted_mice = FALSE
@@ -124,9 +125,10 @@
 		return FALSE
 
 	var/mob/living/basic/mouse/rat/rat_path = /mob/living/basic/mouse/rat
-	// Change name
+	// Every rat in the army gets its own name, like monkeys do
 	if (nearby_mouse.name == "mouse")
-		nearby_mouse.name = initial(rat_path.name)
+		nearby_mouse.name = pick_rat_name()
+		nearby_mouse.real_name = nearby_mouse.name
 	// Buffs our combat stats to that of a rat
 	nearby_mouse.melee_damage_lower = initial(rat_path.melee_damage_lower)
 	nearby_mouse.melee_damage_upper = initial(rat_path.melee_damage_upper)
@@ -137,6 +139,17 @@
 	nearby_mouse.ai_controller = new /datum/ai_controller/basic_controller/mouse/rat(nearby_mouse)
 	make_minion(nearby_mouse, " ...Except this one looks corrupted and aggressive.")
 	return TRUE
+
+/// Picks a rat name nobody got yet, numbering it once we run out of names
+/datum/action/cooldown/mob_cooldown/riot/proc/pick_rat_name()
+	var/list/free_names = GLOB.random_rat_names - used_rat_names
+	if (length(free_names))
+		. = pick(free_names)
+		used_rat_names += .
+		return .
+	var/base_name = pick(GLOB.random_rat_names)
+	used_rat_names[base_name] = max(used_rat_names[base_name], 1) + 1
+	return "[base_name] ([used_rat_names[base_name]])"
 
 /// Turns a roach into an angry roach
 /datum/action/cooldown/mob_cooldown/riot/proc/convert_roach(mob/living/basic/cockroach/nearby_roach, list/converted_check_list)
@@ -157,7 +170,7 @@
 		nearby_roach.melee_damage_lower += 2
 		nearby_roach.melee_damage_upper += 4
 		nearby_roach.obj_damage += 5
-		nearby_roach.ai_controller = new /datum/ai_controller/basic_controller/cockroach/sewer(nearby_roach)
+		nearby_roach.ai_controller = new /datum/ai_controller/basic_controller/cockroach/aggro(nearby_roach)
 		nearby_roach.melee_attack_cooldown = 0.8 SECONDS
 
 	nearby_roach.icon_state += "_sewer"
@@ -190,20 +203,19 @@
 	return TRUE
 
 // Command you can give to a mouse to make it kill someone
-/datum/pet_command/point_targeting/attack/mouse
+/datum/pet_command/attack/mouse
 	speech_commands = list("attack", "sic", "kill", "cheese em")
 	command_feedback = "squeak!" // Frogs and roaches can squeak too it's fine
 	pointed_reaction = "and squeaks aggressively"
 	refuse_reaction = "quivers"
-	attack_behaviour = /datum/ai_behavior/basic_melee_attack
 
-// Command you can give to a mouse to make it kill someone
-/datum/pet_command/point_targeting/attack/glockroach
+// Command you can give to a glockroach to make it shoot someone
+/datum/pet_command/attack/glockroach
 	speech_commands = list("attack", "sic", "kill", "cheese em")
 	command_feedback = "squeak!"
 	pointed_reaction = "and cocks its gun"
 	refuse_reaction = "quivers"
-	attack_behaviour = /datum/ai_behavior/basic_ranged_attack/glockroach
+	attack_subtree = /datum/bt_node/subtree/pet_command/attack/ranged/glockroach
 
 /**
  *Spittle; harmless reagent that is added by rat king, and makes you disgusted.
@@ -245,4 +257,4 @@
 	return ..()
 
 /datum/pet_command/protect_owner/glockroach
-	protect_behavior = /datum/ai_behavior/basic_ranged_attack/glockroach
+	protect_owner_subtree = /datum/bt_node/subtree/pet_command/protect_owner/ranged/glockroach

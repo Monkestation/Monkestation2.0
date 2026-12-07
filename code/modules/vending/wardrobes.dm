@@ -33,9 +33,7 @@
 			"name" = "Facewear",
 			"icon" = "mask",
 			"products" = list(
-				/obj/item/clothing/mask/balaclava = 4,
-				/obj/item/clothing/mask/thermal_balaclava = 4,
-				/obj/item/clothing/mask/thermal_balaclava/alt = 4,
+				/obj/item/clothing/mask/balaclava = 6,
 			),
 		),
 		list(
@@ -47,6 +45,8 @@
 				/obj/item/clothing/under/rank/security/officer/grey = 3,
 				/obj/item/clothing/under/rank/security/officer/tactical = 3,
 				/obj/item/clothing/under/rank/security/officer/tactical/blue = 3,
+				/obj/item/clothing/under/rank/security/officer/tactical/red = 3,
+				/obj/item/clothing/under/rank/security/officer/tactical/white = 3,
 				/obj/item/clothing/under/rank/security/officer/blueshirt = 2,
 				/obj/item/clothing/under/rank/security/officer/formal = 3,
 				/obj/item/clothing/under/rank/security/utility = 3,
@@ -216,6 +216,7 @@
 		/obj/item/clothing/under/rank/engineering/atmospheric_technician = 3,
 		/obj/item/clothing/under/rank/engineering/atmospheric_technician/skirt = 3,
 		/obj/item/clothing/shoes/sneakers/black = 3,
+		/obj/item/clothing/head/beret/atmos = 3,
 	)
 	refill_canister = /obj/item/vending_refill/wardrobe/atmos_wardrobe
 	payment_department = ACCOUNT_ENG
@@ -240,6 +241,7 @@
 		/obj/item/clothing/gloves/fingerless = 2,
 		/obj/item/clothing/head/soft/black = 2,
 		/obj/item/clothing/mask/bandana/skull/black = 2,
+		/obj/item/clothing/head/beret/science/robo = 2,
 	)
 	contraband = list(
 		/obj/item/clothing/suit/hooded/techpriest = 2,
@@ -453,6 +455,7 @@
 	icon_state = "lawdrobe"
 	product_ads = "OBJECTION! Get the rule of law for yourself!"
 	vend_reply = "Thank you for using the LawDrobe!"
+	extra_price = PAYCHECK_COMMAND * 3
 	products = list(
 		/obj/item/clothing/under/rank/civilian/lawyer/bluesuit = 1,
 		/obj/item/clothing/under/rank/civilian/lawyer/bluesuit/skirt = 1,
@@ -478,6 +481,10 @@
 		/obj/item/clothing/shoes/heels = 2, //MONKESTATION ADDITION
 		/obj/item/clothing/accessory/badge/lawyer = 2,
 		/obj/item/radio/headset/headset_srv = 2,
+		/obj/item/reagent_containers/cup/fish_feed = 1,
+	)
+	premium = list(
+		/obj/item/mod/control/pre_equipped/portable_suit = 1,
 	)
 	refill_canister = /obj/item/vending_refill/wardrobe/law_wardrobe
 	payment_department = ACCOUNT_SRV
@@ -511,6 +518,7 @@
 		/obj/item/clothing/suit/chaplainsuit/shrinehand = 1,
 		/obj/item/clothing/suit/chaplainsuit/technotao = 1,
 		/obj/item/radio/headset/headset_srv = 2,
+		/obj/item/holosign_creator/holo_candle = 2,
 	)
 	contraband = list(
 		/obj/item/toy/plush/ratplush = 1,
@@ -545,6 +553,7 @@
 		/obj/item/storage/backpack/chemistry = 2,
 		/obj/item/storage/backpack/satchel/chem = 2,
 		/obj/item/storage/backpack/duffelbag/chemistry = 2,
+		/obj/item/clothing/head/beret/medical/chemist = 2,
 		/obj/item/storage/bag/chemistry = 2,
 		/obj/item/ph_booklet = 3,
 	)
@@ -595,6 +604,7 @@
 		/obj/item/storage/backpack/satchel/vir = 2,
 		/obj/item/storage/backpack/duffelbag/virology = 2,
 		/obj/item/clothing/gloves/latex/nitrile = 2, // Monkestation addition
+		/obj/item/clothing/head/beret/medical/virologist = 2,
 	)
 	refill_canister = /obj/item/vending_refill/wardrobe/viro_wardrobe
 	payment_department = ACCOUNT_MED

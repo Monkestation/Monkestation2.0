@@ -19,7 +19,7 @@ GLOBAL_DATUM(bridge_axe, /obj/item/fireaxe)
 	slot_flags = ITEM_SLOT_BACK
 	attack_verb_continuous = list("attacks", "chops", "cleaves", "tears", "lacerates", "cuts")
 	attack_verb_simple = list("attack", "chop", "cleave", "tear", "lacerate", "cut")
-	hitsound = 'sound/weapons/bladeslice.ogg'
+	hitsound = 'sound/items/weapons/bladeslice.ogg'
 	sharpness = SHARP_EDGED
 	armor_type = /datum/armor/item_fireaxe
 	resistance_flags = FIRE_PROOF
@@ -66,6 +66,8 @@ GLOBAL_DATUM(bridge_axe, /obj/item/fireaxe)
 		return
 	if(target.resistance_flags & INDESTRUCTIBLE)
 		return
+	if(QDELETED(target))
+		return
 	if(istype(target, /obj/structure/window) || istype(target, /obj/structure/grille) || istype(target, /obj/structure/window_sill))
 		target.atom_destruction("fireaxe")
 
@@ -73,11 +75,12 @@ GLOBAL_DATUM(bridge_axe, /obj/item/fireaxe)
  * Bone Axe
  */
 /obj/item/fireaxe/boneaxe  // Blatant imitation of the fireaxe, but made out of bone.
-	icon = 'monkestation/icons/obj/items_and_weapons.dmi' //Monkestation Edit
-	worn_icon = 'monkestation/icons/mob/clothing/back.dmi'
-	lefthand_file = 'monkestation/icons/mob/inhands/weapons/melee_lefthand.dmi'
-	righthand_file = 'monkestation/icons/mob/inhands/weapons/melee_righthand.dmi' //End Of Monke Edit
+	icon = 'icons/obj/items_and_weapons.dmi' //Monkestation Edit
+	worn_icon = 'icons/mob/clothing/back.dmi'
+	lefthand_file = 'icons/mob/inhands/weapons/melee_lefthand.dmi'
+	righthand_file = 'icons/mob/inhands/weapons/melee_righthand.dmi' //End Of Monke Edit
 	icon_state = "bone_axe0"
+	icon_angle = 180
 	base_icon_state = "bone_axe"
 	name = "bone axe"
 	desc = "A large, vicious axe crafted out of several sharpened bone plates and crudely tied together. Made of monsters, by killing monsters, for killing monsters."
@@ -89,6 +92,7 @@ GLOBAL_DATUM(bridge_axe, /obj/item/fireaxe)
  */
 /obj/item/fireaxe/metal_h2_axe
 	icon_state = "metalh2_axe0"
+	icon_angle = -45
 	base_icon_state = "metalh2_axe"
 	name = "metallic hydrogen axe"
 	desc = "A lightweight crowbar with an extreme sharp fire axe head attached. It trades it's hefty as a weapon by making it easier to carry around when holstered to suits without having to sacrifice your backpack."
@@ -97,7 +101,7 @@ GLOBAL_DATUM(bridge_axe, /obj/item/fireaxe)
 	demolition_mod = 2
 	tool_behaviour = TOOL_CROWBAR
 	toolspeed = 1
-	usesound = 'sound/items/crowbar.ogg'
+	usesound = 'sound/items/tools/crowbar.ogg'
 
 /*
  * Energised Fire Axe
@@ -122,7 +126,7 @@ GLOBAL_DATUM(bridge_axe, /obj/item/fireaxe)
 	wound_bonus = 10
 	armour_penetration = 75
 	armour_ignorance = 10
-	hitsound = 'sound/weapons/blade1.ogg'
+	hitsound = 'sound/items/weapons/blade1.ogg'
 
 /obj/item/fireaxe/energy/suicide_act(mob/living/user)
 	user.visible_message(span_suicide("[user] axes [user.p_them()]self from head to toe! Heavens above it's going clean through!"))

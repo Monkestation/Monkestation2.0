@@ -1,12 +1,12 @@
 #define KILLS_FOR_BLOOD_HUNGER 3 //how many do we need to kill for our bloody sprite/forced blood hunger
 #define EXECUTE_TIME 10 SECONDS //how long it takes to execute someone using the animatronic
 #define PHRASES_TO_ADD_ON_HUNGER list("GIVE ME CHILD TO EAT" = 2, "FEED ME SOULS" = 2, "I HUNGER FOR FLESH" = 2)
-#define SOUNDS_TO_ADD_ON_HUNGER list('sound/voice/ghost_whisper.ogg', 'sound/hallucinations/radio_static.ogg')
+#define SOUNDS_TO_ADD_ON_HUNGER list('sound/music/antag/bloodcult/ghost_whisper.ogg', 'sound/effects/hallucinations/radio_static.ogg')
 //very similar to living statues however we cant make it a subtype due to needing to handle a few things differently, mainly say()
 /mob/living/basic/monkey_animatronic
 	name = "Monke"
 	desc = "A lovable and legally distinct mascot!"
-	icon = 'monkestation/icons/mob/basic/monkey_animatronic.dmi'
+	icon = 'icons/mob/basic/monkey_animatronic.dmi'
 	icon_state = "monkey_animatronic_1"
 	icon_living = "monkey_animatronic_1"
 	icon_dead = "monkey_animatronic_1"
@@ -49,7 +49,7 @@
 	lighting_cutoff_green = 10
 	lighting_cutoff_blue = 25
 
-	ai_controller = /datum/ai_controller/basic_controller/animatronic
+	ai_controller = /datum/ai_controller/basic_controller/statue/animatronic
 
 	///list of players we have killed/bitten
 	var/list/killed_list = list()
@@ -64,9 +64,9 @@
 							    "The other performers died. IN THE WAR." = 1)
 	///list of sounds we can play
 	var/list/sound_list = list('sound/machines/copier.ogg',
-							   'sound/mecha/hydraulic.ogg',
-							   'sound/mecha/mechmove01.ogg',
-							   'sound/mecha/mechmove04.ogg',
+							   'sound/vehicles/mecha/hydraulic.ogg',
+							   'sound/vehicles/mecha/mechmove01.ogg',
+							   'sound/vehicles/mecha/mechmove04.ogg',
 							   'sound/machines/destructive_scanner/ScanSafe.ogg')
 
 /mob/living/basic/monkey_animatronic/Initialize(mapload)
@@ -159,33 +159,18 @@
 
 	phrase_list += PHRASES_TO_ADD_ON_HUNGER
 	sound_list += SOUNDS_TO_ADD_ON_HUNGER
+	ai_controller?.set_blackboard_key(BB_HUNT_TARGET_LIST, typecacheof(list(/obj/machinery/light)))
+	ai_controller?.update_able_to_run()
 
-/datum/ai_controller/basic_controller/animatronic
-	blackboard = list(
-		BB_TARGETING_STRATEGY = /datum/targeting_strategy/basic,
-		BB_LOW_PRIORITY_HUNTING_TARGET = null,
-	)
-
+/// Statue AI that only wakes up once the animatronic gets blood hungry
+/datum/ai_controller/basic_controller/statue/animatronic
 	ai_movement = /datum/ai_movement/basic_avoidance
-	planning_subtrees = list(
-		/datum/ai_planning_subtree/simple_find_target/animatronic,
-		/datum/ai_planning_subtree/basic_melee_attack_subtree/animatronic,
-		/datum/ai_planning_subtree/find_and_hunt_target/look_for_light_fixtures,
-	)
 
-//gonna need review on this, I have no idea how to do AIs
-/datum/ai_planning_subtree/simple_find_target/animatronic/SelectBehaviors(datum/ai_controller/controller, seconds_per_tick)
-	if(istype(controller.pawn, /mob/living/basic/monkey_animatronic))
-		var/mob/living/basic/monkey_animatronic/animatronic_pawn = controller.pawn
-		if(!animatronic_pawn.blood_hunger) //if they are not blood hungry then dont do anything(hopefully), only way I can think of doing this
-			return SUBTREE_RETURN_FINISH_PLANNING //no idea if this is the correct thing to use
-	. = ..()
-
-/datum/ai_planning_subtree/basic_melee_attack_subtree/animatronic
-	melee_attack_behavior = /datum/ai_behavior/basic_melee_attack/animatronic
-
-/datum/ai_behavior/basic_melee_attack/animatronic
-	action_cooldown = 1 SECONDS
+/datum/ai_controller/basic_controller/statue/animatronic/get_able_to_run()
+	var/mob/living/basic/monkey_animatronic/animatronic = pawn
+	if(!animatronic.blood_hunger)
+		return AI_UNABLE_TO_RUN
+	return ..()
 
 #undef KILLS_FOR_BLOOD_HUNGER
 #undef EXECUTE_TIME

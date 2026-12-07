@@ -8,7 +8,7 @@
 		TRAIT_USES_SKINTONES,
 	)
 	inherent_biotypes = MOB_UNDEAD|MOB_HUMANOID
-	mutant_bodyparts = list("wings" = "None")
+	mutant_bodyparts = list(FEATURE_WINGS = "None")
 	mutantbrain = /obj/item/organ/internal/brain/dullahan
 	mutanteyes = /obj/item/organ/internal/eyes/dullahan
 	mutanttongue = /obj/item/organ/internal/tongue/dullahan
@@ -26,12 +26,13 @@
 
 
 /datum/species/dullahan/check_roundstart_eligible()
-	if(check_holidays(HALLOWEEN))
-		return TRUE
+	//if(check_holidays(HALLOWEEN))
+	//return FALSE
 	return ..()
 
 /datum/species/dullahan/on_species_gain(mob/living/carbon/human/human, datum/species/old_species)
 	. = ..()
+	RegisterSignal(human, COMSIG_LIVING_LIFE, PROC_REF(on_life))
 	human.lose_hearing_sensitivity(TRAIT_GENERIC)
 	var/obj/item/bodypart/head/head = human.get_bodypart(BODY_ZONE_HEAD)
 
@@ -54,6 +55,7 @@
 
 /datum/species/dullahan/on_species_loss(mob/living/carbon/human/human)
 	. = ..()
+	UnregisterSignal(human, COMSIG_LIVING_LIFE)
 
 	if(my_head)
 		var/obj/item/bodypart/head/detached_head = my_head.loc
@@ -67,8 +69,10 @@
 	prevent_perspective_change = FALSE
 	human.reset_perspective(human)
 
-/datum/species/dullahan/spec_life(mob/living/carbon/human/human, seconds_per_tick, times_fired)
-	. = ..()
+/datum/species/dullahan/proc/on_life(mob/living/carbon/human/human, seconds_per_tick, times_fired)
+	SIGNAL_HANDLER
+	if(HAS_TRAIT(human, TRAIT_STASIS))
+		return
 	if(QDELETED(my_head))
 		my_head = null
 		human.investigate_log("has been gibbed by the loss of [human.p_their()] head.", INVESTIGATE_DEATHS)
@@ -203,7 +207,6 @@
 		return INITIALIZE_HINT_QDEL
 	owner = new_owner
 	START_PROCESSING(SSobj, src)
-	RegisterSignal(owner, COMSIG_CLICK_SHIFT, PROC_REF(examinate_check))
 	RegisterSignal(owner, COMSIG_CARBON_REGENERATE_LIMBS, PROC_REF(unlist_head))
 	RegisterSignal(owner, COMSIG_LIVING_REVIVE, PROC_REF(retrieve_head))
 	become_hearing_sensitive(ROUNDSTART_TRAIT)
@@ -217,11 +220,6 @@
 	if(!istype(loc, /obj/item/bodypart/head) || QDELETED(owner))
 		. = PROCESS_KILL
 		qdel(src)
-
-/obj/item/dullahan_relay/proc/examinate_check(mob/user, atom/source)
-	SIGNAL_HANDLER
-	if(user.client.eye == src)
-		return COMPONENT_ALLOW_EXAMINATE
 
 /obj/item/dullahan_relay/Hear(message, atom/movable/speaker, message_language, raw_message, radio_freq, list/spans, list/message_mods = list(), message_range)
 	. = ..()

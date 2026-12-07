@@ -74,7 +74,7 @@
 	ITEM_SLOT_MASK | ITEM_SLOT_HEAD | ITEM_SLOT_FEET | ITEM_SLOT_ID | ITEM_SLOT_BELT | ITEM_SLOT_BACK | ITEM_SLOT_NECK )
 
 //Bit flags for the flags_inv variable, which determine when a piece of clothing hides another. IE a helmet hiding glasses.
-//Make sure to update check_obscured_slots() if you add more.
+//Make sure to update obscured_slots if you add more.
 #define HIDEGLOVES (1<<0)
 #define HIDESUITSTORAGE (1<<1)
 #define HIDEJUMPSUIT (1<<2) //these first four are only used in exterior suits
@@ -96,6 +96,21 @@
 #define HIDEBELT (1<<14)
 ///hides antennae
 #define HIDEANTENNAE (1<<15)
+///hides tails
+#define HIDETAIL (1<<16)
+
+/// Hides every head feature covered by full-head masks, excluding the eyes
+#define HIDE_ALL_HEAD (HIDEFACE|HIDEHAIR|HIDEFACIALHAIR|HIDESNOUT|HIDENECK|HIDEANTENNAE|HIDEHEADGEAR)
+
+//Bitflags for hair appendage zones
+#define HAIR_APPENDAGE_FRONT (1<<0)
+#define HAIR_APPENDAGE_LEFT (1<<1)
+#define HAIR_APPENDAGE_RIGHT (1<<2)
+#define HAIR_APPENDAGE_REAR (1<<3)
+#define HAIR_APPENDAGE_TOP (1<<4)
+#define HAIR_APPENDAGE_HANGING_FRONT (1<<5)
+#define HAIR_APPENDAGE_HANGING_REAR (1<<6)
+#define HAIR_APPENDAGE_ALL (HAIR_APPENDAGE_FRONT|HAIR_APPENDAGE_LEFT|HAIR_APPENDAGE_RIGHT|HAIR_APPENDAGE_REAR|HAIR_APPENDAGE_TOP|HAIR_APPENDAGE_HANGING_FRONT|HAIR_APPENDAGE_HANGING_REAR)
 
 //bitflags for clothing coverage - also used for limbs
 #define HEAD (1<<0)
@@ -160,9 +175,14 @@ DEFINE_BITFIELD(no_equip_flags, list(
 #define CLOTHING_DIGITIGRADE_VARIATION_NO_NEW_ICON (1<<1)
 /// Auto-generates the leg portion of the sprite with GAGS
 #define CLOTHING_DIGITIGRADE_MASK (1<<2)
-
 /// All variation flags which render "correctly" on a digitigrade leg setup
 #define DIGITIGRADE_VARIATIONS (CLOTHING_DIGITIGRADE_VARIATION|CLOTHING_DIGITIGRADE_VARIATION_NO_NEW_ICON|CLOTHING_DIGITIGRADE_MASK)
+/// The clothing flag which cuts away the legs
+#define CLOTHING_CERULEAN_MASK_LEGS (1<<3)
+///The clothing flag which cuts pixels between the legs
+#define CLOTHING_CERULEAN_MASK_INBETWEEN (1<<4)
+/// All variation flags which can render on cerulean bodyshapes
+#define CERULEAN_MASKING (CLOTHING_CERULEAN_MASK_LEGS|CLOTHING_CERULEAN_MASK_INBETWEEN)
 
 //flags for covering body parts
 #define GLASSESCOVERSEYES (1<<0)
@@ -188,6 +208,27 @@ DEFINE_BITFIELD(no_equip_flags, list(
 /// The index of the entry in 'afk_thefts' with the time it happened
 #define AFK_THEFT_TIME 3
 
+/// String for items placed into the left pocket.
+#define LOCATION_LPOCKET "in your left pocket"
+/// String for items placed into the right pocket
+#define LOCATION_RPOCKET "in your right pocket"
+/// String for items placed into the backpack.
+#define LOCATION_BACKPACK "in your backpack"
+/// String for items placed into the hands.
+#define LOCATION_HANDS "in your hands"
+/// String for items placed in the glove slot.
+#define LOCATION_GLOVES "on your hands"
+/// String for items placed in the eye/glasses slot.
+#define LOCATION_EYES "covering your eyes"
+/// Items placed in the mask slot.
+#define LOCATION_MASK "covering your face"
+/// String for items placed on the head/hat slot.
+#define LOCATION_HEAD "on your head"
+/// String for items placed in the neck slot.
+#define LOCATION_NECK "around your neck"
+/// String for items placed in the id slot
+#define LOCATION_ID "in your ID slot"
+
 /// A list of things that any suit storage can hold
 /// Should consist of ubiquitous, non-specialized items
 /// or items that are meant to be "suit storage agnostic" as
@@ -198,6 +239,7 @@ GLOBAL_LIST_INIT(any_suit_storage, typecacheof(list(
 	/obj/item/flashlight,
 	/obj/item/tank/internals/emergency_oxygen,
 	/obj/item/tank/internals/plasmaman,
+	/obj/item/vaporizer,
 	/obj/item/lighter,
 	/obj/item/pen,
 	/obj/item/modular_computer/pda,
@@ -225,7 +267,7 @@ GLOBAL_LIST_INIT(detective_vest_allowed, list(
 	/obj/item/flashlight,
 	/obj/item/gun/ballistic,
 	/obj/item/gun/energy,
-	/obj/item/gun/microfusion, //monkestation edit
+	/obj/item/gun/microfusion,
 	/obj/item/lighter,
 	/obj/item/melee/baton,
 	/obj/item/reagent_containers/spray/pepper,
@@ -234,9 +276,11 @@ GLOBAL_LIST_INIT(detective_vest_allowed, list(
 	/obj/item/taperecorder,
 	/obj/item/tank/internals/emergency_oxygen,
 	/obj/item/tank/internals/plasmaman,
+	/obj/item/vaporizer,
 	/obj/item/storage/belt/holster/detective,
 	/obj/item/storage/belt/holster/nukie,
 	/obj/item/storage/belt/holster/energy,
+	/obj/item/gun/energy/laser/scatter/shotty/compact,
 ))
 
 GLOBAL_LIST_INIT(security_vest_allowed, list(
@@ -245,17 +289,19 @@ GLOBAL_LIST_INIT(security_vest_allowed, list(
 	/obj/item/flashlight,
 	/obj/item/gun/ballistic,
 	/obj/item/gun/energy,
-	/obj/item/gun/microfusion, //monkestation edit
+	/obj/item/gun/microfusion,
 	/obj/item/knife/combat,
 	/obj/item/melee/baton,
 	/obj/item/reagent_containers/spray/pepper,
 	/obj/item/restraints/handcuffs,
 	/obj/item/tank/internals/emergency_oxygen,
 	/obj/item/tank/internals/plasmaman,
+	/obj/item/vaporizer,
 	/obj/item/storage/belt/holster/detective,
 	/obj/item/storage/belt/holster/nukie,
 	/obj/item/storage/belt/holster/energy,
-	/obj/item/clothing/mask/breath/sec_bandana
+	/obj/item/clothing/mask/breath/sec_bandana,
+	/obj/item/gun/energy/laser/scatter/shotty/compact,
 ))
 
 GLOBAL_LIST_INIT(security_wintercoat_allowed, list(
@@ -263,13 +309,14 @@ GLOBAL_LIST_INIT(security_wintercoat_allowed, list(
 	/obj/item/ammo_casing,
 	/obj/item/gun/ballistic,
 	/obj/item/gun/energy,
-	/obj/item/gun/microfusion, //monkestation edit
+	/obj/item/gun/microfusion,
 	/obj/item/melee/baton,
 	/obj/item/reagent_containers/spray/pepper,
 	/obj/item/restraints/handcuffs,
 	/obj/item/storage/belt/holster/detective,
 	/obj/item/storage/belt/holster/nukie,
 	/obj/item/storage/belt/holster/energy,
+	/obj/item/gun/energy/laser/scatter/shotty/compact,
 ))
 
 //Allowed list for all mining suits
@@ -279,8 +326,8 @@ GLOBAL_LIST_INIT(mining_suit_allowed, list(
 	/obj/item/melee/cleaving_saw,
 	/obj/item/climbing_hook,
 	/obj/item/flashlight,
-	///obj/item/grapple_gun, // MONKE EDIT: Don't have
 	/obj/item/tank/internals,
+	/obj/item/vaporizer,
 	/obj/item/gun/energy/recharge/kinetic_accelerator,
 	/obj/item/kinetic_crusher,
 	/obj/item/knife,
@@ -290,9 +337,8 @@ GLOBAL_LIST_INIT(mining_suit_allowed, list(
 	/obj/item/pickaxe,
 	/obj/item/resonator,
 	/obj/item/spear,
-	// Monke edit: Allow more things
 	/obj/item/tank/jetpack,
-	/obj/item/gun/ballistic/shotgun/autoshotgun,
+	/obj/item/gun/ballistic/shotgun/semiauto/kinetic,
 	/obj/item/gun/ballistic/automatic/proto/pksmg/kineticlmg,
 	/obj/item/gun/ballistic/shotgun/doublebarrel/kinetic,
 	/obj/item/gun/ballistic/automatic/proto/pksmg,
@@ -319,23 +365,21 @@ GLOBAL_LIST_INIT(science_suit_allowed, list(
 	/obj/item/storage/pill_bottle,
 ))
 
-/// String for items placed into the left pocket.
-#define LOCATION_LPOCKET "in your left pocket"
-/// String for items placed into the right pocket
-#define LOCATION_RPOCKET "in your right pocket"
-/// String for items placed into the backpack.
-#define LOCATION_BACKPACK "in your backpack"
-/// String for items placed into the hands.
-#define LOCATION_HANDS "in your hands"
-/// String for items placed in the glove slot.
-#define LOCATION_GLOVES "on your hands"
-/// String for items placed in the eye/glasses slot.
-#define LOCATION_EYES "covering your eyes"
-/// Items placed in the mask slot.
-#define LOCATION_MASK "covering your face"
-/// String for items placed on the head/hat slot.
-#define LOCATION_HEAD "on your head"
-/// String for items placed in the neck slot.
-#define LOCATION_NECK "around your neck"
-/// String for items placed in the id slot
-#define LOCATION_ID "in your ID slot"
+/// The items the frontier clothing can hold
+GLOBAL_LIST_INIT(colonist_suit_allowed, list(
+	/obj/item/ammo_box,
+	/obj/item/ammo_casing,
+	/obj/item/flashlight,
+	/obj/item/gun,
+	/obj/item/melee,
+	/obj/item/tank/internals,
+	/obj/item/storage/belt/holster,
+	/obj/item/construction,
+	/obj/item/fireaxe,
+	/obj/item/pipe_dispenser,
+	/obj/item/storage/bag,
+	/obj/item/pickaxe,
+	/obj/item/resonator,
+	/obj/item/t_scanner,
+	/obj/item/analyzer,
+))

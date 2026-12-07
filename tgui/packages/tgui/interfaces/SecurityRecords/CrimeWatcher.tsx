@@ -101,7 +101,7 @@ const CrimeDisplay = ({ item }: { item: Crime }) => {
   const { act, data } = useBackend<SecurityRecordsData>();
   const { current_user, higher_access } = data;
   const { author, crime_ref, details, fine, name, paid, time, valid } = item;
-  const showFine = !!fine && fine > 0 ? `: ${fine} cr` : '';
+  const showFine = fine && fine > 0 ? `: ${fine} cr` : '';
 
   let collapsibleColor = '';
   if (!valid) {
@@ -167,7 +167,7 @@ const CrimeDisplay = ({ item }: { item: Crime }) => {
           <>
             <Input
               fluid
-              maxLength={25}
+              maxLength={38}
               onEscape={() => setEditing(false)}
               onEnter={(value) => {
                 setEditing(false);
@@ -245,7 +245,7 @@ const CrimeAuthor = (props) => {
         Name
         <Input
           fluid
-          maxLength={25}
+          maxLength={38}
           onChange={(value) => setCrimeName(value)}
           placeholder="Brief overview"
         />

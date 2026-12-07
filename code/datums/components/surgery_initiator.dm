@@ -136,7 +136,7 @@
 
 	if(iscyborg(user))
 		var/has_cautery = FALSE
-		for(var/obj/item/borg/cyborg_omnitool/medical/omnitool in user.held_items)
+		for(var/obj/item/borg/cyborg_omnitool/medical/omnitool as anything in user.get_held_items_of_type(/obj/item/borg/cyborg_omnitool/medical))
 			if(omnitool.tool_behaviour == TOOL_CAUTERY)
 				has_cautery = TRUE
 		if(!has_cautery)
@@ -325,7 +325,7 @@
 
 	var/datum/surgery/procedure = new surgery.type(target, selected_zone, affecting_limb)
 
-	target.balloon_alert(user, "starting \"[lowertext(procedure.name)]\"")
+	target.balloon_alert(user, "starting \"[LOWER_TEXT(procedure.name)]\"")
 	// add some signal here maybe to alert serverlink users the starting tool
 	user.visible_message(
 		span_notice("[user] drapes [parent] over [target]'s [parse_zone(selected_zone)] to prepare for surgery."),
@@ -346,9 +346,9 @@
 /**
  * Adds context sensitivy directly to the surgery initator file for screentips
  * Arguments:
- * * source - the surgery drapes, cloak, or bedsheet calling surgery initator
+ * * source - The surgery drapes, cloak, or bedsheet calling surgery initator
  * * context - Preparing Surgery, the component has a lot of ballon alerts to deal with most contexts
- * * target - the living target mob you are doing surgery on
+ * * target - The living target mob you are doing surgery on
  * * user - refers to user who will see the screentip when the drapes are on a living target
  */
 /datum/component/surgery_initiator/proc/add_item_context(obj/item/source, list/context, atom/target, mob/living/user,)

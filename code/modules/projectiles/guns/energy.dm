@@ -224,6 +224,10 @@
 	chambered = null
 	recharge_newshot(TRUE)
 	update_appearance()
+	if(cell.charge >= shot.e_cost)
+		playsound(src, shot.select_sound, 50, TRUE)
+	else
+		playsound(src, shot.select_sound_no_ammo, 50, TRUE)
 
 /obj/item/gun/energy/update_icon_state()
 	var/skip_inhand = initial(inhand_icon_state) //only build if we aren't using a preset inhand icon
@@ -267,8 +271,8 @@
 		return
 	var/mutable_appearance/charge_overlay = mutable_appearance(icon, overlay_icon_state)
 	for(var/i = ratio, i >= 1, i--)
-		charge_overlay.pixel_x = ammo_x_offset * (i - 1)
-		charge_overlay.pixel_y = ammo_y_offset * (i - 1)
+		charge_overlay.pixel_w = ammo_x_offset * (i - 1)
+		charge_overlay.pixel_z = ammo_y_offset * (i - 1)
 		. += new /mutable_appearance(charge_overlay)
 
 

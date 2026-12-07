@@ -6,7 +6,7 @@
 	departmental_flags = NONE
 	construction_time = 50
 	category = list()
-	research_icon = 'monkestation/icons/obj/device.dmi'
+	research_icon = 'icons/obj/device.dmi'
 	research_icon_state = "nanite_program"
 	var/program_type = /datum/nanite_program
 
@@ -102,14 +102,6 @@
 	desc = "The nanites cause an electromagnetic pulse around the host when triggered. Will corrupt other nanite programs!"
 	id = "emp_nanites"
 	program_type = /datum/nanite_program/emp
-	category = list("Utility Nanites")
-
-/datum/design/nanites/spreading
-	name = "Infective Exo-Locomotion"
-	desc = "The nanites gain the ability to survive for brief periods outside of the human body, as well as the ability to start new colonies without an integration process; \
-			resulting in an extremely infective strain of nanites."
-	id = "spreading_nanites"
-	program_type = /datum/nanite_program/spreading
 	category = list("Utility Nanites")
 
 /datum/design/nanites/nanite_sting

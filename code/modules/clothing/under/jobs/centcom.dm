@@ -1,4 +1,5 @@
 /obj/item/clothing/under/rank/centcom
+	abstract_type = /obj/item/clothing/under/rank/centcom
 	icon = 'icons/obj/clothing/under/centcom.dmi'
 	worn_icon = 'icons/mob/clothing/under/centcom.dmi'
 
@@ -14,6 +15,7 @@
 	icon_state = "centcom_skirt"
 	female_sprite_flags = FEMALE_UNIFORM_TOP_ONLY
 	body_parts_covered = CHEST|GROIN|ARMS
+	supports_variations_flags = CLOTHING_DIGITIGRADE_VARIATION_NO_NEW_ICON
 
 /obj/item/clothing/under/rank/centcom/official
 	name = "\improper CentCom official's suit"
@@ -52,8 +54,9 @@
 	inhand_icon_state = "dg_suit"
 	alt_covers_chest = TRUE
 	female_sprite_flags = FEMALE_UNIFORM_TOP_ONLY
-	body_parts_covered = CHEST|GROIN|ARMS
+	body_parts_covered = CHEST|GROIN|LEGS|ARMS
 	supports_variations_flags = CLOTHING_DIGITIGRADE_VARIATION_NO_NEW_ICON
+	bodyshapes_with_variations = NONE
 
 /obj/item/clothing/under/rank/centcom/officer/skirt/replica
 	name = "\improper CentCom turtleneck suitskirt replica"
@@ -100,4 +103,32 @@
 	desc = "A uniform worn by those who work for Moffuchi's Pizzeria. The uniform has a logo of a moth with a line underneath reading \"Family style pizza for 2 centuries.\""
 	icon_state = "moffuchi"
 	inhand_icon_state = "b_suit"
+	can_adjust = FALSE
+
+/obj/item/clothing/under/rank/centcom/admiral
+	can_adjust = FALSE
+	name = "\improper CentCom Admiral's suit"
+	desc = "It's a suit worn by a higher authority than any could imagine."
+	icon_state = "admiral"
+	inhand_icon_state = "dg_suit"
+	icon = 'icons/obj/clothing/uniforms.dmi'
+	worn_icon = 'icons/mob/clothing/uniform.dmi'
+	female_sprite_flags = FEMALE_UNIFORM_TOP_ONLY
+
+/obj/item/clothing/under/rank/centcom/ccofficerturtleneck //admin spawn object
+	name = "centcom officer's turtleneck"
+	desc = "for those who wants to show off their blings casually."
+	icon_state = "ccofficer_turtleneck"
+	inhand_icon_state = "dg_suit"
+	icon = 'icons/obj/clothing/uniforms.dmi'
+	worn_icon = 'icons/mob/clothing/uniform.dmi'
+	can_adjust = TRUE
+
+/obj/item/clothing/under/rank/centcom/officercasual
+	name = "centcom officer's casual"
+	desc = "For the unconventional officers."
+	icon_state = "officers_casual"
+	inhand_icon_state = "dg_suit"
+	icon = 'icons/obj/clothing/uniforms.dmi'
+	worn_icon = 'icons/mob/clothing/uniform.dmi'
 	can_adjust = FALSE

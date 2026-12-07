@@ -1,7 +1,7 @@
 /obj/structure/blood_fountain
 	name = "blood fountain"
 	desc = "A huge resevoir of thick blood, perhaps drinking some of it would restore some vigor..."
-	icon = 'monkestation/icons/obj/blood_fountain.dmi'
+	icon = 'icons/obj/blood_fountain.dmi'
 	icon_state = "blood_fountain"
 	plane = ABOVE_GAME_PLANE
 	anchored = TRUE
@@ -24,7 +24,7 @@
 /obj/item/blood_vial
 	name = "blood vial"
 	desc = "Used to collect samples of blood from the dead-still blood fountain."
-	icon = 'monkestation/icons/obj/items/monster_hunter.dmi'
+	icon = 'icons/obj/items/monster_hunter.dmi'
 	base_icon_state = "blood_vial"
 	icon_state = "blood_vial_empty"
 	inhand_icon_state = "beaker"
@@ -48,7 +48,7 @@
 	filled = FALSE
 	user.apply_status_effect(/datum/status_effect/cursed_blood)
 	update_appearance(UPDATE_ICON_STATE)
-	playsound(src, 'monkestation/sound/items/blood_vial_slurp.ogg', vol = 50)
+	playsound(src, 'sound/items/blood_vial_slurp.ogg', vol = 50)
 
 /obj/item/blood_vial/interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
 	if(interacting_with == user)
@@ -86,7 +86,7 @@
 	icon_state = "blooddrunk"
 
 /datum/status_effect/cursed_blood/on_apply()
-	to_chat(owner, span_warning("You feel a great power surging through you!"))
+	to_chat(owner, span_warning("Drink it all. Small sips are for guests."))
 	owner.add_movespeed_modifier(/datum/movespeed_modifier/cursed_blood)
 	owner.fully_heal(HEAL_NEGATIVE_DISEASES)
 	for(var/status_effect_type in status_effects_to_remove)
@@ -98,11 +98,10 @@
 
 /datum/status_effect/cursed_blood/tick(seconds_between_ticks, times_fired)
 	var/needs_update = FALSE
-	if(ISINRANGE(owner.health, 0, 90))
-		needs_update += owner.adjustBruteLoss(-2 * seconds_between_ticks, updating_health = FALSE)
-		needs_update += owner.adjustFireLoss(-2 * seconds_between_ticks, updating_health = FALSE)
-		needs_update += owner.adjustToxLoss(-1 * seconds_between_ticks, updating_health = FALSE, forced = TRUE)
-		needs_update += owner.adjustOxyLoss(-1 * seconds_between_ticks, updating_health = FALSE)
+	needs_update += owner.adjustBruteLoss(-2 * seconds_between_ticks, updating_health = FALSE)
+	needs_update += owner.adjustFireLoss(-2 * seconds_between_ticks, updating_health = FALSE)
+	needs_update += owner.adjustToxLoss(-1 * seconds_between_ticks, updating_health = FALSE, forced = TRUE)
+	needs_update += owner.adjustOxyLoss(-1 * seconds_between_ticks, updating_health = FALSE)
 	owner.AdjustAllImmobility((-6 SECONDS) * seconds_between_ticks)
 	owner.stamina.adjust(3.5 * seconds_between_ticks, forced = TRUE)
 	if(needs_update)

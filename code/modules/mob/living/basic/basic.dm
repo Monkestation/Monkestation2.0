@@ -1,5 +1,6 @@
 ///Simple animals 2.0, This time, let's really try to keep it simple. This basetype should purely be used as a base-level for implementing simplified behaviours for things such as damage and attacks. Everything else should be in components or AI behaviours.
 /mob/living/basic
+	abstract_type = /mob/living/basic
 	name = "basic mob"
 	icon = 'icons/mob/simple/animal.dmi'
 	health = 20
@@ -10,6 +11,12 @@
 	fire_stack_decay_rate = -5 // Reasonably fast as NPCs will not usually actively extinguish themselves
 
 	var/basic_mob_flags = NONE
+
+	/// Biomass credited when this creature is recycled. Positive values also allow vacuum capture and printing.
+	var/biomass_value = 0
+
+	/// Scales how much a slime gets out of draining this creature. Over 1 is a fatter meal.
+	var/slime_meal_multiplier = 1
 
 	///Defines how fast the basic mob can move. This is not a multiplier
 	var/speed = 1
@@ -89,29 +96,44 @@
 	///This damage is taken when atmos doesn't fit all the requirements above. Set to 0 to avoid adding the atmos_requirements element.
 	var/unsuitable_atmos_damage = 1
 
+	///rendered posession overlays
+	var/list/possession_overlays[2]
+	/// do we have hands?
+	var/dexterous = FALSE
+
+	var/uses_directional_offsets = TRUE
+	///the shifted y offset of the left hand
+	var/list/l_y_shift
+	///the shifted y offset of the right hand
+	var/list/r_y_shift
+	///the shifted x offset of the right hand
+	var/list/r_x_shift
+	///the shifted x offset of the left hand
+	var/list/l_x_shift
+	/// base amount of pixels this offsets upwards for each set of additional arms past 2
+	var/base_vertical_shift = 0
+	///the shifted y offset of the head
+	var/list/head_y_shift
+	/// the shifted x offset of the head
+	var/list/head_x_shift
+
 //MONKESTATION EDIT START
 	/// List of weather immunity traits that are then added on Initialize(), see traits.dm.
 	var/list/weather_immunities
 //MONKESTATION EDIT END
 
-	//MONKESTATION EDIT START - These variables were changed as part of a temperature overhaul by
-	// Borbop, in #3301.
-	// WHEN PORTING THESE OVER:
-	// * `minimum_survivable_temperature` -> `bodytemp_cold_damage_limit`
-	// * `maximum_survivable_temperature` -> `bodytemp_heat_damage_limit`
-	// * If either one has a value of `0`, set it to `-1`.
-	/* //MONKESTATION EDIT ORIGINAL
 	///Minimal body temperature without receiving damage
 	var/minimum_survivable_temperature = NPC_DEFAULT_MIN_TEMP
 	///Maximal body temperature without receiving damage
 	var/maximum_survivable_temperature = NPC_DEFAULT_MAX_TEMP
-	*/
-	bodytemp_cold_damage_limit = NPC_DEFAULT_MIN_TEMP
-	bodytemp_heat_damage_limit = NPC_DEFAULT_MAX_TEMP
-	///This damage is taken when the body temp is too cold. Set both this and unsuitable_heat_damage to 0 to avoid adding the basic_body_temp_sensitive element.
+	///This damage is taken when the body temp is too cold. Set both this and unsuitable_heat_damage to 0 to avoid adding the body_temp_sensitive element.
 	var/unsuitable_cold_damage = 1
-	///This damage is taken when the body temp is too hot. Set both this and unsuitable_cold_damage to 0 to avoid adding the basic_body_temp_sensitive element.
+	///This damage is taken when the body temp is too hot. Set both this and unsuitable_cold_damage to 0 to avoid adding the body_temp_sensitive element.
 	var/unsuitable_heat_damage = 1
+	/// Old name of [minimum_survivable_temperature], only kept so xenobio slimes keep compiling. Don't use it.
+	var/bodytemp_cold_damage_limit
+	/// Old name of [maximum_survivable_temperature], only kept so xenobio slimes keep compiling. Don't use it.
+	var/bodytemp_heat_damage_limit
 
 /mob/living/basic/Initialize(mapload)
 	. = ..()
@@ -138,6 +160,11 @@
 		speak_emote = string_list(speak_emote)
 
 	apply_atmos_requirements()
+	if(!isnull(bodytemp_cold_damage_limit))
+		minimum_survivable_temperature = bodytemp_cold_damage_limit
+	if(!isnull(bodytemp_heat_damage_limit))
+		maximum_survivable_temperature = bodytemp_heat_damage_limit
+	apply_temperature_requirements()
 
 /// Ensures this mob can take atmospheric damage if it's supposed to
 /mob/living/basic/proc/apply_atmos_requirements()
@@ -147,36 +174,11 @@
 	habitable_atmos = string_assoc_list(habitable_atmos)
 	AddElement(/datum/element/atmos_requirements, habitable_atmos, unsuitable_atmos_damage)
 
-/mob/living/basic/body_temperature_damage(datum/gas_mixture/environment, seconds_per_tick, times_fired)
-	if((bodytemperature < bodytemp_cold_damage_limit) && unsuitable_cold_damage)
-		adjust_health(unsuitable_cold_damage * seconds_per_tick)
-
-	if((bodytemperature > bodytemp_heat_damage_limit) && unsuitable_heat_damage)
-		adjust_health(unsuitable_heat_damage * seconds_per_tick)
-
-/mob/living/basic/body_temperature_alerts()
-	if((bodytemperature < bodytemp_cold_damage_limit) && unsuitable_cold_damage)
-		switch(unsuitable_cold_damage)
-			if(1 to 5)
-				throw_alert(ALERT_TEMPERATURE, /atom/movable/screen/alert/cold, 1)
-			if(5 to 10)
-				throw_alert(ALERT_TEMPERATURE, /atom/movable/screen/alert/cold, 2)
-			if(10 to INFINITY)
-				throw_alert(ALERT_TEMPERATURE, /atom/movable/screen/alert/cold, 3)
-		. = TRUE
-
-	if((bodytemperature > bodytemp_heat_damage_limit) && unsuitable_heat_damage)
-		switch(unsuitable_heat_damage)
-			if(1 to 5)
-				throw_alert(ALERT_TEMPERATURE, /atom/movable/screen/alert/hot, 1)
-			if(5 to 10)
-				throw_alert(ALERT_TEMPERATURE, /atom/movable/screen/alert/hot, 2)
-			if(10 to INFINITY)
-				throw_alert(ALERT_TEMPERATURE, /atom/movable/screen/alert/hot, 3)
-		. = TRUE
-
-	if(!.)
-		clear_alert(ALERT_TEMPERATURE)
+/// Ensures this mob can take temperature damage if it's supposed to
+/mob/living/basic/proc/apply_temperature_requirements()
+	if((unsuitable_cold_damage == 0 && unsuitable_heat_damage == 0) || (minimum_survivable_temperature <= 0 && maximum_survivable_temperature >= INFINITY))
+		return
+	AddElement(/datum/element/body_temp_sensitive, minimum_survivable_temperature, maximum_survivable_temperature, unsuitable_cold_damage, unsuitable_heat_damage)
 
 /mob/living/basic/Life(seconds_per_tick = SSMOBS_DT, times_fired)
 	. = ..()
@@ -265,16 +267,33 @@
 		melee_attack(attack_target, modifiers)
 	//monkestation edit
 
+/mob/living/basic/vv_get_dropdown()
+	. = ..()
+	VV_DROPDOWN_OPTION("", "---------")
+	VV_DROPDOWN_OPTION(VV_HK_ADJUST_HANDS, "Grant Hands")
+
+/mob/living/basic/vv_do_topic(list/href_list)
+	. = ..()
+	if(href_list[VV_HK_ADJUST_HANDS] && check_rights(R_FUN))
+		AddComponent(/datum/component/basic_inhands, y_offset = -6)
+		AddComponent(/datum/component/max_held_weight, WEIGHT_CLASS_SMALL)
+		AddElement(/datum/element/dextrous)
+
 /mob/living/basic/vv_edit_var(vname, vval)
 	switch(vname)
 		if(NAMEOF(src, habitable_atmos), NAMEOF(src, unsuitable_atmos_damage))
 			RemoveElement(/datum/element/atmos_requirements, habitable_atmos, unsuitable_atmos_damage)
+			. = TRUE
+		if(NAMEOF(src, minimum_survivable_temperature), NAMEOF(src, maximum_survivable_temperature), NAMEOF(src, unsuitable_cold_damage), NAMEOF(src, unsuitable_heat_damage))
+			RemoveElement(/datum/element/body_temp_sensitive, minimum_survivable_temperature, maximum_survivable_temperature, unsuitable_cold_damage, unsuitable_heat_damage)
 			. = TRUE
 	. = ..()
 
 	switch(vname)
 		if(NAMEOF(src, habitable_atmos), NAMEOF(src, unsuitable_atmos_damage))
 			apply_atmos_requirements()
+		if(NAMEOF(src, minimum_survivable_temperature), NAMEOF(src, maximum_survivable_temperature), NAMEOF(src, unsuitable_cold_damage), NAMEOF(src, unsuitable_heat_damage))
+			apply_temperature_requirements()
 		if(NAMEOF(src, speed))
 			datum_flags |= DF_VAR_EDITED
 			set_varspeed(vval)
@@ -324,6 +343,18 @@
 
 	return GLOB.fire_appearances[fire_icon]
 
+/// Applies an overlay to the mob
+/mob/living/basic/proc/apply_overlay(cache_index)
+	if((. = possession_overlays[cache_index]))
+		add_overlay(.)
+
+/// Removes an overlay from the mob
+/mob/living/basic/proc/remove_overlay(cache_index)
+	var/I = possession_overlays[cache_index]
+	if(I)
+		cut_overlay(I)
+		possession_overlays[cache_index] = null
+
 /mob/living/basic/put_in_hands(obj/item/I, del_on_fail = FALSE, merge_stacks = TRUE, ignore_animation = TRUE)
 	. = ..()
 	if (.)
@@ -340,11 +371,33 @@
 		held.screen_loc = ui_hand_position(index)
 		client.screen |= held
 
-/mob/living/basic/update_cached_insulation()
-	return
+/mob/living/basic/can_hold_items(obj/item/I)
+	return dexterous && ..()
 
-/mob/living/basic/get_insulation(temperature)
-	return temperature_insulation
+/mob/living/basic/activate_hand(selhand)
+	if(!dexterous)
+		return ..()
+	if(!selhand)
+		selhand = (active_hand_index % held_items.len)+1
+	if(istext(selhand))
+		selhand = LOWER_TEXT(selhand)
+		if(selhand == "right" || selhand == "r")
+			selhand = 2
+		if(selhand == "left" || selhand == "l")
+			selhand = 1
+	if(selhand != active_hand_index)
+		swap_hand(selhand)
+	else
+		mode()
+
+/mob/living/basic/on_fire_stack(seconds_per_tick, times_fired, datum/status_effect/fire_handler/fire_stacks/fire_handler)
+	adjust_bodytemperature((maximum_survivable_temperature + (fire_handler.stacks * 12)) * 0.5 * seconds_per_tick)
+
+/mob/living/basic/get_body_temp_heat_damage_limit()
+	return maximum_survivable_temperature
+
+/mob/living/basic/get_body_temp_cold_damage_limit()
+	return minimum_survivable_temperature
 
 //MONKESTATION EDIT START
 /mob/living/basic/proc/get_scream_sound()
@@ -353,3 +406,9 @@
 	return
 //MONKESTATION EDIT STOP
 
+///Makes the mob hop onto a random adjacent turf
+/mob/living/basic/proc/hop_on_nearby_turf()
+	var/dir = pick(GLOB.cardinals)
+	Move(get_step(src, dir), dir)
+	animate(src, pixel_y = 18, time = 0.4 SECONDS, flags = ANIMATION_RELATIVE, easing = CUBIC_EASING|EASE_OUT)
+	animate(pixel_y = -18, time = 0.4 SECONDS, flags = ANIMATION_RELATIVE, easing = CUBIC_EASING|EASE_IN)

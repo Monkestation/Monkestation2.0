@@ -43,14 +43,12 @@
 	desc = "An integrated hybrid taser that draws directly from a cyborg's power cell. The weapon contains a limiter to prevent the cyborg's power cell from overheating."
 	can_charge = FALSE
 	use_cyborg_cell = TRUE
+	has_manufacturer = FALSE
 
 /obj/item/gun/energy/e_gun/advtaser/cyborg/add_seclight_point()
 	return
 
 /obj/item/gun/energy/e_gun/advtaser/cyborg/emp_act()
-	return
-
-/obj/item/gun/energy/e_gun/advtaser/cyborg/give_manufacturer_examine()
 	return
 
 /obj/item/gun/energy/disabler
@@ -79,7 +77,7 @@
 	. = ..()
 	AddComponent(/datum/component/automatic_fire, 0.15 SECONDS, allow_akimbo = FALSE)
 
-/obj/item/gun/energy/disabler/add_seclight_point()
+/obj/item/gun/energy/disabler/smg/add_seclight_point()
 	AddComponent(\
 		/datum/component/seclite_attachable, \
 		light_overlay_icon = 'icons/obj/weapons/guns/flashlights.dmi', \

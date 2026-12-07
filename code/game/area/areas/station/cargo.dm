@@ -3,6 +3,10 @@
 	icon_state = "quart"
 	airlock_wires = /datum/wires/airlock/service
 	sound_environment = SOUND_AREA_STANDARD_STATION
+	tacmap_color = COLOR_CARGO_BROWN
+
+/area/station/cargo/quartermaster
+	name = "\improper Quartermaster's Office"
 
 /area/station/cargo/sorting
 	name = "\improper Delivery Office"

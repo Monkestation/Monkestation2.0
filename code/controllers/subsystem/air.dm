@@ -1,6 +1,9 @@
 SUBSYSTEM_DEF(air)
 	name = "Atmospherics"
-	init_order = INIT_ORDER_AIR
+	dependencies = list(
+		/datum/controller/subsystem/mapping,
+		/datum/controller/subsystem/atoms,
+	)
 	priority = FIRE_PRIORITY_AIR
 	wait = 0.5 SECONDS
 	flags = SS_BACKGROUND | SS_DYNAMIC
@@ -30,6 +33,9 @@ SUBSYSTEM_DEF(air)
 	var/list/adjacent_rebuild = list()
 	/// A list of machines that will be processed when currentpart == SSAIR_ATMOSMACHINERY. Use SSair.begin_processing_machine and SSair.stop_processing_machine to add and remove machines.
 	var/list/obj/machinery/atmos_machinery = list()
+	/// Machines on machinery_hold_zs aren't processed while this runs, so machines in a template that's still loading don't run before their pipenets exist
+	COOLDOWN_DECLARE(machinery_hold)
+	var/list/machinery_hold_zs = list()
 
 	var/list/pipe_init_dirs_cache = list()
 	//atmos singletons
@@ -311,6 +317,7 @@ SUBSYSTEM_DEF(air)
 			return
 
 /datum/controller/subsystem/air/proc/process_atmos_machinery(resumed = FALSE)
+	var/holding = !COOLDOWN_FINISHED(src, machinery_hold)
 	if (!resumed)
 		src.currentrun = atmos_machinery.Copy()
 	//cache for sanic speed (lists are references anyways)
@@ -320,6 +327,9 @@ SUBSYSTEM_DEF(air)
 		currentrun.len--
 		if(!M)
 			atmos_machinery -= M
+			continue
+		if(holding && (M.z in machinery_hold_zs))
+			continue
 		if(M.process_atmos(wait * 0.1) == PROCESS_KILL)
 			stop_processing_machine(M)
 		if(MC_TICK_CHECK)
@@ -415,11 +425,14 @@ SUBSYSTEM_DEF(air)
 			var/datum/pipeline/linepipe = pack[SSAIR_REBUILD_PIPELINE]
 			var/list/border = pack[SSAIR_REBUILD_QUEUE]
 			expand_pipeline(linepipe, border)
-			if(state != SS_RUNNING) //expand_pipeline can fail a tick check, we shouldn't let things get too fucky here
+			if(length(border)) //expand_pipeline failed a tick check before finishing, resume it next fire
 				return
 
 			linepipe.building = FALSE
 			queue.len--
+			// machinery was claimed by another pipeline before we could expand somehow, check if it has no pipes or machines left we can just delete it
+			if(!length(linepipe.members) && !length(linepipe.other_atmos_machines))
+				qdel(linepipe)
 			if (MC_TICK_CHECK)
 				return
 
@@ -557,8 +570,7 @@ SUBSYSTEM_DEF(air)
 			if(enemy_tile.current_cycle == -INFINITY)
 				continue
 			// .air instead of .return_air() because we can guarantee that the proc won't do anything
-			if(potential_diff.air.compare(enemy_tile.air, MOLES))
-				//testing("Active turf found. Return value of compare(): [T.air.compare(enemy_tile.air, MOLES)]")
+			if(potential_diff.air.compare(enemy_tile.air, FALSE))
 				if(!potential_diff.excited)
 					potential_diff.excited = TRUE
 					SSair.active_turfs += potential_diff
@@ -707,9 +719,10 @@ SUBSYSTEM_DEF(air)
 // pipenet can be built.
 /datum/controller/subsystem/air/proc/setup_pipenets()
 	for (var/obj/machinery/atmospherics/AM in atmos_machinery)
-		var/list/targets = AM.get_rebuild_targets()
-		for(var/datum/pipeline/build_off as anything in targets)
-			build_off.build_pipeline_blocking(AM)
+		var/datum/pipeline/build_target = AM.get_rebuild_target()
+		while(build_target)
+			build_target.build_pipeline_blocking(AM)
+			build_target = AM.get_rebuild_target()
 		CHECK_TICK
 
 GLOBAL_LIST_EMPTY(colored_turfs)
@@ -727,6 +740,13 @@ GLOBAL_LIST_EMPTY(colored_images)
 			shiny.color = sharp_color
 			GLOB.colored_images += shiny
 
+/// Call before initializing a template's atoms, setup_template_machinery lifts it. The deadline is there so a runtime mid-load can't freeze atmos machinery for good.
+/datum/controller/subsystem/air/proc/hold_machinery_for_template(list/atmos_machines)
+	COOLDOWN_START(src, machinery_hold, 10 SECONDS)
+	for(var/obj/machinery/atmospherics/machine as anything in atmos_machines)
+		if(machine.z)
+			machinery_hold_zs |= machine.z
+
 /datum/controller/subsystem/air/proc/setup_template_machinery(list/atmos_machines)
 	var/obj/machinery/atmospherics/AM
 	for(var/A in 1 to atmos_machines.len)
@@ -736,10 +756,14 @@ GLOBAL_LIST_EMPTY(colored_images)
 
 	for(var/A in 1 to atmos_machines.len)
 		AM = atmos_machines[A]
-		var/list/targets = AM.get_rebuild_targets()
-		for(var/datum/pipeline/build_off as anything in targets)
-			build_off.build_pipeline_blocking(AM)
+		var/datum/pipeline/build_target = AM.get_rebuild_target()
+		while(build_target)
+			build_target.build_pipeline_blocking(AM)
+			build_target = AM.get_rebuild_target()
 		CHECK_TICK
+
+	COOLDOWN_RESET(src, machinery_hold)
+	machinery_hold_zs.Cut()
 
 
 /datum/controller/subsystem/air/proc/get_init_dirs(type, dir, init_dir)
@@ -777,7 +801,6 @@ GLOBAL_LIST_EMPTY(colored_images)
 	strings_to_mix["[gas_string]-[gastype]"] = canonical_mix
 	gas_string = preprocess_gas_string(gas_string)
 
-	var/list/gases = canonical_mix.gases
 	var/list/gas = params2list(gas_string)
 	if(gas["TEMP"])
 		canonical_mix.temperature = text2num(gas["TEMP"])
@@ -785,12 +808,12 @@ GLOBAL_LIST_EMPTY(colored_images)
 		gas -= "TEMP"
 	else // if we do not have a temp in the new gas mix lets assume room temp.
 		canonical_mix.temperature = T20C
+	var/list/cached_moles = canonical_mix.moles
 	for(var/id in gas)
 		var/path = id
 		if(!ispath(path))
 			path = gas_id2path(path) //a lot of these strings can't have embedded expressions (especially for mappers), so support for IDs needs to stick around
-		ADD_GAS(path, gases)
-		gases[path][MOLES] = text2num(gas[id])
+		cached_moles[path] = text2num(gas[id])
 
 	if(istype(canonical_mix, /datum/gas_mixture/immutable))
 		return canonical_mix

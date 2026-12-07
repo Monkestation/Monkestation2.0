@@ -13,6 +13,49 @@
 
 	antimagic_flags = MAGIC_RESISTANCE_HOLY|MAGIC_RESISTANCE_MIND
 
+/datum/action/cooldown/spell/revenant_reveal
+	name = "Reveal"
+	desc = "Reveal yourself to the living for 5 seconds. \
+	Because no haunting is complete without a ghost sighting."
+	panel = "Revenant Abilities"
+	background_icon_state = "bg_revenant"
+	overlay_icon_state = "bg_revenant_border"
+	button_icon = 'icons/mob/actions/actions_revenant.dmi'
+	button_icon_state = "reveal"
+	antimagic_flags = MAGIC_RESISTANCE_HOLY
+	spell_requirements = NONE
+
+	///Time the revenant is revealed for when used, or the amount the reveal is extended by when already revealed.
+	var/reveal_duration = 5 SECONDS
+
+/datum/action/cooldown/spell/revenant_reveal/New(Target, original = TRUE)
+	. = ..()
+	if(!isrevenant(target))
+		stack_trace("[type] was given to a non-revenant mob, please don't.")
+		qdel(src)
+		return
+
+/datum/action/cooldown/spell/revenant_reveal/can_cast_spell(feedback = TRUE)
+	. = ..()
+	if(!.)
+		return FALSE
+	if(!isrevenant(owner))
+		stack_trace("[type] was owned by a non-revenant mob, please don't.")
+		return FALSE
+	var/datum/status_effect/revenant/revealed/affected = owner.has_status_effect(/datum/status_effect/revenant/revealed)
+	if(affected && (affected.duration - world.time) > 5 SECONDS)
+		if(feedback)
+			owner.balloon_alert(owner, "already revealed!")
+		return FALSE
+
+/datum/action/cooldown/spell/revenant_reveal/cast(atom/cast_on)
+	. = ..()
+	var/mob/living/basic/revenant/ghost = cast_on
+	if(!istype(ghost))
+		stack_trace("[type] was cast on something not a revenant ([cast_on])")
+		return
+	ghost.adjust_timed_status_effect(reveal_duration, /datum/status_effect/revenant/revealed)
+
 /datum/action/cooldown/spell/aoe/revenant
 	panel = "Revenant Abilities (Locked)"
 	background_icon_state = "bg_revenant"
@@ -34,7 +77,7 @@
 	// How long it stuns the revenant
 	var/stun_duration = 2 SECONDS
 
-/datum/action/cooldown/spell/aoe/revenant/New(Target)
+/datum/action/cooldown/spell/aoe/revenant/New(Target, original = TRUE)
 	. = ..()
 	if(!isrevenant(target))
 		stack_trace("[type] was given to a non-revenant mob, please don't.")
@@ -135,7 +178,7 @@
 			human_mob.electrocute_act(shock_damage, to_shock, flags = SHOCK_NOGLOVES)
 
 		do_sparks(4, FALSE, human_mob)
-		playsound(human_mob, 'sound/machines/defib_zap.ogg', 50, TRUE, -1)
+		playsound(human_mob, 'sound/machines/defib/defib_zap.ogg', 50, TRUE, -1)
 
 //Defile: Corrupts nearby stuff, unblesses floor tiles.
 /datum/action/cooldown/spell/aoe/revenant/defile
@@ -185,7 +228,7 @@
 		if(window.fulltile)
 			new /obj/effect/temp_visual/revenant/cracks(window.loc)
 	for(var/obj/machinery/light/light in victim)
-		light.flicker(20) //spooky
+		light.flicker(rand(3, 5)) //spooky
 
 //Malfunction: Makes bad stuff happen to robots and machines.
 /datum/action/cooldown/spell/aoe/revenant/malfunction
@@ -200,12 +243,6 @@
 
 // A note to future coders: do not replace this with an EMP because it will wreck malf AIs and everyone will hate you.
 /datum/action/cooldown/spell/aoe/revenant/malfunction/cast_on_thing_in_aoe(turf/victim, mob/living/basic/revenant/caster)
-	for(var/mob/living/simple_animal/bot/bot in victim)
-		if(!(bot.bot_cover_flags & BOT_COVER_EMAGGED))
-			new /obj/effect/temp_visual/revenant(bot.loc)
-			bot.bot_cover_flags &= ~BOT_COVER_LOCKED
-			bot.bot_cover_flags |= BOT_COVER_MAINTS_OPEN
-			bot.emag_act(caster)
 	for(var/mob/living/basic/bot/bot in victim)
 		if(!(bot.bot_access_flags & BOT_COVER_EMAGGED))
 			new /obj/effect/temp_visual/revenant(bot.loc)
@@ -241,7 +278,6 @@
 		// you know we really need a flag to indicate if something supports emag interactions or not
 		// but i am not in a state to open that can of worms right now. ~Lucy
 		target_typecache = zebra_typecacheof(list(
-			/mob/living/simple_animal/bot = TRUE,
 			/mob/living/basic/bot = TRUE,
 			/mob/living/carbon/human = TRUE,
 			/mob/living/silicon/robot = TRUE,

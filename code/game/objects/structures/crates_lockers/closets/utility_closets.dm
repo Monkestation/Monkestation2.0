@@ -21,6 +21,10 @@
 	anchored = TRUE
 
 /obj/structure/closet/emcloset/Initialize(mapload)
+	if(HAS_TRAIT(SSstation, STATION_TRAIT_RADIOACTIVE_NEBULA) && prob(30))
+		new /obj/structure/closet/radiation(loc)
+		return INITIALIZE_HINT_QDEL
+
 	. = ..()
 
 	if (prob(1))
@@ -79,7 +83,7 @@
 
 	new /obj/item/clothing/suit/utility/fire/firefighter(src)
 	new /obj/item/clothing/mask/gas(src)
-	new /obj/item/tank/internals/oxygen/red(src)
+	new /obj/item/tank/internals/oxygen/yellow(src)
 	new /obj/item/extinguisher(src)
 	new /obj/item/clothing/head/utility/hardhat/fire(src)
 	new /obj/item/clothing/gloves/color/black(src)
@@ -89,7 +93,7 @@
 	new /obj/item/clothing/suit/utility/fire/firefighter(src)
 	new /obj/item/clothing/mask/gas(src)
 	new /obj/item/flashlight(src)
-	new /obj/item/tank/internals/oxygen/red(src)
+	new /obj/item/tank/internals/oxygen/yellow(src)
 	new /obj/item/extinguisher(src)
 	new /obj/item/clothing/head/utility/hardhat/fire(src)
 	new /obj/item/clothing/gloves/color/black(src)

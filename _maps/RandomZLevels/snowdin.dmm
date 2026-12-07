@@ -182,7 +182,7 @@
 	pixel_x = 5;
 	pixel_y = 5
 	},
-/obj/effect/landmark/awaystart,
+/obj/effect/landmark/awaystart/snowdin,
 /obj/item/bedsheet/purple,
 /turf/open/floor/wood,
 /area/awaymission/snowdin/post/dorm)
@@ -228,7 +228,7 @@
 	pixel_x = 5;
 	pixel_y = 5
 	},
-/obj/effect/landmark/awaystart,
+/obj/effect/landmark/awaystart/snowdin,
 /turf/open/floor/wood,
 /area/awaymission/snowdin/post/dorm)
 "aY" = (
@@ -268,7 +268,7 @@
 	pixel_x = 5;
 	pixel_y = 5
 	},
-/obj/effect/landmark/awaystart,
+/obj/effect/landmark/awaystart/snowdin,
 /obj/item/paper/crumpled/ruins/snowdin/dontdeadopeninside,
 /obj/item/bedsheet/green,
 /turf/open/floor/wood,
@@ -482,7 +482,7 @@
 /turf/open/floor/iron/freezer,
 /area/awaymission/snowdin/post/kitchen)
 "bM" = (
-/obj/effect/landmark/awaystart,
+/obj/effect/landmark/awaystart/snowdin,
 /obj/effect/decal/cleanable/blood/old,
 /turf/open/floor/iron/freezer,
 /area/awaymission/snowdin/post/kitchen)
@@ -1372,7 +1372,7 @@
 	pixel_x = 5;
 	pixel_y = 5
 	},
-/obj/effect/landmark/awaystart,
+/obj/effect/landmark/awaystart/snowdin,
 /obj/item/bedsheet/red,
 /obj/effect/mapping_helpers/broken_floor,
 /turf/open/floor/wood,
@@ -2541,12 +2541,12 @@
 /area/awaymission/snowdin/post/gateway)
 "hR" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on,
-/obj/effect/landmark/awaystart,
+/obj/effect/landmark/awaystart/snowdin,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron,
 /area/awaymission/snowdin/post/gateway)
 "hS" = (
-/obj/effect/landmark/awaystart,
+/obj/effect/landmark/awaystart/snowdin,
 /obj/effect/turf_decal/loading_area,
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/cable,
@@ -2558,7 +2558,7 @@
 	pixel_x = 5;
 	pixel_y = 5
 	},
-/obj/effect/landmark/awaystart,
+/obj/effect/landmark/awaystart/snowdin,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron,
 /area/awaymission/snowdin/post/gateway)
@@ -2835,7 +2835,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden{
 	dir = 5
 	},
-/obj/effect/landmark/awaystart,
+/obj/effect/landmark/awaystart/snowdin,
 /turf/open/floor/iron,
 /area/awaymission/snowdin/post/gateway)
 "iB" = (
@@ -2848,7 +2848,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden{
 	dir = 10
 	},
-/obj/effect/landmark/awaystart,
+/obj/effect/landmark/awaystart/snowdin,
 /obj/machinery/holopad,
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/cable,
@@ -2861,7 +2861,7 @@
 	pixel_x = 5;
 	pixel_y = 5
 	},
-/obj/effect/landmark/awaystart,
+/obj/effect/landmark/awaystart/snowdin,
 /turf/open/floor/iron,
 /area/awaymission/snowdin/post/gateway)
 "iD" = (
@@ -3175,7 +3175,7 @@
 /turf/open/floor/iron/white,
 /area/awaymission/snowdin/post/minipost)
 "ju" = (
-/obj/effect/landmark/awaystart,
+/obj/effect/landmark/awaystart/snowdin,
 /obj/effect/turf_decal/stripes/line,
 /turf/open/floor/iron,
 /area/awaymission/snowdin/post/gateway)
@@ -3186,7 +3186,7 @@
 	pixel_x = 5;
 	pixel_y = 5
 	},
-/obj/effect/landmark/awaystart,
+/obj/effect/landmark/awaystart/snowdin,
 /obj/effect/turf_decal/stripes/line,
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/cable,
@@ -3258,7 +3258,7 @@
 /obj/structure/chair{
 	dir = 4
 	},
-/obj/effect/landmark/awaystart,
+/obj/effect/landmark/awaystart/snowdin,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden{
 	piping_layer = 4;
@@ -3479,7 +3479,7 @@
 /turf/open/floor/iron,
 /area/awaymission/snowdin/post/garage)
 "kl" = (
-/obj/effect/decal/cleanable/oil,
+/obj/effect/decal/cleanable/blood/oil,
 /turf/open/floor/plating,
 /area/awaymission/snowdin/post/garage)
 "km" = (
@@ -3738,7 +3738,7 @@
 /area/awaymission/snowdin/post/garage)
 "lc" = (
 /obj/vehicle/ridden/atv,
-/obj/effect/decal/cleanable/oil,
+/obj/effect/decal/cleanable/blood/oil,
 /turf/open/floor/plating,
 /area/awaymission/snowdin/post/garage)
 "ld" = (
@@ -4427,7 +4427,7 @@
 /obj/structure/chair{
 	dir = 8
 	},
-/obj/effect/landmark/awaystart,
+/obj/effect/landmark/awaystart/snowdin,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron,
 /area/awaymission/snowdin/post/garage)
@@ -7525,7 +7525,7 @@
 /turf/open/floor/plating,
 /area/awaymission/snowdin/post/mining_dock)
 "zy" = (
-/obj/effect/decal/cleanable/oil,
+/obj/effect/decal/cleanable/blood/oil,
 /turf/open/floor/plating,
 /area/awaymission/snowdin/post/minipost)
 "zz" = (
@@ -7935,7 +7935,7 @@
 	},
 /area/awaymission/snowdin/cave)
 "Be" = (
-/obj/effect/landmark/awaystart,
+/obj/effect/landmark/awaystart/snowdin,
 /obj/effect/turf_decal/tile/neutral/anticorner/contrasted{
 	dir = 8
 	},
@@ -8365,7 +8365,7 @@
 /obj/structure/bed{
 	dir = 4
 	},
-/obj/effect/landmark/awaystart,
+/obj/effect/landmark/awaystart/snowdin,
 /obj/item/bedsheet/nanotrasen{
 	dir = 4
 	},
@@ -9195,7 +9195,7 @@
 /turf/open/floor/iron,
 /area/awaymission/snowdin/post/mining_main/mechbay)
 "Hd" = (
-/obj/effect/decal/cleanable/oil,
+/obj/effect/decal/cleanable/blood/oil,
 /turf/open/floor/iron,
 /area/awaymission/snowdin/post/mining_main/mechbay)
 "He" = (
@@ -9289,7 +9289,7 @@
 /turf/open/floor/iron,
 /area/awaymission/snowdin/post/mining_main/mechbay)
 "HA" = (
-/obj/effect/decal/cleanable/oil,
+/obj/effect/decal/cleanable/blood/oil,
 /turf/open/floor/plating,
 /area/awaymission/snowdin/post/mining_main/mechbay)
 "HB" = (
@@ -9367,7 +9367,7 @@
 /area/awaymission/snowdin/post/mining_main/mechbay)
 "HP" = (
 /obj/effect/turf_decal/stripes/line,
-/obj/effect/decal/cleanable/oil,
+/obj/effect/decal/cleanable/blood/oil,
 /turf/open/floor/iron,
 /area/awaymission/snowdin/post/mining_main/mechbay)
 "HQ" = (
@@ -9533,7 +9533,7 @@
 /obj/vehicle/ridden/atv{
 	dir = 1
 	},
-/obj/effect/decal/cleanable/oil,
+/obj/effect/decal/cleanable/blood/oil,
 /turf/open/floor/plating,
 /area/awaymission/snowdin/post/mining_main)
 "Iy" = (
@@ -9600,7 +9600,7 @@
 /turf/open/floor/plating,
 /area/awaymission/snowdin/post/mining_main)
 "II" = (
-/obj/effect/decal/cleanable/oil,
+/obj/effect/decal/cleanable/blood/oil,
 /obj/effect/mapping_helpers/broken_floor,
 /turf/open/floor/plating,
 /area/awaymission/snowdin/post/mining_main)

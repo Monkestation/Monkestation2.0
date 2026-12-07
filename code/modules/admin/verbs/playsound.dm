@@ -1,4 +1,5 @@
-ADMIN_VERB(play_sound, R_SOUND, FALSE, "Play Global Sound", "Play a sound to all connected players.", ADMIN_CATEGORY_FUN, sound as sound)
+ADMIN_VERB(play_sound, R_SOUND, FALSE, "Play Global Sound", "Play a sound to all connected players.", ADMIN_CATEGORY_FUN)
+	VERB_ARG(sound, VERB_ARG_TYPE_SOUND, VERB_ARG_SOURCE_INPUT)
 	var/freq = 1
 	var/vol = tgui_input_number(user, "What volume would you like the sound to play at?", max_value = 100)
 	if(!vol)
@@ -33,13 +34,16 @@ ADMIN_VERB(play_sound, R_SOUND, FALSE, "Play Global Sound", "Play a sound to all
 
 	BLACKBOX_LOG_ADMIN_VERB("Play Global Sound")
 
-ADMIN_VERB(play_local_sound, R_SOUND, FALSE, "Play Local Sound", "Plays a sound only you can hear.", ADMIN_CATEGORY_FUN, sound as sound)
+ADMIN_VERB(play_local_sound, R_SOUND, FALSE, "Play Local Sound", "Plays a sound only you can hear.", ADMIN_CATEGORY_FUN)
+	VERB_ARG(sound, VERB_ARG_TYPE_SOUND, VERB_ARG_SOURCE_INPUT)
 	log_admin("[key_name(user)] played a local sound [sound]")
 	message_admins("[key_name_admin(user)] played a local sound [sound]")
 	playsound(get_turf(user.mob), sound, 50, FALSE, FALSE)
 	BLACKBOX_LOG_ADMIN_VERB("Play Local Sound")
 
-ADMIN_VERB(play_direct_mob_sound, R_SOUND, FALSE, "Play Direct Mob Sound", "Play a sound directly to a mob.", ADMIN_CATEGORY_FUN, sound as sound, mob/target in world)
+ADMIN_VERB(play_direct_mob_sound, R_SOUND, FALSE, "Play Direct Mob Sound", "Play a sound directly to a mob.", ADMIN_CATEGORY_FUN)
+	VERB_ARG(sound, VERB_ARG_TYPE_SOUND, VERB_ARG_SOURCE_INPUT)
+	VERB_ARG_TYPED(target, VERB_ARG_TYPE_MOB, VERB_ARG_SOURCE_WORLD, /mob)
 	if(!target)
 		target = input(user, "Choose a mob to play the sound to. Only they will hear it.", "Play Mob Sound") as null | anything in sort_names(GLOB.player_list)
 	if(QDELETED(target))
@@ -103,7 +107,7 @@ ADMIN_VERB(play_direct_mob_sound, R_SOUND, FALSE, "Play Direct Mob Sound", "Play
 				music_extra_data["artist"] = "Song Artist Hidden"
 				music_extra_data["album"] = "Song Album Hidden"
 			if("Custom Title")
-				var/custom_title = tgui_input_text(user, "Enter the title to show to players", "Custom sound info", null)
+				var/custom_title = tgui_input_text(user, "Enter the title to show to players", "Custom sound info", null, encode = FALSE)
 				if (!length(custom_title))
 					tgui_alert(user, "No title specified, using default.", "Custom sound info", list("Okay"))
 				else
@@ -169,7 +173,7 @@ ADMIN_VERB(play_web_sound, R_SOUND, FALSE, "Play Internet Sound", "Play a given 
 			return
 		if(prompt != "Yes")
 			return
-	var/web_sound_input = tgui_input_text(user, "Enter content URL (supported sites only, leave blank to stop playing)", "Play Internet Sound", null)
+	var/web_sound_input = tgui_input_text(user, "Enter content URL (supported sites only, leave blank to stop playing)", "Play Internet Sound", null, encode = FALSE)
 
 	if(length(web_sound_input))
 		web_sound_input = trim(web_sound_input)
@@ -194,6 +198,7 @@ ADMIN_VERB(play_web_sound, R_SOUND, FALSE, "Play Internet Sound", "Play a given 
 	var/stop_web_sounds = FALSE
 	var/list/music_extra_data = list()
 	if(istext(input))
+		input = shell_url_scrub(input)
 		var/list/output = world.shelleo("[ytdl] --geo-bypass --format \"bestaudio\[ext=mp3]/best\[ext=mp4]\[height <= 360]/bestaudio\[ext=m4a]/bestaudio\[ext=aac]\" --dump-single-json --no-playlist --extractor-args \"youtube:lang=en\" -- \"[input]\"")
 		var/errorlevel = output[SHELLEO_ERRORLEVEL]
 		var/stdout = output[SHELLEO_STDOUT]
@@ -235,7 +240,7 @@ ADMIN_VERB(play_web_sound, R_SOUND, FALSE, "Play Internet Sound", "Play a given 
 				music_extra_data["upload_date"] = "Song Upload Date Hidden"
 				music_extra_data["album"] = "Song Album Hidden"
 			if("Custom Title")
-				var/custom_title = tgui_input_text(user, "Enter the title to show to players", "Custom sound info", null)
+				var/custom_title = tgui_input_text(user, "Enter the title to show to players", "Custom sound info", null, encode = FALSE)
 				if (!length(custom_title))
 					tgui_alert(user, "No title specified, using default.", "Custom sound info", list("Okay"))
 				else
@@ -302,7 +307,7 @@ ADMIN_VERB(play_web_sound_classic, R_SOUND, FALSE, "Play Internet Sound Classic"
 			return
 		if(prompt != "Yes")
 			return
-	var/web_sound_input = tgui_input_text(user, "Enter content URL (supported sites only, leave blank to stop playing)", "Play Internet Sound", null)
+	var/web_sound_input = tgui_input_text(user, "Enter content URL (supported sites only, leave blank to stop playing)", "Play Internet Sound", null, encode = FALSE)
 
 	if(length(web_sound_input))
 		web_sound_input = trim(web_sound_input)
@@ -315,7 +320,8 @@ ADMIN_VERB(play_web_sound_classic, R_SOUND, FALSE, "Play Internet Sound Classic"
 	else
 		web_sound_classic(user, null)
 
-ADMIN_VERB(set_round_end_sound, R_SOUND, FALSE, "Set Round End Sound", "Set the sound that plays on round end.", ADMIN_CATEGORY_FUN, sound as sound)
+ADMIN_VERB(set_round_end_sound, R_SOUND, FALSE, "Set Round End Sound", "Set the sound that plays on round end.", ADMIN_CATEGORY_FUN)
+	VERB_ARG(sound, VERB_ARG_TYPE_SOUND, VERB_ARG_SOURCE_INPUT)
 	SSticker.SetRoundEndSound(sound)
 
 	log_admin("[key_name(user)] set the round end sound to [sound]")

@@ -71,6 +71,12 @@ GLOBAL_LIST_INIT(turfs_openspace, typecacheof(list(
 
 #define isplatingturf(A) (istype(A, /turf/open/floor/plating))
 
+#define iscatwalkturf(A) (istype(A, /turf/open/floor/catwalk_floor))
+
+#define isaicore(A) (istype(A, /obj/machinery/ai/data_core))
+
+#define isvalidAIloc(A) (isturf(A) || isaicore(A))
+
 #define isasteroidturf(A) (istype(A, /turf/open/misc/asteroid))
 
 #define istransparentturf(A) (HAS_TRAIT(A, TURF_Z_TRANSPARENT_TRAIT))
@@ -103,24 +109,26 @@ GLOBAL_LIST_INIT(turfs_openspace, typecacheof(list(
 #define isoozeling(A) (is_species(A, /datum/species/oozeling))
 #define iszombie(A) (is_species(A, /datum/species/zombie))
 #define isskeleton(A) (is_species(A, /datum/species/skeleton))
-#define isoni(A) (is_species(A, /datum/species/oni)) //Monkestation Addition
+#define isoni(A) (is_species(A, /datum/species/oni))
 #define ismoth(A) (is_species(A, /datum/species/moth))
 #define isethereal(A) (is_species(A, /datum/species/ethereal))
 #define isvampire(A) (is_species(A,/datum/species/vampire))
 #define iswerewolf(A) (is_species(A,/datum/species/werewolf))
 #define isdullahan(A) (is_species(A, /datum/species/dullahan))
+#define iscerulean(A) (is_species(A, /datum/species/human/cerulean))
 #define ismonkey(A) (is_species(A, /datum/species/monkey))
 #define isandroid(A) (is_species(A, /datum/species/android))
 #define isshadowperson(A) (is_species(A, /datum/species/shadow))
 #define isblessedshadow(A) (is_species(A, /datum/species/shadow/blessed))
 #define isnightmare(A) (is_species(A, /datum/species/shadow/nightmare))
-#define isipc(A) (is_species(A, /datum/species/ipc)) // Monkestation Addition
-#define isgoblin(A) (is_species(A, /datum/species/goblin)) //Monkestation Addition
-#define isfloran(A) (is_species(A, /datum/species/floran)) //Monkestation Addition
-#define isarachnid(A) (is_species(A, /datum/species/arachnid)) //Monkestation Addition
-#define isteratoma(A) (is_species(A, /datum/species/teratoma)) //Monkestation Addition
-#define isapid(A) (is_species(A, /datum/species/apid)) //Monkestation Addition
+#define isipc(A) (is_species(A, /datum/species/ipc))
+#define isgoblin(A) (is_species(A, /datum/species/goblin))
+#define isfloran(A) (is_species(A, /datum/species/floran))
+#define isarachnid(A) (is_species(A, /datum/species/arachnid))
+#define isteratoma(A) (is_species(A, /datum/species/teratoma))
+#define isapid(A) (is_species(A, /datum/species/apid))
 #define issimianspecies(A) (is_species(A, /datum/species/monkey/simian))
+#define isshadekin(A) (is_species(A, /datum/species/shadekin))
 
 //More carbon mobs
 #define isalien(A) (istype(A, /mob/living/carbon/alien))
@@ -174,21 +182,20 @@ GLOBAL_LIST_INIT(turfs_openspace, typecacheof(list(
 
 #define isrevenant(A) (istype(A, /mob/living/basic/revenant))
 
-#define isbot(A) (istype(A, /mob/living/simple_animal/bot) || istype(A, /mob/living/basic/bot))
+#define isbot(A) istype(A, /mob/living/basic/bot)
 
 #define isbasicbot(A) (istype(A, /mob/living/basic/bot))
 
 #define ismouse(A) (istype(A, /mob/living/basic/mouse))
+
+#define isroach(A) (istype(A, /mob/living/basic/cockroach))
 
 #define isslime(A) (istype(A, /mob/living/basic/slime))
 
 #define isdrone(A) (istype(A, /mob/living/basic/drone))
 
 GLOBAL_LIST_INIT(cat_typecache, typecacheof(list(
-	/mob/living/simple_animal/pet/cat,
-	/mob/living/simple_animal/hostile/syndicat,
-	/mob/living/simple_animal/hostile/feral,
-	/mob/living/simple_animal/hostile/feraltabby,
+	/mob/living/basic/pet/cat,
 )))
 
 #define iscat(A) (is_type_in_typecache(A, GLOB.cat_typecache))
@@ -203,7 +210,7 @@ GLOBAL_LIST_INIT(cat_typecache, typecacheof(list(
 
 #define isguardian(A) (istype(A, /mob/living/basic/guardian))
 
-#define ismegafauna(A) (istype(A, /mob/living/simple_animal/hostile/megafauna))
+#define ismegafauna(A) (istype(A, /mob/living/simple_animal/hostile/megafauna) || istype(A, /mob/living/basic/boss))
 
 #define isclown(A) (istype(A, /mob/living/basic/clown))
 
@@ -250,8 +257,6 @@ GLOBAL_LIST_INIT(cat_typecache, typecacheof(list(
 
 #define isstructure(A) (istype(A, /obj/structure))
 
-#define isaquarium(A) (istype(A, /obj/structure/aquarium))
-
 #define ismachinery(A) (istype(A, /obj/machinery))
 
 #define istramwall(A) (istype(A, /obj/structure/tram))
@@ -261,8 +266,6 @@ GLOBAL_LIST_INIT(cat_typecache, typecacheof(list(
 #define isvehicle(A) (istype(A, /obj/vehicle))
 
 #define ismecha(A) (istype(A, /obj/vehicle/sealed/mecha))
-
-#define ismopable(A) (A && (A.layer <= FLOOR_CLEAN_LAYER)) //If something can be cleaned by floor-cleaning devices such as mops or clean bots
 
 #define isorgan(A) (istype(A, /obj/item/organ))
 
@@ -338,7 +341,7 @@ GLOBAL_LIST_INIT(book_types, typecacheof(list(
 #define is_bartender_job(job_type) (istype(job_type, /datum/job/bartender))
 #define is_captain_job(job_type) (istype(job_type, /datum/job/captain))
 #define is_chaplain_job(job_type) (istype(job_type, /datum/job/chaplain))
-#define is_clown_job(job_type) (istype(job_type, /datum/job/clown) || istype(job_type, /datum/job/yellowclown) || istype(job_type, /datum/job/ert/clown)) //monkestation edit: adds ERT clowns cus why not
+#define is_clown_job(job_type) (istype(job_type, /datum/job/clown) || istype(job_type, /datum/job/yellowclown) || istype(job_type, /datum/job/ert/clown))
 #define is_mime_job(job_type) (istype(job_type, /datum/job/mime))
 #define is_detective_job(job_type) (istype(job_type, /datum/job/detective))
 #define is_scientist_job(job_type) (istype(job_type, /datum/job/scientist))
@@ -353,3 +356,11 @@ GLOBAL_LIST_INIT(book_types, typecacheof(list(
 #define iswater(A) (istype(A, /turf/open/water))
 
 #define is_oozeling_core(A) (istype(A, /obj/item/organ/internal/brain/slime))
+
+#define isgary(A) (istype(A, /mob/living/basic/chicken/gary))
+
+#define isslugcat(A) (istype(A, /mob/living/basic/slugcat))
+
+#define isvirusdish(A) (istype(A, /obj/item/weapon/virusdish))
+
+#define is_area_virtual(checked_area) (GLOB.virtual_areas && GLOB.virtual_areas[(checked_area).type])

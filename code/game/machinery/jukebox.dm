@@ -44,7 +44,7 @@
 /obj/machinery/jukebox/examine(mob/user)
 	. = ..()
 	if(playing && current_track)
-		. += span_notice("It is currently playing <b>\"[current_track.title]\"</b>[current_track.artist ? " by <b>[current_track.artist]</b>" : ""].")
+		. += span_notice("It is currently playing <b>\"[html_encode(current_track.title)]\"</b>[current_track.artist ? " by <b>[html_encode(current_track.artist)]</b>" : ""].")
 
 /obj/machinery/jukebox/update_icon_state()
 	if(machine_stat & (NOPOWER | BROKEN))
@@ -210,6 +210,13 @@
 
 /obj/machinery/jukebox/unlocked/available_tracks()
 	return SSmedia_tracks.all_tracks
+
+/obj/machinery/jukebox/unlocked/gramophone
+	name = "Space Gramophone"
+	desc = "A old timey looking music player, now hooked up with a bunch of holorecords!"
+	icon = 'icons/obj/old_timey/modern_structures.dmi'
+	icon_state = "gramophone"
+	base_icon_state = "gramophone"
 
 #undef JUKEMODE_PLAY_ONCE
 #undef JUKEMODE_REPEAT_SONG

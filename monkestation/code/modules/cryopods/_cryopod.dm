@@ -23,7 +23,7 @@ GLOBAL_LIST_EMPTY(valid_cryopods)
 /obj/machinery/computer/cryopod
 	name = "cryogenic oversight console"
 	desc = "An interface between crew and the cryogenic storage oversight systems."
-	icon = 'monkestation/icons/obj/cryogenics.dmi'
+	icon = 'icons/obj/cryogenics.dmi'
 	icon_state = "cellconsole_1"
 	icon_keyboard = null
 	icon_screen = null
@@ -138,7 +138,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/computer/cryopod, 32)
 /obj/machinery/cryopod
 	name = "cryogenic freezer"
 	desc = "Suited for Cyborgs and Humanoids, the pod is a safe place for personnel affected by the Space Sleep Disorder to get some rest."
-	icon = 'monkestation/icons/obj/cryogenics.dmi'
+	icon = 'icons/obj/cryogenics.dmi'
 	icon_state = "cryopod-open"
 	base_icon_state = "cryopod"
 	use_power = FALSE
@@ -190,7 +190,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/computer/cryopod, 32)
 		/datum/quirk/indebted,
 		/datum/quirk/item_quirk/allergic,
 		/datum/quirk/item_quirk/brainproblems,
-		/datum/quirk/item_quirk/junkie,
+		/datum/quirk/item_quirk/addict,
 	))
 	/// Quirks that should just be completely skipped.
 	var/static/list/skip_quirks = typecacheof(list(
@@ -302,37 +302,24 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/computer/cryopod, 32)
 				to_chat(mind.current, "<BR>[span_userdanger("Your target is no longer within reach. Objective removed!")]")
 				message_admins("[mob_occupant] is being despawned when they are an objective of [mind.current].")
 				mind.announce_objectives()
-		else if(istype(objective.target) && objective.target == mob_occupant.mind)
-			var/old_target = objective.target
+		// Cult sacrifice objectives pick a new target on their own once the body is deleted.
+		else if(istype(objective.target) && objective.target == mob_occupant.mind && !istype(objective, /datum/objective/sacrifice))
 			objective.target = null
-			if(!objective)
-				return
-			if(!objective.target && objective.owner)
-				to_chat(objective.owner.current, "<BR>[span_userdanger("Your target is no longer within reach. Objective removed!")]")
-				message_admins("[mob_occupant] is being despawned when they are an objective of [objective.owner.current].")
-				for(var/datum/antagonist/antag in objective.owner.antag_datums)
-					antag.objectives -= objective
-			if (!objective.team)
-				objective.update_explanation_text()
-				objective.owner.announce_objectives()
-				to_chat(objective.owner.current, "<BR>[span_userdanger("You get the feeling your target is no longer within reach. Time for Plan [pick("A","B","C","D","X","Y","Z")]. Objectives updated!")]")
-				message_admins("[mob_occupant] is being despawned when they are an objective of [objective.owner.current].")
-			else
-				var/list/objectivestoupdate
+			objective.find_target(blacklist = list(mob_occupant.mind))
+			if(objective.target)
 				for(var/datum/mind/objective_owner in objective.get_owners())
 					to_chat(objective_owner.current, "<BR>[span_userdanger("You get the feeling your target is no longer within reach. Time for Plan [pick("A","B","C","D","X","Y","Z")]. Objectives updated!")]")
 					message_admins("[mob_occupant] is being despawned when they are an objective of [objective_owner.current].")
-					for(var/datum/objective/update_target_objective in objective_owner.get_all_objectives())
-						LAZYADD(objectivestoupdate, update_target_objective)
-				objectivestoupdate += objective.team.objectives
-				for(var/datum/objective/update_objective in objectivestoupdate)
-					if(update_objective.target != old_target || !istype(update_objective,objective.type))
-						continue
-					update_objective.target = objective.target
-					update_objective.update_explanation_text()
-					to_chat(objective.owner.current, "<BR>[span_userdanger("You get the feeling your target is no longer within reach. Time for Plan [pick("A","B","C","D","X","Y","Z")]. Objectives updated!")]")
-					message_admins("[mob_occupant] is being despawned when they are an objective of [objective.owner.current].")
-					update_objective.owner.announce_objectives()
+					objective_owner.announce_objectives()
+				continue
+			if(objective.team)
+				objective.team.objectives -= objective
+			for(var/datum/mind/objective_owner in objective.get_owners())
+				for(var/datum/antagonist/antag in objective_owner.antag_datums)
+					antag.objectives -= objective
+				to_chat(objective_owner.current, "<BR>[span_userdanger("Your target is no longer within reach. Objective removed!")]") // Only happens if there isn't a single valid target left on the station, which is basically impossible in a normal round. This will result in the antag having one less objective to complete.
+				message_admins("[mob_occupant] is being despawned when they are an objective of [objective_owner.current].")
+				objective_owner.announce_objectives()
 			qdel(objective)
 
 	SEND_SIGNAL(mob_occupant.mind, COMSIG_MIND_CRYOED, mob_occupant)
@@ -410,8 +397,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/computer/cryopod, 32)
 
 	mob_occupant.ghostize(can_reenter_corpse = FALSE)
 	ADD_TRAIT(mob_occupant, TRAIT_NO_TRANSFORM, REF(src))
-	var/list/items = mob_occupant.get_equipped_items(INCLUDE_POCKETS)
-	items |= mob_occupant.held_items
+	var/list/items = mob_occupant.get_equipped_items(INCLUDE_POCKETS | INCLUDE_HELD)
 	for(var/obj/item/item_content as anything in items)
 		if(!isitem(item_content) || QDELING(item_content))
 			continue
@@ -692,7 +678,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/computer/cryopod, 32)
 	else
 		visible_message(span_infoplain("[user] starts putting [dropped] into the cryo pod."))
 
-	to_chat(dropped, span_warning("<b>If you ghost, log out or close your client now, your character will shortly be permanently removed from the round.</b>"))
+	to_chat(dropped, span_warning("<b>If you ghost, log out or close your client now, your character will shortly be temporarily removed from the round. You may awaken from cryosleep by dragging yourself back into the cryopod after 15 minutes have passed.</b>"))
 
 	log_admin("[key_name(dropped)] entered a stasis pod.")
 	message_admins("[key_name_admin(dropped)] entered a stasis pod. [ADMIN_JMP(src)]")

@@ -7,10 +7,11 @@
 	zone = BODY_ZONE_PRECISE_GROIN
 	slot = ORGAN_SLOT_EXTERNAL_TAIL
 
-	bodypart_overlay = /datum/bodypart_overlay/mutant/tail
-
-	dna_block = DNA_TAIL_BLOCK
+	dna_block = /datum/dna_block/feature/accessory/tail
 	restyle_flags = EXTERNAL_RESTYLE_FLESH
+
+	// defaults to cat, but the parent type shouldn't be created regardless
+	bodypart_overlay = /datum/bodypart_overlay/mutant/tail/cat
 
 	///Does this tail have a wagging sprite, and is it currently wagging?
 	var/wag_flags = NONE
@@ -42,7 +43,7 @@
 
 	UnregisterSignal(organ_owner, COMSIG_ORGAN_WAG_TAIL)
 
-	if(type in organ_owner.dna.species.external_organs)
+	if(!special && (type in organ_owner.dna?.species.external_organs))
 		organ_owner.add_mood_event("tail_lost", /datum/mood_event/tail_lost)
 		organ_owner.add_mood_event("tail_balance_lost", /datum/mood_event/tail_balance_lost)
 
@@ -76,18 +77,31 @@
 
 ///Tail parent type (which is MONKEEEEEEEEEEE by default), with wagging functionality
 /datum/bodypart_overlay/mutant/tail
-	layers = EXTERNAL_FRONT|EXTERNAL_BEHIND
-	feature_key = "tail_monkey"
+	layers = list(
+		EXTERNAL_FRONT = BODY_FRONT_LAYER,
+		EXTERNAL_BEHIND = BODY_BEHIND_LAYER,
+	)
+	/// Tracks if it's currently wagging or not
 	var/wagging = FALSE
+	/// If TRUE the tail is shown when over supported suits like space suits
+	var/mesh_in_suits = FALSE
 
 /datum/bodypart_overlay/mutant/tail/get_base_icon_state()
 	return "[wagging ? "wagging_" : ""][sprite_datum.icon_state]" //add the wagging tag if we be wagging
 
-/datum/bodypart_overlay/mutant/tail/get_global_feature_list()
-	return GLOB.tails_list_human
-
-/datum/bodypart_overlay/mutant/tail/can_draw_on_bodypart(mob/living/carbon/human/human)
-	if(human.wear_suit && (human.wear_suit.flags_inv & HIDEJUMPSUIT))
+/datum/bodypart_overlay/mutant/tail/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner, mob/living/carbon/owner)
+	if(!..())
+		return FALSE
+	var/mob/living/carbon/human/human = bodypart_owner.owner
+	if(!istype(human))
+		return TRUE
+	if(human.obscured_slots & HIDETAIL)
+		return FALSE
+	if(!(human.obscured_slots & HIDEJUMPSUIT))
+		return TRUE
+	if(!mesh_in_suits)
+		return FALSE
+	if(!(locate(/datum/bodypart_texture/mesh) in bodypart_owner.bodypart_textures))
 		return FALSE
 	return TRUE
 
@@ -101,11 +115,8 @@
 
 ///Cat tail bodypart overlay
 /datum/bodypart_overlay/mutant/tail/cat
-	feature_key = "tail_cat"
+	feature_key = FEATURE_TAIL_CAT
 	color_source = ORGAN_COLOR_HAIR
-
-/datum/bodypart_overlay/mutant/tail/cat/get_global_feature_list()
-	return GLOB.tails_list_human
 
 /obj/item/organ/external/tail/monkey
 	name = "monkey tail"
@@ -116,10 +127,7 @@
 
 ///Monkey tail bodypart overlay
 /datum/bodypart_overlay/mutant/tail/monkey
-	feature_key = "tail_monkey"
-
-/datum/bodypart_overlay/mutant/tail/monkey/get_global_feature_list()
-	return GLOB.tails_list_monkey
+	feature_key = FEATURE_TAIL_MONKEY
 
 /obj/item/organ/external/tail/lizard
 	name = "lizard tail"
@@ -129,7 +137,7 @@
 	bodypart_overlay = /datum/bodypart_overlay/mutant/tail/lizard
 
 	wag_flags = WAG_ABLE
-	dna_block = DNA_LIZARD_TAIL_BLOCK
+	dna_block = /datum/dna_block/feature/accessory/tail_lizard
 	///A reference to the paired_spines, since for some fucking reason tail spines are tied to the spines themselves.
 	var/obj/item/organ/external/spines/paired_spines
 
@@ -159,11 +167,24 @@
 
 ///Lizard tail bodypart overlay datum
 /datum/bodypart_overlay/mutant/tail/lizard
-	feature_key = "tail_lizard"
-
-/datum/bodypart_overlay/mutant/tail/lizard/get_global_feature_list()
-	return GLOB.tails_list_lizard
+	feature_key = FEATURE_TAIL_LIZARD
+	mesh_in_suits = TRUE
+	draw_on_husks = HUSK_OVERLAY_GRAYSCALE
 
 /obj/item/organ/external/tail/lizard/fake
 	name = "fabricated lizard tail"
 	desc = "A fabricated severed lizard tail. This one's made of synthflesh. Probably not usable for lizard wine."
+
+
+/// end of lizard stuff
+
+/obj/item/organ/external/tail/shadekin
+	name = "shadekin tail"
+	desc = "A fluffy shadekin tail."
+	preference = "feature_shadekin_tail"
+	bodypart_overlay = /datum/bodypart_overlay/mutant/tail/shadekin
+
+	dna_block = null
+
+/datum/bodypart_overlay/mutant/tail/shadekin
+	feature_key = FEATURE_TAIL_SHADEKIN

@@ -77,13 +77,23 @@
 		/obj/item/storage/backpack/duffelbag/mining_conscript,
 	)
 
+/datum/voucher_set/mining/punching_mitts
+	name = "Punching Mitts"
+	description = "Contains a pair of punching mitts for turning the local wilderness into the local gravel pit with your BARE HANDS."
+	icon = 'icons/obj/clothing/gloves.dmi'
+	icon_state = "punch_mitts"
+	set_items = list(
+		/obj/item/clothing/gloves/fingerless/punch_mitts,
+		/obj/item/clothing/head/cowboy,
+	)
+
 // monkestation explorer vouchers
 /datum/voucher_set/explorer
 
 /datum/voucher_set/explorer/retro_laser
 	name = "Laser Gun Kit"
 	description = "Contains a low capacity but recharging laser gun, and a knife and flashlight to attach to it. It's firing pin won't work on the station or in NanoTrasen controlled space. No connection has been found by NT to any alleged 'war crimes' and the distrubition of this weapon to an incredibly accident prone workforce."
-	icon = 'monkestation/icons/obj/guns/explorer.dmi'
+	icon = 'icons/obj/guns/explorer.dmi'
 	icon_state = "explorer"
 	set_items = list(
 		/obj/item/gun/energy/laser/explorer,
@@ -117,7 +127,7 @@
 /datum/voucher_set/explorer/breacher_kit
 	name = "Breaching Kit"
 	description = "Contains three breaching charges. Like c-4, but cannot be attached to living things."
-	icon = 'monkestation/icons/obj/items/breachingcharge.dmi'
+	icon = 'icons/obj/items/breachingcharge.dmi'
 	icon_state = "breaching-charge0"
 	set_items = list(
 		/obj/item/grenade/c4/explosivecharge,
@@ -220,10 +230,11 @@
 
 /datum/voucher_set/security/primary/paco
 	name = "Paco"
-	description = "A modern and reliable sidearm for the soldier in the field. Commonly issued as a sidearm to Security Officers. Uses standard and rubber .35 Auto and high capacity magazines."
+	description = "A modern and reliable sidearm for the soldier in the field. Commonly issued as a sidearm to Security Officers. Uses standard and rubber .35 Auto and high capacity magazines. Comes with its own holster."
 	icon = 'monkestation/code/modules/security/icons/paco_ammo.dmi'
 	icon_state = "35r-16"
 	set_items = list(
+		/obj/item/storage/belt/holster/duty,
 		/obj/item/gun/ballistic/automatic/pistol/paco/no_mag,
 		/obj/item/ammo_box/magazine/m35/rubber,
 		/obj/item/ammo_box/magazine/m35/rubber,
@@ -250,7 +261,7 @@
 /datum/voucher_set/security/utility/sec_projector
 	name = "Security Holobarrier Projector"
 	description = "A holographic projector that creates holographic security barriers along with holographic handcuffs."
-	icon = 'icons/obj/device.dmi'
+	icon = 'icons/obj/devices/tool.dmi'
 	icon_state = "signmaker_sec"
 	set_items = list(
 		/obj/item/holosign_creator/security,
@@ -259,7 +270,7 @@
 /datum/voucher_set/security/utility/citationinator
 	name = "Citationinator"
 	description = "A cheaply made plastic handheld doohickey, capable of issuing fines to ner-do-wells, and printing out a slip of paper with the details of the fine."
-	icon = 'monkestation/icons/obj/items/secass.dmi'
+	icon = 'icons/obj/items/secass.dmi'
 	icon_state = "doohickey_closed"
 	set_items = list(
 		/obj/item/citationinator,
@@ -345,7 +356,7 @@
 /datum/voucher_set/security/utility/laptop
 	name = "Security Laptop"
 	description = "A laptop pre-loaded with security software."
-	icon = 'icons/obj/modular_laptop.dmi'
+	icon = 'icons/obj/devices/modular_laptop.dmi'
 	icon_state = "laptop-closed"
 	set_items = list(
 		/obj/item/modular_computer/laptop/preset/security,
@@ -437,7 +448,7 @@
 /datum/voucher_set/security/assistant/buddy_cop
 	name = "Buddy Cop Kit"
 	description = "Pair up with a security officer and help them in their day to day duties."
-	icon = 'monkestation/icons/obj/clothing/hats.dmi'
+	icon = 'icons/obj/clothing/hats.dmi'
 	icon_state = "helmet"
 	set_items = list(
 		/obj/item/storage/box/security_kit/buddycop,

@@ -11,7 +11,7 @@
 	max_ammo = 4
 
 /obj/item/ammo_box/magazine/internal/shot/tube/fire
-	ammo_type = /obj/projectile/bullet/incendiary/shotgun/no_trail
+	ammo_type = /obj/item/ammo_casing/shotgun/incendiary/no_trail
 
 /obj/item/ammo_box/magazine/internal/shot/lethal
 	ammo_type = /obj/item/ammo_casing/shotgun/buckshot
@@ -62,6 +62,10 @@
 	ammo_type = /obj/item/ammo_casing/g45l
 	caliber = CALIBER_45L
 	max_ammo = 6
+
+/obj/item/ammo_box/magazine/internal/shot/single
+	name = "single-barrel shotgun internal magazine"
+	max_ammo = 1
 
 /obj/item/ammo_box/magazine/internal/shot/six
 	name = "six-barrel shotgun internal magazine"

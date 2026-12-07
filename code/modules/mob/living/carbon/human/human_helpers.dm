@@ -36,14 +36,21 @@
 
 //repurposed proc. Now it combines get_id_name() and get_face_name() to determine a mob's name variable. Made into a separate proc as it'll be useful elsewhere
 /mob/living/carbon/human/get_visible_name(add_id_name = TRUE)
-	var/face_name = get_face_name("")
-	var/id_name = get_id_name("")
+	var/list/identity = list(null, null, null)
+	SEND_SIGNAL(src, COMSIG_HUMAN_GET_VISIBLE_NAME, identity)
+	var/signal_face = LAZYACCESS(identity, VISIBLE_NAME_FACE)
+	var/signal_id = LAZYACCESS(identity, VISIBLE_NAME_ID)
+	if(LAZYACCESS(identity, VISIBLE_NAME_FORCED))
+		return signal_face
+
+	var/face_name = !isnull(signal_face) ? signal_face : get_face_name("")
+	var/id_name = !isnull(signal_id) ? signal_id : get_id_name("")
 	if(HAS_TRAIT(src, TRAIT_UNKNOWN))
 		return "Unknown"
 	if(name_override)
 		return name_override
 	if(face_name)
-		if(id_name && (id_name != face_name))
+		if(id_name && (id_name != face_name) && add_id_name)
 			return "[face_name] (as [id_name])"
 		return face_name
 	if(id_name)
@@ -58,7 +65,7 @@
 /mob/living/carbon/human/get_face_name(if_no_face = "Unknown")
 	if(HAS_TRAIT(src, TRAIT_UNKNOWN))
 		return if_no_face //We're Unknown, no face information for you
-	if(!is_face_visible()) //Wearing something which hides our face, use id-name if possible
+	if(obscured_slots & HIDEFACE) //Wearing something which hides our face, use id-name if possible
 		return if_no_face
 	var/obj/item/bodypart/O = get_bodypart(BODY_ZONE_HEAD)
 	if( !O || (HAS_TRAIT(src, TRAIT_DISFIGURED)) || (O.brutestate+O.burnstate)>2 || cloneloss>50 || !real_name || HAS_TRAIT(src, TRAIT_INVISIBLE_MAN)) //disfigured. use id-name if possible
@@ -74,11 +81,18 @@
 	var/obj/item/storage/wallet/wallet = wear_id
 	var/obj/item/modular_computer/pda = wear_id
 	var/obj/item/card/id/id = wear_id
+	var/obj/item/card/cardboard/cardboard_id = wear_id
 	if(HAS_TRAIT(src, TRAIT_UNKNOWN))
 		. = if_no_id //You get NOTHING, no id name, good day sir
+		var/list/identity = list(null, null, null)
+		SEND_SIGNAL(src, COMSIG_HUMAN_GET_FORCED_NAME, identity)
+		if(identity[VISIBLE_NAME_FORCED])
+			return identity[VISIBLE_NAME_FACE]
 	if(istype(wallet))
 		id = wallet.front_id
-	if(istype(id))
+	if(istype(cardboard_id))
+		. = cardboard_id.scribbled_name
+	else if(istype(id))
 		. = id.registered_name
 	else if(istype(pda) && pda.computer_id_slot)
 		. = pda.computer_id_slot.registered_name
@@ -150,7 +164,7 @@
 		return
 
 	var/path = "data/player_saves/[ckey[1]]/[ckey]/scars.sav"
-	var/loaded_char_slot = client.prefs.default_slot
+	var/loaded_char_slot = client.prefs.active_slot
 
 	if(!loaded_char_slot || !fexists(path))
 		return FALSE
@@ -229,13 +243,14 @@
 /**
  * Setter for mob height - updates the base height of the mob (which is then adjusted by traits or species)
  *
- * Exists so that the update is done immediately
- *
- * Returns TRUE if changed, FALSE otherwise
+ * * new_height - The new base height for this mob, should be one of the HUMAN_HEIGHT defines
+ * * update_dna - if TRUE (default), updates the mob's DNA with the new height value
  */
-/mob/living/carbon/human/proc/set_mob_height(new_height)
+/mob/living/carbon/human/proc/set_mob_height(new_height = HUMAN_HEIGHT_MEDIUM, update_dna = TRUE)
 	base_mob_height = new_height
 	update_mob_height()
+	if(update_dna)
+		dna?.update_ui_block(/datum/dna_block/identity/height)
 
 /**
  * Updates the mob's height
@@ -249,6 +264,13 @@
 	mob_height = dna?.species?.update_species_heights(src) || base_mob_height
 	if(old_height != mob_height)
 		regenerate_icons()
+
+/**
+ * Gets the mob's base height, ignoring adjustments from traits or species
+ * Necessary due to VAR_PRIVATE (it's not used in hot code anyways)
+ */
+/mob/living/carbon/human/proc/get_base_mob_height()
+	return base_mob_height
 
 /// Returns an alist containing a "backup" of this human's current underwear, undershirt, and socks, plus their colors.
 /// Basically this is copy_clothing_prefs except it returns an alist instead of copying it to another human.
@@ -272,3 +294,47 @@
 	socks = backup["socks"]
 	socks_color = backup["socks_color"]
 	jumpsuit_style = backup["jumpsuit_style"]
+
+/// Sets both mob's and eye organ's eye color values
+/// If color_right is not passed, its assumed to be the same as color_left
+/mob/living/carbon/human/proc/set_eye_color(color_left, color_right)
+	if (!color_right)
+		color_right = color_left
+	eye_color_left = color_left
+	eye_color_right = color_right
+	// Doesn't assign eye color if they already have one from their type
+	var/obj/item/organ/internal/eyes/eyes = get_organ_by_type(/obj/item/organ/internal/eyes)
+	if (istype(eyes) && !initial(eyes.eye_color_left) && !initial(eyes.eye_color_right))
+		eyes.eye_color_left = color_left
+		eyes.eye_color_right = color_right
+		eyes.refresh(src, FALSE)
+
+/mob/living/carbon/human/calculate_fitness()
+	var/fitness_modifier = 1
+	if (HAS_TRAIT(src, TRAIT_HULK))
+		fitness_modifier *= 2
+	if (HAS_TRAIT(src, TRAIT_STRENGTH))
+		fitness_modifier *= 1.5
+	if (HAS_TRAIT(src, TRAIT_ROD_SUPLEX))
+		fitness_modifier *= 2 // To be able to suplex a rod, you must possess an incredible amount of power
+	if (HAS_TRAIT(src, TRAIT_EASILY_WOUNDED))
+		fitness_modifier /= 2
+	if (HAS_TRAIT(src, TRAIT_GAMER))
+		fitness_modifier /= 1.5
+	if (HAS_TRAIT(src, TRAIT_GRABWEAKNESS))
+		fitness_modifier /= 1.5
+
+	var/athletics_level = mind?.get_skill_level(/datum/skill/athletics) || 1
+
+	var/min_damage = 0
+	var/max_damage = 0
+	for (var/body_zone in GLOB.limb_zones)
+		var/obj/item/bodypart/part = get_bodypart(body_zone)
+		if (isnull(part) || part.unarmed_damage_high <= 0 || HAS_TRAIT(part, TRAIT_PARALYSIS))
+			continue
+		min_damage += part.unarmed_damage_low
+		max_damage += part.unarmed_damage_high
+
+	var/damage = ((min_damage / 4) + (max_damage / 4)) / 2 // We expect you to have 4 functional limbs- if you have fewer you're probably not going to be so good at lifting
+
+	return ceil(damage * (ceil(athletics_level / 2)) * fitness_modifier * maxHealth)

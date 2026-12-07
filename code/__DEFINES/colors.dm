@@ -80,6 +80,7 @@
 #define COLOR_LIGHT_YELLOW "#FFFEE0"
 
 #define COLOR_OLIVE "#808000"
+#define COLOR_OLIVE_GREEN "#677714"
 #define COLOR_ASSISTANT_OLIVE "#828163"
 #define COLOR_VIBRANT_LIME "#00FF00"
 #define COLOR_SERVICE_LIME "#58C800"
@@ -119,6 +120,8 @@
 #define COLOR_BLUE_LIGHT "#33CCFF"
 #define COLOR_NAVY "#000080"
 #define COLOR_BLUE_GRAY "#75A2BB"
+#define COLOR_SPACE_BLUE "#3B52A0"
+#define COLOR_AI_HOLOGRAM_BLUE "#7DB4E1"
 
 #define COLOR_PINK "#FFC0CB"
 #define COLOR_LIGHT_PINK "#FF3CC8"
@@ -216,6 +219,7 @@
 #define BLOOD_COLOR_OIL "#2C2C2C"
 #define BLOOD_COLOR_BLACK "#1F1A00"
 #define BLOOD_COLOR_DRIED "#370404" // Not to be used normally, only exists for mapper convinience
+#define BLOOD_COLOR_HEMOLYMPH "#04e1ed"
 
 ///Main colors for UI themes
 #define COLOR_THEME_MIDNIGHT "#6086A0"
@@ -377,6 +381,7 @@
 #define COLOR_CARP_PALE_GREEN "#7ef099"
 #define COLOR_CARP_SILVER "#fdfbf3"
 #define COLOR_CARP_DARK_BLUE "#3a384d"
+#define COLOR_CARP_DARK_GREEN "#358102"
 
 #define COLOR_GNOME_RED_ONE "#f10b0b"
 #define COLOR_GNOME_RED_TWO "#bc5347"
@@ -429,5 +434,28 @@ GLOBAL_LIST_INIT(heretic_path_to_color, list(
 #define CM_COLOR_LUM_MIN 0.65
 #define CM_COLOR_LUM_MAX 0.75
 
-//Monkestation non-modular change: This has to be here because we use it in setup_consistent_human_dna
 #define COLOR_MONKEY_BROWN "#cd8765"
+
+#define LIGHT_COLOR_CLOCKWORK "#BE8700"
+
+//Colors for Bioluminescence plant traits.
+#define COLOR_BIOLUMINESCENCE_STANDARD "#C3E381"
+#define COLOR_BIOLUMINESCENCE_SHADOW "#AAD84B"
+#define COLOR_BIOLUMINESCENCE_YELLOW "#FFFF66"
+#define COLOR_BIOLUMINESCENCE_GREEN "#99FF99"
+#define COLOR_BIOLUMINESCENCE_BLUE "#6699FF"
+#define COLOR_BIOLUMINESCENCE_PURPLE "#D966FF"
+#define COLOR_BIOLUMINESCENCE_PINK "#FFB3DA"
+
+#define LIGHT_RANGE_FIRE_BLOSSOM_HARVESTED 2.7
+#define LIGHT_POWER_FIRE_BLOSSOM_HARVESTED 1.5
+
+#define COLOR_REVENANT	"#1d2953"
+#define COLOR_REVENANT_PLANTBLIGHT "#823abb"
+
+// Eye color override priorities, lowest priority first
+#define EYE_COLOR_ORGAN_PRIORITY 1
+#define EYE_COLOR_SPECIES_PRIORITY 10
+#define EYE_COLOR_WEED_PRIORITY 20
+#define EYE_COLOR_DEMONEYE_PRIORITY 25
+#define EYE_COLOR_CULT_PRIORITY 30

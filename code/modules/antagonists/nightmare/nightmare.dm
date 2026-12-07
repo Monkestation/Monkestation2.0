@@ -22,6 +22,14 @@
 	forge_objectives()
 	. = ..()
 
+/datum/antagonist/nightmare/apply_innate_effects(mob/living/mob_override)
+	var/mob/living/nightmare = mob_override || owner.current
+	nightmare.mob_mood.mood_modifier -= 1
+
+/datum/antagonist/nightmare/remove_innate_effects(mob/living/mob_override)
+	var/mob/living/nightmare = mob_override || owner.current
+	nightmare.mob_mood.mood_modifier += 1
+
 /datum/outfit/nightmare
 	name = "Nightmare (Preview only)"
 
@@ -64,11 +72,11 @@
 	if(isliving(spender) && hosts_mind)
 		hosts_mind.current.unequip_everything()
 		new /obj/effect/holy(hosts_mind.current.loc)
-		QDEL_IN(hosts_mind.current, 1 SECOND)
+		QDEL_IN(hosts_mind.current, 1 SECONDS)
 	var/mob/living/carbon/human/nightmare = new (spawn_loc)
 	nightmare.PossessByPlayer(spender_key)
 	nightmare.mind.add_antag_datum(/datum/antagonist/nightmare)
-	playsound(nightmare, 'sound/magic/ethereal_exit.ogg', 50, TRUE, -1)
+	playsound(nightmare, 'sound/effects/magic/ethereal_exit.ogg', 50, TRUE, -1)
 	if(isobserver(spender))
 		qdel(spender)
 	message_admins("[ADMIN_LOOKUPFLW(nightmare)] has been made into a nightmare by using an antag token.")

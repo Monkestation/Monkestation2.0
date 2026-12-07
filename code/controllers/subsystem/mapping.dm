@@ -1,6 +1,10 @@
 SUBSYSTEM_DEF(mapping)
 	name = "Mapping"
-	init_order = INIT_ORDER_MAPPING
+	dependencies = list(
+		/datum/controller/subsystem/job,
+		/datum/controller/subsystem/processing/station,
+		/datum/controller/subsystem/processing/reagents,
+	)
 	runlevels = ALL
 
 	var/list/nuke_tiles = list()
@@ -12,6 +16,11 @@ SUBSYSTEM_DEF(mapping)
 	var/list/map_templates = list()
 
 	var/list/ruins_templates = list()
+
+	var/list/shipbreaker_templates = list()
+
+	///Ordered list of ruins that have been reserved. Each entry is list(ruin template, central turf, clear_below). Populated by seedRuins(), consumed by load_reserved_ruins().
+	var/list/reserved_ruins = list()
 
 	///List of ruins, separated by their theme
 	var/list/themed_ruins = list()
@@ -33,22 +42,21 @@ SUBSYSTEM_DEF(mapping)
 	var/list/z_level_to_lowest_plane_offset = list()
 	// This pair allows for easy conversion between an offset plane, and its true representation
 	// Both are in the form "input plane" -> output plane(s)
-	/// Assoc list of string plane values to their true, non offset representation
-	var/list/plane_offset_to_true
-	/// Assoc list of true string plane values to a list of all potential offset planess
-	var/list/true_to_offset_planes
-	/// Assoc list of string plane to the plane's offset value
-	var/list/plane_to_offset
-	/// List of planes that do not allow for offsetting
-	var/list/plane_offset_blacklist
-	/// List of render targets that do not allow for offsetting
-	var/list/render_offset_blacklist
-	/// List of plane masters that are of critical priority
-	var/list/critical_planes
+	/// Alist of plane values to their true, non offset representation
+	var/alist/plane_offset_to_true
+	/// Alist of true plane values to a list of all potential offset planess
+	var/alist/true_to_offset_planes
+	/// Alist of planes to their offset value
+	var/alist/plane_to_offset
+	/// Alist of planes that do not allow for offsetting
+	var/alist/plane_offset_blacklist
+	/// Alist of render targets that do not allow for offsetting
+	var/alist/render_offset_blacklist
+	/// Alist of plane masters that are of critical priority
+	var/alist/critical_planes
 	/// The largest plane offset we've generated so far
 	var/max_plane_offset = 0
 
-	var/loading_ruins = FALSE
 	var/list/turf/unused_turfs = list() //Not actually unused turfs they're unused but reserved for use for whatever requests them. "[zlevel_of_turf]" = list(turfs)
 	var/list/datum/turf_reservations //list of turf reservations
 	var/list/used_turfs = list() //list of turf = datum/turf_reservation
@@ -58,8 +66,8 @@ SUBSYSTEM_DEF(mapping)
 	var/list/reservation_ready = list()
 	var/clearing_reserved_turfs = FALSE
 
-	///All possible biomes in assoc list as type || instance
-	var/list/biomes = list()
+	/// An associative list of biome types to their instance
+	var/list/biomes
 
 	// Z-manager stuff
 	var/station_start  // should only be used for maploading-related tasks
@@ -116,28 +124,31 @@ SUBSYSTEM_DEF(mapping)
 	if(mapping_url != "")
 		var/map_name = replacetext_char(trimtext(current_map.map_name), " ", "")
 		current_map.mapping_url = replacetext_char(mapping_url, "$map", map_name)
-	plane_offset_to_true = list()
-	true_to_offset_planes = list()
-	plane_to_offset = list()
+
+	// stupid planecube bs
+	plane_offset_to_true = alist()
+	true_to_offset_planes = alist()
+	plane_to_offset = alist()
+	plane_offset_blacklist = alist()
+	render_offset_blacklist = alist()
+	critical_planes = alist()
 	// VERY special cases for FLOAT_PLANE, so it will be treated as expected by plane management logic
 	// Sorry :(
-	plane_offset_to_true["[FLOAT_PLANE]"] = FLOAT_PLANE
-	true_to_offset_planes["[FLOAT_PLANE]"] = list(FLOAT_PLANE)
-	plane_to_offset["[FLOAT_PLANE]"] = 0
-	plane_offset_blacklist = list()
+	plane_offset_to_true[FLOAT_PLANE] = FLOAT_PLANE
+	true_to_offset_planes[FLOAT_PLANE] = list(FLOAT_PLANE)
+	plane_to_offset[FLOAT_PLANE] = 0
 	// You aren't allowed to offset a floatplane that'll just fuck it all up
-	plane_offset_blacklist["[FLOAT_PLANE]"] = TRUE
-	render_offset_blacklist = list()
-	critical_planes = list()
+	plane_offset_blacklist[FLOAT_PLANE] = TRUE
 	create_plane_offsets(0, 0)
-	initialize_biomes()
+
+	biomes = init_subtypes_w_path_keys(/datum/biome)
 	loadWorld()
 	determine_fake_sale()
 	require_area_resort()
 	process_teleport_locs() //Sets up the wizard teleport locations
 	preloadTemplates()
 
-#ifndef LOWMEMORYMODE
+#ifndef SKIP_SPACE_LEVELS
 	var/start_time = REALTIMEOFDAY
 	SStitle.add_init_text("Empty Space", "> Space", "<font color='yellow'>LOADING...</font>")
 	// Create space ruin levels
@@ -149,6 +160,14 @@ SUBSYSTEM_DEF(mapping)
 		empty_space = add_new_zlevel("Empty Area [space_levels_so_far+1]", list(ZTRAIT_LINKAGE = CROSSLINKED))
 		++space_levels_so_far
 	SStitle.add_init_text("Empty Space", "> Space", "<font color='green'>DONE</font>", (REALTIMEOFDAY - start_time) / (1 SECONDS))
+
+	if(current_map.wilderness_levels)
+		var/list/FailedZs = list()
+
+		LoadGroup(FailedZs, "Wilderness Area", current_map.wilderness_directory, current_map.wilderness_maps_to_spawn, default_traits = current_map.wilderness_z_traits, height_autosetup = FALSE)
+
+		if(LAZYLEN(FailedZs))
+			CRASH("Ice wilds failed to load!")
 
 	start_time = REALTIMEOFDAY
 	// Pick a random away mission.
@@ -162,16 +181,19 @@ SUBSYSTEM_DEF(mapping)
 
 	start_time = REALTIMEOFDAY
 	SStitle.add_init_text("Ruins", "> Ruins", "<font color='yellow'>LOADING...</font>")
-	loading_ruins = TRUE
 	setup_ruins()
-	loading_ruins = FALSE
 	SStitle.add_init_text("Ruins", "> Ruins", "<font color='green'>DONE</font>", (REALTIMEOFDAY - start_time) / (1 SECONDS))
 
 #endif
-	// Run map generation after ruin generation to prevent issues
+	// Run map generation after ruin space is reserved, since this space is used for the cave gen.
 	run_map_terrain_generation()
 	// Generate our rivers, we do this here so the map doesn't load on top of them
 	setup_rivers()
+	// Now that terrain generation is done, actually load the ruin maps in.
+	var/ruin_load_start = REALTIMEOFDAY
+	SStitle.add_init_text("Ruin Loading", "> Ruin Loading", "<font color='yellow'>LOADING...</font>")
+	load_reserved_ruins()
+	SStitle.add_init_text("Ruin Loading", "> Ruin Loading", "<font color='green'>DONE</font>", (REALTIMEOFDAY - ruin_load_start) / (1 SECONDS))
 	// now that the terrain is generated, including rivers, we can safely populate it with objects and mobs
 	run_map_terrain_population()
 	// Add the first transit level
@@ -271,7 +293,7 @@ SUBSYSTEM_DEF(mapping)
 	var/list/ice_ruins = levels_by_trait(ZTRAIT_ICE_RUINS)
 	if (length(ice_ruins))
 		// needs to be whitelisted for underground too so place_below ruins work
-		seedRuins(ice_ruins, CONFIG_GET(number/icemoon_budget), list(/area/icemoon/surface/outdoors/unexplored, /area/icemoon/underground/unexplored), themed_ruins[ZTRAIT_ICE_RUINS], clear_below = TRUE, mineral_budget = 4, mineral_budget_update = OREGEN_PRESET_TRIPLE_Z)
+		seedRuins(ice_ruins, CONFIG_GET(number/icemoon_budget), list(/area/icemoon/surface/outdoors/unexplored, /area/icemoon/surface/outdoors/rocky, /area/icemoon/surface/outdoors/always_forested, /area/icemoon/underground/unexplored), themed_ruins[ZTRAIT_ICE_RUINS], clear_below = TRUE, mineral_budget = 4, mineral_budget_update = OREGEN_PRESET_TRIPLE_Z)
 
 	var/list/ice_ruins_underground = levels_by_trait(ZTRAIT_ICE_RUINS_UNDERGROUND)
 	if (length(ice_ruins_underground))
@@ -287,6 +309,26 @@ SUBSYSTEM_DEF(mapping)
 	if (length(oshan_ruins))
 		seedRuins(oshan_ruins, CONFIG_GET(number/oshan_budget), list(/area/ocean/generated, /area/ocean/dark), themed_ruins[ZTRAIT_OSHAN_MINING], clear_below = TRUE, mineral_budget = 15, mineral_budget_update = OREGEN_PRESET_OSHAN)
 
+///loads all of the ruins we previously reserved space for
+/datum/controller/subsystem/mapping/proc/load_reserved_ruins()
+	for(var/list/reservation in reserved_ruins)
+		var/datum/map_template/ruin/reserved_ruin = reservation[1]
+		var/turf/central_turf = reservation[2]
+		var/clear_below = reservation[3]
+		load_ruin_now(reserved_ruin, central_turf, clear_below)
+	reserved_ruins.Cut()
+
+/**
+ * Immediately loads a single reserved ruin's map, and runs terrain generation for any
+ * of the areas, since they get spawned AFTER normal terrain gen runs its pass
+ */
+/datum/controller/subsystem/mapping/proc/load_ruin_now(datum/map_template/ruin/reserved_ruin, turf/central_turf, clear_below)
+	var/starting_area_count = length(GLOB.areas)
+	reserved_ruin.load_reserved(central_turf, clear_below)
+	for(var/i in starting_area_count + 1 to length(GLOB.areas))
+		var/area/ruin_area = GLOB.areas[i]
+		ruin_area.RunTerrainGeneration()
+
 /// Sets up rivers, and things that behave like rivers. So lava/plasma rivers, and chasms
 /// It is important that this happens AFTER generating mineral walls and such, since we rely on them for river logic
 /datum/controller/subsystem/mapping/proc/setup_rivers()
@@ -297,7 +339,12 @@ SUBSYSTEM_DEF(mapping)
 
 	var/list/ice_ruins = levels_by_trait(ZTRAIT_ICE_RUINS)
 	for (var/ice_z in ice_ruins)
-		spawn_rivers(ice_z, 4, /turf/open/openspace/icemoon, /area/icemoon/surface/outdoors/unexplored/rivers)
+		// the wilderness levels have nothing below them to fall into
+		if(!level_trait(ice_z, ZTRAIT_DOWN))
+			spawn_rivers(ice_z, 6, /turf/open/lava/plasma/ice_moon, /area/icemoon/surface/outdoors/unexplored/rivers)
+			continue
+		var/river_type = HAS_TRAIT(SSstation, STATION_TRAIT_FORESTED) ? /turf/open/lava/plasma/ice_moon : /turf/open/openspace/icemoon
+		spawn_rivers(ice_z, 4, river_type, /area/icemoon/surface/outdoors/unexplored/rivers)
 
 	var/list/ice_ruins_underground = levels_by_trait(ZTRAIT_ICE_RUINS_UNDERGROUND)
 	for (var/ice_z in ice_ruins_underground)
@@ -310,11 +357,8 @@ SUBSYSTEM_DEF(mapping)
 	SSshuttle.transit_requesters.Cut()
 	message_admins("Clearing dynamic reservation space.")
 	var/list/obj/docking_port/mobile/in_transit = list()
-	for(var/i in SSshuttle.transit_docking_ports)
-		var/obj/docking_port/stationary/transit/T = i
-		if(!istype(T))
-			continue
-		in_transit[T] = T.get_docked()
+	for(var/obj/docking_port/stationary/transit/transit_port in SSshuttle.transit_docking_ports)
+		in_transit[transit_port] = transit_port.get_docked()
 	var/go_ahead = world.time + wipe_safety_delay
 	if(in_transit.len)
 		message_admins("Shuttles in transit detected. Attempting to fast travel. Timeout is [wipe_safety_delay/10] seconds.")
@@ -350,7 +394,7 @@ Used by the AI doomsday and the self-destruct nuke.
 
 /datum/controller/subsystem/mapping/proc/check_nuke_threats()
 	for(var/datum/d in nuke_threats)
-		if(!istype(d) || QDELETED(d))
+		if(QDELETED(d))
 			nuke_threats -= d
 
 	for(var/N in nuke_tiles)
@@ -376,6 +420,7 @@ Used by the AI doomsday and the self-destruct nuke.
 	shuttle_templates = SSmapping.shuttle_templates
 	random_room_templates = SSmapping.random_room_templates
 	shelter_templates = SSmapping.shelter_templates
+	shipbreaker_templates = SSmapping.shipbreaker_templates
 	unused_turfs = SSmapping.unused_turfs
 	turf_reservations = SSmapping.turf_reservations
 	used_turfs = SSmapping.used_turfs
@@ -395,7 +440,7 @@ Used by the AI doomsday and the self-destruct nuke.
 	loaded_lazy_templates = SSmapping.loaded_lazy_templates
 
 #define INIT_ANNOUNCE(X) to_chat(world, span_boldannounce("[X]")); log_world(X)
-/datum/controller/subsystem/mapping/proc/LoadGroup(list/errorList, name, path, files, list/traits, list/default_traits, silent = FALSE)
+/datum/controller/subsystem/mapping/proc/LoadGroup(list/errorList, name, path, files, list/traits, list/default_traits, silent = FALSE, height_autosetup = TRUE)
 	. = list()
 	var/start_time = REALTIMEOFDAY
 	if(!silent)
@@ -420,12 +465,22 @@ Used by the AI doomsday and the self-destruct nuke.
 
 	if (!length(traits))  // null or empty - default
 		for (var/i in 1 to total_z)
-			traits += list(default_traits)
+			traits += list(default_traits.Copy())
 	else if (total_z != traits.len)  // mismatch
 		if (total_z < traits.len)  // ignore extra traits
 			traits.Cut(total_z + 1)
 		while (total_z > traits.len)  // fall back to defaults on extra levels
-			traits += list(default_traits)
+			traits += list(default_traits.Copy())
+
+	if(total_z > 1 && height_autosetup) // it's a multi z map, and we haven't opted out of trait autosetup
+		for(var/z in 1 to total_z)
+			if(z == 1) // bottom z-level
+				traits[z]["Up"] = TRUE
+			else if(z == total_z) // top z-level
+				traits[z]["Down"] = TRUE
+			else
+				traits[z]["Down"] = TRUE
+				traits[z]["Up"] = TRUE
 
 	// preload the relevant space_level datums
 	var/start_z = world.maxz + 1
@@ -544,7 +599,7 @@ Used by the AI doomsday and the self-destruct nuke.
 
 	// load the station
 	station_start = world.maxz + 1
-	LoadGroup(FailedZs, "Station", current_map.map_path, current_map.map_file, current_map.traits, ZTRAITS_STATION)
+	LoadGroup(FailedZs, "Station", current_map.map_path, current_map.map_file, current_map.traits, ZTRAITS_STATION, height_autosetup = current_map.height_autosetup)
 
 	LoadStationRoomTemplates()
 	LoadStationRooms()
@@ -560,12 +615,14 @@ Used by the AI doomsday and the self-destruct nuke.
 		query_round_map_name.Execute()
 		qdel(query_round_map_name)
 
-#ifndef LOWMEMORYMODE
+#ifndef SKIP_SPACE_LEVELS
 	// TODO: remove this when the DB is prepared for the z-levels getting reordered
 	while (world.maxz < (5 - 1) && space_levels_so_far < current_map.space_ruin_levels)
 		++space_levels_so_far
 		add_new_zlevel("Empty Area [space_levels_so_far]", ZTRAITS_SPACE)
+#endif
 
+#ifndef SKIP_LAVALAND
 	if(current_map.minetype == "lavaland")
 		LoadGroup(FailedZs, "Lavaland", "map_files/Mining", "Lavaland.dmm", default_traits = ZTRAITS_LAVALAND)
 	else if(current_map.minetype == "oshan")
@@ -595,7 +652,7 @@ GLOBAL_LIST_EMPTY(the_station_areas)
 /// Generates the global station area list, filling it with typepaths of unique areas found on the station Z.
 /datum/controller/subsystem/mapping/proc/generate_station_area_list()
 	for(var/area/station/station_area in GLOB.areas)
-		if (!(station_area.area_flags & UNIQUE_AREA) || istype(station_area, /area/ruin))
+		if (!(station_area.area_flags_mapping & UNIQUE_AREA) || istype(station_area, /area/ruin))
 			continue
 		if (is_station_level(station_area.z))
 			GLOB.the_station_areas += station_area.type
@@ -616,15 +673,16 @@ GLOBAL_LIST_EMPTY(the_station_areas)
 /datum/controller/subsystem/mapping/proc/preloadTemplates() //see master controller setup
 	if(IsAdminAdvancedProcCall())
 		return
-	var/list/filelist = flist("[MAP_DIRECTORY_MAPS]/templates/")
+	var/list/filelist = flist("_maps/templates/")
 	for(var/map in filelist)
-		var/datum/map_template/T = new(path = "[MAP_DIRECTORY_MAPS]/templates/[map]", rename = "[map]")
+		var/datum/map_template/T = new(path = "_maps/templates/[map]", rename = "[map]")
 		map_templates[T.name] = T
 
 	preloadRuinTemplates()
 	preloadShuttleTemplates()
 	preloadShelterTemplates()
 	preloadHolodeckTemplates()
+	preloadShipbreakerTemplates()
 
 /datum/controller/subsystem/mapping/proc/LoadStationRoomTemplates()
 	for(var/item in (subtypesof(/datum/map_template/random_room) - typesof(/datum/map_template/random_room/random_bar) - typesof(/datum/map_template/random_room/random_engines)))
@@ -722,6 +780,15 @@ GLOBAL_LIST_EMPTY(the_station_areas)
 		var/datum/map_template/holodeck/holo_template = new holodeck_type()
 
 		holodeck_templates[holo_template.template_id] = holo_template
+
+/datum/controller/subsystem/mapping/proc/preloadShipbreakerTemplates()
+	for(var/item in subtypesof(/datum/map_template/shipbreaker))
+		var/datum/map_template/shipbreaker/shipbroken_type = item
+		if(!(initial(shipbroken_type.mappath)))
+			continue
+		var/datum/map_template/shipbreaker/S = new shipbroken_type()
+
+		shipbreaker_templates[S.template_id] = S
 
 ADMIN_VERB(load_away_mission, R_FUN, FALSE, "Load Away Mission", "Load a specific away mission for the station.", ADMIN_CATEGORY_EVENTS)
 	if(!GLOB.the_gateway)
@@ -832,29 +899,21 @@ ADMIN_VERB(load_away_mission, R_FUN, FALSE, "Load Away Mission", "Load a specifi
 /datum/controller/subsystem/mapping/proc/do_wipe_turf_reservations()
 	PRIVATE_PROC(TRUE)
 	UNTIL(initialized) //This proc is for AFTER init, before init turf reservations won't even exist and using this will likely break things.
-	for(var/i in turf_reservations)
-		var/datum/turf_reservation/TR = i
-		if(!QDELETED(TR))
-			qdel(TR, TRUE)
+	for(var/datum/turf_reservation/reservation as anything in turf_reservations)
+		if(!QDELETED(reservation))
+			qdel(reservation, TRUE)
 	UNSETEMPTY(turf_reservations)
 	var/list/clearing = list()
-	for(var/l in unused_turfs) //unused_turfs is an assoc list by z = list(turfs)
-		if(islist(unused_turfs[l]))
-			clearing |= unused_turfs[l]
+	for(var/z_level, turf_list in unused_turfs) //unused_turfs is an assoc list by z = list(turfs)
+		if(islist(turf_list))
+			clearing |= turf_list
 	clearing |= used_turfs //used turfs is an associative list, BUT, reserve_turfs() can still handle it. If the code above works properly, this won't even be needed as the turfs would be freed already.
 	unused_turfs.Cut()
 	used_turfs.Cut()
 	reserve_turfs(clearing, await = TRUE)
 
-///Initialize all biomes, assoc as type || instance
-/datum/controller/subsystem/mapping/proc/initialize_biomes()
-	for(var/biome_path in subtypesof(/datum/biome))
-		var/datum/biome/biome_instance = new biome_path()
-		biomes[biome_path] += biome_instance
-
 /datum/controller/subsystem/mapping/proc/reg_in_areas_in_z(list/areas)
-	for(var/B in areas)
-		var/area/A = B
+	for(var/area/A as anything in areas)
 		A.reg_in_areas_in_z()
 
 /datum/controller/subsystem/mapping/proc/get_isolated_ruin_z()
@@ -895,6 +954,9 @@ ADMIN_VERB(load_away_mission, R_FUN, FALSE, "Load Away Mission", "Load a specifi
 
 	// We'll have to update this if offsets change, because we load lowest z to highest z
 	generate_lighting_appearance_by_z(z_value)
+
+	if(SSweather.initialized)
+		SSweather.generate_holders(z_value, z_value)
 
 /datum/controller/subsystem/mapping/proc/build_area_turfs(z_level, space_guaranteed)
 	// If we know this is filled with default tiles, we can use the default area
@@ -955,39 +1017,29 @@ ADMIN_VERB(load_away_mission, R_FUN, FALSE, "Load Away Mission", "Load a specifi
 	for(var/offset in gen_from to new_offset)
 		GLOB.fullbright_overlays += create_fullbright_overlay(offset)
 
-	for(var/datum/gas/gas_type as anything in GLOB.meta_gas_info)
-		var/list/gas_info = GLOB.meta_gas_info[gas_type]
-		if(initial(gas_type.moles_visible) != null)
-			gas_info[META_GAS_OVERLAY] += generate_gas_overlays(gen_from, new_offset, gas_type)
+	for(var/datum/gas/gas_type as anything in GLOB.meta_gas_info[META_GAS_ID])
+		if(!isnull(initial(gas_type.moles_visible)))
+			GLOB.meta_gas_info[META_GAS_OVERLAY][gas_type] += generate_gas_overlays(gen_from, new_offset, gas_type)
 
 /datum/controller/subsystem/mapping/proc/create_plane_offsets(gen_from, new_offset)
 	for(var/plane_offset in gen_from to new_offset)
 		for(var/atom/movable/screen/plane_master/master_type as anything in subtypesof(/atom/movable/screen/plane_master) - /atom/movable/screen/plane_master/rendering_plate)
-			var/plane_to_use = initial(master_type.plane)
-			var/string_real = "[plane_to_use]"
-
+			var/plane_to_use = master_type::plane
 			var/offset_plane = GET_NEW_PLANE(plane_to_use, plane_offset)
-			var/string_plane = "[offset_plane]"
 
-			if(initial(master_type.offsetting_flags) & BLOCKS_PLANE_OFFSETTING)
-				plane_offset_blacklist[string_plane] = TRUE
-				var/render_target = initial(master_type.render_target)
-				if(!render_target)
-					render_target = get_plane_master_render_base(initial(master_type.name))
+			if(master_type::offsetting_flags & BLOCKS_PLANE_OFFSETTING)
+				plane_offset_blacklist[offset_plane] = TRUE
+				var/render_target = master_type::render_target || get_plane_master_render_base(master_type::name)
 				render_offset_blacklist[render_target] = TRUE
 				if(plane_offset != 0)
 					continue
 
-			if(initial(master_type.critical) & PLANE_CRITICAL_DISPLAY)
-				critical_planes[string_plane] = TRUE
+			if(master_type::critical & PLANE_CRITICAL_DISPLAY)
+				critical_planes[offset_plane] = TRUE
 
-			plane_offset_to_true[string_plane] = plane_to_use
-			plane_to_offset[string_plane] = plane_offset
-
-			if(!true_to_offset_planes[string_real])
-				true_to_offset_planes[string_real] = list()
-
-			true_to_offset_planes[string_real] |= offset_plane
+			plane_offset_to_true[offset_plane] = plane_to_use
+			plane_to_offset[offset_plane] = plane_offset
+			LAZYADDASSOCLIST(true_to_offset_planes, plane_to_use, offset_plane)
 
 /// Takes a turf or a z level, and returns a list of all the z levels that are connected to it
 /datum/controller/subsystem/mapping/proc/get_connected_levels(turf/connected)
@@ -1030,6 +1082,9 @@ ADMIN_VERB(load_away_mission, R_FUN, FALSE, "Load Away Mission", "Load a specifi
 	if(length(GLOB.default_lighting_underlays_by_z) < z_level)
 		GLOB.default_lighting_underlays_by_z.len = z_level
 	GLOB.default_lighting_underlays_by_z[z_level] = mutable_appearance(LIGHTING_ICON, "transparent", z_level * 0.01, null, LIGHTING_PLANE, 255, RESET_COLOR | RESET_ALPHA | RESET_TRANSFORM, offset_const = GET_Z_PLANE_OFFSET(z_level))
+	if(length(GLOB.default_lighting_bloom_overlays_by_z) < z_level)
+		GLOB.default_lighting_bloom_overlays_by_z.len = z_level
+	GLOB.default_lighting_bloom_overlays_by_z[z_level] = mutable_appearance(LIGHTING_ICON, "light", z_level * 0.01, null, LIGHTING_BLOOM_PLANE, 255, RESET_COLOR | RESET_ALPHA | RESET_TRANSFORM, offset_const = GET_Z_PLANE_OFFSET(z_level))
 
 ///Returns the map name, with an openlink action tied to it (if one exists) for the map.
 /datum/map_config/proc/return_map_name(webmap_included)

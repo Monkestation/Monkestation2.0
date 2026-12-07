@@ -2,10 +2,10 @@
 	name = "laser"
 	icon_state = "laser"
 	pass_flags = PASSTABLE | PASSGLASS | PASSGRILLE
-	damage = 22
+	damage = 25
 	damage_type = BURN
-	hitsound = 'sound/weapons/sear.ogg'
-	hitsound_wall = 'sound/weapons/effects/searwall.ogg'
+	hitsound = 'sound/items/weapons/sear.ogg'
+	hitsound_wall = 'sound/items/weapons/effects/searwall.ogg'
 	armor_flag = LASER
 	eyeblur = 4 SECONDS
 	impact_effect_type = /obj/effect/temp_visual/impact_effect/red_laser
@@ -26,6 +26,15 @@
 	impact_type = /obj/effect/projectile/impact/laser
 	wound_bonus = -30
 	bare_wound_bonus = 40
+
+/obj/projectile/beam/laser/hitscan
+	damage = 30
+	icon_state = null
+	hitscan = TRUE
+	hitscan_light_color_override = COLOR_RED
+	impact_light_color_override = COLOR_RED
+	hitscan_light_intensity = 1
+	hitscan_light_outer_range = 0.25
 
 /obj/projectile/beam/laser/lasrifle
 	damage = 25
@@ -66,8 +75,9 @@
 //overclocked laser, does a bit more damage but has much higher wound power (-0 vs -20)
 /obj/projectile/beam/laser/hellfire
 	name = "hellfire laser"
+	icon_state = "heavylaser"
 	wound_bonus = 0
-	damage = 25
+	damage = 30
 	speed = 1.6
 	light_color = "#FF969D"
 
@@ -106,7 +116,7 @@
 /obj/projectile/beam/laser/musket/syndicate
 	name = "resonant laser"
 	damage = 30
-	stamina = 32.5
+	stamina = 0
 	weak_against_armour = FALSE
 	armour_penetration = 45 //less powerful than armor piercing rounds
 	wound_bonus = 10
@@ -129,6 +139,12 @@
 	bare_wound_bonus = 5
 	wound_falloff_tile = -3
 
+/obj/projectile/beam/scatter/weak
+	icon_state = "purple_laser"
+	impact_effect_type = /obj/effect/temp_visual/impact_effect/purple_laser
+	light_color = COLOR_STRONG_VIOLET
+	damage = 7.2
+
 /obj/projectile/beam/scatter/pathetic
 	name = "extremely weak laser pellet"
 	damage = 1
@@ -137,10 +153,10 @@
 	hitsound = 'sound/items/bikehorn.ogg' //honk
 	hitsound_wall = 'sound/items/bikehorn.ogg'
 
-/obj/projectile/beam/xray
+/obj/projectile/beam/laser/xray
 	name = "\improper X-ray beam"
 	icon_state = "xray"
-	damage = 15
+	damage = 20
 	range = 15
 	armour_penetration = 100
 	pass_flags = PASSTABLE | PASSGLASS | PASSGRILLE | PASSCLOSEDTURF | PASSMACHINE | PASSSTRUCTURE | PASSDOORS
@@ -184,10 +200,12 @@
 	weak_against_armour = FALSE
 	stamina = 30
 
-/obj/projectile/beam/pulse
+/obj/projectile/beam/laser/pulse
 	name = "pulse"
 	icon_state = "u_laser"
 	damage = 50
+	armour_penetration = 50
+	speed = 2.5
 	impact_effect_type = /obj/effect/temp_visual/impact_effect/blue_laser
 	light_color = LIGHT_COLOR_BLUE
 	tracer_type = /obj/effect/projectile/tracer/pulse
@@ -195,25 +213,25 @@
 	impact_type = /obj/effect/projectile/impact/pulse
 	wound_bonus = 10
 
-/obj/projectile/beam/pulse/on_hit(atom/target, blocked = 0, pierce_hit)
+/obj/projectile/beam/laser/pulse/on_hit(atom/target, blocked = 0, pierce_hit)
 	. = ..()
 	if (!QDELETED(target) && (isturf(target) || isstructure(target)))
 		if(isobj(target))
-			SSexplosions.low_mov_atom += target //monkestation edit
+			SSexplosions.low_mov_atom += target
 		else
-			SSexplosions.lowturf += target //monkestation edit
+			SSexplosions.lowturf += target
+/obj/projectile/beam/laser/pulse/shotgun
+	damage = 40
+	armour_penetration = 30
 
-/obj/projectile/beam/pulse/shotgun
-	damage = 30
-
-/obj/projectile/beam/pulse/heavy
+/obj/projectile/beam/laser/pulse/heavy
 	name = "heavy pulse laser"
 	icon_state = "pulse1_bl"
 	damage = 100 //monkestation addition
 	projectile_piercing = ALL
 	var/pierce_hits = 2
 
-/obj/projectile/beam/pulse/heavy/on_hit(atom/target, blocked = 0, pierce_hit)
+/obj/projectile/beam/laser/pulse/heavy/on_hit(atom/target, blocked = 0, pierce_hit)
 	if(pierce_hits <= 0)
 		projectile_piercing = NONE
 	pierce_hits -= 1

@@ -19,6 +19,8 @@
 #define COMSIG_GLOB_EXPLOSION "!explosion"
 /// Called from base of /mob/Initialise : (mob)
 #define COMSIG_GLOB_MOB_CREATED "!mob_created"
+/// Called from /mob/living/silicon/ai/Initialize : (mob)
+#define COMSIG_GLOB_AI_CREATED "!ai_created"
 /// mob died somewhere : (mob/living, gibbed)
 #define COMSIG_GLOB_MOB_DEATH "!mob_death"
 /// global living say plug - use sparingly: (mob/speaker , message)
@@ -62,6 +64,8 @@
 #define COMSIG_WEATHER_START(event_type) "!weather_start [event_type]"
 #define COMSIG_WEATHER_WINDDOWN(event_type) "!weather_winddown [event_type]"
 #define COMSIG_WEATHER_END(event_type) "!weather_end [event_type]"
+/// A new weather particle holder has been created
+#define COMSIG_WEATHER_NEW_PARTICLE_HOLDER "!weather_new_particle_holder"
 /// An alarm of some form was sent (datum/alarm_handler/source, alarm_type, area/source_area)
 #define COMSIG_GLOB_ALARM_FIRE(alarm_type) "!alarm_fire [alarm_type]"
 /// An alarm of some form was cleared (datum/alarm_handler/source, alarm_type, area/source_area)
@@ -85,6 +89,8 @@
 /// (new_name, old_name)
 #define COMSIG_GLOB_STATION_NAME_CHANGED "!station_name_changed"
 
+/// Global signal sent when a mob is spawned from a ghost in a dynamic ruleset (mob/spawned_mob)
+#define COMSIG_RULESET_BODY_GENERATED_FROM_GHOSTS "!ruleset_body_generated_from_ghosts"
 /// global signal when a global nullrod type is picked
 #define COMSIG_GLOB_NULLROD_PICKED "!nullrod_picked"
 
@@ -92,10 +98,24 @@
 #define COMSIG_GLOB_ADD_MUSIC_LISTENER "!add_music_listener"
 /// Sent whenever a mob becomes no longer capable of hearing DJ music: (mob/listener)
 #define COMSIG_GLOB_REMOVE_MUSIC_LISTENER "!remove_music_listener"
-//monkestation edit end
 
 /// Global signal sent when darkspawns ascend: (No arguments)
 #define COMSIG_DARKSPAWN_ASCENSION "!darkspawn_ascension"
 
 /// Global signal sent whenever checking to see if there's valid monster hunter targets: (list/prey)
 #define COMSIG_GLOB_MONSTER_HUNTER_QUERY "!monster_hunter_query"
+
+/// Sent whenever a camera network broadcast is started/stopped/updated: (camera_net, is_show_active, announcement)
+#define COMSIG_GLOB_NETWORK_BROADCAST_UPDATED "!network_broadcast_updated"
+
+/// Sent whenever a monster hunter initiates the Wonderland Apocalypse
+#define COMSIG_GLOB_WONDERLAND_APOCALYPSE "!wonderland_apocalypse"
+
+///Global signal sent when the player list grows. Called by [mob/add_to_player_list] (mob/player)
+#define COMSIG_GLOB_PLAYER_LOGIN "!player_login"
+
+///Global signal sent when the player list shrinks. Called by [mob/remove_from_player_list] (mob/player)
+#define COMSIG_GLOB_PLAYER_LOGOUT "!player_logout"
+
+/// Sent when supermatter begins its delam countdown/when the suppression system is triggered: (var/trigger_reason)
+#define COMSIG_MAIN_SM_DELAMINATING "delam_time"

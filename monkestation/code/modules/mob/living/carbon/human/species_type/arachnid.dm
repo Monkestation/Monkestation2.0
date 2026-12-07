@@ -19,7 +19,8 @@
 	mutanttongue = /obj/item/organ/internal/tongue/arachnid
 	mutanteyes = /obj/item/organ/internal/eyes/night_vision/arachnid
 	mutantheart = /obj/item/organ/internal/heart/spider
-	exotic_bloodtype = /datum/blood_type/crew/spider
+	mutantliver = /obj/item/organ/internal/liver/insect
+	exotic_bloodtype = BLOOD_TYPE_HEMOLYMPH
 	inherent_factions = list(FACTION_SPIDER)
 	bodypart_overrides = list(
 		BODY_ZONE_HEAD = /obj/item/bodypart/head/arachnid,
@@ -29,13 +30,6 @@
 		BODY_ZONE_L_LEG = /obj/item/bodypart/leg/left/arachnid,
 		BODY_ZONE_R_LEG = /obj/item/bodypart/leg/right/arachnid,
 	)
-
-/datum/species/arachnid/handle_chemical(datum/reagent/chem, mob/living/carbon/human/H, seconds_per_tick, times_fired)
-	if(chem.type == /datum/reagent/toxin/pestkiller)
-		H.adjustToxLoss(3 * REM * seconds_per_tick)
-		H.reagents.remove_reagent(chem.type, REAGENTS_METABOLISM * seconds_per_tick)
-		return TRUE
-	return ..()
 
 /datum/species/arachnid/on_species_gain(mob/living/carbon/human/human_who_gained_species, datum/species/old_species, pref_load)
 	. = ..()
@@ -56,8 +50,8 @@
 	They are known for their useful silks, which have saved lives in emergencies." // Allan please add details
 
 /datum/species/arachnid/prepare_human_for_preview(mob/living/carbon/human/arachnid)
-	arachnid.dna.features["arachnid_appendages"] = "Zigzag"
-	arachnid.dna.features["chelicerae"] = "basic"
+	arachnid.dna.features[FEATURE_ARACHNID_APPENDAGES] = "Zigzag"
+	arachnid.dna.features[FEATURE_ARACHNID_CHELICERAE] = "Basic"
 	var/datum/color_palette/generic_colors/colors = arachnid.dna.color_palettes[/datum/color_palette/generic_colors]
 	colors.mutant_color = "#e9e9e9"
 	arachnid.update_body(TRUE)
@@ -127,10 +121,10 @@
 	resistance_flags = FLAMMABLE
 	force = 0
 	throwforce = 0
-	icon = 'monkestation/icons/obj/stack_objects.dmi'
+	icon = 'icons/obj/stack_objects.dmi'
 	icon_state = "silk"
-	drop_sound = 'sound/items/handling/cloth_drop.ogg'
-	pickup_sound = 'sound/items/handling/cloth_pickup.ogg'
+	drop_sound = 'sound/items/handling/cloth/cloth_drop1.ogg'
+	pickup_sound = 'sound/items/handling/cloth/cloth_pickup1.ogg'
 	mats_per_unit = list(/datum/material/silk = SHEET_MATERIAL_AMOUNT)
 	grind_results = list(/datum/reagent/cellulose = 20)
 	tableVariant = /obj/structure/table/silk
@@ -173,7 +167,6 @@ GLOBAL_LIST_INIT(silk_recipes, list ( \
 	name = "silk"
 	desc = "Arachnid silk, for web development."
 	color = "#ffffff"
-	greyscale_colors = "#ffffff"
 	categories = list(MAT_CATEGORY_RIGID = TRUE, MAT_CATEGORY_ITEM_MATERIAL=TRUE)
 	sheet_type = /obj/item/stack/sheet/silk
 	value_per_unit = 45 / SHEET_MATERIAL_AMOUNT

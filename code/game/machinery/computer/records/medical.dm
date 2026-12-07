@@ -60,7 +60,7 @@
 			minor_disabilities = target.minor_disabilities_desc,
 			physical_status = target.physical_status,
 			mental_status = target.mental_status,
-			name = target.name,
+			name = html_decode(target.name),
 			notes = notes,
 			quirk_notes = target.quirk_notes,
 			rank = target.rank,
@@ -142,7 +142,7 @@
 		return FALSE
 
 	target.age = 18
-	target.blood_type = "[GLOB.blood_types[random_human_blood_type()]]"
+	target.blood_type = pick(list(BLOOD_TYPE_A_PLUS, BLOOD_TYPE_A_MINUS, BLOOD_TYPE_B_PLUS, BLOOD_TYPE_B_MINUS, BLOOD_TYPE_O_PLUS, BLOOD_TYPE_O_MINUS, BLOOD_TYPE_AB_PLUS, BLOOD_TYPE_AB_MINUS))
 	target.dna_string = "Unknown"
 	target.gender = "Unknown"
 	target.major_disabilities = ""

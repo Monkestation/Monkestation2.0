@@ -2,7 +2,7 @@
 	name = "arachnid chelicerae"
 	desc = "Some fang things, spooky."
 	icon_state = "chelicerae"
-	icon = 'monkestation/icons/obj/medical/organs/organs.dmi'
+	icon = 'icons/obj/medical/organs/organs.dmi'
 
 	preference = "feature_arachnid_chelicerae"
 	zone = BODY_ZONE_HEAD
@@ -12,16 +12,21 @@
 	bodypart_overlay = /datum/bodypart_overlay/mutant/arachnid_chelicerae
 
 /datum/bodypart_overlay/mutant/arachnid_chelicerae
-	layers = EXTERNAL_FRONT | EXTERNAL_BEHIND
-	feature_key = "arachnid_chelicerae"
-
-/datum/bodypart_overlay/mutant/arachnid_chelicerae/get_global_feature_list()
-	return GLOB.arachnid_chelicerae_list
+	layers = list(
+		EXTERNAL_FRONT = BODY_FRONT_LAYER,
+		EXTERNAL_BEHIND = BODY_BEHIND_LAYER,
+	)
+	feature_key = FEATURE_ARACHNID_CHELICERAE
 
 /datum/bodypart_overlay/mutant/arachnid_chelicerae/get_base_icon_state()
 	return sprite_datum.icon_state //i still hate you
 
-/datum/bodypart_overlay/mutant/arachnid_chelicerae/can_draw_on_bodypart(mob/living/carbon/human/human)
+/datum/bodypart_overlay/mutant/arachnid_chelicerae/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner, mob/living/carbon/owner)
+	if(!..())
+		return FALSE
+	var/mob/living/carbon/human/human = bodypart_owner.owner
+	if(!istype(human))
+		return TRUE
 	if(!(human.wear_mask?.flags_inv & HIDESNOUT) && !(human.head?.flags_inv & HIDESNOUT))
 		return TRUE
 	return FALSE

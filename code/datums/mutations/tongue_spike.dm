@@ -59,6 +59,7 @@
 	desc = "Hardened biomass, shaped into a spike. Very pointy!"
 	icon = 'icons/obj/weapons/thrown.dmi'
 	icon_state = "tonguespike"
+	icon_angle = 45
 	force = 2
 	throwforce = 15 //15 + 2 (WEIGHT_CLASS_SMALL) * 4 (EMBEDDED_IMPACT_PAIN_MULTIPLIER) = i didnt do the math
 	throw_speed = 4
@@ -184,7 +185,7 @@
 		return FALSE
 
 	to_chat(transfered, span_warning("You feel a tiny prick!"))
-	transferer.reagents.trans_to(transfered, transferer.reagents.total_volume, 1, 1, 0, transfered_by = transferer)
+	transferer.reagents.trans_to(transfered, transferer.reagents.total_volume, 1, 1, 0, transferred_by = transferer)
 
 	var/obj/item/hardened_spike/chem/chem_spike = target
 

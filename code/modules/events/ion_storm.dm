@@ -35,7 +35,7 @@
 
 /datum/round_event/ion_storm/start()
 	//AI laws
-	for(var/mob/living/silicon/ai/M in GLOB.alive_mob_list)
+	for(var/mob/living/silicon/ai/M in GLOB.ai_list)
 		M.laws_sanity_check()
 		if(M.stat != DEAD && !M.incapacitated())
 			if(prob(replaceLawsetChance))
@@ -63,7 +63,7 @@
 			M.post_lawchange()
 
 	if(botEmagChance)
-		for(var/mob/living/simple_animal/bot/bot in GLOB.alive_mob_list)
+		for(var/mob/living/basic/bot/bot in GLOB.alive_mob_list)
 			if(prob(botEmagChance))
 				bot.emag_act()
 

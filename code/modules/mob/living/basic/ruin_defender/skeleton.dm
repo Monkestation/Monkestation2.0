@@ -15,7 +15,7 @@
 	unsuitable_heat_damage = 0
 	attack_verb_continuous = "slashes"
 	attack_verb_simple = "slash"
-	attack_sound = 'sound/weapons/slash.ogg'
+	attack_sound = 'sound/items/weapons/slash.ogg'
 	attack_vis_effect = ATTACK_EFFECT_CLAW
 	faction = list(FACTION_SKELETON)
 	// Going for a sort of pale bluegreen here, shooting for boneish
@@ -62,7 +62,7 @@
 	melee_damage_upper = 20
 	attack_verb_continuous = "jabs"
 	attack_verb_simple = "jab"
-	attack_sound = 'sound/weapons/bladeslice.ogg'
+	attack_sound = 'sound/items/weapons/bladeslice.ogg'
 	attack_vis_effect = ATTACK_EFFECT_SLASH
 	death_message = "collapses into a pile of bones, its gear falling to the floor!"
 	loot = list(
@@ -91,7 +91,7 @@
 	melee_damage_upper = 30
 	attack_verb_continuous = "slices"
 	attack_verb_simple = "slice"
-	attack_sound = 'sound/weapons/bladeslice.ogg'
+	attack_sound = 'sound/items/weapons/bladeslice.ogg'
 	attack_vis_effect = ATTACK_EFFECT_SLASH
 	death_message = "collapses into a pile of bones, its gear clanging as it hits the ground!"
 	loot = list(
@@ -145,7 +145,7 @@
 	melee_damage_upper = 25
 	attack_verb_continuous = "blasts"
 	attack_verb_simple = "blast"
-	attack_sound = 'sound/weapons/sonic_jackhammer.ogg'
+	attack_sound = 'sound/items/weapons/sonic_jackhammer.ogg'
 	attack_vis_effect = null
 	loot = list(/obj/effect/decal/remains/plasma, /obj/item/pickaxe/drill/jackhammer)
 	held_item = /obj/item/pickaxe/drill/jackhammer
@@ -160,19 +160,11 @@
 
 /// Skeletons mostly just beat people to death, but they'll also find and drink milk.
 /datum/ai_controller/basic_controller/skeleton
+	behavior_tree_json = "code/modules/mob/living/basic/ruin_defender/skeleton.bt.json"
 	blackboard = list(
 		BB_TARGETING_STRATEGY = /datum/targeting_strategy/basic/allow_items,
 		BB_TARGET_MINIMUM_STAT = HARD_CRIT,
-		BB_EMOTE_KEY = "rattles",
 		BB_EMOTE_CHANCE = 20,
 	)
 
 	ai_movement = /datum/ai_movement/basic_avoidance
-	idle_behavior = /datum/idle_behavior/idle_random_walk
-
-	planning_subtrees = list(
-		/datum/ai_planning_subtree/run_emote,
-		/datum/ai_planning_subtree/find_food,
-		/datum/ai_planning_subtree/simple_find_target,
-		/datum/ai_planning_subtree/basic_melee_attack_subtree,
-	)

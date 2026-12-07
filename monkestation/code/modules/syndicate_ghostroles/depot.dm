@@ -2,6 +2,7 @@
 
 /obj/effect/mob_spawn/ghost_role/human/lavaland_syndicate/depot_syndicate
 	name = "Syndicate Depot Worker"
+	desc = "A heavily-reinforced cryogenics sleeper proudly bearing the colours of the Syndicate Coalition. You can see someone inside through the frosted ballistic glass."
 	prompt_name = "a syndicate depot worker"
 	you_are_text = "You are a depot worker, employed at a Syndicate depot."
 	flavour_text = "Produce and move supplies for Syndicate bases in the region, as well as ensure they are safely evacuated should they be lost. Do not let the base fall into enemy hands!"
@@ -11,12 +12,12 @@
 
 /datum/outfit/syndicate_empty/depot
 	name = "Syndicate Depot Technician"
+	id_trim = /datum/id_trim/chameleon/operative/facility
 	suit = /obj/item/clothing/suit/hazardvest
 	back = /obj/item/storage/backpack
 	head = /obj/item/clothing/head/utility/hardhat
 	l_pocket = /obj/item/gun/ballistic/automatic/pistol
 	r_pocket = /obj/item/flashlight
-	box = /obj/item/storage/box/survival/syndie
 
 /obj/effect/mob_spawn/ghost_role/human/lavaland_syndicate/depot_syndicate/guard
 	name = "Syndicate Depot Guard"
@@ -46,7 +47,7 @@
 
 /datum/outfit/syndicate_empty/depot/quartermaster
 	name = "Syndicate Depot Quartermaster"
-	id_trim = /datum/id_trim/chameleon/operative/nuke_leader //extra access, including opening EVA storage
+	id_trim = /datum/id_trim/chameleon/operative/facility/leader //extra access, including opening EVA storage
 	uniform = /obj/item/clothing/under/syndicate/sniper
 	ears = /obj/item/radio/headset/syndicate/alt/leader
 	suit = /obj/item/clothing/suit/armor/vest/capcarapace/syndicate
@@ -59,7 +60,6 @@
 	l_pocket = /obj/item/melee/energy/sword/saber
 	r_pocket = /obj/item/flashlight/lantern/syndicate
 	mask = /obj/item/clothing/mask/chameleon //under ANY OTHER CIRCUMSTANCE i'd make it a gps one, but this place is also the safe evacuation zone for any surviving space outpost operatives after a self-destruct event
-	l_hand = /obj/item/gun/ballistic/automatic/pistol/aps
 
 //ruin areas
 
@@ -106,10 +106,10 @@
 //misc things; fluff, stun-capable turrets
 
 /obj/machinery/porta_turret/syndicate/depot
-	name = "depot turret"
 	desc = "A ballistic machine-gun auto-turret. This one has had one of its barrels replaced with a taser."
 	stun_projectile = /obj/projectile/energy/electrode
-	stun_projectile_sound = 'sound/weapons/taser.ogg'
+	stun_projectile_sound = 'sound/items/weapons/taser.ogg'
+	req_access = list(ACCESS_SYNDICATE_FACILITY)
 
 //shipbreaking features
 /obj/machinery/computer/shipbreaker/syndicate_depot
@@ -129,28 +129,11 @@
 /obj/item/storage/toolbox/syndicate/shipbreaking/PopulateContents()
 	new /obj/item/screwdriver/nuke(src)
 	new /obj/item/wrench(src)
-	new /obj/item/weldingtool/electric/hacked_raynewelder(src)
+	new /obj/item/weldingtool/electric/raynewelder/hacked(src)
 	new /obj/item/crowbar/red(src)
 	new /obj/item/wirecutters(src, "red")
 	new /obj/item/multitool(src)
 	new /obj/item/extinguisher/mini(src)
-
-/obj/item/weldingtool/electric/hacked_raynewelder //depot exclusive gamer loot now, not even necessary
-	name = "modified laser welding tool"
-	desc = "A Rayne corp laser cutter and welder. This one seems to have been refitted by the Syndicate for general salvage use, though the removal of its safety measures has slightly reduced its efficiency."
-	icon = 'monkestation/icons/obj/rayne_corp/rayne.dmi'
-	icon_state = "raynewelder"
-	inhand_icon_state = "raynewelder"
-	lefthand_file = 'monkestation/icons/mob/inhands/equipment/engineering_lefthand.dmi'
-	righthand_file = 'monkestation/icons/mob/inhands/equipment/engineering_righthand.dmi'
-	light_power = 1
-	light_color = LIGHT_COLOR_FLARE
-	tool_behaviour = NONE
-	toolspeed = 0.3
-	power_use_amount = 25
-	// We don't use fuel
-	change_icons = FALSE
-	max_fuel = 20
 
 //UNIQUE CARGO THEFT ITEM: SYNDICATE BLACKBOX
 //syndicate blackboxes contain data that Nanotrasen REALLY wants: can be sold on the cargo shuttle for a hefty sum
@@ -211,7 +194,7 @@
 		return
 	if(istype(attacking_item, /obj/item/blackbox))
 		user.visible_message(span_notice("[src] buzzes; seems like this type of black-box isn't compatible with the recorder."))
-		playsound(src, 'sound/machines/uplinkerror.ogg', 50, TRUE)
+		playsound(src, 'sound/machines/uplink/uplinkerror.ogg', 50, TRUE)
 		return
 	return ..()
 
@@ -244,7 +227,7 @@
 	if(stored)
 		QDEL_NULL(radio)
 		stored.forceMove(loc)
-		new /obj/effect/decal/cleanable/oil(loc)
+		new /obj/effect/decal/cleanable/blood/oil(loc)
 	return ..()
 
 /obj/machinery/syndicate_blackbox_recorder/update_icon_state()

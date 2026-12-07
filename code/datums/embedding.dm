@@ -217,20 +217,21 @@
 	parent.forceMove(owner)
 	RegisterSignal(parent, COMSIG_MOVABLE_MOVED, PROC_REF(weapon_disappeared))
 	RegisterSignal(parent, COMSIG_MAGIC_RECALL, PROC_REF(magic_pull))
-	owner.visible_message(span_danger("[parent] [is_harmless() ? "sticks itself to" : "embeds itself in"] [owner]'s [owner_limb.plaintext_zone]!"),
-		span_userdanger("[parent] [is_harmless() ? "sticks itself to" : "embeds itself in"] your [owner_limb.plaintext_zone]!"))
+	embed_message()
 
 	var/damage = parent.throwforce
 	if (!is_harmless(consider_stamina = TRUE))
 		owner.throw_alert(ALERT_EMBEDDED_OBJECT, /atom/movable/screen/alert/embeddedobject)
 		if (!is_harmless())
-			playsound(owner,'sound/weapons/bladeslice.ogg', 40)
+			playsound(owner,'sound/items/weapons/bladeslice.ogg', 40)
 			if (owner_limb.can_bleed())
 				parent.add_mob_blood(owner) // it embedded itself in you, of course it's bloody!
-		owner.add_mood_event("embedded", /datum/mood_event/embedded)
+		if(!HAS_TRAIT(owner, TRAIT_ANALGESIA))
+			owner.add_mood_event("embedded", /datum/mood_event/embedded)
 		damage += parent.w_class * impact_pain_mult
 
 	SEND_SIGNAL(parent, COMSIG_ITEM_EMBEDDED, victim, target_limb)
+	SEND_SIGNAL(victim, COMSIG_CARBON_EMBED_ADDED, parent, target_limb)
 	on_successful_embed(victim, target_limb)
 
 	if (damage <= 0)
@@ -252,11 +253,17 @@
 		attacking_item = parent,
 	)
 
-	owner.apply_damage(
-		damage = pain_stam_pct * damage,
-		damagetype = STAMINA,
-	)
+	if(!HAS_TRAIT(owner, TRAIT_ANALGESIA))
+		owner.apply_damage(
+			damage = pain_stam_pct * damage,
+			damagetype = STAMINA,
+		)
+
 	return TRUE
+
+/datum/embedding/proc/embed_message()
+	owner.visible_message(span_danger("[parent] [is_harmless() ? "sticks itself to" : "embeds itself in"] [owner]'s [owner_limb.plaintext_zone]!"),
+		span_userdanger("[parent] [is_harmless() ? "sticks itself to" : "embeds itself in"] your [owner_limb.plaintext_zone]!"))
 
 /// Proc which is called upon successfully embedding into someone/something, for children to override
 /datum/embedding/proc/on_successful_embed(mob/living/carbon/victim, obj/item/bodypart/target_limb)
@@ -281,6 +288,7 @@
 		owner_limb._unembed_object(parent)
 	if (owner)
 		UnregisterSignal(owner, list(COMSIG_MOVABLE_MOVED, COMSIG_ATOM_ATTACKBY, COMSIG_ATOM_EX_ACT))
+		SEND_SIGNAL(owner, COMSIG_CARBON_EMBED_REMOVED, parent, owner_limb)
 		if (!owner.has_embedded_objects())
 			owner.clear_alert(ALERT_EMBEDDED_OBJECT)
 			owner.clear_mood_event("embedded")
@@ -354,11 +362,11 @@
 		sharpness = parent.get_sharpness() || SHARP_EDGED, // always sharp, even if the object isn't
 		attacking_item = parent,
 	)
-
-	owner.apply_damage(
-		damage = pain_stam_pct * damage,
-		damagetype = STAMINA,
-	)
+	if(!HAS_TRAIT(owner, TRAIT_ANALGESIA))
+		owner.apply_damage(
+			damage = pain_stam_pct * damage,
+			damagetype = STAMINA,
+		)
 
 	owner.emote("scream")
 
@@ -390,12 +398,13 @@
 		attacking_item = parent,
 	)
 
-	owner.apply_damage(
-		damage = pain_stam_pct * damage,
-		damagetype = STAMINA,
-	)
+	if(!HAS_TRAIT(owner, TRAIT_ANALGESIA))
+		owner.apply_damage(
+			damage = pain_stam_pct * damage,
+			damagetype = STAMINA,
+		)
+		to_chat(owner, span_userdanger("[parent] embedded in your [owner_limb.plaintext_zone] jostles and stings!"))
 
-	to_chat(owner, span_userdanger("[parent] embedded in your [owner_limb.plaintext_zone] jostles and stings!"))
 	jostle_effects()
 
 /// Effects which should occur when the owner moves, sometimes
@@ -459,10 +468,11 @@
 		attacking_item = parent,
 	)
 
-	owner.apply_damage(
-		damage = pain_stam_pct * damage,
-		damagetype = STAMINA,
-	)
+	if(!HAS_TRAIT(owner, TRAIT_ANALGESIA))
+		owner.apply_damage(
+			damage = pain_stam_pct * damage,
+			damagetype = STAMINA,
+		)
 
 	to_chat(owner, span_userdanger("[parent] embedded in your [owner_limb.plaintext_zone] [pain_stam_pct < 1 ? "hurts!" : "weighs you down."]"))
 
@@ -526,10 +536,11 @@
 		attacking_item = parent,
 	)
 
-	owner.apply_damage(
-		damage = pain_stam_pct * damage,
-		damagetype = STAMINA,
-	)
+	if(!HAS_TRAIT(owner, TRAIT_ANALGESIA))
+		owner.apply_damage(
+			damage = pain_stam_pct * damage,
+			damagetype = STAMINA,
+		)
 
 	owner.visible_message(span_danger("[parent] falls out of [owner.name]'s [owner_limb.plaintext_zone]!"),
 		span_userdanger("[parent] falls out of your [owner_limb.plaintext_zone]!"))
@@ -576,10 +587,11 @@
 		attacking_item = parent,
 	)
 
-	owner.apply_damage(
-		damage = pain_stam_pct * damage,
-		damagetype = STAMINA,
-	)
+	if(!HAS_TRAIT(owner, TRAIT_ANALGESIA))
+		owner.apply_damage(
+			damage = pain_stam_pct * damage,
+			damagetype = STAMINA,
+		)
 
 	owner.cause_wound_of_type_and_severity(WOUND_PIERCE, owner_limb, WOUND_SEVERITY_MODERATE)
 	playsound(owner, 'sound/effects/wounds/blood2.ogg', 50, TRUE)
@@ -594,7 +606,7 @@
 	owner.visible_message(span_alert("[owner] is sent flying towards [caster] as the [parent] tears out of them!"), span_alert("You are launched at [caster] as the [parent] tears from your body and towards their hand!"))
 
 /datum/embedding/proc/still_in()
-	if (parent.loc != owner)
+	if (QDELETED(parent) || parent.loc != owner)
 		return FALSE
 	if (!(parent in owner_limb?.embedded_objects))
 		return FALSE

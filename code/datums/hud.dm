@@ -49,7 +49,7 @@ GLOBAL_ALIST_INIT(huds, alist(
 	var/list/next_time_allowed = list()
 	///mobs that have triggered the cooldown and are queued to see the hud, but do not yet
 	var/list/queued_to_see = list()
-	/// huduser = list(atoms with their hud hidden) - aka everyone hates targeted invisiblity
+	/// huduser = list(atoms with their hud hidden) - aka everyone hates targeted invisibility
 	var/list/hud_exceptions = list()
 	///whether or not this atom_hud type updates the global huds_by_category list.
 	///some subtypes cant work like this since theyre supposed to "belong" to
@@ -407,7 +407,8 @@ GLOBAL_ALIST_INIT(huds, alist(
 		hud_exceptions[hud_user] += hidden_atom
 
 /datum/atom_hud/proc/unhide_single_atomhud_from(mob/hud_user, atom/hidden_atom)
-	hud_exceptions[hud_user] -= hidden_atom
+	if(hud_exceptions[hud_user])
+		hud_exceptions[hud_user] -= hidden_atom
 
 	var/turf/hud_atom_turf = get_turf(hidden_atom)
 

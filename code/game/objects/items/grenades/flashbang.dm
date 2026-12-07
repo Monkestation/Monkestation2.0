@@ -22,7 +22,7 @@
 	if(!flashbang_turf)
 		return
 	do_sparks(rand(5, 9), FALSE, src)
-	playsound(flashbang_turf, 'sound/weapons/flashbang.ogg', 100, TRUE, 8, 0.9)
+	playsound(flashbang_turf, 'sound/items/weapons/flashbang.ogg', 100, TRUE, 8, 0.9)
 	new /obj/effect/dummy/lighting_obj (flashbang_turf, flashbang_range + 2, 4, COLOR_WHITE, 2)
 	for(var/mob/living/living_mob in get_hearers_in_view(flashbang_range, flashbang_turf))
 		bang(get_turf(living_mob), living_mob)
@@ -44,7 +44,8 @@
 			hit_the_deck_and_faceplanted = TRUE
 //Flash
 	if(!living_mob.has_status_effect(/datum/status_effect/currently_flashed) && !hit_the_deck_and_faceplanted)
-		if(living_mob.flash_act(affect_silicon = 1))
+		var/attempt_flash = living_mob.flash_act(affect_silicon = 1)
+		if(attempt_flash && attempt_flash != FLASH_COMPLETED)
 			living_mob.Paralyze(max(20/max(1, distance), 5))
 			living_mob.Knockdown(max(200/max(1, distance), 60))
 
@@ -64,14 +65,14 @@
 
 /obj/item/grenade/stingbang
 	name = "stingbang"
-	icon_state = "timeg"
+	icon_state = "timeg_ass"
 	inhand_icon_state = "flashbang"
 	lefthand_file = 'icons/mob/inhands/equipment/security_lefthand.dmi'
 	righthand_file = 'icons/mob/inhands/equipment/security_righthand.dmi'
 	var/flashbang_range = 1 //how many tiles away the mob will be stunned.
 	shrapnel_type = /obj/projectile/bullet/pellet/stingball
-	shrapnel_radius = 5
-	custom_premium_price = PAYCHECK_COMMAND * 3.5 // mostly gotten through cargo, but throw in one for the sec vendor ;)
+	shrapnel_radius = 6
+	custom_premium_price = PAYCHECK_COMMAND
 
 /obj/item/grenade/stingbang/mega
 	name = "mega stingbang"
@@ -102,7 +103,7 @@
 	if(!flashbang_turf)
 		return
 	do_sparks(rand(5, 9), FALSE, src)
-	playsound(flashbang_turf, 'sound/weapons/flashbang.ogg', 50, TRUE, 8, 0.9)
+	playsound(flashbang_turf, 'sound/items/weapons/flashbang.ogg', 50, TRUE, 8, 0.9)
 	new /obj/effect/dummy/lighting_obj (flashbang_turf, flashbang_range + 2, 2, COLOR_WHITE, 1)
 	for(var/mob/living/living_mob in get_hearers_in_view(flashbang_range, flashbang_turf))
 		pop(get_turf(living_mob), living_mob)
@@ -114,7 +115,8 @@
 	living_mob.show_message(span_warning("POP"), MSG_AUDIBLE)
 	var/distance = max(0, get_dist(get_turf(src), turf))
 //Flash
-	if(living_mob.flash_act(affect_silicon = 1))
+	var/attempt_flash = living_mob.flash_act(affect_silicon = 1)
+	if(attempt_flash && attempt_flash != FLASH_COMPLETED)
 		living_mob.Paralyze(max(10/max(1, distance), 5))
 		living_mob.Knockdown(max(100/max(1, distance), 60))
 

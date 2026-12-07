@@ -42,15 +42,15 @@
 	return stuff
 
 /datum/action/cooldown/spell/aoe/moon_ringleader/cast_on_thing_in_aoe(mob/living/carbon/victim, mob/living/caster)
-	var/mob/living/simple_animal/hostile/illusion/shover/shove_clone = new(pick(RANGE_TURFS(2, victim)))
-	shove_clone.copy_parent(
+	var/mob/living/basic/illusion/shover/shove_clone = new(pick(RANGE_TURFS(2, victim)))
+	shove_clone.full_setup(
 		caster,
-		life_span = 30 SECONDS,
+		target_mob = victim,
+		life = 30 SECONDS,
 		hp = caster.health,
 		damage = 1,
 		replicate = 0,
 	)
-	shove_clone.GiveTarget(victim)
 	shove_clone.AddElement(/datum/element/relay_attackers)
 	RegisterSignal(shove_clone, COMSIG_ATOM_WAS_ATTACKED, PROC_REF(on_attacked))
 
@@ -71,13 +71,14 @@
 			continue
 
 		//If our moon heretic has their level 3 passive, we channel the amulet effect
-		var/mob/living/simple_animal/hostile/illusion/fake_clone = victim
-		var/mob/living/living_owner = fake_clone.parent_mob
+		var/mob/living/basic/illusion/fake_clone = victim
+		var/mob/living/living_owner = fake_clone.parent_mob_ref.resolve()
 		if(!living_owner)
 			continue
 		var/datum/status_effect/heretic_passive/moon/our_passive = living_owner.has_status_effect(/datum/status_effect/heretic_passive/moon)
 		// We channel the amulet before the "spell effects" so that people don't get converted after 1 clone goes off
-		our_passive?.amulet?.channel_amulet(living_owner, mob)
+		if(our_passive?.channels_amulet)
+			channel_moon_amulet(living_owner, mob)
 
 		mob.AdjustStun(1 SECONDS)
 		mob.AdjustKnockdown(1 SECONDS)

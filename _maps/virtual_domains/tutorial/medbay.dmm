@@ -50,9 +50,7 @@
 /turf/open/floor/carpet/grimey,
 /area/virtual_domain/powered_lighting)
 "as" = (
-/obj/structure/railing{
-	layer = 4
-	},
+/obj/structure/railing,
 /obj/structure/chair/sofa/corp/corner{
 	dir = 1
 	},
@@ -75,8 +73,7 @@
 /area/virtual_domain/powered_lighting)
 "aD" = (
 /obj/structure/railing{
-	dir = 8;
-	layer = 4
+	dir = 8
 	},
 /obj/machinery/jukebox{
 	req_access = null
@@ -277,9 +274,7 @@
 /turf/open/floor/iron/white,
 /area/virtual_domain/powered_lighting)
 "cy" = (
-/obj/structure/railing{
-	layer = 4
-	},
+/obj/structure/railing,
 /turf/open/floor/carpet/grimey,
 /area/virtual_domain/powered_lighting)
 "cA" = (
@@ -1175,8 +1170,7 @@
 /area/virtual_domain/powered_lighting)
 "mn" = (
 /obj/structure/railing{
-	dir = 8;
-	layer = 4
+	dir = 8
 	},
 /obj/structure/railing{
 	dir = 4
@@ -1515,9 +1509,7 @@
 "qc" = (
 /obj/effect/turf_decal/siding/white,
 /obj/effect/turf_decal/trimline/neutral/filled/line,
-/obj/structure/railing{
-	layer = 4
-	},
+/obj/structure/railing,
 /turf/open/floor/iron,
 /area/virtual_domain/powered_lighting)
 "qg" = (
@@ -1562,9 +1554,7 @@
 /obj/effect/turf_decal/trimline/neutral/filled/line{
 	dir = 10
 	},
-/obj/structure/railing{
-	layer = 4
-	},
+/obj/structure/railing,
 /obj/structure/window/reinforced/tinted/spawner/directional/south,
 /obj/structure/window/reinforced/tinted/spawner/directional/north,
 /obj/structure/window/reinforced/tinted/spawner/directional/west,
@@ -1649,8 +1639,7 @@
 	dir = 6
 	},
 /obj/structure/railing{
-	dir = 4;
-	layer = 4
+	dir = 4
 	},
 /turf/open/floor/iron,
 /area/virtual_domain/powered_lighting)
@@ -1710,10 +1699,6 @@
 	dir = 4
 	},
 /turf/open/floor/iron/cafeteria,
-/area/virtual_domain/powered_lighting)
-"rQ" = (
-/obj/machinery/camera/autoname/directional/north,
-/turf/open/floor/iron,
 /area/virtual_domain/powered_lighting)
 "rR" = (
 /obj/effect/turf_decal/trimline/blue/arrow_cw,
@@ -1966,8 +1951,8 @@
 "ul" = (
 /obj/effect/turf_decal/trimline/dark_green/filled/line,
 /obj/structure/reagent_dispensers/wall/plasmavirusfoodweak/directional/south,
-/obj/machinery/disease2/isolator,
 /obj/machinery/light/directional/south,
+/obj/machinery/smartfridge/chemistry/virology/preloaded,
 /turf/open/floor/iron,
 /area/virtual_domain/powered_lighting)
 "us" = (
@@ -2124,9 +2109,7 @@
 /obj/structure/chair/sofa/bench/left{
 	dir = 8
 	},
-/obj/structure/railing{
-	layer = 4
-	},
+/obj/structure/railing,
 /turf/open/floor/iron,
 /area/virtual_domain/powered_lighting)
 "vY" = (
@@ -2214,7 +2197,6 @@
 "wB" = (
 /obj/effect/turf_decal/trimline/dark_green/filled/line,
 /obj/structure/reagent_dispensers/wall/mutagenvirusfood/directional/south,
-/obj/machinery/smartfridge/chemistry/virology/preloaded,
 /turf/open/floor/iron,
 /area/virtual_domain/powered_lighting)
 "wE" = (
@@ -2242,7 +2224,7 @@
 /obj/structure/window/spawner/directional/east,
 /obj/structure/window/spawner/directional/south,
 /mob/living/basic/crab,
-/turf/open/misc/beach/coastline_t{
+/turf/open/misc/beach/coast{
 	dir = 8
 	},
 /area/virtual_domain/powered_lighting)
@@ -2458,8 +2440,7 @@
 /area/virtual_domain/powered_lighting)
 "yR" = (
 /obj/structure/railing{
-	dir = 4;
-	layer = 4
+	dir = 4
 	},
 /obj/structure/chair/sofa/corp{
 	dir = 8
@@ -2779,9 +2760,7 @@
 /turf/open/floor/iron,
 /area/virtual_domain/powered_lighting)
 "BL" = (
-/obj/structure/railing{
-	layer = 4
-	},
+/obj/structure/railing,
 /obj/structure/table,
 /turf/open/floor/iron/kitchen,
 /area/virtual_domain/powered_lighting)
@@ -2810,7 +2789,7 @@
 /obj/structure/window/spawner/directional/north,
 /obj/structure/window/spawner/directional/east,
 /obj/effect/overlay/palmtree_l,
-/turf/open/misc/beach/coastline_t{
+/turf/open/misc/beach/coast{
 	dir = 8
 	},
 /area/virtual_domain/powered_lighting)
@@ -3144,8 +3123,7 @@
 	dir = 8
 	},
 /obj/structure/railing{
-	dir = 4;
-	layer = 4
+	dir = 4
 	},
 /obj/item/cigbutt/cigarbutt{
 	pixel_x = -15
@@ -3175,8 +3153,7 @@
 /area/virtual_domain/powered_lighting)
 "EQ" = (
 /obj/structure/railing{
-	dir = 4;
-	layer = 4
+	dir = 4
 	},
 /obj/structure/chair/sofa/corp/left{
 	dir = 8
@@ -3243,9 +3220,7 @@
 /turf/open/floor/iron/white,
 /area/virtual_domain/powered_lighting)
 "Fx" = (
-/obj/structure/railing{
-	layer = 4
-	},
+/obj/structure/railing,
 /obj/structure/chair/stool/bar/directional/east{
 	pixel_x = 14
 	},
@@ -3320,7 +3295,7 @@
 "Go" = (
 /obj/structure/window/reinforced/survival_pod/spawner/directional/west,
 /obj/structure/table,
-/obj/item/storage/backpack/duffelbag/med/surgery{
+/obj/item/surgery_tray{
 	pixel_y = 9
 	},
 /obj/item/clothing/gloves/latex{
@@ -3659,8 +3634,7 @@
 /area/virtual_domain/powered_lighting)
 "JL" = (
 /obj/structure/railing{
-	dir = 8;
-	layer = 4
+	dir = 8
 	},
 /obj/effect/spawner/random/vending/snackvend,
 /turf/open/floor/iron/kitchen,
@@ -3907,8 +3881,7 @@
 /area/virtual_domain/powered_lighting)
 "Mn" = (
 /obj/structure/railing{
-	dir = 8;
-	layer = 4
+	dir = 8
 	},
 /obj/effect/spawner/random/vending/colavend,
 /turf/open/floor/iron/kitchen,
@@ -4092,9 +4065,7 @@
 /obj/effect/turf_decal/trimline/neutral/filled/line{
 	dir = 6
 	},
-/obj/structure/railing{
-	layer = 4
-	},
+/obj/structure/railing,
 /obj/structure/chair/sofa/bench/left{
 	dir = 8
 	},
@@ -4159,7 +4130,7 @@
 /area/virtual_domain/powered_lighting)
 "Ok" = (
 /obj/structure/table/glass,
-/obj/item/storage/backpack/duffelbag/med/surgery,
+/obj/item/surgery_tray,
 /obj/item/book/manual/wiki/surgery{
 	pixel_x = -4;
 	pixel_y = 3
@@ -4237,9 +4208,7 @@
 /turf/open/floor/iron/white,
 /area/virtual_domain/powered_lighting)
 "OR" = (
-/obj/structure/railing{
-	layer = 4
-	},
+/obj/structure/railing,
 /turf/open/floor/iron/kitchen,
 /area/virtual_domain/powered_lighting)
 "OU" = (
@@ -4317,9 +4286,7 @@
 /obj/structure/chair/sofa/corp/right{
 	dir = 1
 	},
-/obj/structure/railing{
-	layer = 4
-	},
+/obj/structure/railing,
 /turf/open/floor/carpet/grimey,
 /area/virtual_domain/powered_lighting)
 "Pp" = (
@@ -4631,6 +4598,11 @@
 	pixel_y = 3
 	},
 /obj/item/device/antibody_scanner,
+/obj/item/clothing/glasses/pathology,
+/obj/item/clothing/glasses/pathology{
+	pixel_x = -5;
+	pixel_y = -4
+	},
 /turf/open/floor/iron/white,
 /area/virtual_domain/powered_lighting)
 "So" = (
@@ -7188,7 +7160,7 @@ tG
 tp
 tp
 Ob
-rQ
+fF
 As
 LX
 iM
@@ -7452,7 +7424,7 @@ Xg
 tp
 tp
 mD
-rQ
+fF
 As
 LX
 iM

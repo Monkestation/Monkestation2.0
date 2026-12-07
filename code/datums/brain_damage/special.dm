@@ -45,7 +45,7 @@
 		else
 			message = pick_list_replacements(BRAIN_DAMAGE_FILE, "god_neutral")
 
-	playsound(get_turf(owner), 'sound/magic/clockwork/invoke_general.ogg', 200, TRUE, 5)
+	playsound(get_turf(owner), 'sound/effects/magic/clockwork/invoke_general.ogg', 200, TRUE, 5)
 	voice_of_god(message, owner, list("colossus","yell"), 2.5, include_owner, name)
 
 /datum/brain_trauma/special/bluespace_prophet
@@ -100,7 +100,6 @@
 	image_icon = 'icons/effects/effects.dmi'
 	image_state = "bluestream"
 	image_layer = ABOVE_MOB_LAYER
-	image_plane = GAME_PLANE_UPPER
 	var/obj/effect/client_image_holder/bluespace_stream/linked_to
 
 /obj/effect/client_image_holder/bluespace_stream/Initialize(mapload, list/mobs_which_see_us)
@@ -219,7 +218,7 @@
 		linked = FALSE
 		return
 	to_chat(owner, span_warning("Your connection to [linked_target] suddenly feels extremely strong... you can feel it pulling you!"))
-	owner.playsound_local(owner, 'sound/magic/lightning_chargeup.ogg', 75, FALSE)
+	owner.playsound_local(owner, 'sound/effects/magic/lightning_chargeup.ogg', 75, FALSE)
 	returning = TRUE
 	addtimer(CALLBACK(src, PROC_REF(snapback)), 100)
 
@@ -232,7 +231,7 @@
 		return
 	to_chat(owner, span_warning("You're pulled through spacetime!"))
 	do_teleport(owner, get_turf(linked_target), null, channel = TELEPORT_CHANNEL_QUANTUM)
-	owner.playsound_local(owner, 'sound/magic/repulse.ogg', 100, FALSE)
+	owner.playsound_local(owner, 'sound/effects/magic/repulse.ogg', 100, FALSE)
 	linked_target = null
 	linked = FALSE
 
@@ -242,39 +241,44 @@
 	scan_desc = "violent psychosis"
 	gain_text = span_warning("You feel unhinged...")
 	lose_text = span_notice("You feel more balanced.")
+	/// The martial art we teach
 	var/datum/martial_art/psychotic_brawling/psychotic_brawling
 
 /datum/brain_trauma/special/psychotic_brawling/on_gain()
-	..()
-	psychotic_brawling = new(null)
-	if(!psychotic_brawling.teach(owner, TRUE))
-		to_chat(owner, span_notice("But your martial knowledge keeps you grounded."))
-		qdel(src)
+	. = ..()
+	psychotic_brawling = new(src)
+	psychotic_brawling.locked_to_use = TRUE
+	psychotic_brawling.teach(owner)
 
 /datum/brain_trauma/special/psychotic_brawling/on_lose()
-	..()
-	psychotic_brawling.remove(owner)
+	. = ..()
 	QDEL_NULL(psychotic_brawling)
 
 /datum/brain_trauma/special/psychotic_brawling/bath_salts
 	name = "Chemical Violent Psychosis"
 
-/* monkestation removal: reimplemented in [monkestation/code/datums/brain_damage/special.dm]
 /datum/brain_trauma/special/tenacity
 	name = "Tenacity"
 	desc = "Patient is psychologically unaffected by pain and injuries, and can remain standing far longer than a normal person."
 	scan_desc = "traumatic neuropathy"
 	gain_text = span_warning("You suddenly stop feeling pain.")
 	lose_text = span_warning("You realize you can feel pain again.")
+	/// Traits given to the owner of the trauma.
+	var/static/list/traits_to_apply = list(
+		TRAIT_NOSOFTCRIT,
+		TRAIT_NOHARDCRIT,
+		TRAIT_ABATES_SHOCK,
+		TRAIT_ANALGESIA,
+		TRAIT_NO_SHOCK_BUILDUP,
+	)
 
 /datum/brain_trauma/special/tenacity/on_gain()
-	owner.add_traits(list(TRAIT_NOSOFTCRIT, TRAIT_NOHARDCRIT, TRAIT_ANALGESIA), TRAUMA_TRAIT)
-	..()
+	. = ..()
+	owner.add_traits(traits_to_apply, TRAUMA_TRAIT)
 
 /datum/brain_trauma/special/tenacity/on_lose()
-	owner.remove_traits(list(TRAIT_NOSOFTCRIT, TRAIT_NOHARDCRIT, TRAIT_ANALGESIA), TRAUMA_TRAIT)
-	..()
-monkestation end */
+	. = ..()
+	owner.remove_traits(traits_to_apply, TRAUMA_TRAIT)
 
 /datum/brain_trauma/special/death_whispers
 	name = "Functional Cerebral Necrosis"
@@ -284,9 +288,9 @@ monkestation end */
 	lose_text = span_notice("You feel alive again.")
 	var/active = FALSE
 
-/datum/brain_trauma/special/death_whispers/on_life()
+/datum/brain_trauma/special/death_whispers/on_life(seconds_per_tick, times_fired)
 	..()
-	if(!active && prob(2))
+	if(!active && SPT_PROB(1, seconds_per_tick))
 		whispering()
 
 /datum/brain_trauma/special/death_whispers/on_lose()
@@ -378,29 +382,29 @@ monkestation end */
 	QDEL_NULL(beepsky)
 	return ..()
 
-/datum/brain_trauma/special/beepsky/on_life()
+/datum/brain_trauma/special/beepsky/on_life(seconds_per_tick, times_fired)
 	if(QDELETED(beepsky) || !beepsky.loc || beepsky.z != owner.z)
-		if(prob(30))
+		if(SPT_PROB(15, seconds_per_tick))
 			create_securitron()
 		else
 			return
 
-	if(get_dist(owner, beepsky) >= 10 && prob(20))
+	if(get_dist(owner, beepsky) >= 10 && SPT_PROB(10, seconds_per_tick))
 		create_securitron()
 
 	if(owner.stat != CONSCIOUS)
-		if(prob(20))
-			owner.playsound_local(beepsky, 'sound/voice/beepsky/iamthelaw.ogg', 50)
+		if(SPT_PROB(10, seconds_per_tick))
+			owner.playsound_local(beepsky, 'sound/mobs/non-humanoids/beepsky/iamthelaw.ogg', 50)
 		return
 
 	if(get_dist(owner, beepsky) <= 1)
-		owner.playsound_local(owner, 'sound/weapons/egloves.ogg', 50)
+		owner.playsound_local(owner, 'sound/items/weapons/egloves.ogg', 50)
 		owner.visible_message(span_warning("[owner]'s body jerks as if it was shocked."), span_userdanger("You feel the fist of the LAW."))
 		owner.stamina.adjust(-rand(40, 70))
 		QDEL_NULL(beepsky)
 
-	if(prob(20) && get_dist(owner, beepsky) <= 8)
-		owner.playsound_local(beepsky, 'sound/voice/beepsky/criminal.ogg', 40)
+	if(SPT_PROB(10, seconds_per_tick) && get_dist(owner, beepsky) <= 8)
+		owner.playsound_local(beepsky, 'sound/mobs/non-humanoids/beepsky/criminal.ogg', 40)
 
 /obj/effect/client_image_holder/securitron
 	name = "Securitron"
@@ -417,13 +421,14 @@ monkestation end */
 	STOP_PROCESSING(SSfastprocess,src)
 	return ..()
 
-/obj/effect/client_image_holder/securitron/process()
-	if(prob(40))
+/obj/effect/client_image_holder/securitron/process(seconds_per_tick)
+	if(SPT_PROB(22, seconds_per_tick))
 		return
 
 	var/mob/victim = pick(who_sees_us)
 	forceMove(get_step_towards(src, victim))
-	if(prob(5))
+
+	if(SPT_PROB(2.5, seconds_per_tick))
 		var/beepskys_cry = "Level 10 infraction alert!"
 		to_chat(victim, "[span_name("[name]")] exclaims, \"[span_robot("[beepskys_cry]")]")
 		if(victim.client?.prefs.read_preference(/datum/preference/toggle/enable_runechat))
@@ -447,8 +452,8 @@ monkestation end */
 
 	owner.ai_controller = new /datum/ai_controller/monkey(owner)
 	owner.ai_controller.continue_processing_when_client = TRUE
-	owner.ai_controller.can_idle = FALSE
-	owner.ai_controller.set_ai_status(AI_STATUS_OFF)
+	owner.ai_controller.ai_traits |= RUN_WHILE_UNWATCHED
+	owner.ai_controller.force_ai_off()
 
 /datum/brain_trauma/special/primal_instincts/on_lose(silent)
 	. = ..()
@@ -471,14 +476,14 @@ monkestation end */
 	owner.grant_language(/datum/language/monkey, UNDERSTOOD_LANGUAGE, TRAUMA_TRAIT)
 	owner.ai_controller.set_blackboard_key(BB_MONKEY_AGGRESSIVE, prob(75))
 	if(owner.ai_controller.ai_status == AI_STATUS_OFF)
-		owner.ai_controller.set_ai_status(AI_STATUS_ON)
+		owner.ai_controller.clear_forced_off()
 		owner.log_message("became controlled by monkey instincts ([owner.ai_controller.blackboard[BB_MONKEY_AGGRESSIVE] ? "aggressive" : "docile"])", LOG_ATTACK, color = "orange")
 		to_chat(owner, span_warning("You feel the urge to act on your primal instincts..."))
 	// extend original timer if we roll the effect while it's already ongoing
 	addtimer(CALLBACK(src, PROC_REF(primal_instincts_off)), rand(20 SECONDS, 40 SECONDS), TIMER_UNIQUE|TIMER_NO_HASH_WAIT|TIMER_OVERRIDE|TIMER_DELETE_ME)
 
 /datum/brain_trauma/special/primal_instincts/proc/primal_instincts_off()
-	owner.ai_controller.set_ai_status(AI_STATUS_OFF)
+	owner.ai_controller.force_ai_off()
 	owner.remove_language(/datum/language/monkey, UNDERSTOOD_LANGUAGE, TRAUMA_TRAIT)
 	to_chat(owner, span_green("The urge subsides."))
 
@@ -587,7 +592,7 @@ monkestation end */
 	owner.clear_mood_event("fireaxe")
 	UnregisterSignal(owner, list(COMSIG_MOB_EQUIPPED_ITEM, COMSIG_MOB_UNEQUIPPED_ITEM, COMSIG_ATOM_EXAMINE))
 	if(GLOB.bridge_axe)
-		UnregisterSignal(GLOB.bridge_axe, COMSIG_ITEM_AFTERATTACK)
+		UnregisterSignal(GLOB.bridge_axe, list(COMSIG_ITEM_AFTERATTACK, COMSIG_QDELETING))
 	return ..()
 
 /datum/brain_trauma/special/axedoration/proc/axe_gone(source)

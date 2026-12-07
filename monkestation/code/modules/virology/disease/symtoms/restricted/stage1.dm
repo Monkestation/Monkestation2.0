@@ -34,7 +34,7 @@
 		if(iscarbon(affected_mob))
 			for(var/obj/item/W in affected_mob.get_equipped_items(INCLUDE_POCKETS))
 				affected_mob.dropItemToGround(W)
-			for(var/obj/item/I in affected_mob.held_items)
+			for(var/obj/item/I as anything in affected_mob.get_held_items())
 				affected_mob.dropItemToGround(I)
 		var/mob/living/new_mob = new form(affected_mob.loc)
 		if(istype(new_mob))
@@ -108,12 +108,12 @@
 /datum/symptom/transformation/gondola
 	name = "Gondola Transformation"
 	max_chance = 10
-	new_form = /mob/living/simple_animal/pet/gondola
+	new_form = /mob/living/basic/pet/gondola
 	desc = "Restructures the subject cells into a gondola. Cure: Condensed Capsaicin"
 
 /datum/symptom/transformation/gondola/digital
 	max_chance = 50
-	new_form = /mob/living/simple_animal/pet/gondola/virtual_domain
+	new_form = /mob/living/basic/pet/gondola/virtual_domain
 
 /datum/symptom/anxiety
 	name = "Severe Anxiety"

@@ -15,7 +15,7 @@
 	var/scan_level
 	var/precision_coeff
 	var/message_cooldown
-	var/breakout_time = 1200
+	var/breakout_time = 120 SECONDS
 	var/obj/machinery/computer/dna_console/linked_console = null
 
 /obj/machinery/dna_scannernew/RefreshParts()
@@ -70,16 +70,19 @@
 	open_machine()
 
 /obj/machinery/dna_scannernew/container_resist_act(mob/living/user)
-	if(!locked)
+	if(HAS_TRAIT(user, TRAIT_PRIMITIVE) || user.ai_controller)
+		if(locked)
+			return //Your primitive brain cant escape a dna scanner noob
+	else if(!locked) //Not locked and not primitive? escape immediately
 		open_machine()
-		return
+
 	user.changeNext_move(CLICK_CD_BREAKOUT)
 	user.last_special = world.time + CLICK_CD_BREAKOUT
 	user.visible_message(span_notice("You see [user] kicking against the door of [src]!"), \
 		span_notice("You lean on the back of [src] and start pushing the door open... (this will take about [DisplayTimeText(breakout_time)].)"), \
 		span_hear("You hear a metallic creaking from [src]."))
 	if(do_after(user,(breakout_time), target = src))
-		if(!user || user.stat != CONSCIOUS || user.loc != src || state_open || !locked)
+		if(!user || user.stat != CONSCIOUS || user.loc != src || state_open || !locked || HAS_TRAIT(user, TRAIT_PRIMITIVE) || user.ai_controller)
 			return
 		locked = FALSE
 		user.visible_message(span_warning("[user] successfully broke out of [src]!"), \
@@ -108,6 +111,8 @@
 
 /obj/machinery/dna_scannernew/open_machine(drop = TRUE, density_to_set = FALSE)
 	if(state_open)
+		return FALSE
+	if(locked) //haha bro u cant open it its locked xD
 		return FALSE
 
 	..()
@@ -173,6 +178,10 @@
 	. = ..()
 	icon_state = "datadisk[rand(0,7)]"
 	add_overlay("datadisk_gene")
+	if(length(genetic_makeup_buffer))
+		var/datum/blood_type = genetic_makeup_buffer["blood_type"]
+		if(blood_type)
+			blood_type = get_blood_type(blood_type) || random_human_blood_type()
 
 /obj/item/disk/data/proc/can_write(atom/source, mob/user)
 	if(read_only)
@@ -204,3 +213,71 @@
 /obj/item/disk/data/examine(mob/user)
 	. = ..()
 	. += span_notice("The write-protect tab is set to [read_only ? "protected" : "unprotected"].")
+
+/// The weight used to pick a positive mutation.
+#define POSITIVE_WEIGHT 5
+/// The weight used to pick a neutral mutation.
+#define NEUTRAL_WEIGHT 2
+/// The weight used to pick a negative mutation.
+#define NEGATIVE_WEIGHT 2
+/// The percent chance that a mutation will have a random (non-stabilizer) chromosome applied, if applicable
+#define CHROMOSOME_PROB 70
+/// The percent chance that a mutation will have a stabilizer chromosome applied, if another chromosome wasn't already applied.
+#define STABILIZER_PROB 15
+
+/obj/item/disk/data/random
+	name = "old DNA data disk"
+	desc = "A dust-caked disk with DNA mutation info on it. Wonder what it has..."
+	read_only = TRUE
+	/// A weighted list of mutations, albeit a two layered one, so it will do a weighted pick for mutation quality, then pick a mutation of that quality.
+	var/static/list/mutation_weights
+
+/obj/item/disk/data/random/Initialize(mapload)
+	. = ..()
+	if(isnull(mutation_weights))
+		mutation_weights = initialize_mutation_weights()
+
+	var/mutation_type = pick_weight_recursive(mutation_weights)
+	var/datum/mutation/mutation = new mutation_type(GET_INITIALIZED_MUTATION(mutation_type))
+	roll_for_chromosome(mutation)?.apply(mutation)
+	mutations += mutation
+
+/// Randomly returns a valid initialized chromosome or null.
+/obj/item/disk/data/random/proc/roll_for_chromosome(datum/mutation/mutation) as /obj/item/chromosome
+	RETURN_TYPE(/obj/item/chromosome)
+	var/chromosome_type
+	var/list/valid_chromosomes = mutation.valid_chromosome_types() - /obj/item/chromosome/stabilizer
+	if(length(valid_chromosomes) && prob(CHROMOSOME_PROB))
+		chromosome_type = pick(valid_chromosomes)
+	else if(prob(STABILIZER_PROB) && mutation.stabilizer_coeff != -1)
+		chromosome_type = /obj/item/chromosome/stabilizer
+	if(chromosome_type)
+		return new chromosome_type
+
+/// Returns a (recursive) weighted list of mutations.
+/obj/item/disk/data/random/proc/initialize_mutation_weights() as /list
+	RETURN_TYPE(/list)
+	. = list()
+	var/list/good = list()
+	var/list/neutral = list()
+	var/list/bad = list()
+	for(var/datum/mutation/mutation as anything in GLOB.all_mutations)
+		if(mutation::random_locked)
+			continue
+		var/weight = isnull(mutation::species_allowed) ? 2 : 3
+		switch(mutation::quality)
+			if(POSITIVE)
+				good[mutation] = weight
+			if(MINOR_NEGATIVE)
+				neutral[mutation] = weight
+			if(NEGATIVE)
+				bad[mutation] = weight
+	.[good] = POSITIVE_WEIGHT
+	.[neutral] = NEUTRAL_WEIGHT
+	.[bad] = NEGATIVE_WEIGHT
+
+#undef STABILIZER_PROB
+#undef CHROMOSOME_PROB
+#undef NEGATIVE_WEIGHT
+#undef NEUTRAL_WEIGHT
+#undef POSITIVE_WEIGHT

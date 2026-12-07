@@ -15,12 +15,16 @@
 	if(owner.stat != CONSCIOUS || owner.IsSleeping() || owner.IsUnconscious())
 		return
 	if(HAS_TRAIT(owner, TRAIT_RDS_SUPPRESSED))
+		owner.remove_language(/datum/language/aphasia, source = LANGUAGE_APHASIA)
 		return
 
+	owner.grant_language(/datum/language/aphasia, source = LANGUAGE_APHASIA)
 	owner.adjust_hallucinations_up_to(10 SECONDS * seconds_per_tick, 100 SECONDS)
 
 /datum/brain_trauma/mild/hallucinations/on_lose()
 	owner.remove_status_effect(/datum/status_effect/hallucination)
+	if(!QDELING(owner))
+		owner.remove_language(/datum/language/aphasia, source = LANGUAGE_APHASIA)
 	return ..()
 
 /datum/brain_trauma/mild/stuttering
@@ -134,7 +138,7 @@
 	var/fall_chance = 1
 	if(owner.m_intent == MOVE_INTENT_RUN)
 		fall_chance += 2
-	for(var/obj/item/cane/cane in owner.held_items) // crutches will lessen the chance of you falling.
+	for(var/obj/item/cane/cane as anything in owner.get_held_items_of_type(/obj/item/cane)) // crutches will lessen the chance of you falling.
 		fall_chance /= 2
 	if(SPT_PROB(0.5 * fall_chance, seconds_per_tick) && owner.body_position == STANDING_UP)
 		to_chat(owner, span_warning("Your leg gives out!"))
@@ -290,14 +294,14 @@
 
 /datum/brain_trauma/mild/possessive/on_lose(silent)
 	. = ..()
-	for(var/obj/item/thing in owner.held_items)
+	for(var/obj/item/thing as anything in owner.get_held_items())
 		clear_trait(thing)
 
 /datum/brain_trauma/mild/possessive/on_life(seconds_per_tick, times_fired)
 	if(!SPT_PROB(5, seconds_per_tick))
 		return
 
-	var/obj/item/my_thing = pick(owner.held_items) // can pick null, that's fine
+	var/obj/item/my_thing = pick(owner.get_hand_slots()) // can pick null, that's fine
 	if(isnull(my_thing) || HAS_TRAIT(my_thing, TRAIT_NODROP) || (my_thing.item_flags & (HAND_ITEM|ABSTRACT)))
 		return
 
@@ -342,7 +346,7 @@
 	trauma_flags = parent_type::trauma_flags | TRAUMA_NOT_RANDOM
 
 /datum/brain_trauma/mild/advert_force_speak/on_gain()
-	src.owner.AddComponentFrom(REF(src), /datum/component/advert_force_speak, rand(1 MINUTE))
+	src.owner.AddComponentFrom(REF(src), /datum/component/advert_force_speak, rand(1 MINUTES))
 	return ..()
 
 /datum/brain_trauma/mild/advert_force_speak/on_lose(silent)

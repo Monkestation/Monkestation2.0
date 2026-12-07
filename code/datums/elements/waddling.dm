@@ -4,6 +4,8 @@
 	. = ..()
 	if(!ismovable(target))
 		return ELEMENT_INCOMPATIBLE
+	if(!HAS_TRAIT(target, TRAIT_WADDLING))
+		stack_trace("[type] added to [target] without adding TRAIT_WADDLING first. Please use AddElementTrait instead.")
 	RegisterSignal(target, COMSIG_MOVABLE_MOVED, PROC_REF(Waddle))
 
 /datum/element/waddling/Detach(datum/source)
@@ -16,7 +18,9 @@
 		return
 	if(isliving(moved))
 		var/mob/living/living_moved = moved
-		if (living_moved.incapacitated() || living_moved.body_position == LYING_DOWN)
+		if (living_moved.incapacitated() || (living_moved.body_position == LYING_DOWN && !HAS_TRAIT(living_moved, TRAIT_FLOPPING)))
+			return
+		if ((living_moved.body_position != LYING_DOWN || !living_moved.has_gravity()) && HAS_TRAIT(living_moved, TRAIT_FLOOR_FLOPPING))
 			return
 	waddling_animation(moved)
 

@@ -16,39 +16,6 @@
 	from doing this unless you absolutely know what you are doing, and have defined a
 	conversion in savefile.dm
 */
-/proc/init_sprite_accessory_subtypes(prototype, list/L, list/male, list/female, add_blank, roundstart = FALSE)//Roundstart argument builds a specific list for roundstart parts where some parts may be locked
-	if(!istype(L))
-		L = list()
-	if(!istype(male))
-		male = list()
-	if(!istype(female))
-		female = list()
-
-	for(var/path in subtypesof(prototype))
-		if(roundstart)
-			var/datum/sprite_accessory/P = path
-			if(initial(P.locked))
-				continue
-
-		var/datum/sprite_accessory/D = new path()
-
-		if(D.icon_state)
-			L[D.name] = D
-		else
-			L += D.name
-
-		switch(D.gender)
-			if(MALE)
-				male += D.name
-			if(FEMALE)
-				female += D.name
-			else
-				male += D.name
-				female += D.name
-	if(add_blank)
-		L[SPRITE_ACCESSORY_NONE] = new /datum/sprite_accessory/blank
-
-	return L
 
 /datum/sprite_accessory
 	/// The icon file the accessory is located in.
@@ -88,22 +55,136 @@
 
 /datum/sprite_accessory/blank
 	name = "None"
-	icon_state = "None"
+	icon_state = SPRITE_ACCESSORY_NONE
+
+////////////////
+// Hair Masks //
+////////////////
+
+/datum/hair_mask
+	var/icon/icon = 'icons/mob/human/hair_masks.dmi'
+	var/icon_state = ""
+	/// Strict coverage zones will always have the hair mask applied to them, even if a piece of hair at that location would normally resist being masked.
+	/// If a piece of headware only covers the top of the head, it should only strictly cover the top zone. But a mostly-enclosed helmet might strictly cover almost all zones.
+	var/strict_coverage_zones = NONE
+
+/datum/hair_mask/standard_hat_middle
+	icon_state = "hide_above_45deg"
+	strict_coverage_zones = HAIR_APPENDAGE_TOP
+
+/datum/hair_mask/standard_hat_low
+	icon_state = "hide_above_45deg_low"
+	strict_coverage_zones = HAIR_APPENDAGE_TOP | HAIR_APPENDAGE_LEFT | HAIR_APPENDAGE_RIGHT | HAIR_APPENDAGE_REAR
+
+/datum/hair_mask/winterhood
+	icon_state = "hide_winterhood"
+	strict_coverage_zones = HAIR_APPENDAGE_TOP | HAIR_APPENDAGE_LEFT | HAIR_APPENDAGE_RIGHT | HAIR_APPENDAGE_REAR | HAIR_APPENDAGE_HANGING_REAR
 
 //////////////////////
 // Hair Definitions //
 //////////////////////
-/datum/sprite_accessory/hair
-	icon = 'icons/mob/species/human/human_face.dmi'   // default icon for all hairs
+// Cache of each hairstyle's icon after being blended with the given masks
+// "joined mask types" is each mask's type as a string joined by commas (for no masks, it is the empty string)
+// /datum/sprite_accessory/hair path -> list(joined mask types -> icon)
+GLOBAL_LIST_EMPTY(blended_hair_icons_cache)
 
-	// please make sure they're sorted alphabetically and, where needed, categorized
-	// try to capitalize the names please~
-	// try to spell
-	// you do not need to define _s or _l sub-states, game automatically does this for you
+/datum/sprite_accessory/hair
+	icon = 'icons/mob/sprite_accessories/hair.dmi'   // default icon for all hairs
+
+	///how many pixels up we need to shift worn items that don't hide hats
+	var/vertical_offset = 0
+	var/y_offset = 0 // Y offset to apply so we can have hair that reaches above the player sprite's visual bounding box
+
+	// Some hair will have "appendages", such as pony tails, that stick out from certain parts of the head. These can be layered above or below headwear and resist being masked away by hair masks.
+	// Lists should be icon_state strings associated with the HAIR_APPENDAGE defines specifying the part of the head they stick out from.
+	// hair_appendages_inner contains icon_states that go in the normal hair layer, hair_appendages_outer contains icon_states that go above the layer for headwear.
+	// hair_appendages_inner will be masked normally if their HAIR_APPENDAGE zone is strictly masked by a piece of clothing (a fully enclosed helmet with a transparent visor will strictly mask all zones, a small hat will only strictly mask the top, etc.).
+	// hair_appendages_outer will never be masked at all and will just not be shown if their zone has strict masking. These should generally not have visible sprites for every dir.
+	var/list/hair_appendages_inner = null
+	var/list/hair_appendages_outer = null
+
+/// Retrieve the base hair icon with all hair appendeges blended in, with hair masks applied, from the cache, or generate it if it doesn't exist
+/datum/sprite_accessory/hair/proc/getCachedIcon(list/hair_masks)
+	var/icon/cachedIcon
+	var/joinedMasks = LAZYLEN(hair_masks) ? jointext(hair_masks, ",") : ""
+	var/list/masks_to_icons = GLOB.blended_hair_icons_cache[type]
+	if(!masks_to_icons)
+		GLOB.blended_hair_icons_cache[type] = list()
+	else
+		cachedIcon = masks_to_icons[joinedMasks]
+
+	if(!cachedIcon)
+		if(LAZYLEN(hair_masks))
+			if(LAZYLEN(hair_appendages_inner))
+				// Check if there are any hair appendages in a zone that is not strictly masked
+				var/found_mask_dodger = FALSE
+				for(var/datum/hair_mask/mask as anything in hair_masks)
+					for(var/appendage in hair_appendages_inner)
+						var/zone = hair_appendages_inner[appendage]
+						if(!(zone & mask.strict_coverage_zones))
+							found_mask_dodger = TRUE
+
+				if(found_mask_dodger)
+					// We have to process each icon individually
+					cachedIcon = icon(icon, icon_state)
+					// mask the base icon
+					for(var/datum/hair_mask/mask as anything in hair_masks)
+						var/icon/mask_icon = icon('icons/mob/human/hair_masks.dmi', mask.icon_state)
+						mask_icon.Shift(SOUTH, y_offset)
+						cachedIcon.Blend(mask_icon, ICON_ADD)
+
+					// mask the appendages if required and add them to the base icon
+					for(var/appendage_icon_state in hair_appendages_inner)
+						var/icon/appendage_icon = icon(icon, appendage_icon_state)
+						var/zone = hair_appendages_inner[appendage_icon_state]
+						for(var/datum/hair_mask/mask as anything in hair_masks)
+							if(zone & mask.strict_coverage_zones)
+								var/icon/mask_icon = icon('icons/mob/human/hair_masks.dmi', mask.icon_state)
+								mask_icon.Shift(SOUTH, y_offset)
+								appendage_icon.Blend(mask_icon, ICON_ADD)
+						cachedIcon.Blend(appendage_icon, ICON_OVERLAY)
+				else
+					// No mask dodgers, so we can just mask the full (hopefully cached) icon
+					cachedIcon = icon(getCachedIcon())
+					for(var/datum/hair_mask/mask as anything in hair_masks)
+						var/icon/mask_icon = icon('icons/mob/human/hair_masks.dmi', mask.icon_state)
+						mask_icon.Shift(SOUTH, y_offset)
+						cachedIcon.Blend(mask_icon, ICON_ADD)
+			else
+				// No hair appendages, so just apply all hair masks to the base icon
+				cachedIcon = icon(icon, icon_state)
+				for(var/datum/hair_mask/mask as anything in hair_masks)
+					var/icon/mask_icon = icon('icons/mob/human/hair_masks.dmi', mask.icon_state)
+					mask_icon.Shift(SOUTH, y_offset)
+					cachedIcon.Blend(mask_icon, ICON_ADD)
+		else
+			// no hair masks
+			cachedIcon = icon(icon, icon_state)
+			if(LAZYLEN(hair_appendages_inner))
+				for(var/appendage_icon_state in hair_appendages_inner)
+					var/icon/appendage_icon = icon(icon, appendage_icon_state)
+					cachedIcon.Blend(appendage_icon, ICON_OVERLAY)
+		// set cache
+		GLOB.blended_hair_icons_cache[type][joinedMasks] = cachedIcon
+	return cachedIcon
+
+
+// please make sure they're sorted alphabetically and, where needed, categorized
+// try to capitalize the names please~
+// try to spell
+// you do not need to define _s or _l sub-states, game automatically does this for you
 
 /datum/sprite_accessory/hair/afro
 	name = "Afro"
 	icon_state = "hair_afro"
+
+/datum/sprite_accessory/hair/afro_over_eyes
+	name = "Afro (Over Eyes)"
+	icon_state = "hair_afro_over_eyes"
+
+/datum/sprite_accessory/hair/afrothreequarters
+	name = "Afro (Three Quarters)"
+	icon_state = "hair_afro_three_quarters"
 
 /datum/sprite_accessory/hair/afro2
 	name = "Afro 2"
@@ -120,10 +201,15 @@
 /datum/sprite_accessory/hair/antenna
 	name = "Ahoge"
 	icon_state = "hair_antenna"
+	hair_appendages_inner = list("hair_antenna_a1" = HAIR_APPENDAGE_TOP)
+
+/datum/sprite_accessory/hair/animeprotag
+	name = "Anime Protagonist"
+	icon_state = "hair_anime_protag"
 
 /datum/sprite_accessory/hair/bald
 	name = "Bald"
-	icon_state = null
+	icon_state = "bald"
 
 /datum/sprite_accessory/hair/balding
 	name = "Balding Hair"
@@ -145,17 +231,152 @@
 	name = "Bedhead 4x"
 	icon_state = "hair_bedheadv4"
 
-/datum/sprite_accessory/hair/bedheadlong
+/datum/sprite_accessory/hair/bowlcutovereyes
+	name = "Bowl Cut Over Eyes"
+	icon_state = "hair_bowlcut_over_eyes"
+
+/datum/sprite_accessory/hair/coily
+	name = "Coily"
+	icon_state = "hair_coily"
+
+/datum/sprite_accessory/hair/curtains
+	name = "Curtains"
+	icon_state = "hair_curtains"
+
+/datum/sprite_accessory/hair/fluffymess
+	name = "Fluffy Mess"
+	icon_state = "hair_fluffy_mess"
+
+/datum/sprite_accessory/hair/frizzysidecut
+	name = "Frizzy Sidecut"
+	icon_state = "hair_frizzy_sidecut"
+
+/datum/sprite_accessory/hair/hightopslant
+	name = "Hightop Slant"
+	icon_state = "hair_hightop_slant"
+
+/datum/sprite_accessory/hair/killmonger
+	name = "Killmonger"
+	icon_state = "hair_killmonger"
+
+/datum/sprite_accessory/hair/bedhead_long
 	name = "Long Bedhead"
 	icon_state = "hair_long_bedhead"
 
-/datum/sprite_accessory/hair/bedheadfloorlength
+/datum/sprite_accessory/hair/monke/bedhead_longer
+	name = "Longer Bedhead"
+	icon_state = "hair_longer_bedhead"
+
+/datum/sprite_accessory/hair/bedhead_floorlength
 	name = "Floorlength Bedhead"
 	icon_state = "hair_floorlength_bedhead"
 
-/datum/sprite_accessory/hair/badlycut
+/datum/sprite_accessory/hair/longdreads
+	name = "Long Dreadlocks"
+	icon_state = "hair_long_dreads"
+
+/datum/sprite_accessory/hair/longsidecut
+	name = "Long Sidecut"
+	icon_state = "hair_long_sidecut"
+
+/datum/sprite_accessory/hair/longwavy
+	name = "Long Wavy"
+	icon_state = "hair_long_wavy"
+
+/datum/sprite_accessory/hair/moneypiece
+	name = "Money Piece"
+	icon_state = "hair_money_piece"
+
+/datum/sprite_accessory/hair/mulletwrattail
+	name = "Mullet with Rat Tail"
+	icon_state = "hair_mullet_with_rat_tail"
+
+/datum/sprite_accessory/hair/pigtails5
+	name = "Pigtails 5"
+	icon_state = "hair_pigtails_5"
+
+/datum/sprite_accessory/hair/sadako
+	name = "Sadako"
+	icon_state = "hair_sadako"
+
+/datum/sprite_accessory/hair/shortwavy
+	name = "Short Wavy"
+	icon_state = "hair_short_wavy"
+
+/datum/sprite_accessory/hair/shorterbangs
+	name = "Shorter Bangs"
+	icon_state = "hair_shorter_bangs"
+
+/datum/sprite_accessory/hair/doubledrills
+	name = "Double Drills"
+	icon_state = "hair_double_drills"
+	hair_appendages_inner = list("hair_double_drills_a1" = HAIR_APPENDAGE_HANGING_FRONT)
+	hair_appendages_outer = list("hair_double_drills_a1o" = HAIR_APPENDAGE_HANGING_FRONT)
+
+/datum/sprite_accessory/hair/longdreadsup
+	name = "Long Dreads Up"
+	icon_state = "hair_long_dreads_up"
+	hair_appendages_inner = list("hair_long_dreads_up_a1" = HAIR_APPENDAGE_HANGING_FRONT)
+	hair_appendages_outer = list("hair_long_dreads_up_a1o" = HAIR_APPENDAGE_HANGING_FRONT)
+
+/datum/sprite_accessory/hair/tallmohawk
+	name = "Mohawk (Tall)"
+	icon_state = "hair_tall_mohawk"
+	hair_appendages_inner = list("hair_tall_mohawk_a1" = HAIR_APPENDAGE_TOP)
+	y_offset = 2
+
+/datum/sprite_accessory/hair/pigtails4
+	name = "Pigtails 4"
+	icon_state = "hair_pigtails_4"
+	hair_appendages_inner = list("hair_pigtails_4_a1" = HAIR_APPENDAGE_HANGING_FRONT)
+	hair_appendages_outer = list("hair_pigtails_4_a1o" = HAIR_APPENDAGE_HANGING_FRONT)
+
+/datum/sprite_accessory/hair/pigtailsantenna
+	name = "Pigtails (Antenna)"
+	icon_state = "hair_pigtails_antenna"
+	hair_appendages_inner = list("hair_pigtails_antenna_a1" = HAIR_APPENDAGE_HANGING_FRONT)
+	hair_appendages_outer = list("hair_pigtails_antenna_a1o" = HAIR_APPENDAGE_HANGING_FRONT)
+
+/datum/sprite_accessory/hair/pigtailscupid
+	name = "Pigtails (Cupid)"
+	icon_state = "hair_pigtails_cupid"
+	hair_appendages_inner = list("hair_pigtails_cupid_a1" = HAIR_APPENDAGE_HANGING_FRONT)
+	hair_appendages_outer = list("hair_pigtails_cupid_a1o" = HAIR_APPENDAGE_HANGING_FRONT)
+
+/datum/sprite_accessory/hair/ponytailfro
+	name = "Ponytail (Fro)"
+	icon_state = "hair_ponytail_fro"
+	hair_appendages_inner = list("hair_ponytail_fro_a1" = HAIR_APPENDAGE_HANGING_REAR)
+
+/datum/sprite_accessory/hair/ponytailwavy
+	name = "Ponytail (Wavy)"
+	icon_state = "hair_ponytail_wavy"
+	hair_appendages_inner = list("hair_ponytail_wavy_a1" = HAIR_APPENDAGE_HANGING_FRONT)
+	hair_appendages_outer = list("hair_ponytail_wavy_a1o" = HAIR_APPENDAGE_HANGING_FRONT)
+
+/datum/sprite_accessory/hair/singedpigtails
+	name = "Singed Pigtails"
+	icon_state = "hair_singed_pigtails"
+	hair_appendages_inner = list("hair_singed_pigtails_a1" = HAIR_APPENDAGE_HANGING_FRONT)
+	hair_appendages_outer = list("hair_singed_pigtails_a1o" = HAIR_APPENDAGE_HANGING_FRONT)
+
+/datum/sprite_accessory/hair/twintailswavy
+	name = "Twintails (Wavy)"
+	icon_state = "hair_twintails_wavy"
+	hair_appendages_inner = list("hair_twintails_wavy_a1" = HAIR_APPENDAGE_HANGING_FRONT)
+	hair_appendages_outer = list("hair_twintails_wavy_a1o" = HAIR_APPENDAGE_HANGING_FRONT)
+
+/datum/sprite_accessory/hair/monke/bedhead_glorppy
+	name = "Bedhead (Glorppy ver.)"
+	icon_state = "hair_bedhead_glorppy"
+
+/datum/sprite_accessory/hair/monke/bedhead_nestia
+	name = "Bedhead (Nestia ver.)"
+	icon_state = "hair_bedhead_nestia"
+
+/datum/sprite_accessory/hair/shorter_long_bedhead
 	name = "Shorter Long Bedhead"
-	icon_state = "hair_verybadlycut"
+	icon_state = "hair_shorter_long_bedhead"
 
 /datum/sprite_accessory/hair/beehive
 	name = "Beehive"
@@ -200,6 +421,8 @@
 /datum/sprite_accessory/hair/braid
 	name = "Braid (Floorlength)"
 	icon_state = "hair_braid"
+	hair_appendages_inner = list("hair_braid_a1" = HAIR_APPENDAGE_REAR)
+	hair_appendages_outer = list("hair_braid_a1o" = HAIR_APPENDAGE_REAR)
 
 /datum/sprite_accessory/hair/braided
 	name = "Braided"
@@ -208,10 +431,14 @@
 /datum/sprite_accessory/hair/front_braid
 	name = "Braided Front"
 	icon_state = "hair_braidfront"
+	hair_appendages_inner = list("hair_braidfront_a1" = HAIR_APPENDAGE_HANGING_FRONT)
+	hair_appendages_outer = list("hair_braidfront_a1o" = HAIR_APPENDAGE_HANGING_FRONT)
 
 /datum/sprite_accessory/hair/not_floorlength_braid
 	name = "Braid (High)"
 	icon_state = "hair_braid2"
+	hair_appendages_inner = list("hair_braid2_a1" = HAIR_APPENDAGE_REAR)
+	hair_appendages_outer = list("hair_braid2_a1o" = HAIR_APPENDAGE_REAR)
 
 /datum/sprite_accessory/hair/lowbraid
 	name = "Braid (Low)"
@@ -220,10 +447,14 @@
 /datum/sprite_accessory/hair/shortbraid
 	name = "Braid (Short)"
 	icon_state = "hair_shortbraid"
+	hair_appendages_inner = list("hair_shortbraid_a1" = HAIR_APPENDAGE_REAR)
+	hair_appendages_outer = list("hair_shortbraid_a1o" = HAIR_APPENDAGE_REAR)
 
 /datum/sprite_accessory/hair/braidtail
 	name = "Braided Tail"
 	icon_state = "hair_braidtail"
+	hair_appendages_inner = list("hair_braidtail_a1" = HAIR_APPENDAGE_HANGING_FRONT)
+	hair_appendages_outer = list("hair_braidtail_a1o" = HAIR_APPENDAGE_HANGING_FRONT)
 
 /datum/sprite_accessory/hair/bun
 	name = "Bun Head"
@@ -232,6 +463,8 @@
 /datum/sprite_accessory/hair/bun2
 	name = "Bun Head 2"
 	icon_state = "hair_bunhead2"
+	hair_appendages_inner = list("hair_bunhead2_a1" = HAIR_APPENDAGE_REAR)
+	hair_appendages_outer = list("hair_bunhead2_a1o" = HAIR_APPENDAGE_REAR)
 
 /datum/sprite_accessory/hair/bun3
 	name = "Bun Head 3"
@@ -244,6 +477,8 @@
 /datum/sprite_accessory/hair/manbun
 	name = "Bun (Manbun)"
 	icon_state = "hair_manbun"
+	hair_appendages_inner = list("hair_manbun_a1" = HAIR_APPENDAGE_REAR)
+	hair_appendages_outer = list("hair_manbun_a1o" = HAIR_APPENDAGE_REAR)
 
 /datum/sprite_accessory/hair/tightbun
 	name = "Bun (Tight)"
@@ -316,6 +551,8 @@
 /datum/sprite_accessory/hair/cornrowdualtail
 	name = "Cornrow Tail"
 	icon_state = "hair_cornrowtail"
+	hair_appendages_inner = list("hair_cornrowtail_a1" = HAIR_APPENDAGE_HANGING_FRONT)
+	hair_appendages_outer = list("hair_cornrowtail_a1o" = HAIR_APPENDAGE_HANGING_FRONT)
 
 /datum/sprite_accessory/hair/crew
 	name = "Crewcut"
@@ -340,6 +577,8 @@
 /datum/sprite_accessory/hair/doublebun
 	name = "Double Bun"
 	icon_state = "hair_doublebun"
+	hair_appendages_inner = list("hair_doublebun_a1" = HAIR_APPENDAGE_REAR)
+	hair_appendages_outer = list("hair_doublebun_a1o" = HAIR_APPENDAGE_REAR)
 
 /datum/sprite_accessory/hair/dreadlocks
 	name = "Dreadlocks"
@@ -348,10 +587,19 @@
 /datum/sprite_accessory/hair/drillhair
 	name = "Drillruru"
 	icon_state = "hair_drillruru"
+	hair_appendages_inner = list("hair_drillruru_a1" = HAIR_APPENDAGE_HANGING_FRONT)
+	hair_appendages_outer = list("hair_drillruru_a1o" = HAIR_APPENDAGE_HANGING_FRONT)
 
 /datum/sprite_accessory/hair/drillhairextended
 	name = "Drill Hair (Extended)"
 	icon_state = "hair_drillhairextended"
+	hair_appendages_inner = list("hair_drillhairextended_a1" = HAIR_APPENDAGE_HANGING_FRONT)
+	hair_appendages_outer = list("hair_drillhairextended_a1o" = HAIR_APPENDAGE_HANGING_FRONT)
+
+/datum/sprite_accessory/hair/einstein
+	icon = 'goon/icons/mob/sprite_accessories/human_hair.dmi'
+	name = "Einstein"
+	icon_state = "hair_einstein"
 
 /datum/sprite_accessory/hair/emo
 	name = "Emo"
@@ -472,14 +720,17 @@
 /datum/sprite_accessory/hair/long
 	name = "Long Hair 1"
 	icon_state = "hair_long"
+	hair_appendages_inner = list("hair_long_a1" = HAIR_APPENDAGE_HANGING_REAR)
 
 /datum/sprite_accessory/hair/long2
 	name = "Long Hair 2"
 	icon_state = "hair_long2"
+	hair_appendages_inner = list("hair_long2_a1" = HAIR_APPENDAGE_HANGING_REAR)
 
 /datum/sprite_accessory/hair/long3
 	name = "Long Hair 3"
 	icon_state = "hair_long3"
+	hair_appendages_inner = list("hair_long3_a1" = HAIR_APPENDAGE_HANGING_REAR)
 
 /datum/sprite_accessory/hair/long_over_eye
 	name = "Long Over Eye"
@@ -500,6 +751,8 @@
 /datum/sprite_accessory/hair/sidepartlongalt
 	name = "Long Side Part"
 	icon_state = "hair_longsidepart"
+	hair_appendages_inner = list("hair_longsidepart_a1" = HAIR_APPENDAGE_HANGING_FRONT)
+	hair_appendages_outer = list("hair_longsidepart_a1o" = HAIR_APPENDAGE_HANGING_FRONT)
 
 /datum/sprite_accessory/hair/megaeyebrows
 	name = "Mega Eyebrows"
@@ -580,6 +833,7 @@
 /datum/sprite_accessory/hair/pigtail2
 	name = "Pigtails 3"
 	icon_state = "hair_pigtails2"
+	hair_appendages_inner = list("hair_pigtails2_a1" = HAIR_APPENDAGE_LEFT, "hair_pigtails2_a2" = HAIR_APPENDAGE_RIGHT)
 
 /datum/sprite_accessory/hair/pixie
 	name = "Pixie Cut"
@@ -608,18 +862,26 @@
 /datum/sprite_accessory/hair/ponytail4
 	name = "Ponytail 4"
 	icon_state = "hair_ponytail4"
+	hair_appendages_inner = list("hair_ponytail4_a1" = HAIR_APPENDAGE_REAR)
+	hair_appendages_outer = list("hair_ponytail4_a1o" = HAIR_APPENDAGE_REAR)
 
 /datum/sprite_accessory/hair/ponytail5
 	name = "Ponytail 5"
 	icon_state = "hair_ponytail5"
+	hair_appendages_inner = list("hair_ponytail5_a1" = HAIR_APPENDAGE_HANGING_FRONT)
+	hair_appendages_outer = list("hair_ponytail5_a1o" = HAIR_APPENDAGE_HANGING_FRONT)
 
 /datum/sprite_accessory/hair/ponytail6
 	name = "Ponytail 6"
 	icon_state = "hair_ponytail6"
+	hair_appendages_inner = list("hair_ponytail6_a1" = HAIR_APPENDAGE_REAR)
+	hair_appendages_outer = list("hair_ponytail6_a1o" = HAIR_APPENDAGE_REAR)
 
 /datum/sprite_accessory/hair/ponytail7
 	name = "Ponytail 7"
 	icon_state = "hair_ponytail7"
+	hair_appendages_inner = list("hair_ponytail7_a1" = HAIR_APPENDAGE_REAR)
+	hair_appendages_outer = list("hair_ponytail7_a1o" = HAIR_APPENDAGE_REAR)
 
 /datum/sprite_accessory/hair/highponytail
 	name = "Ponytail (High)"
@@ -628,6 +890,8 @@
 /datum/sprite_accessory/hair/stail
 	name = "Ponytail (Short)"
 	icon_state = "hair_stail"
+	hair_appendages_inner = list("hair_stail_a1" = HAIR_APPENDAGE_HANGING_FRONT)
+	hair_appendages_outer = list("hair_stail_a1o" = HAIR_APPENDAGE_HANGING_FRONT)
 
 /datum/sprite_accessory/hair/longponytail
 	name = "Ponytail (Long)"
@@ -636,6 +900,8 @@
 /datum/sprite_accessory/hair/countryponytail
 	name = "Ponytail (Country)"
 	icon_state = "hair_country"
+	hair_appendages_inner = list("hair_country_a1" = HAIR_APPENDAGE_HANGING_FRONT)
+	hair_appendages_outer = list("hair_country_a1o" = HAIR_APPENDAGE_HANGING_FRONT)
 
 /datum/sprite_accessory/hair/fringetail
 	name = "Ponytail (Fringe)"
@@ -652,14 +918,20 @@
 /datum/sprite_accessory/hair/sidetail3
 	name = "Ponytail (Side) 3"
 	icon_state = "hair_sidetail3"
+	hair_appendages_inner = list("hair_sidetail3_a1" = HAIR_APPENDAGE_HANGING_FRONT)
+	hair_appendages_outer = list("hair_sidetail3_a1o" = HAIR_APPENDAGE_HANGING_FRONT)
 
 /datum/sprite_accessory/hair/sidetail4
 	name = "Ponytail (Side) 4"
 	icon_state = "hair_sidetail4"
+	hair_appendages_inner = list("hair_sidetail4_a1" = HAIR_APPENDAGE_HANGING_FRONT)
+	hair_appendages_outer = list("hair_sidetail4_a1o" = HAIR_APPENDAGE_HANGING_FRONT)
 
 /datum/sprite_accessory/hair/spikyponytail
 	name = "Ponytail (Spiky)"
 	icon_state = "hair_spikyponytail"
+	hair_appendages_inner = list("hair_spikyponytail_a1" = HAIR_APPENDAGE_REAR)
+	hair_appendages_outer = list("hair_spikyponytail_a1o" = HAIR_APPENDAGE_REAR)
 
 /datum/sprite_accessory/hair/poofy
 	name = "Poofy"
@@ -729,6 +1001,14 @@
 	name = "Sidecut"
 	icon_state = "hair_sidecut"
 
+/datum/sprite_accessory/hair/sidecutbang
+	name = "Sidecut Bang"
+	icon_state = "hair_sidecut_bang"
+
+/datum/sprite_accessory/hair/singedblownback
+	name = "Singed Blown Back"
+	icon_state = "hair_singed_blown_back"
+
 /datum/sprite_accessory/hair/skinhead
 	name = "Skinhead"
 	icon_state = "hair_skinhead"
@@ -757,6 +1037,18 @@
 	name = "Swept Back Hair 2"
 	icon_state = "hair_swept2"
 
+/datum/sprite_accessory/hair/swirlycurlsalt
+	name = "Swirl Curls Alt"
+	icon_state = "hair_swirly_curls_alt"
+
+/datum/sprite_accessory/hair/swirlycurls
+	name = "Swirly Curls"
+	icon_state = "hair_swirly_curls"
+
+/datum/sprite_accessory/hair/tayama
+	name = "Tayama"
+	icon_state = "hair_tayama"
+
 /datum/sprite_accessory/hair/thinning
 	name = "Thinning"
 	icon_state = "hair_thinning"
@@ -776,6 +1068,8 @@
 /datum/sprite_accessory/hair/tressshoulder
 	name = "Tress Shoulder"
 	icon_state = "hair_tressshoulder"
+	hair_appendages_inner = list("hair_tressshoulder_a1" = HAIR_APPENDAGE_HANGING_FRONT)
+	hair_appendages_outer = list("hair_tressshoulder_a1o" = HAIR_APPENDAGE_HANGING_FRONT)
 
 /datum/sprite_accessory/hair/trimmed
 	name = "Trimmed"
@@ -808,6 +1102,7 @@
 /datum/sprite_accessory/hair/updo
 	name = "Updo"
 	icon_state = "hair_updo"
+	hair_appendages_inner = list("hair_updo_a1" = HAIR_APPENDAGE_TOP)
 
 /datum/sprite_accessory/hair/longer
 	name = "Very Long Hair"
@@ -836,10 +1131,18 @@
 /datum/sprite_accessory/hair/wisp
 	name = "Wisp"
 	icon_state = "hair_wisp"
+	hair_appendages_inner = list("hair_wisp_a1" = HAIR_APPENDAGE_REAR)
+	hair_appendages_outer = list("hair_wisp_a1o" = HAIR_APPENDAGE_REAR)
+
+/datum/sprite_accessory/hair/wolfcut
+	name = "Wolfcut"
+	icon_state = "hair_wolfcut"
 
 /datum/sprite_accessory/hair/ziegler
 	name = "Ziegler"
 	icon_state = "hair_ziegler"
+	hair_appendages_inner = list("hair_ziegler_a1" = HAIR_APPENDAGE_REAR)
+	hair_appendages_outer = list("hair_ziegler_a1o" = HAIR_APPENDAGE_REAR)
 
 /datum/sprite_accessory/hair/slick
 	name = "Slick"
@@ -848,6 +1151,748 @@
 /datum/sprite_accessory/hair/macho
 	name = "Macho"
 	icon_state = "hair_macho"
+
+/datum/sprite_accessory/hair/afro3
+	name = "Bigger Afro"
+	icon_state = "big_afro"
+	vertical_offset = 3
+
+/datum/sprite_accessory/hair/gigafro
+	name = "GigAfro"
+	icon_state = "giga_fro"
+	locked = TRUE
+	vertical_offset = 21
+
+/datum/sprite_accessory/hair/butters
+	name = "Butters"
+	icon_state = "butters"
+
+/datum/sprite_accessory/hair/flippyfringe
+	name = "Flippy Fringe"
+	icon_state = "flippy_fringe"
+
+/datum/sprite_accessory/hair/marge
+	name = "Marge"
+	icon_state = "marge"
+	vertical_offset = 16
+
+/datum/sprite_accessory/hair/polnareff
+	name = "Polnareff"
+	icon_state = "polnareff"
+	vertical_offset = 3
+
+/datum/sprite_accessory/hair/poooooooooolnareff
+	name = "Poooooooooolnareff"
+	icon_state = "poooooooooolnareff"
+	locked = TRUE
+	vertical_offset = 15
+
+/datum/sprite_accessory/hair/gigapomp
+	name = "Gigapompadour"
+	icon_state = "gigapomp"
+	locked = TRUE
+	vertical_offset = 8
+
+/datum/sprite_accessory/hair/shrinepriestess
+	name = "Shrine Priestess"
+	icon_state = "shrine_priestess"
+
+/datum/sprite_accessory/hair/unkemptcurls
+	name = "Unkempt Curls"
+	icon_state = "unkempt_curls"
+
+/datum/sprite_accessory/hair/bowpigtails
+	name = "Pigtails with Bows"
+	icon_state = "hair_bowpigtails"
+
+/datum/sprite_accessory/hair/silky
+	name = "Silky"
+	icon_state = "hair_silky"
+
+/datum/sprite_accessory/hair/archedmohawk
+	name = "Arched Mohawk"
+	icon_state = "hair_archedmohawk"
+
+/datum/sprite_accessory/hair/tailedmohawk
+	name = "Tailed Mohawk"
+	icon_state = "hair_tailedmohawk"
+
+/datum/sprite_accessory/hair/shortchoppy
+	name = "Short Choppy"
+	icon_state = "hair_choppy"
+
+/datum/sprite_accessory/hair/choppylong
+	name = "Choppy Long"
+	icon_state = "hair_choppylong"
+
+/datum/sprite_accessory/hair/mullet
+	name = "Mullet"
+	icon_state = "hair_mullet"
+
+/datum/sprite_accessory/hair/long_messy
+	name = "Long and Messy"
+	icon_state = "long_messy"
+
+/datum/sprite_accessory/hair/long_undercut
+	name = "Long Undercut"
+	icon_state = "long_undercut"
+
+/datum/sprite_accessory/hair/alpaca
+	name = "Alpaca"
+	icon_state = "alpaca"
+
+/datum/sprite_accessory/hair/monkeyking
+	name = "Monkey king"
+	icon_state = "monkey_king"
+
+/datum/sprite_accessory/hair/elitesimian
+	name = "Elite simian"
+	icon_state = "elitesimian"
+
+/datum/sprite_accessory/hair/edgerunner
+	name = "Edgerunner"
+	icon_state = "edgerunner"
+
+/datum/sprite_accessory/hair/alchemist
+	name = "Alchemist"
+	icon_state = "alchemist"
+
+/datum/sprite_accessory/hair/mayrain
+	name = "May Rain"
+	icon_state = "hair_mayrain"
+
+/datum/sprite_accessory/hair/elegantbun
+	name = "Elegant Bun"
+	icon_state = "hair_elegantbun"
+
+/datum/sprite_accessory/hair/royalcurl
+	name = "Royal Curls"
+	icon_state = "hair_royalcurl"
+
+/datum/sprite_accessory/hair/mermaid
+	name = "Mermaid"
+	icon_state = "hair_mermaid"
+
+/datum/sprite_accessory/hair/styledponytail
+	name = "Styled Ponytail"
+	icon_state = "hair_styledponytail"
+
+/datum/sprite_accessory/hair/flatpressed
+	name = "Flat Pressed"
+	icon_state = "hair_flatpressed"
+
+/datum/sprite_accessory/hair/shortbedhead
+	name = "Short Bed Head"
+	icon_state = "hair_shortbedhead"
+
+/datum/sprite_accessory/hair/monke/pigtails4
+	name = "Pigtails 4"
+	icon_state = "hair_pigtailss"
+
+/datum/sprite_accessory/hair/monke/dave
+	name = "Dave"
+	icon_state = "hair_dave"
+
+/datum/sprite_accessory/hair/monke/shy
+	name = "Shy"
+	icon_state = "hair_shy"
+
+/datum/sprite_accessory/hair/monke/ponytailf
+	name = "Ponytail Feminine"
+	icon_state = "hair_ponytailf"
+
+// No sprite difference remove
+/datum/sprite_accessory/hair/monke/ziegler
+	name = "Ziegler"
+	icon_state = "hair_ziegler"
+
+/datum/sprite_accessory/hair/monke/hightight
+	name = "Hightight"
+	icon_state = "hair_hightight"
+
+/datum/sprite_accessory/hair/monke/sergeant
+	name = "Sergeant"
+	icon_state = "hair_sergeant"
+
+/datum/sprite_accessory/hair/monke/grande
+	name = "Grande"
+	icon_state = "hair_grande"
+
+/datum/sprite_accessory/hair/monke/scully
+	name = "Scully"
+	icon_state = "hair_scully"
+
+/datum/sprite_accessory/hair/monke/beehive2
+	name = "Beehive 2"
+	icon_state = "hair_beehive2"
+
+/datum/sprite_accessory/hair/monke/longeralt
+	name = "Longer ALT"
+	icon_state = "hair_longeralt"
+
+/datum/sprite_accessory/hair/monke/curly
+	name = "Curly"
+	icon_state = "hair_curly"
+
+/datum/sprite_accessory/hair/monke/victory
+	name = "Victory"
+	icon_state = "hair_victory"
+
+/datum/sprite_accessory/hair/monke/bobcutalt
+	name = "Bobcut ALT"
+	icon_state = "hair_bobcutalt"
+
+/datum/sprite_accessory/hair/monke/fingerwave
+	name = "Fingerwave"
+	icon_state = "hair_fingerwave"
+
+/datum/sprite_accessory/hair/monke/poofy2
+	name = "Poofy 2"
+	icon_state = "hair_poofy2"
+
+/datum/sprite_accessory/hair/monke/rowbun
+	name = "Row Bun"
+	icon_state = "hair_rowbun"
+
+/datum/sprite_accessory/hair/monke/rowdualtail
+	name = "Row Dual Tail"
+	icon_state = "hair_rowdualtail"
+
+/datum/sprite_accessory/hair/monke/rowbraid
+	name = "Row Braid"
+	icon_state = "hair_rowbraid"
+
+/datum/sprite_accessory/hair/monke/ponytailalt
+	name = "Ponytail ALT"
+	icon_state = "hair_ponytailalt"
+
+/datum/sprite_accessory/hair/monke/halfbangalt
+	name = "Halfbang ALT"
+	icon_state = "hair_halfbangalt"
+
+/datum/sprite_accessory/hair/monke/emolong
+	name = "Emo Long"
+	icon_state = "hair_emolong"
+
+/datum/sprite_accessory/hair/monke/sleaze
+	name = "Sleaze"
+	icon_state = "hair_sleaze"
+
+/datum/sprite_accessory/hair/monke/straight
+	name = "Straight"
+	icon_state = "hair_straight"
+
+/datum/sprite_accessory/hair/monke/devillock
+	name = "Devillock"
+	icon_state = "hair_devillock"
+
+/datum/sprite_accessory/hair/monke/clean
+	name = "Clean"
+	icon_state = "hair_clean"
+
+/datum/sprite_accessory/hair/monke/shaggy
+	name = "Shaggy"
+	icon_state = "hair_shaggy"
+
+/datum/sprite_accessory/hair/monke/mohawkshort
+	name = "Mohawk Short"
+	icon_state = "hair_mohawkshort"
+
+/datum/sprite_accessory/hair/monke/volajupompless
+	name = "Volaju Pompless"
+	icon_state = "hair_volajupompless"
+
+/datum/sprite_accessory/hair/monke/bunhead4
+	name = "Bun Head 4"
+	icon_state = "hair_bunhead4"
+
+/datum/sprite_accessory/hair/monke/rows1
+	name = "Rows 1"
+	icon_state = "hair_rows1"
+
+/datum/sprite_accessory/hair/monke/rows2
+	name = "Rows 2"
+	icon_state = "hair_rows2"
+
+/datum/sprite_accessory/hair/monke/toriyama
+	name = "Toriyama"
+	icon_state = "hair_toriyama"
+
+/datum/sprite_accessory/hair/monke/thefamilyman
+	name = "The Family Man"
+	icon_state = "hair_thefamilyman"
+
+/datum/sprite_accessory/hair/monke/drillhair
+	name = "Drill Hair"
+	icon_state = "hair_drillhair"
+
+/datum/sprite_accessory/hair/monke/veryshortovereye
+	name = "Very Short Over Eye"
+	icon_state = "hair_veryshortovereye"
+
+/datum/sprite_accessory/hair/monke/unkempt
+	name = "Unkempt"
+	icon_state = "hair_unkempt"
+
+/datum/sprite_accessory/hair/monke/wife
+	name = "Wife"
+	icon_state = "hair_wife"
+
+/datum/sprite_accessory/hair/monke/nia
+	name = "Nia"
+	icon_state = "hair_nia"
+
+/datum/sprite_accessory/hair/monke/shorthair4
+	name = "Short Hair 4"
+	icon_state = "hair_shorthair4"
+
+/datum/sprite_accessory/hair/monke/shortovereyealt
+	name = "Short Over Eye ALT"
+	icon_state = "hair_shortovereyealt"
+
+/datum/sprite_accessory/hair/monke/twintail_floor
+	name = "Twintail Floor"
+	icon_state = "hair_twintail_floor"
+
+/datum/sprite_accessory/hair/monke/viper
+	name = "Viper"
+	icon_state = "hair_viper"
+
+/datum/sprite_accessory/hair/monke/long4
+	name = "Long 4"
+	icon_state = "hair_long4"
+
+/datum/sprite_accessory/hair/monke/fluffy_short
+	name = "Fluffy Short"
+	icon_state = "hair_fluffy_short"
+
+/datum/sprite_accessory/hair/monke/simple_ponytail
+	name = "Simple Ponytail"
+	icon_state = "hair_simple_ponytail"
+
+/datum/sprite_accessory/hair/monke/loose_slicked
+	name = "Loose Slicked"
+	icon_state = "hair_loose_slicked"
+
+/datum/sprite_accessory/hair/monke/diagonal_bangs
+	name = "Diagonal Bangs"
+	icon_state = "hair_diagonal_bangs"
+
+/datum/sprite_accessory/hair/monke/gloomy_medium
+	name = "Medium Gloomy Bangs"
+	icon_state = "hair_gloomy_medium"
+
+/datum/sprite_accessory/hair/monke/gloomy_long
+	name = "Long Gloomy Bangs"
+	icon_state = "hair_gloomy_long"
+
+/datum/sprite_accessory/hair/monke/gloomy_longer
+	name = "Very Long Gloomy Bangs"
+	icon_state = "hair_gloomy_longer"
+
+/datum/sprite_accessory/hair/monke/halfshave
+	name = "Half-shaved 2"
+	icon_state = "hair_halfshave"
+
+/datum/sprite_accessory/hair/monke/halfshave_snout
+	name = "Half-shaved 2 (clipped)"
+	icon_state = "hair_halfshave_snout"
+
+/datum/sprite_accessory/hair/monke/manbun
+	name = "Manbun"
+	icon_state = "hair_manbun_alt"
+
+/datum/sprite_accessory/hair/monke/baum
+	name = "Baum"
+	icon_state = "hair_baum"
+
+/datum/sprite_accessory/hair/monke/bluntbangs
+	name = "Blunt Bangs"
+	icon_state = "hair_bluntbangs"
+
+/datum/sprite_accessory/hair/monke/bluntbangs_alt
+	name = "Blunt Bangs Alt"
+	icon_state = "hair_bluntbangs_alt"
+
+/datum/sprite_accessory/hair/monke/slightlymessy
+	name = "Slightly Messy"
+	icon_state = "hair_slightlymessy"
+
+/datum/sprite_accessory/hair/monke/longsidepartstraight
+	name = "Long Sideparted"
+	icon_state = "hair_longsidepartstraight"
+
+/datum/sprite_accessory/hair/monke/amazon
+	name = "Amazon"
+	icon_state = "hair_amazon"
+
+/datum/sprite_accessory/hair/monke/halfshaved
+	name = "Half-shaved Long"
+	icon_state = "hair_halfshaved_alt"
+
+/datum/sprite_accessory/hair/monke/fortuneteller
+	name = "Fortune Teller"
+	icon_state = "hair_fortuneteller"
+
+/datum/sprite_accessory/hair/monke/fortuneteller_alt
+	name = "Fortune Teller Alt"
+	icon_state = "hair_fortuneteller_alt"
+
+/datum/sprite_accessory/hair/monke/combed
+	name = "Combed"
+	icon_state = "hair_combed"
+
+/datum/sprite_accessory/hair/monke/combedbob
+	name = "Combed Bob"
+	icon_state = "hair_combedbob"
+
+/datum/sprite_accessory/hair/monke/geisha
+	name = "Geisha"
+	icon_state = "hair_geisha"
+
+/datum/sprite_accessory/hair/monke/cotton
+	name = "Cotton"
+	icon_state = "hair_cotton"
+
+/datum/sprite_accessory/hair/monke/cottonalt
+	name = "Cotton (Alt)"
+	icon_state = "hair_cottonalt"
+
+/datum/sprite_accessory/hair/monke/african_pigtails
+	name = "African Pigtails"
+	icon_state = "hair_africanpigtails"
+
+/datum/sprite_accessory/hair/monke/froofylong
+	name = "Froofy Long"
+	icon_state = "hair_froofylong"
+
+/datum/sprite_accessory/hair/monke/glammetal
+	name = "Glam Metal"
+	icon_state = "hair_glammetal"
+
+/datum/sprite_accessory/hair/monke/astolfo
+	name = "Astolfo"
+	icon_state = "hair_astolfo"
+
+/datum/sprite_accessory/hair/monke/afropuffdouble
+	name = "Afropuff, Double"
+	icon_state = "hair_afropuffdouble"
+
+/datum/sprite_accessory/hair/monke/afropuffleft
+	name = "Afropuff, Left"
+	icon_state = "hair_afropuffleft"
+
+/datum/sprite_accessory/hair/monke/afropuffright
+	name = "Afropuff, Right"
+	icon_state = "hair_afropuffright"
+
+/datum/sprite_accessory/hair/monke/longdtails
+	name = "Big Tails"
+	icon_state = "hair_longdtails"
+
+/datum/sprite_accessory/hair/monke/quadcurls
+	name = "Quad Curls"
+	icon_state = "hair_quadcurls"
+
+/datum/sprite_accessory/hair/monke/slime_tendrils
+	name = "Slime Tendrils"
+	icon_state = "hair_slimetendrils"
+
+/datum/sprite_accessory/hair/monke/slime_tendrils_alt
+	name = "Slime Tendrils Alt"
+	icon_state = "hair_slimetendrils_alt"
+
+/datum/sprite_accessory/hair/monke/slime_spikes
+	name = "Slime Spikes"
+	icon_state = "hair_slimespikes"
+
+/datum/sprite_accessory/hair/monke/slime_droplet
+	name = "Slime Droplet"
+	icon_state = "hair_slimedroplet"
+
+/datum/sprite_accessory/hair/monke/slime_droplet_alt
+	name = "Slime Droplet Alt"
+	icon_state = "hair_slimedroplet_alt"
+
+/datum/sprite_accessory/hair/monke/newyou
+	name = "New You"
+	icon_state = "hair_newyou"
+
+/datum/sprite_accessory/hair/monke/spicy
+	name = "Spicy"
+	icon_state = "hair_spicy"
+
+/datum/sprite_accessory/hair/monke/sabitsuki
+	name = "Sabitsuki"
+	icon_state = "hair_sabitsuki"
+
+/datum/sprite_accessory/hair/monke/jessica
+	name = "Jessica"
+	icon_state = "hair_jessica"
+
+/datum/sprite_accessory/hair/monke/gentle21
+	name = "Gently Brushed"
+	icon_state = "hair_gentle21"
+
+/datum/sprite_accessory/hair/monke/country_s
+	name = "Country Side-Braid"
+	icon_state = "hair_country_s"
+
+/datum/sprite_accessory/hair/monke/beachwave
+	name = "Beachwave"
+	icon_state = "hair_beachwave"
+
+/datum/sprite_accessory/hair/monke/hyenamane
+	name = "Hyena mane"
+	icon_state = "hair_hyenamane"
+
+/datum/sprite_accessory/hair/monke/emoshort
+	name = "Emo Short"
+	icon_state = "hair_emoshort"
+
+/datum/sprite_accessory/hair/monke/mediumbraid
+	name = "Medium Braid"
+	icon_state = "hair_mediumbraid"
+
+/datum/sprite_accessory/hair/monke/long_over_eye_alt
+	name = "Long Over Eye Alt"
+	icon_state = "hair_longovereye_alt"
+
+/datum/sprite_accessory/hair/monke/gentle_bun
+	name = "Gentle Bun"
+	icon_state = "hair_gentle_bun"
+
+/datum/sprite_accessory/hair/monke/stacy
+	name = "Stacy"
+	icon_state = "hair_stacy"
+
+/datum/sprite_accessory/hair/monke/stacy_bun
+	name = "Stacy Bun"
+	icon_state = "hair_stacy_bun"
+
+/datum/sprite_accessory/hair/monke/curly_front
+	name = "Curly Front"
+	icon_state = "hair_braided_front"
+
+/datum/sprite_accessory/hair/monke/phoenix
+	name = "Phoenix"
+	icon_state = "hair_phoenix"
+
+/datum/sprite_accessory/hair/monke/spiky4
+	name = "Spiky 4"
+	icon_state = "hair_spikey_alt"
+
+/datum/sprite_accessory/hair/monke/short_tassles
+	name = "Short Tassles"
+	icon_state = "hair_short_tassles"
+
+/datum/sprite_accessory/hair/monke/tri_bun
+	name = "Tri Bun"
+	icon_state = "hair_tri_bun"
+
+/datum/sprite_accessory/hair/monke/ring_tails
+	name = "Ring Tails"
+	icon_state = "hair_ring_tails"
+
+/datum/sprite_accessory/hair/monke/holo_tuber
+	name = "Holo Tuber"
+	icon_state = "hair_holo_tuber"
+
+/datum/sprite_accessory/hair/monke/spikey_long
+	name = "Spikey Long"
+	icon_state = "hair_spikey_long"
+
+/datum/sprite_accessory/hair/monke/violet
+	name = "Violet"
+	icon_state = "hair_violet"
+
+/datum/sprite_accessory/hair/monke/violet_ponytail
+	name = "Violet Ponytail"
+	icon_state = "hair_violet_ponytail"
+
+/datum/sprite_accessory/hair/monke/gentle_duo_bun
+	name = "Gentle Duo Bun"
+	icon_state = "hair_gentle_duo_bun"
+
+/datum/sprite_accessory/hair/monke/phoenix_half_shaven
+	name = "Phoenix Half-Shaven"
+	icon_state = "hair_phoenix_half_shaven"
+
+/datum/sprite_accessory/hair/monke/jay
+	name = "Jay"
+	icon_state = "hair_jay"
+
+/datum/sprite_accessory/hair/monke/zoey
+	name = "Zoey"
+	icon_state = "hair_zoey"
+
+/datum/sprite_accessory/hair/monke/runner
+	name = "Runner"
+	icon_state = "hair_runner"
+
+/datum/sprite_accessory/hair/monke/runner_bun
+	name = "Runner Bun"
+	icon_state = "hair_runner_bun"
+
+/datum/sprite_accessory/hair/monke/tri_bun_long
+	name = "Tri Bun Long"
+	icon_state = "hair_tri_bun_long"
+
+/datum/sprite_accessory/hair/monke/hairfre // Original sprite from Hyper-Station-13
+	name = "Hairfre"
+	icon_state = "hair_hairfre"
+
+/datum/sprite_accessory/hair/monke/bobcut_over_eye_1
+	name = "Bobcut over eye 1"
+	icon_state = "hair_bobcut_over_eye_1"
+
+/datum/sprite_accessory/hair/monke/bobcut_over_eye_2
+	name = "Bobcut over eye 2"
+	icon_state = "hair_bobcut_over_eye_2"
+
+/datum/sprite_accessory/hair/monke/bobcut_over_eye_3
+	name = "Bobcut over eye 3"
+	icon_state = "hair_bobcut_over_eye_3"
+
+/datum/sprite_accessory/hair/monke/bonnie
+	name = "Bonnie"
+	icon_state = "hair_bonnie"
+
+/datum/sprite_accessory/hair/monke/bonnie_short
+	name = "Bonnie short"
+	icon_state = "hair_bonnie_short"
+
+/datum/sprite_accessory/hair/monke/bonnie_long
+	name = "Bonnie long"
+	icon_state = "hair_bonnie_long"
+
+/datum/sprite_accessory/hair/monke/bonnie_2
+	name = "Bonnie 2"
+	icon_state = "hair_bonnie_2"
+
+/datum/sprite_accessory/hair/monke/bonnie_2_long
+	name = "Bonnie long 2"
+	icon_state = "hair_bonnie_2_long"
+
+/datum/sprite_accessory/hair/monke/bonie_2_short
+	name = "Bonnie short 2"
+	icon_state = "hair_bonnie_2_short"
+
+/datum/sprite_accessory/hair/monke/dawn
+	name = "Dawn"
+	icon_state = "hair_dawn"
+
+/datum/sprite_accessory/hair/monke/fluffy
+	name = "Fluffy"
+	icon_state = "hair_fluffy"
+
+/datum/sprite_accessory/hair/monke/fluffy_long
+	name = "Fluffy long"
+	icon_state = "hair_fluffy_long"
+
+/datum/sprite_accessory/hair/monke/kajam
+	name = "Kajam"
+	icon_state = "hair_kajam"
+
+/datum/sprite_accessory/hair/monke/khmuro
+	name = "Khmuro"
+	icon_state = "hair_khmuro"
+
+/datum/sprite_accessory/hair/monke/kobeni_1
+	name = "Kobeni 1"
+	icon_state = "hair_kobeni_1"
+
+/datum/sprite_accessory/hair/monke/kobeni_2
+	name = "Kobeni 2"
+	icon_state = "hair_kobeni_2"
+
+/datum/sprite_accessory/hair/monke/low_bun
+	name = "Low bun"
+	icon_state = "hair_low_bun"
+
+/datum/sprite_accessory/hair/monke/low_ponytail
+	name = "Low ponytail"
+	icon_state = "hair_low_ponytail"
+
+/datum/sprite_accessory/hair/monke/sideways_ponytail
+	name = "Sideways ponytail"
+	icon_state = "hair_sideways_ponytail"
+
+/datum/sprite_accessory/hair/monke/morning
+	name = "Morning"
+	icon_state = "hair_morning"
+
+/datum/sprite_accessory/hair/monke/over_ear_1
+	name = "Over ear 1"
+	icon_state = "hair_over_ear_1"
+
+/datum/sprite_accessory/hair/monke/over_ear_2
+	name = "Over ear 2"
+	icon_state = "hair_over_ear_2"
+
+/datum/sprite_accessory/hair/monke/over_eye
+	name = "Over eye"
+	icon_state = "hair_over_eye"
+
+/datum/sprite_accessory/hair/monke/ponytail
+	name = "Fluffy ponytail"
+	icon_state = "hair_ponytail_alt"
+
+/datum/sprite_accessory/hair/monke/ponytail_short
+	name = "Short fluffy ponytail"
+	icon_state = "hair_ponytail_short"
+
+/datum/sprite_accessory/hair/monke/simple
+	name = "Simple"
+	icon_state = "hair_simple"
+
+/datum/sprite_accessory/hair/monke/simple_long
+	name = "Simple long"
+	icon_state = "hair_simple_long"
+
+/datum/sprite_accessory/hair/monke/simple_short
+	name = "Simple short"
+	icon_state = "hair_simple_short"
+
+/datum/sprite_accessory/hair/monke/strict
+	name = "Strict"
+	icon_state = "hair_strict"
+
+/datum/sprite_accessory/hair/monke/strict_long
+	name = "Strict long"
+	icon_state = "hair_strict_long"
+
+/datum/sprite_accessory/hair/monke/strict_short
+	name = "Strict short"
+	icon_state = "hair_strict_short"
+
+/datum/sprite_accessory/hair/monke/thin_ponytail
+	name = "Thin ponytail"
+	icon_state = "hair_thin_ponytail"
+
+/datum/sprite_accessory/hair/monke/thin_ponytail_long
+	name = "Long thin ponytail"
+	icon_state = "hair_thin_ponytail_long"
+
+/datum/sprite_accessory/hair/monke/twintails_2
+	name = "Twintails 2"
+	icon_state = "hair_twintails_2"
+
+/datum/sprite_accessory/hair/monke/twintails_2_long
+	name = "Long twintails"
+	icon_state = "hair_twintails_2_long"
+
+/datum/sprite_accessory/hair/monke/twintails_2_short
+	name = "Short twintails"
+	icon_state = "hair_twintails_2_short"
+
+/datum/sprite_accessory/hair/monke/upwards
+	name = "Upwards"
+	icon_state = "hair_upwards"
+
+/datum/sprite_accessory/hair/monke/tied_flowy
+	name = "Tied Flowy"
+	icon_state = "hair_tied_flowy"
 
 /*
 /////////////////////////////////////
@@ -858,13 +1903,13 @@
 */
 
 /datum/sprite_accessory/gradient
-	icon = 'icons/mob/species/hair_gradients.dmi'
+	icon = 'icons/mob/human/species/hair_gradients.dmi'
 	///whether this gradient applies to hair and/or beards. Some gradients do not work well on beards.
 	var/gradient_category = GRADIENT_APPLIES_TO_HAIR|GRADIENT_APPLIES_TO_FACIAL_HAIR
 
 /datum/sprite_accessory/gradient/none
 	name = "None"
-	icon_state = "none"
+	icon_state = SPRITE_ACCESSORY_NONE
 
 /datum/sprite_accessory/gradient/fadeup
 	name = "Fade Up"
@@ -949,7 +1994,7 @@
 /////////////////////////////
 
 /datum/sprite_accessory/facial_hair
-	icon = 'icons/mob/species/human/human_face.dmi'
+	icon = 'icons/mob/sprite_accessories/hair.dmi'
 	gender = MALE // barf (unless you're a dorf, dorfs dig chix w/ beards :P)
 	em_block = TRUE
 
@@ -1121,7 +2166,7 @@
 
 /datum/sprite_accessory/facial_hair/shaved
 	name = "Shaved"
-	icon_state = null
+	icon_state = "bald"
 	gender = NEUTER
 
 ///////////////////////////
@@ -1133,11 +2178,10 @@
 	use_static = FALSE
 	em_block = TRUE
 
-
 //MALE UNDERWEAR
 /datum/sprite_accessory/underwear/nude
 	name = "Nude"
-	icon_state = null
+	icon_state = SPRITE_ACCESSORY_NONE
 	gender = NEUTER
 
 /datum/sprite_accessory/underwear/male_briefs
@@ -1312,7 +2356,7 @@
 
 /datum/sprite_accessory/undershirt/nude
 	name = "Nude"
-	icon_state = null
+	icon_state = SPRITE_ACCESSORY_NONE
 	gender = NEUTER
 
 // please make sure they're sorted alphabetically and categorized
@@ -1622,7 +2666,7 @@
 
 /datum/sprite_accessory/socks/nude
 	name = "Nude"
-	icon_state = null
+	icon_state = SPRITE_ACCESSORY_NONE
 
 // please make sure they're sorted alphabetically and categorized
 
@@ -1792,31 +2836,25 @@ MONKESTATION EDIT
 // MutantParts Definitions //
 /////////////////////////////
 
-/datum/sprite_accessory/body_markings
-	icon = 'icons/mob/species/lizard/lizard_misc.dmi'
+/datum/sprite_accessory/lizard_markings
+	icon = 'icons/mob/human/species/lizard/lizard_misc.dmi'
 
-/datum/sprite_accessory/body_markings/none
+/datum/sprite_accessory/lizard_markings/none
 	name = "None"
-	icon_state = "none"
+	icon_state = SPRITE_ACCESSORY_NONE
 
-/datum/sprite_accessory/body_markings/dtiger
+/datum/sprite_accessory/lizard_markings/dtiger
 	name = "Dark Tiger Body"
 	icon_state = "dtiger"
 
-/datum/sprite_accessory/body_markings/ltiger
+/datum/sprite_accessory/lizard_markings/ltiger
 	name = "Light Tiger Body"
 	icon_state = "ltiger"
-/*
-/datum/sprite_accessory/body_markings/lbelly
-	name = "Light Belly"
-	icon_state = "lbelly"
-	gender_specific = 1
-*/
 /datum/sprite_accessory/tails
 	em_block = TRUE
 
 /datum/sprite_accessory/tails/lizard
-	icon = 'icons/mob/species/lizard/lizard_tails.dmi'
+	icon = 'icons/mob/human/species/lizard/lizard_tails.dmi'
 
 /datum/sprite_accessory/tails/lizard/smooth
 	name = "Smooth"
@@ -1846,9 +2884,51 @@ MONKESTATION EDIT
 	name = "Large"
 	icon_state = "large"
 
+///Used for fish-infused tails, which come in different flavors.
+/datum/sprite_accessory/tails/fish
+	icon = 'icons/mob/human/fish_features.dmi'
+	color_src = TRUE
+
+/datum/sprite_accessory/tails/fish/simple
+	name = "Simple"
+	icon_state = "simple"
+
+/datum/sprite_accessory/tails/fish/crescent
+	name = "Crescent"
+	icon_state = "crescent"
+
+/datum/sprite_accessory/tails/fish/long
+	name = "Long"
+	icon_state = "long"
+	center = TRUE
+	dimension_x = 38
+
+/datum/sprite_accessory/tails/fish/shark
+	name = "Shark"
+	icon_state = "shark"
+
+/datum/sprite_accessory/tails/fish/chonky
+	name = "Chonky"
+	icon_state = "chonky"
+	center = TRUE
+	dimension_x = 36
+
+//cerulean species fish tails
+/datum/sprite_accessory/tails/fish/cerulean
+	name = "Cerulean"
+	icon = 'icons/mob/human/species/cerulean/cerulean_tails.dmi'
+	icon_state = "default"
+	gender_specific = TRUE
+	locked = TRUE
+
+/datum/sprite_accessory/tails/fish/cerulean/skeleton
+	name = "Cerulean Skeleton"
+	icon_state = "skeleton"
+	color_src = NONE
+
 /datum/sprite_accessory/tails/human/cat
 	name = "Cat"
-	icon = 'icons/mob/species/human/cat_features.dmi'
+	icon = 'icons/mob/human/cat_features.dmi'
 	icon_state = "default"
 	palette = /datum/color_palette/generic_colors
 	palette_key = MUTANT_COLOR
@@ -1858,17 +2938,29 @@ MONKESTATION EDIT
 //Non-Modular change - Removes monkey tails, adds Simian tails instead.
 /datum/sprite_accessory/tails/monkey/default
 	name = "Monkey"
-	icon = 'monkestation/icons/mob/species/monkey/monkey_tail.dmi' //Original: 'icons/mob/species/monkey/monkey_tail.dmi'
+	icon = 'icons/mob/human/species/monkey/monkey_tail.dmi' //Original: 'icons/mob/species/monkey/monkey_tail.dmi'
 	icon_state = "default"
 	color_src = MUTANT_COLOR //Original: FALSE
 
 /datum/sprite_accessory/tails/monkey/none
 	name = "None"
-	icon_state = "none"
+	icon_state = SPRITE_ACCESSORY_NONE
 	color_src = FALSE
 
+/datum/sprite_accessory/tails/shadekin
+	icon = 'icons/mob/species/shadekin/shadekin_tails.dmi'
+	palette_key = MUTANT_COLOR_SECONDARY
+
+/datum/sprite_accessory/tails/shadekin/shadekinc
+	name = "Shadekin Classic"
+	icon_state = "shadekinc"
+
+/datum/sprite_accessory/tails/shadekin/shadekinshort
+	name = "Shadekin Short"
+	icon_state = "shadekinshort"
+
 /datum/sprite_accessory/pod_hair
-	icon = 'icons/mob/species/podperson_hair.dmi'
+	icon = 'icons/mob/human/species/podperson_hair.dmi'
 	em_block = TRUE
 
 /datum/sprite_accessory/pod_hair/ivy
@@ -1912,7 +3004,7 @@ MONKESTATION EDIT
 	icon_state = "hibiscus"
 
 /datum/sprite_accessory/snouts
-	icon = 'icons/mob/species/lizard/lizard_misc.dmi'
+	icon = 'icons/mob/human/species/lizard/lizard_misc.dmi'
 	em_block = TRUE
 
 /datum/sprite_accessory/snouts/sharp
@@ -1932,12 +3024,12 @@ MONKESTATION EDIT
 	icon_state = "roundlight"
 
 /datum/sprite_accessory/horns
-	icon = 'icons/mob/species/lizard/lizard_misc.dmi'
+	icon = 'icons/mob/human/species/lizard/lizard_misc.dmi'
 	em_block = TRUE
 
 /datum/sprite_accessory/horns/none
 	name = "None"
-	icon_state = "none"
+	icon_state = SPRITE_ACCESSORY_NONE
 
 /datum/sprite_accessory/horns/simple
 	name = "Simple"
@@ -1976,12 +3068,12 @@ MONKESTATION EDIT
 	icon_state = "drake"
 
 /datum/sprite_accessory/ears
-	icon = 'icons/mob/species/human/cat_features.dmi'
+	icon = 'icons/mob/human/cat_features.dmi'
 	em_block = TRUE
 
 /datum/sprite_accessory/ears/none
 	name = "None"
-	icon_state = "none"
+	icon_state = SPRITE_ACCESSORY_NONE
 
 /datum/sprite_accessory/ears/cat
 	name = "Cat"
@@ -1991,7 +3083,7 @@ MONKESTATION EDIT
 	palette_key = HAIR_COLOR
 
 /datum/sprite_accessory/ears/fox
-	icon = 'icons/mob/species/human/fox_features.dmi'
+	icon = 'icons/mob/human/fox_features.dmi'
 	name = "Fox"
 	icon_state = "fox"
 	hasinner = TRUE
@@ -1999,16 +3091,40 @@ MONKESTATION EDIT
 	palette = /datum/color_palette/generic_colors
 	palette_key = MUTANT_COLOR
 
+/datum/sprite_accessory/ears/shadekin
+	icon = 'icons/mob/species/shadekin/shadekin_ears.dmi'
+	palette_key = MUTANT_COLOR
+
+/datum/sprite_accessory/ears/shadekin/shadekinearc
+	name = "Shadekin Classic Ears"
+	icon_state = "shadekinearc"
+
+/datum/sprite_accessory/ears/shadekin/shadekinfluffy
+	name = "Shadekin Fluffy"
+	icon_state = "shadekinfluffy"
+
+/datum/sprite_accessory/ears/shadekin/shadekinshort
+	name = "Shadekin Short"
+	icon_state = "shadekinshort"
+
+/datum/sprite_accessory/ears/shadekin/shadekinsaggy
+	name = "Shadekin Saggy"
+	icon_state = "shadekinsaggy"
+
+/datum/sprite_accessory/ears/shadekin/none
+	name = "None"
+	icon_state = SPRITE_ACCESSORY_NONE
+
 /datum/sprite_accessory/wings/none
 	name = "None"
-	icon_state = "none"
+	icon_state = SPRITE_ACCESSORY_NONE
 
 /datum/sprite_accessory/wings
-	icon = 'icons/mob/species/wings.dmi'
+	icon = 'icons/mob/human/species/wings.dmi'
 	em_block = TRUE
 
 /datum/sprite_accessory/wings_open
-	icon = 'icons/mob/species/wings.dmi'
+	icon = 'icons/mob/human/species/wings.dmi'
 	em_block = TRUE
 
 /datum/sprite_accessory/wings/angel
@@ -2144,11 +3260,11 @@ MONKESTATION EDIT
 	dimension_y = 32
 
 /datum/sprite_accessory/frills
-	icon = 'icons/mob/species/lizard/lizard_misc.dmi'
+	icon = 'icons/mob/human/species/lizard/lizard_misc.dmi'
 
 /datum/sprite_accessory/frills/none
 	name = "None"
-	icon_state = "none"
+	icon_state = SPRITE_ACCESSORY_NONE
 
 /datum/sprite_accessory/frills/simple
 	name = "Simple"
@@ -2175,23 +3291,23 @@ MONKESTATION EDIT
 	icon_state = "split"
 
 /datum/sprite_accessory/spines
-	icon = 'icons/mob/species/lizard/lizard_spines.dmi'
+	icon = 'icons/mob/human/species/lizard/lizard_spines.dmi'
 	em_block = TRUE
 
 /datum/sprite_accessory/spines_animated
-	icon = 'icons/mob/species/lizard/lizard_spines.dmi'
+	icon = 'icons/mob/human/species/lizard/lizard_spines.dmi'
 	em_block = TRUE
 
 /datum/sprite_accessory/spines/none
 	name = "None"
-	icon_state = "none"
+	icon_state = SPRITE_ACCESSORY_NONE
 
 /datum/sprite_accessory/spines_animated/none
 	name = "None"
-	icon_state = "none"
+	icon_state = SPRITE_ACCESSORY_NONE
 
 /datum/sprite_accessory/legs //legs are a special case, they aren't actually sprite_accessories but are updated with them.
-	icon = null //These datums exist for selecting legs on preference, and little else
+	icon = SPRITE_ACCESSORY_NONE //These datums exist for selecting legs on preference, and little else
 	em_block = TRUE
 
 /datum/sprite_accessory/legs/none
@@ -2201,7 +3317,7 @@ MONKESTATION EDIT
 	name = DIGITIGRADE_LEGS
 
 /datum/sprite_accessory/caps
-	icon = 'icons/mob/species/mush_cap.dmi'
+	icon = 'icons/mob/human/species/mush_cap.dmi'
 	em_block = TRUE
 	palette = /datum/color_palette/generic_colors
 	palette_key = MUTANT_COLOR
@@ -2211,13 +3327,13 @@ MONKESTATION EDIT
 	icon_state = "round"
 
 /datum/sprite_accessory/moth_wings
-	icon = 'icons/mob/species/moth/moth_wings.dmi'
+	icon = 'icons/mob/human/species/moth/moth_wings.dmi'
 	color_src = null
 	em_block = TRUE
 
 /datum/sprite_accessory/moth_wings/none
 	name = "None"
-	icon_state = "none"
+	icon_state = SPRITE_ACCESSORY_NONE
 
 /datum/sprite_accessory/moth_wings/plain
 	name = "Plain"
@@ -2315,13 +3431,163 @@ MONKESTATION EDIT
 	name = "Moffra"
 	icon_state = "moffra"
 
+/datum/sprite_accessory/moth_wings/lightbearer
+	name = "Lightbearer"
+	icon_state = "lightbearer"
+
+/datum/sprite_accessory/moth_wings/dipped
+	name = "Dipped"
+	icon_state = "dipped"
+
+// greyscale wing slop starts here
+
+/datum/sprite_accessory/moth_wings/plain_grey
+	name = "Plain (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_wings_greyscale.dmi'
+	icon_state = "plaingrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_wings/monarch_grey
+	name = "Monarch (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_wings_greyscale.dmi'
+	icon_state = "monarchgrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_wings/luna_grey
+	name = "Luna (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_wings_greyscale.dmi'
+	icon_state = "lunagrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_wings/atlas_grey
+	name = "Atlas (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_wings_greyscale.dmi'
+	icon_state = "atlasgrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_wings/reddish_grey
+	name = "Reddish (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_wings_greyscale.dmi'
+	icon_state = "redishgrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_wings/royal_grey
+	name = "Royal (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_wings_greyscale.dmi'
+	icon_state = "royalgrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_wings/lovers_grey
+	name = "Lovers (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_wings_greyscale.dmi'
+	icon_state = "loversgrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_wings/whitefly_grey
+	name = "White Fly (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_wings_greyscale.dmi'
+	icon_state = "whiteflygrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_wings/firewatch_grey
+	name = "Firewatch (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_wings_greyscale.dmi'
+	icon_state = "firewatchgrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_wings/deathhead_grey
+	name = "Deathshead (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_wings_greyscale.dmi'
+	icon_state = "deathheadgrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_wings/poison_grey
+	name = "Poison (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_wings_greyscale.dmi'
+	icon_state = "poisongrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_wings/ragged_grey
+	name = "Ragged (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_wings_greyscale.dmi'
+	icon_state = "raggedgrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_wings/moonfly_grey
+	name = "Moon Fly (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_wings_greyscale.dmi'
+	icon_state = "moonflygrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_wings/oakworm_grey
+	name = "Oak Worm (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_wings_greyscale.dmi'
+	icon_state = "oakwormgrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_wings/jungle_grey
+	name = "Jungle (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_wings_greyscale.dmi'
+	icon_state = "junglegrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_wings/witchwing_grey
+	name = "Witch Wing (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_wings_greyscale.dmi'
+	icon_state = "witchwinggrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_wings/rosy_grey
+	name = "Rosy (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_wings_greyscale.dmi'
+	icon_state = "rosygrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_wings/feathery_grey
+	name = "Feathery (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_wings_greyscale.dmi'
+	icon_state = "featherygrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_wings/brown_grey
+	name = "Brown (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_wings_greyscale.dmi'
+	icon_state = "browngrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_wings/plasmafire_grey
+	name = "Plasmafire (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_wings_greyscale.dmi'
+	icon_state = "plasmafiregrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_wings/moffra_grey
+	name = "Moffra (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_wings_greyscale.dmi'
+	icon_state = "moffragrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_wings/lightbearer_grey
+	name = "Lightbearer (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_wings_greyscale.dmi'
+	icon_state = "lightbearergrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_wings/dipped_grey
+	name = "Dipped (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_wings_greyscale.dmi'
+	icon_state = "dippedgrey"
+	color_src = MUTANT_COLOR
+
+// flap
+
 /datum/sprite_accessory/moth_antennae //Finally splitting the sprite
-	icon = 'icons/mob/species/moth/moth_antennae.dmi'
+	icon = 'icons/mob/human/species/moth/moth_antennae.dmi'
 	color_src = null
 
 /datum/sprite_accessory/moth_antennae/none
 	name = "None"
-	icon_state = "none"
+	icon_state = SPRITE_ACCESSORY_NONE
 
 /datum/sprite_accessory/moth_antennae/plain
 	name = "Plain"
@@ -2406,13 +3672,143 @@ MONKESTATION EDIT
 	name = "Moffra"
 	icon_state = "moffra"
 
+// greyscale antennae slop starts here
+
+/datum/sprite_accessory/moth_antennae/plain_grey
+	name = "Plain (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_antennae_greyscale.dmi'
+	icon_state = "plaingrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_antennae/monarch_grey
+	name = "Monarch (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_antennae_greyscale.dmi'
+	icon_state = "monarchgrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_antennae/luna_grey
+	name = "Luna (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_antennae_greyscale.dmi'
+	icon_state = "lunagrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_antennae/atlas_grey
+	name = "Atlas (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_antennae_greyscale.dmi'
+	icon_state = "atlasgrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_antennae/reddish_grey
+	name = "Reddish (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_antennae_greyscale.dmi'
+	icon_state = "reddishgrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_antennae/royal_grey
+	name = "Royal (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_antennae_greyscale.dmi'
+	icon_state = "royalgrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_antennae/lovers_grey
+	name = "Lovers (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_antennae_greyscale.dmi'
+	icon_state = "loversgrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_antennae/firewatch_grey
+	name = "Firewatch (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_antennae_greyscale.dmi'
+	icon_state = "firewatchgrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_antennae/deathhead_grey
+	name = "Deathshead (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_antennae_greyscale.dmi'
+	icon_state = "deathheadgrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_antennae/poison_grey
+	name = "Poison (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_antennae_greyscale.dmi'
+	icon_state = "poisongrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_antennae/ragged_grey
+	name = "Ragged (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_antennae_greyscale.dmi'
+	icon_state = "raggedgrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_antennae/moonfly_grey
+	name = "Moon Fly (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_antennae_greyscale.dmi'
+	icon_state = "moonflygrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_antennae/oakworm_grey
+	name = "Oak Worm (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_antennae_greyscale.dmi'
+	icon_state = "oakwormgrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_antennae/jungle_grey
+	name = "Jungle (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_antennae_greyscale.dmi'
+	icon_state = "junglegrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_antennae/witchwing_grey
+	name = "Witch Wing (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_antennae_greyscale.dmi'
+	icon_state = "witchwinggrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_antennae/regal_grey
+	name = "Regal (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_antennae_greyscale.dmi'
+	icon_state = "regalgrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_antennae/rosy_grey
+	name = "Rosy (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_antennae_greyscale.dmi'
+	icon_state = "rosygrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_antennae/feathery_grey
+	name = "Feathery (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_antennae_greyscale.dmi'
+	icon_state = "featherygrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_antennae/brown_grey
+	name = "Brown (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_antennae_greyscale.dmi'
+	icon_state = "browngrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_antennae/plasmafire_grey
+	name = "Plasmafire (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_antennae_greyscale.dmi'
+	icon_state = "plasmafiregrey"
+	color_src = MUTANT_COLOR
+
+/datum/sprite_accessory/moth_antennae/moffra_grey
+	name = "Moffra (Grey)"
+	icon = 'icons/mob/human/species/moth/moth_antennae_greyscale.dmi'
+	icon_state = "moffragrey"
+	color_src = MUTANT_COLOR
+
+// chitter
+
 /datum/sprite_accessory/moth_markings // the markings that moths can have. finally something other than the boring tan
-	icon = 'icons/mob/species/moth/moth_markings.dmi'
+	icon = 'icons/mob/human/species/moth/moth_markings.dmi'
 	color_src = null
 
 /datum/sprite_accessory/moth_markings/none
 	name = "None"
-	icon_state = "none"
+	icon_state = SPRITE_ACCESSORY_NONE
 
 /datum/sprite_accessory/moth_markings/reddish
 	name = "Reddish"

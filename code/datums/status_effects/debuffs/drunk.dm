@@ -19,6 +19,10 @@
 	/// The level of drunkness we are currently at.
 	var/drunk_value = 0
 
+/datum/status_effect/inebriated/drunk/on_apply()
+	. = ..()
+	RegisterSignal(owner, COMSIG_LIVING_CULT_SACRIFICED, PROC_REF(on_cult_sacrificed))
+
 /datum/status_effect/inebriated/on_creation(mob/living/new_owner, drunk_value = 0)
 	. = ..()
 	set_drunk_value(drunk_value, TRUE)
@@ -31,7 +35,7 @@
 	// Having your face covered conceals your drunkness
 	if(iscarbon(owner))
 		var/mob/living/carbon/carbon_owner = owner
-		if(!carbon_owner.is_face_visible())
+		if(carbon_owner.obscured_slots & HIDEFACE)
 			return null
 
 	// .01s are used in case the drunk value ends up to be a small decimal.
@@ -80,6 +84,13 @@
 /datum/status_effect/inebriated/proc/on_tick_effects()
 	return
 
+/datum/status_effect/inebriated/drunk/proc/on_cult_sacrificed(datum/source, list/mob/living/invokers)
+	SIGNAL_HANDLER
+	if(drunk_value < OLD_MAN_HENDERSON_DRUNKENNESS || owner.stat == DEAD)
+		return NONE
+	owner.visible_message(span_cultitalic("[owner] is unfazed by the rune, grumbling with incoherent drunken annoyance instead!"))
+	return STOP_SACRIFICE
+
 /**
  * Stage 1 of drunk, applied at drunk values between 0 and 6.
  * Basically is the "drunk but no side effects" stage.
@@ -107,6 +118,7 @@
 	. = ..()
 	owner.sound_environment_override = SOUND_ENVIRONMENT_PSYCHOTIC
 	owner.add_mood_event(id, /datum/mood_event/drunk)
+	owner.clear_mood_event("[id]_after")
 
 /datum/status_effect/inebriated/drunk/on_remove()
 	clear_effects()
@@ -120,9 +132,13 @@
 /// Clears any side effects we set due to being drunk.
 /datum/status_effect/inebriated/drunk/proc/clear_effects()
 	owner.clear_mood_event(id)
+	if(!QDELING(owner) && HAS_PERSONALITY(owner, /datum/personality/bibulous))
+		owner.add_mood_event("[id]_after", /datum/mood_event/drunk_after)
 
 	if(owner.sound_environment_override == SOUND_ENVIRONMENT_PSYCHOTIC)
 		owner.sound_environment_override = SOUND_ENVIRONMENT_NONE
+
+	UnregisterSignal(owner, COMSIG_LIVING_CULT_SACRIFICED)
 
 /datum/status_effect/inebriated/drunk/set_drunk_value(set_to)
 	. = ..()

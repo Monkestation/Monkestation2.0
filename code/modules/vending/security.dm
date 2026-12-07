@@ -15,7 +15,7 @@
 		/obj/item/assembly/flash/handheld = 6,
 		/obj/item/food/donut/plain = 12,
 		/obj/item/storage/box/evidence = 6,
-		/obj/item/flashlight/seclite = 4,
+		/obj/item/flashlight/seclite = 6,
 		/obj/item/restraints/legcuffs/bola/energy = 7,
 		/obj/item/restraints/legcuffs/beartrap/security = 4,
 		/obj/item/ammo_box/magazine/m35/rubber = 14,
@@ -36,9 +36,10 @@
 		/obj/item/coin/antagtoken = 1,
 		/obj/item/clothing/gloves/color/black/security/blu = 1,
 		/obj/item/clothing/gloves/tackler = 5,
-		/obj/item/grenade/stingbang = 1,
+		/obj/item/grenade/stingbang = 5,
 		/obj/item/watertank/pepperspray = 2,
 		/obj/item/storage/belt/holster/energy = 4,
+		/obj/item/storage/belt/holster/duty = 4,
 		/obj/item/holosign_creator/security = 2,
 		/obj/item/modular_computer/laptop/preset/security = 3,
 		/obj/item/storage/box/pinpointer_pairs = 2,
@@ -66,7 +67,7 @@
 /obj/item/security_voucher
 	name = "security voucher"
 	desc = "A token to redeem a piece of equipment. Use it on a SecTech vendor."
-	icon = 'monkestation/icons/obj/items/security_voucher.dmi'
+	icon = 'icons/obj/items/security_voucher.dmi'
 	icon_state = "security_voucher_primary"
 	w_class = WEIGHT_CLASS_TINY
 

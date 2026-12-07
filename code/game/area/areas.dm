@@ -12,6 +12,7 @@
 	plane = AREA_PLANE
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	invisibility = INVISIBILITY_LIGHTING
+	tacmap_color = null
 
 	/// List of all turfs currently inside this area as nested lists indexed by zlevel.
 	/// Acts as a filtered version of area.contents For faster lookup
@@ -24,7 +25,11 @@
 	/// This uses the same nested list format as turfs_by_zlevel
 	var/list/list/turf/turfs_to_uncontain_by_zlevel = list()
 
-	var/area_flags = VALID_TERRITORY | BLOBS_ALLOWED | UNIQUE_AREA | CULT_PERMITTED
+	var/area_flags = VALID_TERRITORY | BLOBS_ALLOWED | CULT_PERMITTED
+	/// Flag for mapping related area properties (such as cavegen)
+	var/area_flags_mapping = UNIQUE_AREA
+	/// Terrain navigation cost groups applied to every turf in this area.
+	var/nav_cost_flags = NONE
 
 	///Do we have an active fire alarm?
 	var/fire = FALSE
@@ -81,9 +86,10 @@
 	var/power_environ = TRUE
 	var/power_apc_charge = TRUE
 
-	var/has_gravity = FALSE
+	/// The default gravity for the area
+	var/default_gravity = ZERO_GRAVITY
 
-	var/parallax_movedir = 0
+	var/parallax_movedir = NONE
 
 	var/ambience_index = AMBIENCE_GENERIC
 	///A list of sounds to pick from every so often to play to clients.
@@ -91,13 +97,13 @@
 	///Does this area immediately play an ambience track upon enter?
 	var/forced_ambience = FALSE
 	///The background droning loop that plays 24/7
-	var/ambient_buzz = 'sound/ambience/shipambience.ogg'
+	var/ambient_buzz = 'sound/ambience/general/shipambience.ogg'
 	///The volume of the ambient buzz
 	var/ambient_buzz_vol = 65
 	///Used to decide what the minimum time between ambience is
-	var/min_ambience_cooldown = 30 SECONDS
+	var/min_ambience_cooldown = 4 SECONDS
 	///Used to decide what the maximum time between ambience is
-	var/max_ambience_cooldown = 60 SECONDS
+	var/max_ambience_cooldown = 10 SECONDS
 
 	flags_1 = CAN_BE_DIRTY_1
 
@@ -124,36 +130,15 @@
 	/// List of all air scrubbers in the area
 	var/list/obj/machinery/atmospherics/components/unary/vent_scrubber/air_scrubbers = list()
 
-	/// Extra A* weight applied to all turfs in this area.
-	var/astar_weight = 0
+	/// Are shuttles allowed to dock in this area
+	var/allow_shuttle_docking = FALSE
+	var/auto_renamed
 
-/**
- * A list of teleport locations
- *
- * Adding a wizard area teleport list because motherfucking lag -- Urist
- * I am far too lazy to make it a proper list of areas so I'll just make it run the usual telepot routine at the start of the game
- */
-GLOBAL_LIST_EMPTY(teleportlocs)
+	/// Whether roundstart lockers should be anchored by default in this area, if eligible.
+	var/anchor_roundstart_lockers = TRUE
 
-/**
- * Generate a list of turfs you can teleport to from the areas list
- *
- * Includes areas if they're not a shuttle or not not teleport or have no contents
- *
- * The chosen turf is the first item in the areas contents that is a station level
- *
- * The returned list of turfs is sorted by name
- */
-/proc/process_teleport_locs()
-	for(var/area/AR as anything in get_sorted_areas())
-		if(istype(AR, /area/shuttle) || AR.area_flags & NOTELEPORT)
-			continue
-		if(GLOB.teleportlocs[AR.name])
-			continue
-		if (!AR.has_contained_turfs())
-			continue
-		if (is_station_level(AR.z))
-			GLOB.teleportlocs[AR.name] = AR
+	/// If TRUE, then this area will be skipped entirely by minimap rendering.
+	var/skip_minimap_rendering = FALSE
 
 /**
  * Called when an area loads
@@ -161,14 +146,50 @@ GLOBAL_LIST_EMPTY(teleportlocs)
  *  Adds the item to the GLOB.areas_by_type list based on area type
  */
 /area/New()
+	/*
+		This replaces area names that contain nautical terms (fore, port, aft, starboard) with the corresponding cardinal directions,
+		so that the map can be more easily navigated. It also combines cardinal directions that are next to each other into a single word.
+		"[dir] Bow" and "[dir] Quarter" are also replaced with the corresponding ordinal directions.
+	*/
+	// using unicode (x_char) procs here bc I'm scared of how the normal versions might interact with \improper and such
+	var/static/regex/check_regex = regex(@"Fore|Port|Aft|Starboard|Quarter|Bow")
+	var/static/regex/combine_regex = regex(@"(North|South|West|East) (North|South|West|East)", "ig")
+	if(check_regex.Find(name))
+		// corners first
+		name = replacetextEx_char(name, "Port Bow", "Northwest")
+		name = replacetextEx_char(name, "Starboard Bow", "Northeast")
+		name = replacetextEx_char(name, "Port Quarter", "Southwest")
+		name = replacetextEx_char(name, "Starboard Quarter", "Southeast")
+		// then the rest
+		name = replacetextEx_char(name, "Fore", "North")
+		name = replacetextEx_char(name, "Aft", "South")
+		name = replacetextEx_char(name, "Port", "West")
+		name = replacetextEx_char(name, "Starboard", "East")
+		// change stuff like "North East" to "Northeast"
+		name = replacetext_char(name, combine_regex, GLOBAL_PROC_REF(combine_area_names))
+		auto_renamed = name
+
 	// This interacts with the map loader, so it needs to be set immediately
 	// rather than waiting for atoms to initialize.
-	if (area_flags & UNIQUE_AREA)
+	if (area_flags_mapping & UNIQUE_AREA)
 		GLOB.areas_by_type[type] = src
 	GLOB.areas += src
 	energy_usage = new /list(AREA_USAGE_LEN) // Some atoms would like to use power in Initialize()
 	alarm_manager = new(src) // just in case
 	return ..()
+
+/// Changes this area's navigation cost groups and republishes affected turf costs.
+/area/proc/set_nav_cost_flags(new_flags)
+	if(nav_cost_flags == new_flags)
+		return
+	var/old_flags = nav_cost_flags
+	nav_cost_flags = new_flags
+	for(var/turf/area_turf as anything in contents)
+		if((area_turf.nav_cost_flags | old_flags) != (area_turf.nav_cost_flags | new_flags))
+			area_turf.nav_cost_dirty()
+
+/proc/combine_area_names(match, a, b)
+	return "[a][LOWER_TEXT(b)]"
 
 /*
  * Initalize this area
@@ -210,6 +231,34 @@ GLOBAL_LIST_EMPTY(teleportlocs)
 /area/LateInitialize(mapload_arg)
 	power_change() // all machines set to current power level, also updates icon
 	update_beauty()
+
+/**
+ * A list of teleport locations
+ *
+ * Adding a wizard area teleport list because motherfucking lag -- Urist
+ * I am far too lazy to make it a proper list of areas so I'll just make it run the usual telepot routine at the start of the game
+ */
+GLOBAL_LIST_EMPTY(teleportlocs)
+
+/**
+ * Generate a list of turfs you can teleport to from the areas list
+ *
+ * Includes areas if they're not a shuttle or not not teleport or have no contents
+ *
+ * The chosen turf is the first item in the areas contents that is a station level
+ *
+ * The returned list of turfs is sorted by name
+ */
+/proc/process_teleport_locs()
+	for(var/area/AR as anything in get_sorted_areas())
+		if(istype(AR, /area/shuttle) || AR.area_flags & NOTELEPORT)
+			continue
+		if(GLOB.teleportlocs[AR.name])
+			continue
+		if (!AR.has_contained_turfs())
+			continue
+		if (is_station_level(AR.z))
+			GLOB.teleportlocs[AR.name] = AR
 
 /// Generate turfs, including cool cave wall gen
 /area/proc/RunTerrainGeneration()
@@ -358,6 +407,8 @@ GLOBAL_LIST_EMPTY(teleportlocs)
 	//just for sanity sake cause why not
 	if(!isnull(GLOB.areas))
 		GLOB.areas -= src
+	if(!isnull(GLOB.custom_areas))
+		GLOB.custom_areas -= src
 	//machinery cleanup
 	STOP_PROCESSING(SSobj, src)
 	QDEL_NULL(alarm_manager)
@@ -414,22 +465,19 @@ GLOBAL_LIST_EMPTY(teleportlocs)
 		fault_location = null
 	SEND_SIGNAL(src, COMSIG_AREA_FIRE_CHANGED, fire)
 
-/**
- * Update the icon state of the area
- *
- * Im not sure what the heck this does, somethign to do with weather being able to set icon
- * states on areas?? where the heck would that even display?
- */
-/area/update_icon_state()
-	var/weather_icon
-	for(var/V in SSweather.processing)
-		var/datum/weather/W = V
-		if(W.stage != END_STAGE && (src in W.impacted_areas))
-			W.update_areas()
-			weather_icon = TRUE
-	if(!weather_icon)
-		icon_state = null
-	return ..()
+/// Ensures areas render their weather properly
+/area/update_icon()
+	. = ..()
+	for(var/datum/weather/weather as anything in SSweather.processing)
+		if(weather.stage != END_STAGE && (src in weather.impacted_areas))
+			weather.update_areas()
+
+/// Sets the area's parallax movedir (the direction parallax will animate in while in the area)
+/area/proc/set_parallax_movedir(new_dir)
+	if(parallax_movedir == new_dir)
+		return
+	parallax_movedir = new_dir
+	SEND_SIGNAL(src, COMSIG_AREA_PARALLAX_DIR_CHANGED, parallax_movedir)
 
 /**
  * Update the icon of the area (overridden to always be null for space
@@ -554,6 +602,7 @@ GLOBAL_LIST_EMPTY(teleportlocs)
  */
 /area/Exited(atom/movable/gone, direction)
 	SEND_SIGNAL(src, COMSIG_AREA_EXITED, gone, direction)
+	SEND_SIGNAL(gone, COMSIG_MOVABLE_EXITED_AREA, src, direction)
 
 	if(!gone.important_recursive_contents?[RECURSIVE_CONTENTS_AREA_SENSITIVE])
 		return
@@ -610,8 +659,8 @@ GLOBAL_LIST_EMPTY(teleportlocs)
 /area/drop_location()
 	CRASH("Bad op: area/drop_location() called")
 
-/// A hook so areas can modify the incoming args (of what??)
-/area/proc/PlaceOnTopReact(list/new_baseturfs, turf/fake_turf_type, flags)
+/// A hook so areas can modify the incoming args of ChangeTurf
+/area/proc/place_on_top_react(list/new_baseturfs, turf/added_layer, flags)
 	return flags
 
 
@@ -625,8 +674,12 @@ GLOBAL_LIST_EMPTY(teleportlocs)
  * If an area has not been renamed, returns the area name. If it has been modified (by blueprints or other means)
  * returns the current name, as well as the initial value, in the format of [Current Location Name (Original Name)]
  */
-
 /area/proc/get_original_area_name()
+	if(auto_renamed)
+		if(name == auto_renamed)
+			return name
+		return "[name] ([auto_renamed])"
+
 	if(name == initial(name))
 		return name
 	return "[name] ([initial(name)])"

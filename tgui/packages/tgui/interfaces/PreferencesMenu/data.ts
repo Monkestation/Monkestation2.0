@@ -81,12 +81,24 @@ export type Quirk = {
   icon: string;
   name: string;
   value: number;
+  customizable: boolean;
+  customization_options?: string[];
 };
 
 export type QuirkInfo = {
   max_positive_quirks: number;
   quirk_info: Record<string, Quirk>;
   quirk_blacklist: string[][];
+};
+
+export type Personality = {
+  name: string;
+  description: string;
+  pos_gameplay_description: string | null;
+  neg_gameplay_description: string | null;
+  neut_gameplay_description: string | null;
+  path: string;
+  groups: string[] | null;
 };
 
 export type LoadoutInfo = {
@@ -107,11 +119,19 @@ export enum JoblessRole {
   ReturnToLobby = 3,
 }
 
+export enum CharacterMode {
+  Simple = 1,
+  Filters = 2,
+  PerCharacterPriorities = 3,
+}
+
 export enum PreferencesSelectedPage {
   Character = -1,
   Settings = 0,
   Keybindings = 1,
   Volume = 2,
+  Antag = 3,
+  Jobs = 4,
 }
 
 // FIX ME
@@ -154,6 +174,7 @@ export type PreferencesMenuData = {
     };
     secondary_features: Record<string, unknown>;
     supplemental_features: Record<string, unknown>;
+    manually_rendered_features: Record<string, string>;
 
     names: Record<string, string>;
 
@@ -161,6 +182,7 @@ export type PreferencesMenuData = {
       gender: Gender;
       joblessrole: JoblessRole;
       species: string;
+      character_role_select_mode: CharacterMode;
     };
 
     randomization: Record<string, RandomSetting>;
@@ -178,12 +200,19 @@ export type PreferencesMenuData = {
       required_playtime: number;
     }
   >;
-  job_preferences: Record<string, JobPriority>;
+  job_preferences_overall: Record<string, JobPriority>;
+  job_preferences_character: Record<string, JobPriority>;
+  enabled_characters: number[];
+  default_character: number;
 
   keybindings: Record<string, string[]>;
   overflow_role: string;
   selected_quirks: string[];
+  default_quirk_balance: number;
   species_disallowed_quirks: string[];
+  selected_personalities: string[] | null;
+  max_personalities: number;
+  mood_enabled: BooleanLike;
 
   antag_bans?: string[];
   antag_days_left?: Record<string, number>;
@@ -237,6 +266,10 @@ export type ServerData = {
     types: Record<string, Name>;
   };
   quirks: QuirkInfo;
+  personality: {
+    personalities: Personality[];
+    personality_incompatibilities: Record<string, string[]>;
+  };
   loadout: LoadoutInfo;
   random: {
     randomizable: string[];

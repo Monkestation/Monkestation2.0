@@ -71,6 +71,7 @@
 /obj/machinery/computer/slot_machine/on_deconstruction(disassembled)
 	if(balance)
 		give_payout(balance)
+		balance = 0
 
 /obj/machinery/computer/slot_machine/process(seconds_per_tick)
 	. = ..() //Sanity checks.
@@ -222,6 +223,9 @@
 	if(user)
 		the_name = user.real_name
 		visible_message(span_notice("[user] pulls the lever and the slot machine starts spinning!"))
+		if(isliving(user))
+			var/mob/living/living_user = user
+			living_user.add_mood_event("slots_spin", /datum/mood_event/slots)
 	else
 		the_name = "Exaybachay"
 
@@ -303,6 +307,9 @@
 		var/prize = money + JACKPOT
 		visible_message("<b>[src]</b> says, 'JACKPOT! You win [prize] credits!'")
 		priority_announce("Congratulations to [user ? user.real_name : usrname] for winning the jackpot at the slot machine in [get_area(src)]!")
+		if(isliving(user) && (user in viewers(src)))
+			var/mob/living/living_user = user
+			living_user.add_mood_event("slots", /datum/mood_event/slots/win/jackpot)
 		jackpots += 1
 		money = 0
 		if(paymode == HOLOCHIP)
@@ -318,10 +325,16 @@
 	else if(linelength == 5)
 		visible_message("<b>[src]</b> says, 'Big Winner! You win a thousand credits!'")
 		give_money(BIG_PRIZE)
+		if(isliving(user) && (user in viewers(src)))
+			var/mob/living/living_user = user
+			living_user.add_mood_event("slots", /datum/mood_event/slots/win/big)
 
 	else if(linelength == 4)
 		visible_message("<b>[src]</b> says, 'Winner! You win four hundred credits!'")
 		give_money(SMALL_PRIZE)
+		if(isliving(user) && (user in viewers(src)))
+			var/mob/living/living_user = user
+			living_user.add_mood_event("slots", /datum/mood_event/slots/win)
 
 	else if(linelength == 3)
 		to_chat(user, span_notice("You win three free games!"))
@@ -330,14 +343,17 @@
 
 	else
 		balloon_alert(user, "no luck!")
-		playsound(src, 'sound/machines/buzz-sigh.ogg', 50)
+		playsound(src, 'sound/machines/buzz/buzz-sigh.ogg', 50)
 		did_player_win = FALSE
+		if(isliving(user) && (user in viewers(src)))
+			var/mob/living/living_user = user
+			living_user.add_mood_event("slots", /datum/mood_event/slots/loss)
 
 	if(did_player_win)
 		add_filter("jackpot_rays", 3, ray_filter)
 		animate(get_filter("jackpot_rays"), offset = 10, time = 3 SECONDS, loop = -1)
 		addtimer(CALLBACK(src, TYPE_PROC_REF(/datum, remove_filter), "jackpot_rays"), 3 SECONDS)
-		playsound(src, 'sound/machines/roulettejackpot.ogg', 50, TRUE)
+		playsound(src, 'sound/machines/roulette/roulettejackpot.ogg', 50, TRUE)
 
 /// Checks for a jackpot (5 matching icons in the middle row) with the given icon name
 /obj/machinery/computer/slot_machine/proc/check_jackpot(name)

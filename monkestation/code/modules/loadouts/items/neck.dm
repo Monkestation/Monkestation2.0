@@ -14,9 +14,9 @@ GLOBAL_LIST_INIT(loadout_necks, generate_loadout_items(/datum/loadout_item/neck)
 		return TRUE
 
 /datum/loadout_item/neck/insert_path_into_outfit(datum/outfit/outfit, mob/living/carbon/human/equipper, visuals_only = FALSE, override_items = LOADOUT_OVERRIDE_BACKPACK)
-	if(override_items == LOADOUT_OVERRIDE_BACKPACK)
+	if(override_items == LOADOUT_OVERRIDE_BACKPACK && !visuals_only)
 		if(outfit.neck)
-			spawn_in_backpack(outfit, outfit.neck && !visuals_only, equipper)
+			spawn_in_backpack(outfit, outfit.neck, equipper)
 		outfit.neck = item_path
 	else
 		outfit.neck = item_path
@@ -144,6 +144,16 @@ GLOBAL_LIST_INIT(loadout_necks, generate_loadout_items(/datum/loadout_item/neck)
 /datum/loadout_item/neck/bowtie_collar
 	name = "Colorable Bowtie Collar"
 	item_path = /obj/item/clothing/neck/tie/bunnytie/tied
+
+/datum/loadout_item/neck/tie/bunnytie/captain
+	name = "Captain's Bowtie Collar"
+	item_path = /obj/item/clothing/neck/tie/bunnytie/captain
+	restricted_roles = list(JOB_CAPTAIN)
+
+/datum/loadout_item/neck/tie/bunnytie/security
+	name = "Head of Security's Bowtie Collar"
+	item_path = /obj/item/clothing/neck/tie/bunnytie/security
+	restricted_roles = list(JOB_HEAD_OF_SECURITY)
 
 /datum/loadout_item/neck/straw_coat
 	name = "Straw Coat"

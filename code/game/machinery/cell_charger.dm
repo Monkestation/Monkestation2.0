@@ -20,7 +20,7 @@
 		. += "ccharger-o[newlevel]"
 	. += image(charging.icon, charging.icon_state)
 	if(charging.grown_battery)
-		. += mutable_appearance('icons/obj/power.dmi', "grown_wires")
+		. += mutable_appearance('icons/obj/machines/cell_charger.dmi', "grown_wires")
 	. += "ccharger-[charging.connector_type]-on"
 	if((charging.charge > 0.01) && charging.charge_light_type)
 		. += mutable_appearance('icons/obj/power.dmi', "[charging.cell_size_prefix]-[charging.charge_light_type]-o[(charging.percent() >= 99.5) ? 2 : 1]")
@@ -42,11 +42,6 @@
 	return ITEM_INTERACT_SUCCESS
 
 /obj/machinery/cell_charger/attackby(obj/item/attacking_item, mob/user, list/modifiers, list/attack_modifiers)
-	if(istype(attacking_item, /obj/item/borg/apparatus/circuit) && !panel_open)
-		var/obj/item/borg/apparatus/circuit/robo_hand = attacking_item
-		if(robo_hand.stored == null)
-			return attack_hand(user)
-
 	if(istype(attacking_item, /obj/item/stock_parts/power_store) && !panel_open)
 		if(machine_stat & BROKEN)
 			to_chat(user, span_warning("[src] is broken!"))

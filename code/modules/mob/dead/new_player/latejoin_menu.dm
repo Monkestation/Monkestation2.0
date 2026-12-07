@@ -46,7 +46,7 @@ GLOBAL_DATUM_INIT(latejoin_menu, /datum/latejoin_menu, new)
 		"round_duration" = DisplayTimeText(world.time - SSticker.round_start_time, round_seconds_to = 1),
 		"departments" = departments,
 		"notices" = config.lobby_notices, // monkestation edit - lobby notices
-		"selected_character" = user.client?.prefs?.read_preference(/datum/preference/name/real_name),
+		"selected_character" = user.client?.prefs?.get_enabled_character_names(),
 	)
 	if(SSshuttle.emergency)
 		switch(SSshuttle.emergency.mode)
@@ -78,6 +78,8 @@ GLOBAL_DATUM_INIT(latejoin_menu, /datum/latejoin_menu, new)
 			)
 
 			if(job_availability != JOB_AVAILABLE)
+				if (job_datum.job_flags & JOB_HIDE_WHEN_EMPTY)
+					continue
 				job_data["unavailable_reason"] = get_job_unavailable_error_message(job_availability, job_datum.title)
 
 			if(job_datum.total_positions < 0)
@@ -93,6 +95,7 @@ GLOBAL_DATUM_INIT(latejoin_menu, /datum/latejoin_menu, new)
 
 /datum/latejoin_menu/ui_static_data(mob/user)
 	var/list/departments = list()
+	var/mob/dead/new_player/owner = user
 
 	for(var/datum/job_department/department as anything in SSjob.joinable_departments)
 		var/list/department_jobs = list()
@@ -103,6 +106,8 @@ GLOBAL_DATUM_INIT(latejoin_menu, /datum/latejoin_menu, new)
 		departments[department.department_name] = department_data
 
 		for(var/datum/job/job_datum as anything in department.department_jobs)
+			if((job_datum.job_flags & JOB_HIDE_WHEN_EMPTY) && owner.IsJobUnavailable(job_datum.title, latejoin = TRUE) != JOB_AVAILABLE)
+				continue
 			var/list/job_data = list(
 				"command" = !!(job_datum.departments_bitflags & DEPARTMENT_BITFLAG_COMMAND),
 				"description" = job_datum.description,
@@ -127,7 +132,7 @@ GLOBAL_DATUM_INIT(latejoin_menu, /datum/latejoin_menu, new)
 		if("ui_mounted_with_no_bluescreen")
 			owner.jobs_menu_mounted = TRUE
 		if("change_slot")
-			ui.user.client.change_character_slot()
+			ui.user.client.prefs.tmp_change_character_slot()
 			return TRUE
 		if("select_job")
 			if(params["job"] == "Random")

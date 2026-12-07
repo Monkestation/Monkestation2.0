@@ -15,7 +15,7 @@
 	var/total_amount = 0
 	var/alpha_sum = 0
 	for(var/datum/material/material as anything in custom_materials)
-		var/color = material.greyscale_colors
+		var/color = material.greyscale_color || material.color
 		var/amount = custom_materials[material]
 		var/mat_alpha = material.alpha
 		color_amounts[color] += amount // Accumulate if same color appears
@@ -50,7 +50,7 @@
 /obj/item/processing/dirty_dust
 	name = "dirty dust"
 	desc = "After crushing some clumps we are left with this. Still contaminated with residue and needs enriching."
-	icon = 'monkestation/icons/obj/items/drugs.dmi'
+	icon = 'icons/obj/items/drugs.dmi'
 	icon_state = "crack"
 
 /obj/item/processing/clumps

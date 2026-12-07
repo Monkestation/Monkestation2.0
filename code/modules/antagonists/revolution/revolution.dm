@@ -14,7 +14,7 @@
 	antag_moodlet = /datum/mood_event/revolution
 	antag_hud_name = "rev"
 	suicide_cry = "VIVA LA REVOLUTION!!"
-	stinger_sound = 'sound/ambience/antag/revolutionary_tide.ogg'
+	stinger_sound = 'sound/music/antag/revolutionary_tide.ogg'
 	antag_count_points = 1 //its revs, you get nothing
 	var/datum/team/revolution/rev_team
 	///when this antagonist is being de-antagged, this is why
@@ -518,6 +518,10 @@
 		if(isnull(real_headrev))
 			continue
 		add_memory_in_range(real_headrev, 5, /datum/memory/revolution_rev_victory, protagonist = real_headrev)
+		add_personality_mood_to_viewers(real_headrev, "revwin", list(
+			/datum/personality/nt/loyalist = /datum/mood_event/loyalist_revs_win,
+			/datum/personality/nt/disillusioned = /datum/mood_event/disillusioned_revs_win,
+		), range = 5)
 		if(charter_given || real_headrev.stat != CONSCIOUS)
 			continue
 		charter_given = TRUE
@@ -567,7 +571,7 @@
 	var/extra_detail = try_auto_call_shuttle() \
 		? "For the safety of our staff, we are expediting an emergency shuttle for remaining members of security and command." \
 		: "For the safety of our staff, we have blacklisted your station for new employment of security and command."
-	var/propaganda = pick(world.file2list("strings/anti_union_propaganda.txt"))
+	var/propaganda = pick(file2list("strings/anti_union_propaganda.txt"))
 
 	priority_announce(
 		"[message_header]\n\n[extra_detail]\n\n[propaganda]",
@@ -623,6 +627,10 @@
 		var/mob/living/head_of_staff = head_tracker.target?.current
 		if(!isnull(head_of_staff))
 			add_memory_in_range(head_of_staff, 5, /datum/memory/revolution_heads_victory, protagonist = head_of_staff)
+			add_personality_mood_to_viewers(head_of_staff, "revlost", list(
+				/datum/personality/nt/loyalist = /datum/mood_event/loyalist_revs_lost,
+				/datum/personality/nt/disillusioned = /datum/mood_event/disillusioned_revs_lost
+			), range = 5)
 
 	priority_announce("It appears the mutiny has been quelled. Please return yourself and your incapacitated colleagues to work. \
 		We have remotely blacklisted the head revolutionaries in your medical records to prevent accidental revival.", null, null, null, "[command_name()] Loyalty Monitoring Division")

@@ -95,7 +95,7 @@
 		var/datum/material/M = I
 		var/amt = materials[I] / SHEET_MATERIAL_AMOUNT
 		if(amt)
-			examine_texts += span_notice("It has [amt] sheets of [lowertext(M.name)] stored.")
+			examine_texts += span_notice("It has [amt] sheets of [LOWER_TEXT(M.name)] stored.")
 
 /datum/component/material_container/vv_edit_var(var_name, var_value)
 	var/old_flags = mat_container_flags
@@ -364,7 +364,7 @@
 				var/atom/current_parent = parent
 				item_stack = target_item
 				var/requested_amount = tgui_input_number(user, "How much do you want to insert?", "Inserting [item_stack.singular_name]s", item_stack.amount, item_stack.amount)
-				if(!requested_amount || QDELETED(target_item) || QDELETED(user) || QDELETED(src))
+				if(!requested_amount || isnan(requested_amount) || QDELETED(target_item) || QDELETED(user) || QDELETED(src))
 					continue
 				if(parent != current_parent || user.get_active_held_item() != active_held)
 					continue
@@ -470,6 +470,10 @@
 /datum/component/material_container/proc/on_attackby(datum/source, obj/item/weapon, mob/living/user)
 	SIGNAL_HANDLER
 
+	// Only insert stacks with left click
+	if((mat_container_flags & MATCONTAINER_ONLY_STACKS) && !isstack(weapon))
+		return
+
 	//Allows you to attack the machine with iron sheets for e.g.
 	if (!(mat_container_flags & MATCONTAINER_ANY_INTENT) && (user.istate & ISTATE_HARM))
 		return
@@ -561,7 +565,7 @@
  * - amount: how much material do we need
  */
 /datum/component/material_container/proc/has_enough_of_material(datum/material/req_mat, amount = 1)
-	return get_material_amount(req_mat) >= OPTIMAL_COST(amount)
+	return (IS_FINITE(amount) && OPTIMAL_COST(amount) <= get_material_amount(req_mat))
 
 
 /**
@@ -722,7 +726,7 @@
 			"name" = material.name,
 			"ref" = REF(material),
 			"amount" = amount,
-			"color" = material.greyscale_colors
+			"color" = material.greyscale_color || material.color
 		))
 
 	return data

@@ -1374,6 +1374,7 @@
 "xF" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/anvil,
+/obj/item/forging_hammer,
 /turf/open/floor/stone/lavaland,
 /area/ruin/unpowered/ash_walkers)
 "xW" = (
@@ -1744,6 +1745,8 @@
 /obj/item/seeds/reishi,
 /obj/item/seeds/reishi,
 /obj/item/seeds/cannabis,
+/obj/item/seeds/cocoapod/bungotree,
+/obj/item/seeds/cocoapod/bungotree,
 /turf/open/misc/asteroid/basalt/lava_land_surface,
 /area/ruin/unpowered/ash_walkers)
 "Ew" = (
@@ -1946,8 +1949,7 @@
 "IM" = (
 /obj/structure/rack/wooden,
 /obj/item/stack/medical/aloe{
-	pixel_x = -5;
-	pixel_y = 12
+	pixel_x = -10
 	},
 /obj/item/food/grown/aloe,
 /obj/item/food/grown/aloe{
@@ -1956,6 +1958,17 @@
 /obj/item/food/grown/aloe{
 	pixel_y = 0;
 	pixel_x = 10
+	},
+/obj/item/food/grown/bungofruit{
+	pixel_y = 9
+	},
+/obj/item/food/grown/bungofruit{
+	pixel_y = 9;
+	pixel_x = -5
+	},
+/obj/item/food/grown/bungofruit{
+	pixel_y = 9;
+	pixel_x = 5
 	},
 /turf/open/misc/asteroid/basalt/lava_land_surface,
 /area/ruin/unpowered/ash_walkers)
@@ -2853,7 +2866,7 @@
 /area/ruin/unpowered/ash_walkers)
 "Yb" = (
 /obj/structure/wall_torch/spawns_lit/directional/south,
-/obj/structure/reagent_forge,
+/obj/structure/alloy_forge,
 /turf/open/misc/asteroid/basalt/lava_land_surface,
 /area/ruin/unpowered/ash_walkers)
 "Yr" = (
