@@ -309,6 +309,7 @@
 	holster?.try_quickdraw(user, src)
 
 // real double tap works on anything, high noon only on guns your holster takes so no swapping to a different gun to cheese it
+// No, quickdraw and double tap DO NOT stack... so don't worry about 0.1 second firerate guns. That would be broken as hell
 /obj/item/gun/proc/has_double_tap(mob/user)
 	if(HAS_TRAIT(user, TRAIT_DOUBLE_TAP))
 		return TRUE
