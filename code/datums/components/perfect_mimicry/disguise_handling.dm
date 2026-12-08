@@ -66,12 +66,21 @@
 			if(new_id.registered_account && original_id.registered_account)
 				new_id.registered_account.account_holder = original_id.registered_account.account_holder
 			new_id.update_appearance()
+		if(istype(new_item, /obj/item/clothing))
+			var/obj/item/clothing/clothing = new_item
+			clothing.clothing_flags |= INEDIBLE_CLOTHING
+		if(istype(new_item, /obj/item/clothing/gloves))
+			var/obj/item/clothing/gloves/gloves = new_item
+			gloves.cut_type = null
+		if(istype(new_item, /obj/item/clothing/shoes))
+			var/obj/item/clothing/shoes/shoes = new_item
+			if(shoes.can_be_tied && shoes.tied != SHOES_TIED)
+				shoes.adjust_laces(shoes.tied, null)
 		if(istype(new_item, /obj/item/clothing/under))
 			var/obj/item/clothing/under/uniform = new_item
 			uniform.attached_accessories = null
 			uniform.accessory_overlay = null
 			uniform.current_armored_accessory = null
-			uniform.update_appearance()
 		if(istype(new_item, /obj/item/toy/plush))
 			var/obj/item/toy/plush/plush = new_item
 			plush.scorned = list()
@@ -84,6 +93,7 @@
 		var/atom/made_item = new_item
 		if(made_item.reagents)
 			made_item.reagents.clear_reagents()
+		new_item.update_icon(UPDATE_OVERLAYS)
 
 	// Store the original resistance flags before adjusting the disguise.
 	spoofed_flags = new_object.resistance_flags
