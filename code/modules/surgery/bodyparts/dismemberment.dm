@@ -455,6 +455,37 @@
 	new_head_owner.update_body()
 	new_head_owner.update_damage_overlays()
 
+/// Cuts the limbs in the given zones, or our active arm (the other one if it's gone) if none are given. Returns FALSE if there was nothing to cut.
+/mob/living/carbon/proc/blade_cut_limbs(mob/living/cutter, obj/item/blade, sever = TRUE, list/zones)
+	var/list/limbs = list()
+	for(var/zone in zones)
+		limbs += get_bodypart(zone)
+	if(!zones)
+		limbs += get_active_hand() || get_bodypart(BODY_ZONE_L_ARM) || get_bodypart(BODY_ZONE_R_ARM)
+	list_clear_nulls(limbs)
+	if(!length(limbs))
+		return FALSE
+	var/list/limb_names = list()
+	var/severed = FALSE
+	for(var/obj/item/bodypart/limb as anything in limbs)
+		limb_names += limb.plaintext_zone
+		if(sever && limb.dismember(wounding_type = WOUND_SLASH))
+			severed = TRUE
+			continue
+		if(!cause_wound_of_type_and_severity(WOUND_SLASH, limb, WOUND_SEVERITY_CRITICAL))
+			apply_damage(blade.force, BRUTE, limb)
+	var/limb_text = english_list(limb_names)
+	if(severed && (BODY_ZONE_HEAD in zones))
+		visible_message(span_bolddanger("[cutter]'s [blade.name] cleaves clean through [src]'s neck, and [p_their()] head hits the floor before [p_their()] body does!"), span_userdanger("[cutter]'s [blade.name] cleaves clean through your neck!"), ignored_mobs = cutter)
+		to_chat(cutter, span_bolddanger("Your [blade.name] cleaves clean through [src]'s neck, and [p_their()] head hits the floor before [p_their()] body does!"))
+	else
+		var/cut_text = severed ? "slices off" : "slashes open"
+		var/self_cut_text = severed ? "slice off" : "slash open"
+		visible_message(span_danger("[cutter] [cut_text] [src]'s [limb_text] with [blade]!"), span_userdanger("[cutter] [cut_text] your [limb_text] with [blade]!"), ignored_mobs = cutter)
+		to_chat(cutter, span_danger("You [self_cut_text] [src]'s [limb_text] with [blade]!"))
+	log_combat(cutter, src, "[severed ? "dismembered" : "slashed"] the [limb_text] of", blade)
+	return TRUE
+
 /mob/living/carbon/proc/regenerate_limbs(list/excluded_zones = list())
 	SEND_SIGNAL(src, COMSIG_CARBON_REGENERATE_LIMBS, excluded_zones)
 	var/list/zone_list = list(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZONE_R_ARM, BODY_ZONE_L_ARM, BODY_ZONE_R_LEG, BODY_ZONE_L_LEG)
