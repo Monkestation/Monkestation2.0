@@ -85,9 +85,12 @@
 
 	/// Cooldown for the visible message sent from gun flipping.
 	COOLDOWN_DECLARE(flip_cooldown)
+	/// How many times someone's squished this with a bluspace compression kit.
+	var/compression_level = 0
 
 /obj/item/gun/Initialize(mapload)
 	. = ..()
+	RegisterSignal(src, COMSIG_ITEM_COMPRESSED, PROC_REF(on_compressed))
 	if(pin)
 		pin = new pin(src)
 
@@ -179,6 +182,10 @@
 	else
 		playsound(src, fire_sound, fire_sound_volume, vary_fire_sound)
 
+/// The verb other people see in the "[user] fires [src]!" message
+/obj/item/gun/proc/get_fire_verb()
+	return "fires"
+
 /obj/item/gun/proc/shoot_live_shot(mob/living/user, pointblank = 0, atom/pbtarget = null, message = 1)
 	var/angle = get_angle(user, pbtarget)+rand(-recoil_deviation, recoil_deviation) + 180
 	if(angle > 360)
@@ -196,7 +203,7 @@
 				)
 			else if(pointblank)
 				user.visible_message(
-						span_danger("[user] fires [src] point blank at [pbtarget]!"),
+						span_danger("[user] [get_fire_verb()] [src] point blank at [pbtarget]!"),
 						span_danger("You fire [src] point blank at [pbtarget]!"),
 						span_hear("You hear a gunshot!"), COMBAT_MESSAGE_RANGE, pbtarget
 				)
@@ -207,7 +214,7 @@
 					PBT.throw_at(throw_target, pb_knockback, 2, gentle = pbk_gentle)
 			else if(!tk_firing(user))
 				user.visible_message(
-						span_danger("[user] fires [src]!"),
+						span_danger("[user] [get_fire_verb()] [src]!"),
 						blind_message = span_hear("You hear a gunshot!"),
 						vision_distance = COMBAT_MESSAGE_RANGE,
 						ignored_mobs = user
@@ -277,8 +284,27 @@
 			span_notice("You spin [src] around your finger by the trigger. That's pretty badass."),
 		)
 		playsound(src, 'sound/items/handling/ammobox_pickup.ogg', 20, FALSE)
+		spin_quickdraw(user)
 
 	return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+
+/obj/item/gun/proc/on_compressed(datum/source, mob/user, obj/item/compression_kit/kit)
+	SIGNAL_HANDLER
+	compression_level++
+
+/obj/item/gun/proc/get_true_w_class()
+	return w_class + compression_level
+
+/// Spinning the gun gives you quickdraw, as long as a holster on your belt or suit slot could've held it
+/obj/item/gun/proc/spin_quickdraw(mob/user)
+	if(!isliving(user))
+		return
+	var/mob/living/spinner = user
+	for(var/slot in list(ITEM_SLOT_BELT, ITEM_SLOT_SUITSTORE))
+		var/obj/item/storage/belt/holster/holster = spinner.get_item_by_slot(slot)
+		if(istype(holster) && holster.can_quickdraw(src))
+			holster.try_quickdraw(spinner, src)
+			return
 
 /obj/item/gun/interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
 	if(ismob(interacting_with))

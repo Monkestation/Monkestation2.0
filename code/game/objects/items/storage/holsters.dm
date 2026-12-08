@@ -24,22 +24,61 @@
 		return FALSE
 	return wearer.get_item_by_slot(ITEM_SLOT_BELT) == src || wearer.get_item_by_slot(ITEM_SLOT_SUITSTORE) == src
 
-/// Quickdraw: a gun drawn from a worn holster into its wearer's hands gives them a short fire rate boost.
+/// Pull gun out of holster for buff. (Can also spin gun to trigger buff)
 /obj/item/storage/belt/holster/proc/on_item_removed(datum/storage/source, obj/item/thing, atom/new_loc, silent)
 	SIGNAL_HANDLER
 	if(!isgun(thing) || !is_worn())
 		return
-	// The gun's destination isn't known here, so wait for it to land in a hand
+	// Drawing puts the gun straight into a hand in the same tick it comes out, so only watch until the next one
 	RegisterSignal(thing, COMSIG_ITEM_EQUIPPED, PROC_REF(on_drawn_gun_equipped))
-	addtimer(CALLBACK(src, PROC_REF(stop_watching_draw), thing), 1 SECONDS)
+	addtimer(CALLBACK(src, PROC_REF(stop_watching_draw), thing), 0)
 
 /obj/item/storage/belt/holster/proc/on_drawn_gun_equipped(obj/item/source, mob/living/user, slot)
 	SIGNAL_HANDLER
 	UnregisterSignal(source, COMSIG_ITEM_EQUIPPED)
-	if(user != loc || !(slot & ITEM_SLOT_HANDS) || user.has_status_effect(/datum/status_effect/quickdraw_cooldown))
+	if(user != loc || !(slot & ITEM_SLOT_HANDS))
 		return
+	try_quickdraw(user, source)
+
+/obj/item/storage/belt/holster/proc/try_quickdraw(mob/living/user, obj/item/gun/gun)
+	if(user.has_status_effect(/datum/status_effect/quickdraw_cooldown))
+		return FALSE
 	user.apply_status_effect(/datum/status_effect/quickdraw)
 	user.apply_status_effect(/datum/status_effect/quickdraw_cooldown)
+	quickdraw_tell(user, gun)
+	return TRUE
+
+/// It's high noon...
+/obj/item/storage/belt/holster/proc/quickdraw_tell(mob/living/user, obj/item/gun/gun)
+	var/hand_index = user.get_held_index_of_item(gun) || user.active_hand_index
+	var/left = IS_LEFT_INDEX(hand_index)
+	var/side = left ? "left" : "right"
+
+	// The sprite names are from the viewer's side, so "_l" is the mob's right eye (so sorry for being confusing lol)
+	var/flash_state = "quickdraw_flash_[left ? "r" : "l"]"
+	var/mutable_appearance/flash = mutable_appearance('icons/effects/quickdraw_flash.dmi', flash_state, ABOVE_ALL_MOB_LAYER, user, ABOVE_LIGHTING_PLANE)
+	flash.dir = user.dir
+	flash.appearance_flags |= RESET_COLOR
+	flash.overlays += emissive_appearance('icons/effects/quickdraw_flash.dmi', flash_state, user)
+	user.flick_overlay_view(flash, 0.4 SECONDS)
+// I MADE THESE SOUNDS MYSELF. IT'S NOT A STOCK SOUND. I AM A LEGEND.
+	playsound(user, pick(
+		'sound/items/weapons/quickdraw_glint_flash1.ogg',
+		'sound/items/weapons/quickdraw_glint_flash2.ogg',
+		'sound/items/weapons/quickdraw_glint_flash3.ogg',
+	), 50, TRUE)
+	user.visible_message(
+		span_warning("[user]'s [side] eye flashes a bright yellow!"),
+		span_notice("Your hands settle and your trigger finger itches. It's high noon..."),
+	)
+
+/// No cheese with bluespace compressor. Gun must be it's actual true size not it's squished one from the compressor
+/obj/item/storage/belt/holster/proc/can_quickdraw(obj/item/gun/gun)
+	if(!is_worn())
+		return FALSE
+	if(!isnull(atom_storage.can_hold) && !is_type_in_typecache(gun, atom_storage.can_hold))
+		return FALSE
+	return gun.get_true_w_class() <= atom_storage.max_specific_storage
 
 /obj/item/storage/belt/holster/proc/stop_watching_draw(obj/item/thing)
 	if(!QDELETED(thing))
@@ -60,6 +99,7 @@
 		/obj/item/food/grown/banana,
 		/obj/item/gun/energy/laser/thermal,
 		/obj/item/gun/ballistic/rifle/boltaction, //fits if you make it an obrez
+		/obj/item/gun/ballistic/shotgun/doublebarrel, //fits if you saw it off
 		/obj/item/gun/energy/laser/captain,
 		/obj/item/gun/energy/e_gun/hos,
 	))
@@ -132,6 +172,7 @@
 		/obj/item/ammo_box/magazine/whispering_jester_45_magazine,
 		/obj/item/gun/ballistic/revolver,
 		/obj/item/gun/ballistic/modular/mk_58, // I don't think this is actually obtainable outside of admins.
+		/obj/item/gun/ballistic/shotgun/doublebarrel,
 		/obj/item/ammo_box/c38,
 		/obj/item/ammo_box/a357,
 		/obj/item/ammo_box/a762,
@@ -161,6 +202,7 @@
 		/obj/item/ammo_box/magazine/whispering_jester_45_magazine,
 		/obj/item/gun/ballistic/revolver,
 		/obj/item/gun/ballistic/modular/mk_58,
+		/obj/item/gun/ballistic/shotgun/doublebarrel,
 		/obj/item/ammo_box/c38, // Revolver speedloaders.
 		/obj/item/ammo_box/a357,
 		/obj/item/ammo_box/a762,

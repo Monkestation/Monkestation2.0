@@ -407,7 +407,7 @@
 /obj/item/gun/ballistic/shotgun/doublebarrel/sawoff(mob/user)
 	. = ..()
 	if(.)
-		weapon_weight = WEAPON_MEDIUM
+		weapon_weight = WEAPON_LIGHT
 
 /obj/item/gun/ballistic/shotgun/doublebarrel/slugs
 	name = "hunting shotgun"

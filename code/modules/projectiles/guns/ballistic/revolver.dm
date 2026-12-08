@@ -21,8 +21,8 @@
 	var/cocked = FALSE
 	/// Whether holding right-click in combat mode fans the hammer for continuous fire, at the cost of accuracy and damage. Needs a free off hand and a worn holster, not cocking.
 	var/can_fan_fire = FALSE
-	/// Deciseconds between fanned shots.
-	var/fan_shot_delay = 1.2
+	/// Fanned shots come this fraction of the gun's own fire_delay apart.
+	var/fan_delay_multiplier = 0.12
 	var/fan_bonus_spread = 40
 	var/fan_damage_multiplier = 0.8
 	var/fanning = FALSE
@@ -43,6 +43,9 @@
 		last_fire = world.time
 		cocked = FALSE
 
+/obj/item/gun/ballistic/revolver/get_fire_verb()
+	return fanning ? "fan-fires" : ..()
+
 /obj/item/gun/ballistic/revolver/attack_self(mob/living/user)
 	if(!single_action)
 		return ..()
@@ -58,7 +61,8 @@
 /obj/item/gun/ballistic/revolver/Initialize(mapload)
 	. = ..()
 	if(can_fan_fire)
-		AddComponent(/datum/component/automatic_fire, fan_shot_delay, allow_akimbo = FALSE, right_click = TRUE, double_tap_speedup = FALSE)
+		desc_controls = "[desc_controls] Hold right-click in combat mode, with a free off hand and a worn holster, to fan the hammer[single_action ? " instead: continuous fire without cocking" : " for continuous fire"], but far less accurate and [round((1 - fan_damage_multiplier) * 100)]% weaker."
+		AddComponent(/datum/component/automatic_fire, max(fire_delay * fan_delay_multiplier, world.tick_lag), allow_akimbo = FALSE, right_click = TRUE, double_tap_speedup = FALSE)
 
 /// Fanning the hammer takes the off hand, which has to be empty (a wielding grip counts as empty).
 /obj/item/gun/ballistic/revolver/proc/has_fanning_hand(mob/living/user)
@@ -500,9 +504,10 @@ GAME_VERB(/obj/item/gun/ballistic/revolver, spin, "Spin Chamber", "Object")
 	icon = 'icons/obj/guns/guns.dmi'
 	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/cylinder/rev45l
 	obj_flags = UNIQUE_RENAME
-	desc_controls = "Use in hand to cock or lower the hammer, it has to be cocked before every shot. Alt-click to unload. Hold right-click in combat mode, with a free off hand and a worn holster, to fan the hammer instead: continuous fire without cocking, but far less accurate and 20% weaker."
+	desc_controls = "Use in hand to cock or lower the hammer, it has to be cocked before every shot. Alt-click to unload."
 	single_action = TRUE
 	can_fan_fire = TRUE
+	fire_delay = 0.6 SECONDS
 
 	unique_reskin = list("Default" = "45revolver",
 						"Cowboy" = "357colt",
@@ -563,7 +568,7 @@ GAME_VERB(/obj/item/gun/ballistic/revolver, spin, "Spin Chamber", "Object")
 /obj/item/gun/ballistic/revolver/big_iron
 	name = "\proper Big Iron"
 	desc = "No rest for the wicked."
-	desc_controls = "Left click to fire. Hold right-click in combat mode, with a free off hand and a worn holster, to fan the hammer for continuous fire, at the cost of accuracy and 20% of the damage. Activate in hand to reload from... somewhere."
+	desc_controls = "Left click to fire. Activate in hand to reload from... somewhere."
 	fire_sound = 'sound/items/weapons/gun/revolver/shot.ogg'
 	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/cylinder/big_iron
 	can_suppress = FALSE

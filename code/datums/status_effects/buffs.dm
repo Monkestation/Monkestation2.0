@@ -866,7 +866,6 @@
 	SIGNAL_HANDLER
 	swapping.desensitized_level /= magnitude
 
-/// Drawing a gun from a worn holster briefly lets you fire it twice as fast, then you have to wait before you can do it again.
 /datum/status_effect/quickdraw
 	id = "quickdraw"
 	duration = 3 SECONDS
@@ -882,9 +881,10 @@
 	REMOVE_TRAIT(owner, TRAIT_DOUBLE_TAP, TRAIT_STATUS_EFFECT(id))
 
 /atom/movable/screen/alert/status_effect/quickdraw
-	name = "Quickdraw"
-	desc = "You just drew your weapon! Your guns fire twice as fast."
-	icon_state = "lightningorb" // placeholder, no quickdraw icon exists yet
+	name = "High Noon"
+	desc = "It's high noon... you can fire twice as fast!"
+	icon = 'icons/hud/quickdraw_alerts.dmi'
+	icon_state = "quickdraw"
 
 /datum/status_effect/quickdraw_cooldown
 	id = "quickdraw_cooldown"
@@ -892,8 +892,19 @@
 	status_type = STATUS_EFFECT_REFRESH
 	alert_type = /atom/movable/screen/alert/status_effect/quickdraw_cooldown
 	show_duration = TRUE
+	/// I made the cooldown alert have the revolver cylinder slowly load as the timer decreases pretty neat huh
+	tick_interval = 1.5 SECONDS
+	/// How many chambers the alert's cylinder has, it has an icon for each count from 0 up to this
+	var/chambers = 6
+	var/loaded = 0
+
+/datum/status_effect/quickdraw_cooldown/tick(seconds_between_ticks)
+	loaded = min(loaded + 1, chambers)
+	linked_alert?.set_severity(loaded)
 
 /atom/movable/screen/alert/status_effect/quickdraw_cooldown
-	name = "Holster Reset"
-	desc = "You can't quickdraw again until you've settled your holster."
-	icon_state = "crucible_cooldown" // placeholder, no holster icon exists yet
+	name = "Hand Steady"
+	desc = "Your hands are still shaking from the last draw. You can't quickdraw again yet."
+	icon = 'icons/hud/quickdraw_alerts.dmi'
+	icon_state = "quickdraw_cooldown0"
+	base_icon_state = "quickdraw_cooldown"
