@@ -60,11 +60,12 @@
 
 /obj/item/gun/ballistic/revolver/Initialize(mapload)
 	. = ..()
+	if(single_action)
+		desc_controls = trim("[desc_controls] Use in hand to cock or lower the hammer, it has to be cocked before every shot. Alt-click to unload.")
 	if(can_fan_fire)
-		desc_controls = "[desc_controls] Hold right-click in combat mode, with a free off hand and a worn holster, to fan the hammer[single_action ? " instead: continuous fire without cocking" : " for continuous fire"], but far less accurate and [round((1 - fan_damage_multiplier) * 100)]% weaker."
+		desc_controls = trim("[desc_controls] Hold right-click in combat mode, with a free off hand and a worn holster, to fan the hammer[single_action ? " instead: continuous fire without cocking" : " for continuous fire"], but far less accurate and [round((1 - fan_damage_multiplier) * 100)]% less damage.")
 		AddComponent(/datum/component/automatic_fire, max(fire_delay * fan_delay_multiplier, world.tick_lag), allow_akimbo = FALSE, right_click = TRUE, double_tap_speedup = FALSE)
 
-// you need an empty hand to fan the hammer dummy
 /obj/item/gun/ballistic/revolver/proc/has_fanning_hand(mob/living/user)
 	var/obj/item/inactive_item = user.get_inactive_held_item()
 	return user.has_hand_for_held_index(user.get_inactive_hand_index()) && (!inactive_item || istype(inactive_item, /obj/item/offhand))
@@ -503,7 +504,6 @@ GAME_VERB(/obj/item/gun/ballistic/revolver, spin, "Spin Chamber", "Object")
 	icon = 'icons/obj/guns/guns.dmi'
 	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/cylinder/rev45l
 	obj_flags = UNIQUE_RENAME
-	desc_controls = "Use in hand to cock or lower the hammer, it has to be cocked before every shot. Alt-click to unload."
 	single_action = TRUE
 	can_fan_fire = TRUE
 	fire_delay = 0.6 SECONDS
