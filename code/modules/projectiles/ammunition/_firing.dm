@@ -31,7 +31,8 @@
 		AddComponent(/datum/component/pellet_cloud, projectile_type, pellets)
 
 	var/next_delay = click_cooldown_override || CLICK_CD_RANGE
-	if(HAS_TRAIT(user, TRAIT_DOUBLE_TAP))
+	var/obj/item/gun/gun = fired_from
+	if(isgun(gun) ? gun.has_double_tap(user) : HAS_TRAIT(user, TRAIT_DOUBLE_TAP))
 		next_delay = round(next_delay * 0.5)
 	user.changeNext_move(next_delay)
 

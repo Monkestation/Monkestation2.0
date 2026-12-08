@@ -182,7 +182,6 @@
 	else
 		playsound(src, fire_sound, fire_sound_volume, vary_fire_sound)
 
-/// The verb other people see in the "[user] fires [src]!" message
 /obj/item/gun/proc/get_fire_verb()
 	return "fires"
 
@@ -295,16 +294,25 @@
 /obj/item/gun/proc/get_true_w_class()
 	return w_class + compression_level
 
+/// The holster on your belt or suit slot that could hold this gun, if any
+/obj/item/gun/proc/get_quickdraw_holster(mob/living/user)
+	for(var/slot in list(ITEM_SLOT_BELT, ITEM_SLOT_SUITSTORE))
+		var/obj/item/storage/belt/holster/holster = user.get_item_by_slot(slot)
+		if(istype(holster) && holster.can_quickdraw(src))
+			return holster
+
 // spin for quickdraw, if your holster could actually hold this thing
 /obj/item/gun/proc/spin_quickdraw(mob/user)
 	if(!isliving(user))
 		return
-	var/mob/living/spinner = user
-	for(var/slot in list(ITEM_SLOT_BELT, ITEM_SLOT_SUITSTORE))
-		var/obj/item/storage/belt/holster/holster = spinner.get_item_by_slot(slot)
-		if(istype(holster) && holster.can_quickdraw(src))
-			holster.try_quickdraw(spinner, src)
-			return
+	var/obj/item/storage/belt/holster/holster = get_quickdraw_holster(user)
+	holster?.try_quickdraw(user, src)
+
+// real double tap works on anything, high noon only on guns your holster takes so no swapping to a different gun to cheese it
+/obj/item/gun/proc/has_double_tap(mob/user)
+	if(HAS_TRAIT(user, TRAIT_DOUBLE_TAP))
+		return TRUE
+	return HAS_TRAIT(user, TRAIT_QUICKDRAW) && get_quickdraw_holster(user)
 
 /obj/item/gun/interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
 	if(ismob(interacting_with))
@@ -360,10 +368,10 @@
 #define AKIMBO_PENALTY_SCALING 0.75
 /// Highest bonus spread akimbo can give, the same as two guns with the default dual_wield_spread, so more than two guns don't spray all around you
 #define AKIMBO_MAX_BONUS_SPREAD 84
-/// holstered handgun akimbo gets less spread. trait AKIMBO beats this anyway
+/// holstered handgun akimbo gets less spread. But if you have trait AKIMBO which sets dual wield spread to zero. gunflip spread is overriden.
 #define AKIMBO_GUNFLIP_SPREAD_MULT 0.4
 
-/// pistols, revolvers, disablers and friends
+/// pistols, revolvers, disablers, mini eguns... NO BIG GUNS NO SHOTGUNS (except the sawn off DB) AND NO SNIPER RIFLES. This is used for dual wielding spread penalties and for the gunflip trait to determine if it applies to a gun.
 /obj/item/gun/proc/is_handgun()
 	return weapon_weight == WEAPON_LIGHT && w_class <= WEIGHT_CLASS_NORMAL
 
@@ -559,7 +567,7 @@
 	var/randomized_bonus_spread = rand(base_bonus_spread, bonus_spread)
 
 	var/modified_delay = fire_delay
-	if(user && HAS_TRAIT(user, TRAIT_DOUBLE_TAP))
+	if(user && has_double_tap(user))
 		modified_delay = ROUND_UP(fire_delay * 0.5)
 
 	if(burst_size > 1)

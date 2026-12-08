@@ -874,11 +874,11 @@
 	show_duration = TRUE
 
 /datum/status_effect/quickdraw/on_apply()
-	ADD_TRAIT(owner, TRAIT_DOUBLE_TAP, TRAIT_STATUS_EFFECT(id))
+	ADD_TRAIT(owner, TRAIT_QUICKDRAW, TRAIT_STATUS_EFFECT(id))
 	return TRUE
 
 /datum/status_effect/quickdraw/on_remove()
-	REMOVE_TRAIT(owner, TRAIT_DOUBLE_TAP, TRAIT_STATUS_EFFECT(id))
+	REMOVE_TRAIT(owner, TRAIT_QUICKDRAW, TRAIT_STATUS_EFFECT(id))
 
 /atom/movable/screen/alert/status_effect/quickdraw
 	name = "High Noon"

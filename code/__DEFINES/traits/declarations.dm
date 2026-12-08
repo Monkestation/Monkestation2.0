@@ -637,6 +637,9 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 /// When someone with this trait fires a ranged weapon, their fire delays and click cooldowns are halved
 #define TRAIT_DOUBLE_TAP "double_tap"
 
+/// Double tap, but only for guns a worn holster could hold. (NO CHEESING)
+#define TRAIT_QUICKDRAW "quickdraw"
+
 /// Trait applied to [/datum/mind] to stop someone from using the cursed hot springs to polymorph more than once.
 #define TRAIT_HOT_SPRING_CURSED "hot_spring_cursed"
 
