@@ -15,7 +15,7 @@
 	/// Should dual wielding be allowed?
 	var/allow_akimbo
 	var/right_click = FALSE
-	/// Whether TRAIT_DOUBLE_TAP halves the delay between our shots. Turn off for guns that already fire as fast as they should, like a fanned revolver.
+	/// does double tap speed us up? off for fanned revolvers, they are fast enough
 	var/double_tap_speedup = TRUE
 
 	///windup autofire vars

@@ -29,7 +29,7 @@
 	SIGNAL_HANDLER
 	if(!isgun(thing) || !is_worn())
 		return
-	// Drawing puts the gun straight into a hand in the same tick it comes out, so only watch until the next one
+	// it hits your hand the same tick, so stop watching right after
 	RegisterSignal(thing, COMSIG_ITEM_EQUIPPED, PROC_REF(on_drawn_gun_equipped))
 	addtimer(CALLBACK(src, PROC_REF(stop_watching_draw), thing), 0)
 
@@ -72,7 +72,7 @@
 		span_notice("Your hands settle and your trigger finger itches. It's high noon..."),
 	)
 
-/// No cheese with bluespace compressor. Gun must be it's actual true size not it's squished one from the compressor
+// no bluespace compressor cheese
 /obj/item/storage/belt/holster/proc/can_quickdraw(obj/item/gun/gun)
 	if(!is_worn())
 		return FALSE

@@ -295,7 +295,7 @@
 /obj/item/gun/proc/get_true_w_class()
 	return w_class + compression_level
 
-/// Spinning the gun gives you quickdraw, as long as a holster on your belt or suit slot could've held it
+// spin for quickdraw, if your holster could actually hold this thing
 /obj/item/gun/proc/spin_quickdraw(mob/user)
 	if(!isliving(user))
 		return
@@ -360,10 +360,10 @@
 #define AKIMBO_PENALTY_SCALING 0.75
 /// Highest bonus spread akimbo can give, the same as two guns with the default dual_wield_spread, so more than two guns don't spray all around you
 #define AKIMBO_MAX_BONUS_SPREAD 84
-/// Akimbo spread is multiplied by this when the shooter has TRAIT_GUNFLIP (a worn holster) and every gun used is a handgun. This is overriden by trait AKIMBO, which removes ALL dual wield spread.
+/// holstered handgun akimbo gets less spread. trait AKIMBO beats this anyway
 #define AKIMBO_GUNFLIP_SPREAD_MULT 0.4
 
-/// Handguns (pistols, revolvers, disablers, mini e-guns...) are classified as "handguns" and thus benefit from the dual wield spread reduction with trait GUNFLIP.
+/// pistols, revolvers, disablers and friends
 /obj/item/gun/proc/is_handgun()
 	return weapon_weight == WEAPON_LIGHT && w_class <= WEIGHT_CLASS_NORMAL
 

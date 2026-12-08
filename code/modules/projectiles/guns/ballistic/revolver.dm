@@ -16,10 +16,10 @@
 	var/spin_delay = 10
 	var/recent_spin = 0
 	var/last_fire = 0
-	/// Single action: the hammer must be cocked by hand before every shot, and reloading uncocks it.
+	/// gotta cock the hammer before every shot
 	var/single_action = FALSE
 	var/cocked = FALSE
-	/// Whether holding right-click in combat mode fans the hammer for continuous fire, at the cost of accuracy and damage. Needs a free off hand and a worn holster, not cocking.
+	/// can you hold right-click to fan this thing
 	var/can_fan_fire = FALSE
 	/// Fanned shots come this fraction of the gun's own fire_delay apart.
 	var/fan_delay_multiplier = 0.12
@@ -64,7 +64,7 @@
 		desc_controls = "[desc_controls] Hold right-click in combat mode, with a free off hand and a worn holster, to fan the hammer[single_action ? " instead: continuous fire without cocking" : " for continuous fire"], but far less accurate and [round((1 - fan_damage_multiplier) * 100)]% weaker."
 		AddComponent(/datum/component/automatic_fire, max(fire_delay * fan_delay_multiplier, world.tick_lag), allow_akimbo = FALSE, right_click = TRUE, double_tap_speedup = FALSE)
 
-/// Fanning the hammer takes the off hand, which has to be empty (a wielding grip counts as empty).
+// you need an empty hand to fan the hammer dummy
 /obj/item/gun/ballistic/revolver/proc/has_fanning_hand(mob/living/user)
 	var/obj/item/inactive_item = user.get_inactive_held_item()
 	return user.has_hand_for_held_index(user.get_inactive_hand_index()) && (!inactive_item || istype(inactive_item, /obj/item/offhand))
@@ -78,11 +78,11 @@
 		return FALSE
 	return ..()
 
-/// Only combat mode fans, so right-click outside it still holds people up.
+// combat mode only, so you can still hold people up
 /obj/item/gun/ballistic/revolver/autofire_click_allowed(mob/living/user)
 	return (user.istate & ISTATE_HARM)
 
-/// Fans one round: no hammer cocking and no fire delay, but with the fan accuracy and damage penalties.
+// fans one round. no cocking, no fire delay, worse aim and damage
 /obj/item/gun/ballistic/revolver/do_autofire_shot(datum/source, atom/target, mob/living/shooter, allow_akimbo, params)
 	if(!has_fanning_hand(shooter) || !HAS_TRAIT(shooter, TRAIT_GUNFLIP))
 		return
