@@ -61,9 +61,9 @@
 /obj/item/gun/ballistic/revolver/Initialize(mapload)
 	. = ..()
 	if(single_action)
-		desc_controls = trim("[desc_controls] Use in hand to cock or lower the hammer, it has to be cocked before every shot. Alt-click to unload.")
+		desc_controls = trim("[desc_controls] This revolver is single-action: cock the hammer back (use in hand) before every shot. Alt-click to empty the cylinder.")
 	if(can_fan_fire)
-		desc_controls = trim("[desc_controls] Hold right-click in combat mode, with a free off hand and a worn holster, to fan the hammer[single_action ? " instead: continuous fire without cocking" : " for continuous fire"], but far less accurate and [round((1 - fan_damage_multiplier) * 100)]% less damage.")
+		desc_controls = trim("[desc_controls] This one fans real nice: in combat mode, with your off hand free and a holster on, hold right-click to let it rip[single_action ? ", no cocking needed" : ""]. The revolver fires rapidly but inaccurately and each shot hits [round((1 - fan_damage_multiplier) * 100)]% weaker.")
 		AddComponent(/datum/component/automatic_fire, max(fire_delay * fan_delay_multiplier, world.tick_lag), allow_akimbo = FALSE, right_click = TRUE, double_tap_speedup = FALSE)
 
 /obj/item/gun/ballistic/revolver/proc/has_fanning_hand(mob/living/user)
