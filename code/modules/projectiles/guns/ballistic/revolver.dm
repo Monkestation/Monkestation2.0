@@ -21,9 +21,9 @@
 	var/cocked = FALSE
 	/// can you hold right-click to fan this thing
 	var/can_fan_fire = FALSE
-	/// Fanned shots come this fraction of the gun's own fire_delay apart.
+	/// Fanned shots come this fraction of the gun's fire_delay apart, or of the normal click cooldown if it has none
 	var/fan_delay_multiplier = 0.12
-	var/fan_bonus_spread = 40
+	var/fan_bonus_spread = 40 // You're not hitting anything from far away
 	var/fan_damage_multiplier = 0.8
 	var/fanning = FALSE
 
@@ -64,7 +64,7 @@
 		desc_controls = trim("[desc_controls] This revolver is single-action: cock the hammer back (use in hand) before every shot. Alt-click to empty the cylinder.")
 	if(can_fan_fire)
 		desc_controls = trim("[desc_controls] This one fans real nice: in combat mode, with your off hand free and a holster on, hold right-click to let it rip[single_action ? ", no cocking needed" : ""]. The revolver fires rapidly but inaccurately and each shot hits [round((1 - fan_damage_multiplier) * 100)]% weaker.")
-		AddComponent(/datum/component/automatic_fire, max(fire_delay * fan_delay_multiplier, world.tick_lag), allow_akimbo = FALSE, right_click = TRUE, double_tap_speedup = FALSE)
+		AddComponent(/datum/component/automatic_fire, max((fire_delay || CLICK_CD_RANGE) * fan_delay_multiplier, world.tick_lag), allow_akimbo = FALSE, right_click = TRUE, double_tap_speedup = FALSE)
 
 /obj/item/gun/ballistic/revolver/proc/has_fanning_hand(mob/living/user)
 	var/obj/item/inactive_item = user.get_inactive_held_item()
@@ -189,6 +189,8 @@ GAME_VERB(/obj/item/gun/ballistic/revolver, spin, "Spin Chamber", "Object")
 	icon_state = "c38"
 	fire_sound = 'sound/items/weapons/gun/revolver/shot.ogg'
 	w_class = WEIGHT_CLASS_SMALL
+	can_fan_fire = TRUE
+	fan_delay_multiplier = 0.4
 
 /obj/item/gun/ballistic/revolver/c38/detective
 	name = "\improper Colt Detective Special"
