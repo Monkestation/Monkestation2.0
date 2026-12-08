@@ -41,7 +41,7 @@ ARTIFACT_SETUP(/obj/machinery/power/generator_artifact, SSmachines, null, /datum
 	var/unstable_generation = FALSE
 
 /datum/artifact_effect/generator/setup()
-	power_gen = clamp(gaussian(300 MW, 150 MW), 1 MW, MAX_POSSIBLE_GEN) //Avg around 300MW,
+	power_gen = gaussian(1 MW, MAX_POSSIBLE_GEN - 100 MW) //Avg around 300MW,
 	unstable_generation = prob(40)
 	potency = power_gen / (6 MW) // 100 potency at 600MW generation
 
