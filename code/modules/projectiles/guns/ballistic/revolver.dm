@@ -82,7 +82,6 @@
 /obj/item/gun/ballistic/revolver/autofire_click_allowed(mob/living/user)
 	return (user.istate & ISTATE_HARM)
 
-// fans one round. no cocking, no fire delay, worse aim and damage
 /obj/item/gun/ballistic/revolver/do_autofire_shot(datum/source, atom/target, mob/living/shooter, allow_akimbo, params)
 	if(!has_fanning_hand(shooter) || !HAS_TRAIT(shooter, TRAIT_GUNFLIP))
 		return
@@ -508,7 +507,6 @@ GAME_VERB(/obj/item/gun/ballistic/revolver, spin, "Spin Chamber", "Object")
 	single_action = TRUE
 	can_fan_fire = TRUE
 	fire_delay = 0.6 SECONDS
-
 	unique_reskin = list("Default" = "45revolver",
 						"Cowboy" = "357colt",
 						"Lucky" = "lucky" //Well do ya?

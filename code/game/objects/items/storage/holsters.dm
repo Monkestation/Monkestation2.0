@@ -36,7 +36,7 @@
 /obj/item/storage/belt/holster/proc/on_drawn_gun_equipped(obj/item/source, mob/living/user, slot)
 	SIGNAL_HANDLER
 	UnregisterSignal(source, COMSIG_ITEM_EQUIPPED)
-	if(user != loc || !(slot & ITEM_SLOT_HANDS))
+	if(user != loc || !(slot & ITEM_SLOT_HANDS) || !can_quickdraw(source))
 		return
 	try_quickdraw(user, source)
 
@@ -72,7 +72,7 @@
 		span_notice("Your hands settle and your trigger finger itches. It's high noon..."),
 	)
 
-// no bluespace compressor cheese
+// bluespace compressor cringe, but sawing off guns is okay
 /obj/item/storage/belt/holster/proc/can_quickdraw(obj/item/gun/gun)
 	if(!is_worn())
 		return FALSE

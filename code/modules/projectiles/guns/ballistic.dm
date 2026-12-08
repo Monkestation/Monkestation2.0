@@ -714,6 +714,7 @@ GLOBAL_LIST_INIT(gun_saw_types, typecacheof(list(
 	name = "sawn-off [src.name]"
 	desc = sawn_desc
 	update_weight_class(WEIGHT_CLASS_NORMAL)
+	compression_level = 0 // fresh size, forget any squishing
 	//The file might not have a "gun" icon, let's prepare for this
 	lefthand_file = 'icons/mob/inhands/weapons/guns_lefthand.dmi'
 	righthand_file = 'icons/mob/inhands/weapons/guns_righthand.dmi'
