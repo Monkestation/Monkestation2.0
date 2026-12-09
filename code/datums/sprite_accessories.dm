@@ -296,11 +296,11 @@ GLOBAL_LIST_EMPTY(blended_hair_icons_cache)
 	name = "Long Bedhead"
 	icon_state = "hair_long_bedhead"
 
-/datum/sprite_accessory/hair/drunkard
+/datum/sprite_accessory/hair/monke/drunkard
 	name = "Drunkard"
 	icon_state = "hair_long_bedhead_iris"
 
-/datum/sprite_accessory/hair/musician
+/datum/sprite_accessory/hair/monke/musician
 	name = "Musician"
 	icon_state = "hair_long_bedhead_raine"
 
@@ -1330,7 +1330,7 @@ GLOBAL_LIST_EMPTY(blended_hair_icons_cache)
 	name = "Short Bed Head"
 	icon_state = "hair_shortbedhead"
 
-/datum/sprite_accessory/hair/recluse
+/datum/sprite_accessory/hair/monke/recluse
 	name = "Recluse"
 	icon_state = "hair_shortbedhead_amaris"
 
