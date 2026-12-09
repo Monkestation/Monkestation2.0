@@ -139,7 +139,8 @@
 	if(to_purchase.stock_key in item_stock)
 		item_stock[to_purchase.stock_key] -= 1
 
-	SSblackbox.record_feedback("nested tally", "traitor_uplink_items_bought", 1, list("[initial(to_purchase.name)]", "[to_purchase.cost]"))
+	var/feedback_key = (uplink_flag & UPLINK_ALL_SYNDIE_OPS) ? "nukeop_uplink_items_bought" : "traitor_uplink_items_bought"
+	SSblackbox.record_feedback("nested tally", feedback_key, 1, list("[initial(to_purchase.name)]", "[to_purchase.cost]"))
 	on_update()
 	return TRUE
 

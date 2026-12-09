@@ -121,7 +121,4 @@
 	bodypart_overlay = /datum/bodypart_overlay/mutant/ears/shadekin
 
 /datum/bodypart_overlay/mutant/ears/shadekin
-	feature_key = "ears_shadekin"
-
-/datum/bodypart_overlay/mutant/ears/shadekin/get_global_feature_list()
-	return GLOB.ears_list_shadekin
+	feature_key = FEATURE_EARS_SHADEKIN
