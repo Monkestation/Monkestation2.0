@@ -164,7 +164,7 @@ const AmmoWorkbenchPanel = () => {
                   minValue={0}
                   maxValue={max_rounds || 1}
                 >
-                  {(current_rounds || 0) + ' / ' + (max_rounds || 0)}
+                  {`${current_rounds || 0} / ${max_rounds || 0}`}
                 </ProgressBar>
               </Stack.Item>
             </Stack>

@@ -2,6 +2,7 @@
 	name = "plant DNA manipulator"
 	desc = "An advanced device designed to manipulate plant genetic makeup."
 	icon = 'icons/obj/service/hydroponics/equipment.dmi'
+	base_icon_state = "dnamod"
 	icon_state = "dnamod"
 	density = TRUE
 	circuit = /obj/item/circuitboard/machine/plantgenes
@@ -16,56 +17,53 @@
 	var/list/reagent_genes = list()
 	var/list/trait_genes = list()
 
-	var/datum/plant_gene/target
-	var/operation = ""
 	var/max_potency = 50 // See RefreshParts() for how these work
 	var/max_yield = 2
-	var/min_production = 12
+	var/max_production = 12
 	var/max_endurance = 10 // IMPT: ALSO AFFECTS LIFESPAN
 	var/min_wchance = 67
 	var/min_wrate = 10
 	var/max_maturation = 10
 
-/obj/machinery/plantgenes/RefreshParts() // Comments represent the max you can set per tier, respectively. seeds.dm [219] clamps these for us but we don't want to mislead the viewer.
+/obj/machinery/plantgenes/RefreshParts() // comments are the extract caps at tier 1/2/3/4
 	. = ..()
-	for(var/datum/stock_part/manipulator/M in component_parts)
-		if(M.tier > 3)
+	for(var/datum/stock_part/manipulator/manipulator in component_parts)
+		if(manipulator.tier > 3)
 			max_potency = INFINITY
 		else
-			max_potency = initial(max_potency) + (M.tier**3) // 53,59,77,95 	 Clamps at 100
+			max_potency = initial(max_potency) + (manipulator.tier**3) // 51,58,77,no cap
 
-		max_yield = initial(max_yield) + (M.tier*2) // 4,6,8,10 	Clamps at 10
+		max_yield = initial(max_yield) + (manipulator.tier*2) // 4,6,8,10
 
-	for(var/datum/stock_part/scanning_module/SM in component_parts)
-		if(SM.tier > 3) //If you create t5 parts I'm a step ahead mwahahaha!
-			min_production = INFINITY
+	for(var/datum/stock_part/scanning_module/scanner in component_parts)
+		if(scanner.tier > 3)
+			max_production = INFINITY
 			max_maturation = INFINITY
 		else
-			min_production = initial(min_production) + (SM.tier**3) // 53,59,77,95 	 Clamps at 100
-			max_maturation = initial(max_maturation) + (SM.tier**3) // 53,59,77,95 	 Clamps at 100
+			max_production = initial(max_production) + (scanner.tier**3) // 13,20,39,no cap
+			max_maturation = initial(max_maturation) + (scanner.tier**3) // 11,18,37,no cap
 
-		max_endurance = initial(max_endurance) + (SM.tier * 25) // 35,60,85,100	Clamps at 10min 100max
+		max_endurance = initial(max_endurance) + (scanner.tier * 25) // 35,60,85,110
 
-	for(var/datum/stock_part/micro_laser/ML in component_parts)
-		var/wratemod = ML.tier * 2.5
-		min_wrate = FLOOR(10-wratemod,1) // 7,5,2,0	Clamps at 0 and 10	You want this low
-		min_wchance = 67-(ML.tier*16) // 48,35,19,3 	Clamps at 0 and 67	You want this low
+	for(var/datum/stock_part/micro_laser/laser in component_parts)
+		min_wrate = floor(10 - (laser.tier * 2.5)) // 7,5,2,0	You want this low
+		min_wchance = 67 - (laser.tier * 16) // 51,35,19,3	You want this low
 
 /obj/machinery/plantgenes/update_icon_state()
 	. = ..()
 	if((machine_stat & (BROKEN | NOPOWER)) || !anchored)
-		icon_state = "dnamod-off"
+		icon_state = "[base_icon_state]-off"
 	else
-		icon_state = "dnamod"
+		icon_state = base_icon_state
 
 /obj/machinery/plantgenes/update_overlays()
 	. = ..()
 	if(machine_stat & BROKEN)
 		return
 	if(seed)
-		. += "dnamod-dna"
+		. += "[base_icon_state]-dna"
 	if(panel_open)
-		. += "dnamod-open"
+		. += "[base_icon_state]-open"
 
 /obj/machinery/plantgenes/wrench_act(mob/living/user, obj/item/tool)
 	. = ..()
@@ -84,298 +82,214 @@
 /obj/machinery/plantgenes/set_anchored(anchorvalue)
 	. = ..()
 	update_appearance(UPDATE_ICON)
+	SStgui.update_uis(src)
 
 /obj/machinery/plantgenes/on_set_panel_open(old_value)
 	. = ..()
 	update_appearance(UPDATE_OVERLAYS)
+	SStgui.update_uis(src)
 
-/obj/machinery/plantgenes/attackby(obj/item/attacking_item, mob/user, list/modifiers, list/attack_modifiers)
+/obj/machinery/plantgenes/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
 	if(!anchored)
-		return ..()
-	attacking_item = attacking_item.get_proxy_attacker_for(src, user)
-	if(istype(attacking_item, /obj/item/seeds))
-		if (operation)
-			to_chat(user, "<span class='notice'>Please complete current operation.</span>")
-			return
-		if(!user.transferItemToLoc(attacking_item, src))
-			return
-		eject_seed()
-		insert_seed(attacking_item)
-		to_chat(user, "<span class='notice'>You add [attacking_item] to the machine.</span>")
-		interact(user)
-	else if(istype(attacking_item, /obj/item/disk/plantgene))
-		if (operation)
-			to_chat(user, "<span class='notice'>Please complete current operation.</span>")
-			return
-		if(!user.transferItemToLoc(attacking_item, src))
-			return
-		eject_disk()
-		disk = attacking_item
-		to_chat(user, "<span class='notice'>You add [attacking_item] to the machine.</span>")
-		interact(user)
+		return NONE
+	if(istype(tool, /obj/item/seeds))
+		if(!user.transferItemToLoc(tool, src))
+			return ITEM_INTERACT_BLOCKING
+		eject_seed(user)
+		insert_seed(tool)
+	else if(istype(tool, /obj/item/disk/plantgene))
+		if(!user.transferItemToLoc(tool, src))
+			return ITEM_INTERACT_BLOCKING
+		eject_disk(user)
+		disk = tool
 	else
-		..()
+		return NONE
+	to_chat(user, span_notice("You add [tool] to the machine."))
+	SStgui.update_uis(src)
+	interact(user)
+	return ITEM_INTERACT_SUCCESS
 
-/obj/machinery/plantgenes/ui_interact(mob/user)
+/obj/machinery/plantgenes/ui_status(mob/user, datum/ui_state/state)
+	if(!anchored || panel_open)
+		return UI_CLOSE
+	return ..()
+
+/obj/machinery/plantgenes/ui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "PlantDnaManipulator", name)
+		ui.set_autoupdate(FALSE)
+		ui.open()
+
+/obj/machinery/plantgenes/ui_data(mob/user)
+	var/list/data = list()
+	data["seed"] = seed ? list("name" = seed.name, "icon" = seed.icon, "icon_state" = seed.icon_state) : null
+	data["yields"] = seed?.yield != -1
+	data["can_insert"] = !!(seed && disk?.gene?.can_add(seed))
+
+	data["disk"] = null
+	if(disk)
+		var/list/disk_gene = null
+		if(disk.gene)
+			var/kind = "trait"
+			if(istype(disk.gene, /datum/plant_gene/core))
+				kind = "core"
+			else if(istype(disk.gene, /datum/plant_gene/reagent))
+				kind = "reagent"
+			disk_gene = list("name" = disk.gene.get_name(), "kind" = kind, "type" = "[disk.gene.type]")
+		data["disk"] = list("read_only" = disk.read_only, "gene" = disk_gene)
+
+	var/list/core_data = list()
+	for(var/datum/plant_gene/core/gene as anything in core_genes)
+		core_data += list(list(
+			"ref" = REF(gene),
+			"type" = "[gene.type]",
+			"name" = gene.name,
+			"icon" = gene.icon,
+			"value" = gene.value,
+			"extract_value" = extract_value(gene),
+			"removable" = gene.mutability_flags & PLANT_GENE_REMOVABLE,
+		))
+	data["core_genes"] = core_data
+
+	var/list/reagent_data = list()
+	for(var/datum/plant_gene/reagent/gene as anything in reagent_genes)
+		reagent_data += list(list(
+			"ref" = REF(gene),
+			"type" = "[gene.type]",
+			"name" = gene.get_name(),
+			"removable" = gene.mutability_flags & PLANT_GENE_REMOVABLE,
+		))
+	data["reagent_genes"] = reagent_data
+
+	var/list/trait_data = list()
+	for(var/datum/plant_gene/trait/gene as anything in trait_genes)
+		trait_data += list(list(
+			"ref" = REF(gene),
+			"type" = "[gene.type]",
+			"name" = gene.get_name(),
+			"icon" = gene.icon,
+			"description" = gene.description,
+			"removable" = gene.mutability_flags & PLANT_GENE_REMOVABLE,
+		))
+	data["trait_genes"] = trait_data
+	return data
+
+/obj/machinery/plantgenes/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
-	if(!user || !anchored || panel_open)
+	if(.)
 		return
-
-	var/datum/browser/popup = new(user, "plantdna", "Plant DNA Manipulator", 450, 600)
-	if(!(in_range(src, user) || issilicon(user)))
-		popup.close()
-		return
-
-	var/dat = ""
-
-	if(operation)
-		if(!seed || (!target && operation != "insert"))
-			operation = ""
-			target = null
-			interact(user)
-			return
-		if((operation == "replace" || operation == "insert") && (!disk || !disk.gene))
-			operation = ""
-			target = null
-			interact(user)
-			return
-
-		dat += "<div class='line'><h3>Confirm Operation</h3></div>"
-		dat += "<div class='statusDisplay'>Are you sure you want to [operation] "
-		switch(operation)
-			if("remove")
-				dat += "<span class='highlight'>[target.get_name()]</span> gene from \the <span class='highlight'>[seed]</span>?<br>"
-			if("extract")
-				dat += "<span class='highlight'>[target.get_name()]</span> gene from \the <span class='highlight'>[seed]</span>?<br>"
-				dat += "<span class='bad'>The sample will be destroyed in process!</span>"
-				if(istype(target, /datum/plant_gene/core))
-					var/datum/plant_gene/core/gene = target
-					if(istype(target, /datum/plant_gene/core/potency))
-						if(gene.value > max_potency)
-							dat += "<br><br>This device's extraction capabilities are currently limited to <span class='highlight'>[max_potency]</span> potency. "
-							dat += "Target gene will be degraded to <span class='highlight'>[max_potency]</span> potency on extraction."
-					else if(istype(target, /datum/plant_gene/core/lifespan))
-						if(gene.value > max_endurance)
-							dat += "<br><br>This device's extraction capabilities are currently limited to <span class='highlight'>[max_endurance]</span> lifespan. "
-							dat += "Target gene will be degraded to <span class='highlight'>[max_endurance]</span> Lifespan on extraction."
-					else if(istype(target, /datum/plant_gene/core/endurance))
-						if(gene.value > max_endurance)
-							dat += "<br><br>This device's extraction capabilities are currently limited to <span class='highlight'>[max_endurance]</span> endurance. "
-							dat += "Target gene will be degraded to <span class='highlight'>[max_endurance]</span> endurance on extraction."
-					else if(istype(target, /datum/plant_gene/core/yield))
-						if(gene.value > max_yield)
-							dat += "<br><br>This device's extraction capabilities are currently limited to <span class='highlight'>[max_yield]</span> yield. "
-							dat += "Target gene will be degraded to <span class='highlight'>[max_yield]</span> yield on extraction."
-					else if(istype(target, /datum/plant_gene/core/production))
-						if(gene.value > min_production)
-							dat += "<br><br>This device's extraction capabilities are currently limited to <span class='highlight'>[min_production]</span> production. "
-							dat += "Target gene will be degraded to <span class='highlight'>[min_production]</span> production on extraction."
-					else if(istype(target, /datum/plant_gene/core/weed_rate))
-						if(gene.value < min_wrate)
-							dat += "<br><br>This device's extraction capabilities are currently limited to <span class='highlight'>[min_wrate]</span> weed rate. "
-							dat += "Target gene will be degraded to <span class='highlight'>[min_wrate]</span> weed rate on extraction."
-					else if(istype(target, /datum/plant_gene/core/weed_chance))
-						if(gene.value < min_wchance)
-							dat += "<br><br>This device's extraction capabilities are currently limited to <span class='highlight'>[min_wchance]</span> weed chance. "
-							dat += "Target gene will be degraded to <span class='highlight'>[min_wchance]</span> weed chance on extraction."
-					else if(istype(target, /datum/plant_gene/core/maturation))
-						if(gene.value > max_maturation)
-							dat += "<br><br>This device's extraction capabilities are currently limited to <span class='highlight'>[max_maturation]</span> potency. "
-							dat += "Target gene will be degraded to <span class='highlight'>[max_maturation]</span> potency on extraction."
-
-			if("replace")
-				dat += "<span class='highlight'>[target.get_name()]</span> gene with <span class='highlight'>[disk.gene.get_name()]</span>?<br>"
-			if("insert")
-				dat += "<span class='highlight'>[disk.gene.get_name()]</span> gene into \the <span class='highlight'>[seed]</span>?<br>"
-		dat += "</div><div class='line'><a href='byond://?src=[REF(src)];gene=[REF(target)];op=[operation]'>Confirm</a> "
-		dat += "<a href='byond://?src=[REF(src)];abort=1'>Abort</a></div>"
-		popup.set_content(dat)
-		popup.open()
-		return
-
-	dat+= "<div class='statusDisplay'>"
-
-	dat += "<div class='line'><div class='statusLabel'>Plant Sample:</div><div class='statusValue'><a href='byond://?src=[REF(src)];eject_seed=1'>"
-	dat += seed ? seed.name : "None"
-	dat += "</a></div></div>"
-
-	dat += "<div class='line'><div class='statusLabel'>Data Disk:</div><div class='statusValue'><a href='byond://?src=[REF(src)];eject_disk=1'>"
-	if(!disk)
-		dat += "None"
-	else if(!disk.gene)
-		dat += "Empty Disk"
-	else
-		dat += disk.gene.get_name()
-	if(disk && disk.read_only)
-		dat += " (RO)"
-	dat += "</a></div></div>"
-
-	dat += "<br></div>"
-
-	if(seed)
-		var/can_insert = disk && disk.gene && disk.gene.can_add(seed)
-		var/can_extract = disk && !disk.read_only
-
-		dat += "<div class='line'><h3>Core Genes</h3></div><div class='statusDisplay'><table>"
-		for(var/a in core_genes)
-			var/datum/plant_gene/G = a
-			if(!G)
-				continue
-			dat += "<tr><td width='260px'>[G.get_name()]</td><td>"
-			if(can_extract)
-				dat += "<a href='byond://?src=[REF(src)];gene=[REF(G)];op=extract'>Extract</a>"
-			if(can_insert && istype(disk.gene, G.type))
-				dat += "<a href='byond://?src=[REF(src)];gene=[REF(G)];op=replace'>Replace</a>"
-			dat += "</td></tr>"
-		dat += "</table></div>"
-
-		if(seed.yield != -1)
-			dat += "<div class='line'><h3>Content Genes</h3></div><div class='statusDisplay'>"
-			if(reagent_genes.len)
-				dat += "<table>"
-				for(var/a in reagent_genes)
-					var/datum/plant_gene/G = a
-					dat += "<tr><td width='260px'>[G.get_name()]</td><td>"
-					if(can_extract)
-						dat += "<a href='byond://?src=[REF(src)];gene=[REF(G)];op=extract'>Extract</a>"
-					dat += "<a href='byond://?src=[REF(src)];gene=[REF(G)];op=remove'>Remove</a>"
-					dat += "</td></tr>"
-				dat += "</table>"
-			else
-				dat += "No content-related genes detected in sample.<br>"
-			dat += "</div>"
-			if(can_insert && istype(disk.gene, /datum/plant_gene/reagent))
-				dat += "<a href='byond://?src=[REF(src)];op=insert'>Insert: [disk.gene.get_name()]</a>"
-
-			dat += "<div class='line'><h3>Trait Genes</h3></div><div class='statusDisplay'>"
-			if(trait_genes.len)
-				dat += "<table>"
-				for(var/a in trait_genes)
-					var/datum/plant_gene/G = a
-					dat += "<tr><td width='260px'>[G.get_name()]</td><td>"
-					if((G.mutability_flags & PLANT_GENE_REMOVABLE))
-						if(can_extract)
-							dat += "<a href='byond://?src=[REF(src)];gene=[REF(G)];op=extract'>Extract</a>"
-						dat += "<a href='byond://?src=[REF(src)];gene=[REF(G)];op=remove'>Remove</a>"
-					dat += "</td></tr>"
-				dat += "</table>"
-			else
-				dat += "No trait-related genes detected in sample.<br>"
-			if(can_insert && istype(disk.gene, /datum/plant_gene/trait))
-				dat += "<a href='byond://?src=[REF(src)];op=insert'>Insert: [disk.gene.get_name()]</a>"
-			dat += "</div>"
-	else
-		dat += "<br>No sample found.<br><span class='highlight'>Please, insert a plant sample to use this device.</span>"
-	popup.set_content(dat)
-	popup.open()
-
-
-/obj/machinery/plantgenes/Topic(href, list/href_list)
-	if(..())
-		return
-	usr.set_machine(src)
-
-	if(href_list["eject_seed"] && !operation)
-		var/obj/item/I = usr.get_active_held_item()
-		if(istype(I, /obj/item/seeds))
-			if(!usr.transferItemToLoc(I, src))
+	var/mob/user = ui.user
+	switch(action)
+		if("eject_seed")
+			var/obj/item/seeds/held_seed = user.get_active_held_item()
+			if(!istype(held_seed))
+				eject_seed(user)
+				return TRUE
+			if(!user.transferItemToLoc(held_seed, src))
 				return
-			eject_seed()
-			insert_seed(I)
-			to_chat(usr, "<span class='notice'>You add [I] to the machine.</span>")
-		else
-			eject_seed()
-	else if(href_list["eject_disk"] && !operation)
-		var/obj/item/I = usr.get_active_held_item()
-		if(istype(I, /obj/item/disk/plantgene))
-			if(!usr.transferItemToLoc(I, src))
+			eject_seed(user)
+			insert_seed(held_seed)
+			to_chat(user, span_notice("You add [held_seed] to the machine."))
+			SStgui.update_uis(src)
+			return TRUE
+
+		if("eject_disk")
+			var/obj/item/disk/plantgene/held_disk = user.get_active_held_item()
+			if(!istype(held_disk))
+				eject_disk(user)
+				SStgui.update_uis(src)
+				return TRUE
+			if(!user.transferItemToLoc(held_disk, src))
 				return
-			eject_disk()
-			disk = I
-			to_chat(usr, "<span class='notice'>You add [I] to the machine.</span>")
-		else
-			eject_disk()
-	else if(href_list["op"] == "insert" && disk && disk.gene && seed)
-		if(!operation) // Wait for confirmation
-			operation = "insert"
-		else
-			if(!istype(disk.gene, /datum/plant_gene/core) && disk.gene.can_add(seed))
-				seed.genes += disk.gene.Copy()
-				if(istype(disk.gene, /datum/plant_gene/reagent))
-					seed.reagents_from_genes()
-			update_genes()
+			eject_disk(user)
+			disk = held_disk
+			to_chat(user, span_notice("You add [held_disk] to the machine."))
+			SStgui.update_uis(src)
+			return TRUE
+
+		if("insert")
+			if(!seed || !disk?.gene || istype(disk.gene, /datum/plant_gene/core) || !disk.gene.can_add(seed))
+				return
+			var/datum/plant_gene/new_gene = disk.gene.Copy()
+			seed.genes += new_gene
+			new_gene.on_new_seed(seed)
+			if(istype(new_gene, /datum/plant_gene/reagent))
+				seed.reagents_from_genes()
 			repaint_seed()
-			operation = ""
-			target = null
-
-	else if(href_list["gene"] && seed)
-		var/datum/plant_gene/G = seed.get_gene(href_list["gene"])
-		if(!G || !href_list["op"] || !(href_list["op"] in list("remove", "extract", "replace")))
-			interact(usr)
-			return
-
-		if(!operation || target != G) // Wait for confirmation
-			target = G
-			operation = href_list["op"]
-
-		else if(operation == href_list["op"] && target == G)
-			if((G.mutability_flags & PLANT_GENE_REMOVABLE))
-				switch(href_list["op"])
-					if("remove")
-						if(!istype(G, /datum/plant_gene/core))
-							seed.genes -= G
-							if(istype(G, /datum/plant_gene/reagent))
-								seed.reagents_from_genes()
-						repaint_seed()
-					if("extract")
-						if(disk && !disk.read_only)
-							disk.gene = G
-							seed.genes -= G
-							if(istype(G, /datum/plant_gene/core))
-								var/datum/plant_gene/core/gene = G
-								if(istype(G, /datum/plant_gene/core/potency))
-									gene.value = min(gene.value, max_potency)
-								else if(istype(G, /datum/plant_gene/core/lifespan))
-									gene.value = min(gene.value, max_endurance) //INTENDED
-								else if(istype(G, /datum/plant_gene/core/endurance))
-									gene.value = min(gene.value, max_endurance)
-								else if(istype(G, /datum/plant_gene/core/production))
-									gene.value = max(gene.value, min_production)
-								else if(istype(G, /datum/plant_gene/core/yield))
-									gene.value = min(gene.value, max_yield)
-								else if(istype(G, /datum/plant_gene/core/weed_rate))
-									gene.value = max(gene.value, min_wrate)
-								else if(istype(G, /datum/plant_gene/core/weed_chance))
-									gene.value = max(gene.value, min_wchance)
-							disk.update_disk_name()
-							QDEL_NULL(seed)
-							update_appearance(UPDATE_OVERLAYS)
-					if("replace")
-						if(disk && disk.gene && istype(disk.gene, G.type) && istype(G, /datum/plant_gene/core))
-							seed.genes -= G
-							var/datum/plant_gene/core/C = disk.gene.Copy()
-							var/datum/plant_gene/core/disk_core = disk.gene
-							C.value = disk_core.value
-							seed.genes += C
-							C.apply_stat(seed)
-							repaint_seed()
-					if("insert")
-						if(disk && disk.gene && !istype(disk.gene, /datum/plant_gene/core) && disk.gene.can_add(seed))
-							seed.genes += disk.gene.Copy()
-							if(istype(disk.gene, /datum/plant_gene/reagent))
-								seed.reagents_from_genes()
-							disk.gene.apply_vars(seed)
-							repaint_seed()
-
-
 			update_genes()
-			operation = ""
-			target = null
-	else if(href_list["abort"])
-		operation = ""
-		target = null
+			SStgui.update_uis(src)
+			return TRUE
 
-	interact(usr)
+		if("remove", "extract", "replace")
+			if(!seed)
+				return
+			var/datum/plant_gene/gene = locate(params["gene"]) in seed.genes
+			if(!(gene?.mutability_flags & PLANT_GENE_REMOVABLE))
+				return
+			switch(action)
+				if("remove")
+					remove_gene(gene)
+				if("extract")
+					extract_gene(gene)
+				if("replace")
+					replace_gene(gene)
+			update_genes()
+			SStgui.update_uis(src)
+			return TRUE
+
+/obj/machinery/plantgenes/proc/remove_gene(datum/plant_gene/gene)
+	if(istype(gene, /datum/plant_gene/core))
+		return
+	seed.genes -= gene
+	gene.on_removed(seed)
+	if(istype(gene, /datum/plant_gene/reagent))
+		seed.reagents_from_genes()
+	repaint_seed()
+
+/// Moves the gene onto the disk, capped by our parts. The rest of the sample is destroyed.
+/obj/machinery/plantgenes/proc/extract_gene(datum/plant_gene/gene)
+	if(!disk || disk.read_only)
+		return
+	seed.genes -= gene
+	gene.on_removed(seed)
+	if(istype(gene, /datum/plant_gene/core))
+		var/datum/plant_gene/core/core_gene = gene
+		core_gene.value = extract_value(core_gene)
+	disk.gene = gene
+	disk.update_disk_name()
+	QDEL_NULL(seed)
+	update_appearance(UPDATE_OVERLAYS)
+
+/obj/machinery/plantgenes/proc/replace_gene(datum/plant_gene/gene)
+	if(!istype(gene, /datum/plant_gene/core) || !istype(disk?.gene, gene.type) || !disk.gene.can_add(seed))
+		return
+	var/datum/plant_gene/core/disk_core = disk.gene
+	var/datum/plant_gene/core/new_core = disk_core.Copy()
+	new_core.value = disk_core.value
+	seed.genes -= gene
+	seed.genes += new_core
+	new_core.apply_stat(seed)
+	repaint_seed()
+
+/// What a core gene's value turns into when we extract it, capped by our parts.
+/obj/machinery/plantgenes/proc/extract_value(datum/plant_gene/core/gene)
+	switch(gene.type)
+		if(/datum/plant_gene/core/potency)
+			return min(gene.value, max_potency)
+		if(/datum/plant_gene/core/yield)
+			return min(gene.value, max_yield)
+		if(/datum/plant_gene/core/production)
+			return min(gene.value, max_production)
+		if(/datum/plant_gene/core/maturation)
+			return min(gene.value, max_maturation)
+		if(/datum/plant_gene/core/endurance, /datum/plant_gene/core/lifespan)
+			return min(gene.value, max_endurance)
+		if(/datum/plant_gene/core/weed_rate)
+			return max(gene.value, min_wrate)
+		if(/datum/plant_gene/core/weed_chance)
+			return max(gene.value, min_wchance)
+	return gene.value
 
 /obj/machinery/plantgenes/proc/insert_seed(obj/item/seeds/S)
 	if(!istype(S) || seed)
@@ -385,26 +299,22 @@
 	update_genes()
 	update_appearance(UPDATE_OVERLAYS)
 
-/obj/machinery/plantgenes/proc/eject_disk()
-	if (disk && !operation)
-		if(Adjacent(usr) && !issilicon(usr))
-			if (!usr.put_in_hands(disk))
-				disk.forceMove(drop_location())
-		else
-			disk.forceMove(drop_location())
-		disk = null
-		update_genes()
+/obj/machinery/plantgenes/proc/eject_disk(mob/user)
+	if(!disk)
+		return
+	if(!user.Adjacent(src) || issilicon(user) || !user.put_in_hands(disk))
+		disk.forceMove(drop_location())
+	disk = null
+	update_genes()
 
-/obj/machinery/plantgenes/proc/eject_seed()
-	if (seed && !operation)
-		if(Adjacent(usr) && !issilicon(usr))
-			if (!usr.put_in_hands(seed))
-				seed.forceMove(drop_location())
-		else
-			seed.forceMove(drop_location())
-		seed = null
-		update_appearance(UPDATE_OVERLAYS)
-		update_genes()
+/obj/machinery/plantgenes/proc/eject_seed(mob/user)
+	if(!seed)
+		return
+	if(!user.Adjacent(src) || issilicon(user) || !user.put_in_hands(seed))
+		seed.forceMove(drop_location())
+	seed = null
+	update_appearance(UPDATE_OVERLAYS)
+	update_genes()
 
 /obj/machinery/plantgenes/proc/update_genes()
 	core_genes = list()
@@ -416,13 +326,16 @@
 			/datum/plant_gene/core/potency,
 			/datum/plant_gene/core/yield,
 			/datum/plant_gene/core/production,
+			/datum/plant_gene/core/maturation,
 			/datum/plant_gene/core/endurance,
 			/datum/plant_gene/core/lifespan,
 			/datum/plant_gene/core/weed_rate,
 			/datum/plant_gene/core/weed_chance,
 			)
-		for(var/a in gene_paths)
-			core_genes += seed.get_gene(a)
+		for(var/path in gene_paths)
+			var/datum/plant_gene/core/gene = seed.get_gene(path)
+			if(gene)
+				core_genes += gene
 
 		for(var/datum/plant_gene/reagent/G in seed.genes)
 			reagent_genes += G
@@ -448,18 +361,22 @@
 	icon_state = "datadisk_hydro"
 	custom_materials = list(/datum/material/iron=30, /datum/material/glass=10)
 	var/datum/plant_gene/gene
-	var/read_only = 0 //Well, it's still a floppy disk
+	var/read_only = FALSE //Well, it's still a floppy disk
 	obj_flags = UNIQUE_RENAME
 
-/obj/item/disk/plantgene/syndicate // Monkestation item
+/obj/item/disk/plantgene/syndicate
 	gene = new /datum/plant_gene/trait/noreact
-	read_only = 1
+	read_only = TRUE
 
 /obj/item/disk/plantgene/Initialize(mapload)
 	. = ..()
-	add_overlay("datadisk_gene")
+	update_appearance(UPDATE_OVERLAYS)
 	src.pixel_x = rand(-5, 5)
 	src.pixel_y = rand(-5, 5)
+
+/obj/item/disk/plantgene/update_overlays()
+	. = ..()
+	. += "datadisk_gene"
 
 /obj/item/disk/plantgene/proc/update_disk_name()
 	if(gene)
@@ -469,12 +386,12 @@
 
 /obj/item/disk/plantgene/attack_self(mob/user)
 	read_only = !read_only
-	to_chat(user, "<span class='notice'>You flip the write-protect tab to [src.read_only ? "protected" : "unprotected"].</span>")
+	to_chat(user, span_notice("You flip the write-protect tab to [src.read_only ? "protected" : "unprotected"]."))
 
 /obj/item/disk/plantgene/examine(mob/user)
 	. = ..()
 	if(gene && (istype(gene, /datum/plant_gene/core/potency)))
-		. += "<span class='notice'>Percent is relative to potency, not maximum volume of the plant.</span>"
+		. += span_notice("Percent is relative to potency, not maximum volume of the plant.")
 	. += "The write-protect tab is set to [src.read_only ? "protected" : "unprotected"]."
 
 /obj/item/storage/box/plant_gene

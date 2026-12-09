@@ -1,0 +1,5 @@
+author: "EnterTheJake"
+delete-after: True
+changes:
+  - balance: "The cargo teleporter can now be printed by cargo from roundstart and no longer needs to be researched."
+  - balance: "The cargo teleporter no longer requires uranium or plastic to craft."
