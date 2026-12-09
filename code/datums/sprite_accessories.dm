@@ -1330,6 +1330,10 @@ GLOBAL_LIST_EMPTY(blended_hair_icons_cache)
 	name = "Short Bed Head"
 	icon_state = "hair_shortbedhead"
 
+/datum/sprite_accessory/hair/recluse
+	name = "Recluse"
+	icon_state = "hair_shortbedhead_amaris"
+
 /datum/sprite_accessory/hair/monke/pigtails4
 	name = "Pigtails 4"
 	icon_state = "hair_pigtailss"
