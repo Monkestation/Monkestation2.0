@@ -168,7 +168,7 @@ const MainRecipeScreen = (props) => {
   const { act, data } = useBackend<Data>();
   const { tab, searchText } = props;
   const { recipes, atom_data, busy } = data;
-  if (!recipes || !recipes.length) {
+  if (!recipes?.length) {
     return <Section>No recipes available for this tab.</Section>;
   }
 
