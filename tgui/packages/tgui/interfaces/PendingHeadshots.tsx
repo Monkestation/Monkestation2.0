@@ -34,9 +34,7 @@ export const PendingHeadshots = () => {
                   <Table.Cell>{headshot.ckey}</Table.Cell>
                   <Table.Cell>{headshot.slot}</Table.Cell>
                   <Table.Cell>
-                    <Box style={{ wordBreak: 'break-all' }}>
-                      {headshot.url}
-                    </Box>
+                    <Box style={{ wordBreak: 'break-all' }}>{headshot.url}</Box>
                   </Table.Cell>
                   <Table.Cell collapsing>
                     <a href={headshot.url} target="_blank" rel="noreferrer">
