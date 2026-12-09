@@ -321,7 +321,7 @@
 	switch(adjusted_pressure)
 		// Very high pressure, show an alert and take damage
 		if(HAZARD_HIGH_PRESSURE to INFINITY)
-			if(HAS_TRAIT(src, TRAIT_RESISTHIGHPRESSURE))
+			if(HAS_TRAIT(src, TRAIT_RESISTHIGHPRESSURE) || !has_organic_bodypart())
 				clear_alert(ALERT_PRESSURE)
 			else
 				var/pressure_damage = min(((adjusted_pressure / HAZARD_HIGH_PRESSURE) - 1) * PRESSURE_DAMAGE_COEFFICIENT, MAX_HIGH_PRESSURE_DAMAGE) * physiology.pressure_mod * physiology.brute_mod * seconds_per_tick
@@ -346,8 +346,8 @@
 
 		// Very low pressure, show an alert and take damage
 		else
-			// We have low pressure resit trait, clear alerts
-			if(HAS_TRAIT(src, TRAIT_RESISTLOWPRESSURE))
+			// We have low pressure resit trait (or nothing organic to hurt), clear alerts
+			if(HAS_TRAIT(src, TRAIT_RESISTLOWPRESSURE) || !has_organic_bodypart())
 				clear_alert(ALERT_PRESSURE)
 			else
 				var/pressure_damage = LOW_PRESSURE_DAMAGE * physiology.pressure_mod * physiology.brute_mod * seconds_per_tick
