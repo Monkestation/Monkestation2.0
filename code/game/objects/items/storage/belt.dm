@@ -90,10 +90,6 @@
 	icon_state = "utility_ce"
 	inhand_icon_state = "utility_ce"
 	worn_icon_state = "utility_ce"
-	unique_reskin = list(
-		Belt = "utility_ce",
-		Spaceworthy = "utility_ce_webbing"
-	)
 
 /obj/item/storage/belt/utility/chief/full
 	preload = TRUE
