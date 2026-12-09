@@ -644,7 +644,8 @@
 
 /obj/item/melee/flesh_maul
 	name = "flesh maul"
-	desc = "A horrifying mass of pulsing flesh and glistening bone. More than capable of crushing anyone unfortunate enough to be hit by it."
+	desc = "A horrifying mass of pulsing flesh and glistening bone. More than capable of crushing anyone and anything unfortunate enough to be hit by it.\
+		Impacts throw people away a sizeable distance."
 	icon = 'icons/obj/weapons/changeling_items.dmi'
 	icon_state = "flesh_maul"
 	inhand_icon_state = "flesh_maul"
@@ -652,19 +653,20 @@
 	righthand_file = 'icons/mob/inhands/antag/changeling_righthand.dmi'
 	item_flags = NEEDS_PERMIT | ABSTRACT | DROPDEL
 	w_class = WEIGHT_CLASS_HUGE
-	force = 30					//SHATTER BONE
+	force = 24				//SHATTER BONE
 	tool_behaviour = TOOL_MINING
 	attack_speed = CLICK_CD_LARGE_WEAPON
 	throwforce = 0 				//Just to be on the safe side
 	throw_range = 0
 	throw_speed = 0
+	reach = 2					//boosh
 	armour_penetration = -20	//Armor will help stop some of the damage
 	hitsound = SFX_SWING_HIT
 	attack_verb_continuous = list("smashes", "slams", "crushes", "whacks")
 	attack_verb_simple = list("smashed", "slammed", "crushed", "whacked")
 	sharpness = NONE
-	wound_bonus = 40			//But your bones will be sad :(
-	bare_wound_bonus = 20
+	wound_bonus = 25			//But your bones will be sad :(
+	bare_wound_bonus = 10
 	resistance_flags = FLAMMABLE
 
 /obj/item/melee/flesh_maul/Initialize(mapload,silent,synthetic)
@@ -676,11 +678,12 @@
 			span_warning("Our arm twists and mutates, transforming into a powerful maul."),
 			span_italics("You hear organic matter ripping and tearing!")
 		)
+	AddComponent(/datum/component/multi_hit, icon_state = "swipe", width = 3)
 
 /obj/item/melee/flesh_maul/afterattack(atom/target, mob/user, click_parameters)
-	user.add_movespeed_modifier(/datum/movespeed_modifier/flesh_maul)						//Slows the target because big whack
-	addtimer(CALLBACK(user, TYPE_PROC_REF(/mob, remove_movespeed_modifier), /datum/movespeed_modifier/flesh_maul), 1.6 SECONDS, TIMER_UNIQUE|TIMER_OVERRIDE)
-	to_chat(user, span_danger("You are staggered from the blow!"))
+	if(isliving(target))
+		var/mob/living/living_target = target
+		living_target.safe_throw_at(get_ranged_target_turf(user, user.dir, 3), 3, 10, user, force = MOVE_FORCE_VERY_STRONG)
 
 	if(iscyborg(target))
 		var/mob/living/silicon/robot/borgie = target
@@ -705,6 +708,3 @@
 			structure_or_machinery.take_damage(structure_damage, BRUTE, MELEE, FALSE)
 		if(make_sound)
 			playsound(src, 'sound/effects/bang.ogg', 50, TRUE)
-
-/datum/movespeed_modifier/flesh_maul
-	multiplicative_slowdown = 1
