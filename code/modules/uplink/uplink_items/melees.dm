@@ -16,9 +16,8 @@
 	name = "Energy Sword"
 	desc = "The energy sword is an edged weapon with a blade of pure energy. The sword is small enough to be \
 			pocketed when inactive. Activating it produces a loud, distinctive noise."
-	progression_minimum = 20 MINUTES
 	item = /obj/item/melee/energy/sword/saber
-	cost = 8
+	cost = 6
 	purchasable_from = ~UPLINK_CLOWN_OPS
 
 /datum/uplink_item/melees/powerfist
@@ -41,12 +40,11 @@
 
 /datum/uplink_item/melees/doublesword
 	name = "Double-Bladed Energy Sword"
-	desc = "The double-bladed energy sword does slightly more damage than a standard energy sword and will deflect \
-			all energy projectiles along with better blocking of most other attacks, but requires two hands to wield. It also struggles to protect you from tackles. \
-			The grip is difficult to handle and cannot be operated by hulks, and its ridges make it impossible to hold with an anti-drop implant or sticky glue."
-	progression_minimum = 30 MINUTES
+	desc = "The double-bladed energy sword does slightly more damage than a standard energy sword and requires two hands to wield. \
+			It excels at deflecting lasers and other energy weapons, but bullets get past it more often. Anyone trying to tackle its wielder had better not miss. \
+			The grip is difficult to handle and cannot be operated by hulks, and its ridges make it impossible to hold with sticky glue."
 	item = /obj/item/dualsaber
-	cost = 16
+	cost = 13
 	purchasable_from = ~(UPLINK_CLOWN_OPS | UPLINK_SPY)
 	population_minimum = 30
 
@@ -79,10 +77,12 @@
 /datum/uplink_item/melees/martialarts
 	name = "Sleeping Carp Scroll"
 	desc = "This scroll contains the secrets of an ancient martial arts technique. You will master unarmed combat \
-			and gain the ability to swat bullets from the air, but you will also refuse to use dishonorable ranged weaponry."
-	item = /obj/item/book/granter/martial/carp
+			and gain the ability to swat bullets from the air, and if in the correct attire, avoid attacks. But you will \
+			also refuse to use dishonorable ranged weaponry, and armored clothing will make it harder to avoid attacks. \
+			Comes prepackaged with a set of martial arts clothing!"
+	item = /obj/item/storage/box/syndicate/sleeping_carp
 	progression_minimum = 30 MINUTES
-	cost = 12
+	cost = 15
 	surplus = 30
 	purchasable_from = ~(UPLINK_NUKE_OPS | UPLINK_CLOWN_OPS | UPLINK_SPY)
 

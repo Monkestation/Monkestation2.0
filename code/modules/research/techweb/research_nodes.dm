@@ -38,7 +38,6 @@
 		"chemcanister_bluespace",
 		"bluespace_coffeepot",
 		"bs_rped",
-		"cargotele",
 		"minerbag_holding",
 		"ore_silo",
 		"phasic_scanning",
@@ -81,7 +80,6 @@
 		"triphasic_scanning",
 		"wormholeprojector",
 		"advanced_gps", // monkestation addition: advanced gps
-		"cargotele", // monkestation addition: Cargo tele shift
 	)
 	research_costs = list(TECHWEB_POINT_TYPE_GENERIC = TECHWEB_TIER_4_POINTS)
 	discount_experiments = list(/datum/experiment/scanning/points/machinery_tiered_scan/tier3_variety = TECHWEB_TIER_2_POINTS)

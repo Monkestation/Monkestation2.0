@@ -91,6 +91,9 @@
 	if (!(blood_type.blood_flags & BLOOD_TRANSFER_VIRAL_DATA))
 		return
 
+	if ((methods & INGEST) && HAS_TRAIT(exposed_mob, TRAIT_STRONG_STOMACH))
+		return
+
 	for(var/datum/disease/acute/strain as anything in source.data["viruses"])
 		if ((strain.spread_flags & DISEASE_SPREAD_SPECIAL) || (strain.spread_flags & DISEASE_SPREAD_NON_CONTAGIOUS))
 			continue
