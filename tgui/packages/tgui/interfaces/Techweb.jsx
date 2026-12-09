@@ -500,8 +500,8 @@ const TechwebDesignDisk = (props) => {
               ))}
             </Flex.Item>
             <Flex.Item color="label">
-              {filteredIds.length} of {designIds.length} designs shown. Click
-              to pick, double-click to save immediately.
+              {filteredIds.length} of {designIds.length} designs shown. Click to
+              pick, double-click to save immediately.
             </Flex.Item>
             <Flex.Item align="center">
               <Button onClick={closeModal}>Cancel</Button>
