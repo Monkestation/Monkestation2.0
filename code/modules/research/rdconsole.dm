@@ -29,6 +29,10 @@ Nothing else in the console has ID requirements.
 	var/obj/item/disk/tech_disk/t_disk
 	/// The stored design disk, if present
 	var/obj/item/disk/design_disk/d_disk
+	/// The console's internal radio, used to announce design disk writes on the science channel
+	var/obj/item/radio/radio
+	/// Stops the disk announcement from being spammed
+	COOLDOWN_DECLARE(disk_announce_cooldown)
 	/// Determines if the console is locked, and consequently if actions can be performed with it
 	var/locked = TRUE //Monkestation edit.
 	/// Used for compressing data sent to the UI via static_data as payload size is of concern
@@ -51,8 +55,14 @@ Nothing else in the console has ID requirements.
 		stored_research = SSresearch.science_tech
 	if(stored_research)
 		stored_research.consoles_accessing += src
+	radio = new(src)
+	radio.set_frequency(FREQ_SCIENCE)
+	radio.subspace_transmission = TRUE // subspace only, so no telecomms (or a blackout) means no announcement
+	radio.ignores_radio_jammers = TRUE // jammers can't hush it, only killing telecomms can
+	radio.set_listening(FALSE)
 
 /obj/machinery/computer/rdconsole/Destroy()
+	QDEL_NULL(radio)
 	if(stored_research)
 		stored_research.consoles_accessing -= src
 		stored_research = null
@@ -101,6 +111,13 @@ Nothing else in the console has ID requirements.
 /// If this didn't exist you would be able to load surgeries into design disks.
 /obj/machinery/computer/rdconsole/proc/can_write_to_disk(datum/design/design)
 	return !isnull(design) && (design.build_type & (AUTOLATHE|PROTOLATHE|AWAY_LATHE))
+
+/// Announces on the science channel that a design disk with designs on it was just taken out of the console, at most once a minute
+/obj/machinery/computer/rdconsole/proc/announce_disk_write()
+	if(!COOLDOWN_FINISHED(src, disk_announce_cooldown))
+		return
+	COOLDOWN_START(src, disk_announce_cooldown, 1 MINUTES)
+	radio.talk_into(src, "Design disk alert: a design was saved to a design disk.", RADIO_CHANNEL_SCIENCE)
 
 /obj/machinery/computer/rdconsole/proc/enqueue_node(id, mob/user)
 	if(!stored_research || !stored_research.available_nodes[id] || stored_research.researched_nodes[id])
@@ -427,8 +444,11 @@ Nothing else in the console has ID requirements.
 
 /obj/machinery/computer/rdconsole/proc/eject_disk(type)
 	if(type == RND_DESIGN_DISK && d_disk)
+		var/disk_has_designs = length(d_disk.blueprints)
 		d_disk.forceMove(get_turf(src))
 		d_disk = null
+		if(disk_has_designs)
+			announce_disk_write()
 	if(type == RND_TECH_DISK && t_disk)
 		t_disk.forceMove(get_turf(src))
 		t_disk = null

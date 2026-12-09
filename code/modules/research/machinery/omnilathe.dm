@@ -31,6 +31,15 @@
 	var/allowed_harmful = TRUE
 	/// Can print advanced ammo types.
 	var/allowed_advanced = TRUE
+	// NO FUCKING FRAG-12 PLEASE I FUCKING BEG OF YOU
+	// and no pulse slugs cuz NT is energy, syndie is ballistic
+	/// Casings the omnilathe can print even though they're not normally printable.
+	var/list/bonus_printable_casings = list(
+		/obj/item/ammo_casing/shotgun/ion,
+		/obj/item/ammo_casing/shotgun/dragonsbreath,
+		/obj/item/ammo_casing/shotgun/meteorslug,
+		/obj/item/ammo_casing/shotgun/techshell, // the unloaded one you can craft with
+	)
 	/// Material cost multiplier per round in ammo mode.
 	var/creation_efficiency = 1.0
 	/// Time per round in ammo mode.
@@ -616,13 +625,13 @@
 		possible_ammo_types = list(ammo_type)
 
 	for(var/obj/item/ammo_casing/our_casing as anything in possible_ammo_types)
-		if(!(initial(our_casing.can_be_printed)))
+		if(!(initial(our_casing.can_be_printed)) && !(our_casing in bonus_printable_casings))
 			continue
 		if(initial(our_casing.harmful) && !allowed_harmful)
 			continue
 		if(initial(our_casing.advanced_print_req) && !allowed_advanced)
 			continue
-		if(isnull(initial(our_casing.projectile_type)))
+		if(isnull(initial(our_casing.projectile_type)) && !(our_casing in bonus_printable_casings))
 			continue
 
 		var/obj/item/ammo_casing/casing_actual = new our_casing
