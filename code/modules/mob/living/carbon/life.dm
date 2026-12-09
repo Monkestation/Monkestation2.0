@@ -338,8 +338,8 @@
 
 		// Low pressure here, show an alert
 		if(HAZARD_LOW_PRESSURE to WARNING_LOW_PRESSURE)
-			// We have low pressure resit trait, clear alerts
-			if(HAS_TRAIT(src, TRAIT_RESISTLOWPRESSURE))
+			// We have low pressure resit trait (or nothing organic to hurt), clear alerts
+			if(HAS_TRAIT(src, TRAIT_RESISTLOWPRESSURE) || !has_organic_bodypart())
 				clear_alert(ALERT_PRESSURE)
 			else
 				throw_alert(ALERT_PRESSURE, /atom/movable/screen/alert/lowpressure, 1)
