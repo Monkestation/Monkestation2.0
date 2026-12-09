@@ -377,7 +377,7 @@ GLOBAL_LIST_INIT(store_miscunders, generate_store_items(/datum/store_item/under/
 
 /datum/store_item/under/formal/sweatervest
 	name = "Sweater Vest"
-	item_[ath = /obj/item/clothing/under/suit/sweatervest]
+	item_path = /obj/item/clothing/under/suit/sweatervest
 
 /datum/store_item/under/formal/red_lawyer_skirt
 	name = "Red Lawyer Suit"
