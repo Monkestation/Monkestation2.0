@@ -90,12 +90,12 @@
 	//limb is out and about, it can't really be considered an implant
 	bodypart_flags &= ~BODYPART_IMPLANTED
 	add_mob_blood(owner)
+	for(var/datum/wound/wound as anything in wounds)
+		wound.remove_wound(TRUE)
+
 	owner.remove_bodypart(src)
 	if(speed_modifier)
 		owner.update_bodypart_speed_modifier()
-
-	for(var/datum/wound/wound as anything in wounds)
-		wound.remove_wound(TRUE)
 
 	for(var/datum/scar/scar as anything in scars)
 		scar.victim = null
@@ -356,6 +356,9 @@
 	moveToNullspace()
 	set_owner(new_limb_owner)
 	new_limb_owner.add_bodypart(src)
+	if(ishuman(new_limb_owner))
+		var/mob/living/carbon/human/human_owner = new_limb_owner
+		human_owner.dna.species.add_body_markings_to_limb(human_owner, src)
 	if(held_index)
 		if(held_index > new_limb_owner.hand_bodyparts.len)
 			new_limb_owner.hand_bodyparts.len = held_index
@@ -443,14 +446,45 @@
 		sexy_chad.hair_color = hair_color
 		sexy_chad.facial_hairstyle = facial_hairstyle
 		sexy_chad.facial_hair_color = facial_hair_color
-		sexy_chad.grad_style = gradient_styles?.Copy()
-		sexy_chad.grad_color = gradient_colors?.Copy()
+		sexy_chad.grad_style = gradient_styles.Copy()
+		sexy_chad.grad_color = gradient_colors.Copy()
 		sexy_chad.lip_style = lip_style
 		sexy_chad.lip_color = lip_color
 
 	new_head_owner.updatehealth()
 	new_head_owner.update_body()
 	new_head_owner.update_damage_overlays()
+
+/// Cuts the limbs in the given zones, or our active arm (the other one if it's gone) if none are given. Returns FALSE if there was nothing to cut.
+/mob/living/carbon/proc/blade_cut_limbs(mob/living/cutter, obj/item/blade, sever = TRUE, list/zones)
+	var/list/limbs = list()
+	for(var/zone in zones)
+		limbs += get_bodypart(zone)
+	if(!zones)
+		limbs += get_active_hand() || get_bodypart(BODY_ZONE_L_ARM) || get_bodypart(BODY_ZONE_R_ARM)
+	list_clear_nulls(limbs)
+	if(!length(limbs))
+		return FALSE
+	var/list/limb_names = list()
+	var/severed = FALSE
+	for(var/obj/item/bodypart/limb as anything in limbs)
+		limb_names += limb.plaintext_zone
+		if(sever && limb.dismember(wounding_type = WOUND_SLASH))
+			severed = TRUE
+			continue
+		if(!cause_wound_of_type_and_severity(WOUND_SLASH, limb, WOUND_SEVERITY_CRITICAL))
+			apply_damage(blade.force, BRUTE, limb)
+	var/limb_text = english_list(limb_names)
+	if(severed && (BODY_ZONE_HEAD in zones))
+		visible_message(span_bolddanger("[cutter]'s [blade.name] cleaves clean through [src]'s neck, and [p_their()] head hits the floor before [p_their()] body does!"), span_userdanger("[cutter]'s [blade.name] cleaves clean through your neck!"), ignored_mobs = cutter)
+		to_chat(cutter, span_bolddanger("Your [blade.name] cleaves clean through [src]'s neck, and [p_their()] head hits the floor before [p_their()] body does!"))
+	else
+		var/cut_text = severed ? "slices off" : "slashes open"
+		var/self_cut_text = severed ? "slice off" : "slash open"
+		visible_message(span_danger("[cutter] [cut_text] [src]'s [limb_text] with [blade]!"), span_userdanger("[cutter] [cut_text] your [limb_text] with [blade]!"), ignored_mobs = cutter)
+		to_chat(cutter, span_danger("You [self_cut_text] [src]'s [limb_text] with [blade]!"))
+	log_combat(cutter, src, "[severed ? "dismembered" : "slashed"] the [limb_text] of", blade)
+	return TRUE
 
 /mob/living/carbon/proc/regenerate_limbs(list/excluded_zones = list())
 	SEND_SIGNAL(src, COMSIG_CARBON_REGENERATE_LIMBS, excluded_zones)
@@ -460,6 +494,8 @@
 
 	if(length(excluded_zones))
 		zone_list -= excluded_zones
+	if(HAS_TRAIT(src, TRAIT_BLOCK_ATTACHING_LEGS))
+		zone_list -= GLOB.leg_zones
 	for(var/limb_zone in zone_list)
 		regenerate_limb(limb_zone, dismembered_by_copy)
 

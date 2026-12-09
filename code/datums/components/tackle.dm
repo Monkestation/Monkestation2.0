@@ -96,7 +96,7 @@
 		to_chat(user, span_warning("You're not ready to tackle!"))
 		return
 
-	if(user.has_movespeed_modifier(/datum/movespeed_modifier/shove)) // can't tackle if you just got shoved or tackled recently
+	if(user.get_timed_status_effect_duration(/datum/status_effect/staggered)) // can't tackle if you just got shoved or tackled recently
 		to_chat(user, span_warning("You're too off balance to tackle!"))
 		return
 
@@ -124,9 +124,7 @@
 	user.stamina.adjust(-stamina_cost)
 
 	if(ishuman(user))
-		if (!user.has_movespeed_modifier(/datum/movespeed_modifier/shove))
-			user.add_movespeed_modifier(/datum/movespeed_modifier/shove)
-		addtimer(CALLBACK(user, TYPE_PROC_REF(/mob/living/carbon, clear_shove_slowdown)), SHOVE_SLOWDOWN_LENGTH, TIMER_UNIQUE | TIMER_OVERRIDE)
+		user.set_staggered_if_lower(STAGGERED_SLOWDOWN_LENGTH)
 
 	user.throw_at(clicked_atom, range, speed, user, FALSE)
 	addtimer(CALLBACK(src, PROC_REF(resetTackle)), base_knockdown, TIMER_STOPPABLE)
@@ -141,8 +139,9 @@
  * Check [rollTackle()][/datum/component/tackler/proc/rollTackle] for a more thorough explanation on the modifiers at play.
  *
  * Then, we figure out what effect we want, and we get to work! Note that with standard gripper gloves and no modifiers, the range of rolls is (-3, 3). The results are as follows, based on what we rolled:
- * * -inf to -5: Seriously botched tackle, tackler suffers a concussion, brute damage, and a 3 second paralyze, target suffers nothing
- * * -4 to -2: weak tackle, tackler gets 3 second knockdown, target gets shove slowdown but is otherwise fine
+ * * -inf to -9: If the target holds an energy blade, the tackler loses their head and flies past them. Clumsy or cursed tacklers always do, whatever they roll
+ * * -inf to -5: Seriously botched tackle, tackler suffers a concussion, brute damage, and a 3 second paralyze, target suffers nothing. If the target holds an energy blade, the tackler loses an arm instead and flies past them
+ * * -4 to -2: weak tackle, tackler gets 3 second knockdown, target gets shove slowdown but is otherwise fine. If the target holds an energy blade, the tackler gets their arm slashed open and flies past them
  * * -1 to 0: decent tackle, tackler gets up a bit quicker than the target
  * * 1: solid tackle, tackler has more of an advantage getting up quicker
  * * 2 to 4: expert tackle, tackler has sizeable advantage and lands on their feet with a free passive grab
@@ -168,11 +167,16 @@
 	var/mob/living/carbon/human/S = user
 	var/tackle_word = "tackle" //If cat, "pounce" instead of "tackle".
 
-	var/roll = rollTackle(target)
+	var/obj/item/defending_blade = target.get_parrying_blade()
+
+	var/roll = rollTackle(target, defending_blade)
 	tackling = FALSE
 	tackle.gentle = TRUE
 
-	if(T.check_block(user, 0, user.name, attack_type = LEAP_ATTACK))
+	ADD_TRAIT(user, TRAIT_UNBLOCKABLE_BY_ENERGY_BLADES, REF(src))
+	var/blocked = T.check_block(user, 0, user.name, attack_type = LEAP_ATTACK)
+	REMOVE_TRAIT(user, TRAIT_UNBLOCKABLE_BY_ENERGY_BLADES, REF(src))
+	if(blocked)
 		user.visible_message(span_danger("[user]'s tackle is blocked by [target], softening the effect!"), span_userdanger("Your tackle is blocked by [target], softening the effect!"), ignored_mobs = target)
 		to_chat(T, span_userdanger("[target] blocks [user]'s tackle attempt, softening the effect!"))
 
@@ -181,31 +185,42 @@
 		user.get_up(TRUE)
 
 		if (ishuman(target))
-			if (!target.has_movespeed_modifier(/datum/movespeed_modifier/shove))
-				target.add_movespeed_modifier(/datum/movespeed_modifier/shove)
-			addtimer(CALLBACK(target, TYPE_PROC_REF(/mob/living/carbon, clear_shove_slowdown)), SHOVE_SLOWDOWN_LENGTH, TIMER_UNIQUE | TIMER_OVERRIDE)
+			target.set_staggered_if_lower(STAGGERED_SLOWDOWN_LENGTH)
+		return COMPONENT_MOVABLE_IMPACT_FLIP_HITPUSH
+
+	if(defending_blade && (roll <= -9 || HAS_TRAIT(user, TRAIT_CLUMSY) || HAS_TRAIT(user, TRAIT_CURSED)) && user.blade_cut_limbs(target, defending_blade, zones = list(BODY_ZONE_HEAD)))
+		tackling = TRUE
+		user.fly_past(target, tackle)
 		return COMPONENT_MOVABLE_IMPACT_FLIP_HITPUSH
 
 	switch(roll)
 		if(-INFINITY to -5)
+			user.Paralyze(3 SECONDS)
+			if(defending_blade && user.blade_cut_limbs(target, defending_blade))
+				tackling = TRUE
+				user.fly_past(target, tackle)
+				return COMPONENT_MOVABLE_IMPACT_FLIP_HITPUSH
+
 			user.visible_message(span_danger("[user] botches [user.p_their()] [tackle_word] and slams [user.p_their()] head into [target], knocking [user.p_them()]self silly!"), span_userdanger("You botch your [tackle_word] and slam your head into [target], knocking yourself silly!"), ignored_mobs = target)
 			to_chat(target, span_userdanger("[user] botches [user.p_their()] [tackle_word] and slams [user.p_their()] head into you, knocking [user.p_them()]self silly!"))
 
-			user.Paralyze(3 SECONDS)
 			var/obj/item/bodypart/head/hed = user.get_bodypart(BODY_ZONE_HEAD)
 			if(hed)
 				hed.receive_damage(brute = 15, updating_health = TRUE, wound_bonus = CANT_WOUND)
 			user.gain_trauma(/datum/brain_trauma/mild/concussion)
 
 		if(-4 to -2) // glancing blow at best
+			user.Knockdown(30)
+			if(defending_blade && user.blade_cut_limbs(target, defending_blade, sever = FALSE))
+				tackling = TRUE
+				user.fly_past(target, tackle)
+				return COMPONENT_MOVABLE_IMPACT_FLIP_HITPUSH
+
 			user.visible_message(span_warning("[user] lands a weak [tackle_word] on [target], briefly knocking [target.p_them()] off-balance!"), span_userdanger("You land a weak [tackle_word] on [target], briefly knocking [target.p_them()] off-balance!"), ignored_mobs = target)
 			to_chat(target, span_userdanger("[user] lands a weak [tackle_word] on you, briefly knocking you off-balance!"))
 
-			user.Knockdown(30)
 			if(ishuman(target))
-				if (!target.has_movespeed_modifier(/datum/movespeed_modifier/shove))
-					target.add_movespeed_modifier(/datum/movespeed_modifier/shove) // maybe define a slightly more severe/longer slowdown for this
-				addtimer(CALLBACK(target, TYPE_PROC_REF(/mob/living/carbon, clear_shove_slowdown)), SHOVE_SLOWDOWN_LENGTH * 2, TIMER_UNIQUE | TIMER_OVERRIDE)
+				target.set_staggered_if_lower(STAGGERED_SLOWDOWN_LENGTH * 2)
 
 		if(-1 to 0) // decent hit, both parties are about equally inconvenienced
 			user.visible_message(span_warning("[user] lands a passable [tackle_word] on [target], sending them both tumbling!"), span_userdanger("You land a passable [tackle_word] on [target], sending you both tumbling!"), ignored_mobs = target)
@@ -236,7 +251,7 @@
 			target.Paralyze(0.5 SECONDS)
 			target.Knockdown(3 SECONDS)
 			if(ishuman(target) && ishuman(user))
-				INVOKE_ASYNC(S.dna.species, TYPE_PROC_REF(/datum/species, grab), S, T)
+				INVOKE_ASYNC(S, TYPE_PROC_REF(/mob/living, grab), T)
 				S.setGrabState(GRAB_PASSIVE)
 
 		if(5 to INFINITY) // absolutely BODIED
@@ -259,7 +274,7 @@
 				target.Paralyze(0.5 SECONDS)
 				target.Knockdown(3 SECONDS)
 				if(ishuman(target) && ishuman(user))
-					INVOKE_ASYNC(S.dna.species, TYPE_PROC_REF(/datum/species, grab), S, T)
+					INVOKE_ASYNC(S, TYPE_PROC_REF(/mob/living, grab), T)
 					S.setGrabState(GRAB_AGGRESSIVE)
 
 
@@ -275,65 +290,9 @@
  * In addition, after subtracting the defender's mod and adding the attacker's mod to the roll, the component's base (skill) mod is added as well. Some sources of tackles
  * are better at taking people down, like the bruiser and rocket gloves, while the dolphin gloves have a malus in exchange for better mobility.
 */
-/datum/component/tackler/proc/rollTackle(mob/living/carbon/target)
-	var/defense_mod = 0
+/datum/component/tackler/proc/rollTackle(mob/living/carbon/target, obj/item/defending_blade)
+	var/defense_mod = target.get_tackle_defense(defending_blade)
 	var/attack_mod = 0
-
-	// DE-FENSE
-
-	// Drunks are easier to knock off balance
-	var/target_drunkenness = target.get_drunk_amount()
-	if(target_drunkenness > 60)
-		defense_mod -= 3
-	else if(target_drunkenness > 30)
-		defense_mod -= 1
-
-	if(HAS_TRAIT(target, TRAIT_CLUMSY))
-		defense_mod -= 2
-	if(HAS_TRAIT(target, TRAIT_FAT)) // chonkers are harder to knock over
-		defense_mod += 1
-	if(HAS_TRAIT(target, TRAIT_GRABWEAKNESS))
-		defense_mod -= 2
-//	if(HAS_TRAIT(target, TRAIT_DWARF)) // MONKESTATION EDIT OLD
-	if(HAS_TRAIT(target, TRAIT_DWARF) && !HAS_TRAIT(target, TRAIT_STABLE_DWARF)) // MONKESTATION EDIT NEW
-		defense_mod -= 2
-	if(HAS_TRAIT(target, TRAIT_GIANT))
-		defense_mod += 2
-	if(target.get_organic_health() < 50)
-		defense_mod -= 1
-
-	var/leg_wounds = 0 // -1 defense per 2 leg wounds
-	for(var/i in target.all_wounds)
-		var/datum/wound/iterwound = i
-		if((iterwound.limb.body_zone in list(BODY_ZONE_L_LEG, BODY_ZONE_R_LEG)))
-			leg_wounds++
-	defense_mod -= round(leg_wounds * 0.5)
-
-	if(ishuman(target))
-		var/mob/living/carbon/human/tackle_target = target
-
-		if(isnull(tackle_target.wear_suit) && isnull(tackle_target.w_uniform)) // who honestly puts all of their effort into tackling a naked guy?
-			defense_mod += 2
-		if(tackle_target.mob_negates_gravity())
-			defense_mod += 1
-		if(tackle_target.is_shove_knockdown_blocked()) // riot armor and such
-			defense_mod += 5
-		if(tackle_target.is_holding_item_of_type(/obj/item/shield))
-			defense_mod += 2
-
-
-		var/obj/item/organ/external/tail/lizard/el_tail = tackle_target.get_organ_slot(ORGAN_SLOT_EXTERNAL_TAIL)
-		if(HAS_TRAIT(tackle_target, TRAIT_TACKLING_TAILED_DEFENDER) && !el_tail)
-			defense_mod -= 1
-		if(el_tail && (el_tail.wag_flags & WAG_WAGGING)) // lizard tail wagging is robust and can swat away assailants!
-			defense_mod += 1
-
-		if(istype(tackle_target.wear_suit, /obj/item/clothing/suit/hooded/cultrobes/eldritch/blade))
-			defense_mod += 8
-		if(istype(tackle_target.wear_suit, /obj/item/clothing/suit/hooded/cultrobes/eldritch/rust))
-			var/obj/item/clothing/suit/hooded/cultrobes/eldritch/rust/rust_robes = tackle_target.wear_suit
-			if(rust_robes.rusted)
-				defense_mod += 10
 
 	// OF-FENSE
 	var/mob/living/carbon/sacker = parent
@@ -359,6 +318,10 @@
 	if(sacker_wing && istype(sacker_wing)) // MONKESTATION EDIT NEW
 		attack_mod += 2
 
+	var/obj/item/organ/internal/cyberimp/chest/spine/potential_spine = sacker.get_organ_slot(ORGAN_SLOT_SPINAL)
+	if(istype(potential_spine))
+		attack_mod += potential_spine.strength_bonus
+
 	if(ishuman(target))
 		var/mob/living/carbon/human/S = sacker
 
@@ -369,6 +332,79 @@
 
 	var/r = rand(-3, 3) - defense_mod + attack_mod + skill_mod
 	return r
+
+/// Returns how hard we are to knock over with a tackle, see [rollTackle()][/datum/component/tackler/proc/rollTackle]
+/mob/living/carbon/proc/get_tackle_defense(obj/item/defending_blade)
+	var/defense_mod = 0
+
+	// Drunks are easier to knock off balance
+	var/drunkenness = get_drunk_amount()
+	if(drunkenness > 60)
+		defense_mod -= 3
+	else if(drunkenness > 30)
+		defense_mod -= 1
+
+	if(HAS_TRAIT(src, TRAIT_CLUMSY))
+		defense_mod -= 2
+	if(HAS_TRAIT(src, TRAIT_FAT)) // chonkers are harder to knock over
+		defense_mod += 1
+	if(HAS_TRAIT(src, TRAIT_GRABWEAKNESS))
+		defense_mod -= 2
+//	if(HAS_TRAIT(src, TRAIT_DWARF)) // MONKESTATION EDIT OLD
+	if(HAS_TRAIT(src, TRAIT_DWARF) && !HAS_TRAIT(src, TRAIT_STABLE_DWARF)) // MONKESTATION EDIT NEW
+		defense_mod -= 2
+	if(HAS_TRAIT(src, TRAIT_GIANT))
+		defense_mod += 2
+	if(get_organic_health() < 50)
+		defense_mod -= 1
+	if(HAS_TRAIT(src, TRAIT_TACKLING_STURDY_DEFENDER))
+		defense_mod += 5
+	if(defending_blade)
+		defense_mod += istype(defending_blade, /obj/item/dualsaber) ? 6 : 3
+		if(get_organ_by_type(/obj/item/organ/internal/cyberimp/chest/dualwield))
+			for(var/obj/item/melee/energy/sword/second_blade in held_items)
+				if(second_blade != defending_blade && second_blade.get_sharpness())
+					defense_mod += 3
+					break
+
+	var/leg_wounds = 0 // -1 defense per 2 leg wounds
+	for(var/i in all_wounds)
+		var/datum/wound/iterwound = i
+		if((iterwound.limb.body_zone in list(BODY_ZONE_L_LEG, BODY_ZONE_R_LEG)))
+			leg_wounds++
+	defense_mod -= round(leg_wounds * 0.5)
+
+	if(ishuman(src))
+		var/mob/living/carbon/human/tackle_target = src
+
+		if(isnull(tackle_target.wear_suit) && isnull(tackle_target.w_uniform)) // who honestly puts all of their effort into tackling a naked guy?
+			defense_mod += 2
+		if(tackle_target.mob_negates_gravity())
+			defense_mod += 1
+		if(tackle_target.is_shove_knockdown_blocked()) // riot armor and such
+			defense_mod += 5
+		if(tackle_target.is_holding_item_of_type(/obj/item/shield))
+			defense_mod += 2
+
+
+		var/obj/item/organ/external/tail/lizard/el_tail = tackle_target.get_organ_slot(ORGAN_SLOT_EXTERNAL_TAIL)
+		if(HAS_TRAIT(tackle_target, TRAIT_TACKLING_TAILED_DEFENDER) && !el_tail)
+			defense_mod -= 1
+		if(el_tail && (el_tail.wag_flags & WAG_WAGGING)) // lizard tail wagging is robust and can swat away assailants!
+			defense_mod += 1
+
+		if(istype(tackle_target.wear_suit, /obj/item/clothing/suit/hooded/cultrobes/eldritch/blade))
+			defense_mod += 8
+		if(istype(tackle_target.wear_suit, /obj/item/clothing/suit/hooded/cultrobes/eldritch/rust))
+			var/obj/item/clothing/suit/hooded/cultrobes/eldritch/rust/rust_robes = tackle_target.wear_suit
+			if(rust_robes.rusted)
+				defense_mod += 10
+
+		var/obj/item/organ/internal/cyberimp/chest/spine/potential_spine = tackle_target.get_organ_slot(ORGAN_SLOT_SPINAL)
+		if(istype(potential_spine))
+			defense_mod += potential_spine.strength_bonus
+
+	return defense_mod
 
 
 /**
@@ -406,6 +442,10 @@
 
 	oopsie_mod -= floor(user.getarmor(BODY_ZONE_HEAD, MELEE) * 0.18)
 	oopsie_mod -= floor(user.getarmor(BODY_ZONE_CHEST, MELEE) * 0.12)
+
+	var/obj/item/organ/internal/cyberimp/chest/spine/potential_spine = user.get_organ_slot(ORGAN_SLOT_SPINAL) // Can't snap that spine if it's made of metal.
+	if(istype(potential_spine))
+		oopsie_mod -= potential_spine.strength_bonus
 
 	if(HAS_TRAIT(user, TRAIT_CLUMSY))
 		oopsie_mod += 6 //honk!

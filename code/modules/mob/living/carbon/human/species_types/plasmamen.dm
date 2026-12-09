@@ -20,6 +20,7 @@
 	inherent_biotypes = MOB_HUMANOID|MOB_MINERAL|MOB_ORGANIC
 	inherent_respiration_type = RESPIRATION_PLASMA
 	mutantlungs = /obj/item/organ/internal/lungs/plasmaman
+	smoker_lungs = /obj/item/organ/internal/lungs/plasmaman/plasmaman_smoker
 	mutanteyes = /obj/item/organ/internal/eyes/plasmaman
 	mutanttongue = /obj/item/organ/internal/tongue/bone/plasmaman
 	mutantliver = /obj/item/organ/internal/liver/bone/plasmaman
@@ -42,6 +43,10 @@
 		BODY_ZONE_R_LEG = /obj/item/bodypart/leg/right/plasmaman,
 		BODY_ZONE_CHEST = /obj/item/bodypart/chest/plasmaman,
 	)
+	survival_box_overrides = list(
+		SURVIVAL_INTERNALS_TYPE = /obj/item/tank/internals/plasmaman/belt,
+		SURVIVAL_MEDIPEN_TYPE = /obj/item/reagent_containers/medipen,
+	)
 
 	// Body temperature for Plasmen is much lower human as they can handle colder environments
 	bodytemp_normal = (BODYTEMP_NORMAL - 40)
@@ -62,8 +67,10 @@
 	/// If the bones themselves are burning clothes won't help you much
 	var/internal_fire = FALSE
 
-/datum/species/plasmaman/spec_life(mob/living/carbon/human/H, seconds_per_tick, times_fired)
-	. = ..()
+/datum/species/plasmaman/proc/on_life(mob/living/carbon/human/H, seconds_per_tick, times_fired)
+	SIGNAL_HANDLER
+	if(HAS_TRAIT(H, TRAIT_STASIS))
+		return
 	var/atmos_sealed = TRUE
 	if(HAS_TRAIT(H, TRAIT_NOFIRE))
 		atmos_sealed = FALSE
@@ -121,10 +128,11 @@
 /datum/species/plasmaman/on_species_gain(mob/living/carbon/C, datum/species/old_species, pref_load)
 	. = ..()
 	RegisterSignal(C, COMSIG_HUMAN_BURNING, PROC_REF(handle_fire))
+	RegisterSignal(C, COMSIG_LIVING_LIFE, PROC_REF(on_life))
 
 /datum/species/plasmaman/on_species_loss(mob/living/carbon/C, datum/species/new_species, pref_save)
 	. = ..()
-	UnregisterSignal(C, COMSIG_HUMAN_BURNING)
+	UnregisterSignal(C, list(COMSIG_HUMAN_BURNING, COMSIG_LIVING_LIFE))
 
 /datum/species/plasmaman/pre_equip_species_outfit(datum/job/job, mob/living/carbon/human/equipping, visuals_only = FALSE)
 	if(job?.plasmaman_outfit)

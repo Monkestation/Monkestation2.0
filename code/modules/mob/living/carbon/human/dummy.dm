@@ -6,7 +6,7 @@
 
 INITIALIZE_IMMEDIATE(/mob/living/carbon/human/dummy)
 
-/mob/living/carbon/human/dummy/Initialize(mapload)
+/mob/living/carbon/human/dummy/Initialize(mapload, datum/species/species)
 	. = ..()
 	add_traits(list(TRAIT_GODMODE, TRAIT_NO_TELEPORT), INNATE_TRAIT)
 
@@ -115,48 +115,48 @@ INITIALIZE_IMMEDIATE(/mob/living/carbon/human/dummy)
 	target.dna.features["mcolor"] = COLOR_VIBRANT_LIME
 	target.dna.features["ethcolor"] = COLOR_WHITE
 	*/
-	target.dna.features["body_markings"] = get_consistent_feature_entry(GLOB.body_markings_list)
-	target.dna.features["ears"] = get_consistent_feature_entry(GLOB.ears_list)
-	target.dna.features["frills"] = get_consistent_feature_entry(GLOB.frills_list)
-	target.dna.features["horns"] = get_consistent_feature_entry(GLOB.horns_list)
-	target.dna.features["moth_antennae"] = get_consistent_feature_entry(GLOB.moth_antennae_list)
-	target.dna.features["moth_markings"] = get_consistent_feature_entry(GLOB.moth_markings_list)
-	target.dna.features["moth_wings"] = get_consistent_feature_entry(GLOB.moth_wings_list)
-	target.dna.features["snout"] = get_consistent_feature_entry(GLOB.snouts_list)
-	target.dna.features["spines"] = get_consistent_feature_entry(GLOB.spines_list)
-	target.dna.features["tail_cat"] = get_consistent_feature_entry(GLOB.tails_list_human) // it's a lie
-	target.dna.features["tail_lizard"] = get_consistent_feature_entry(GLOB.tails_list_lizard)
-	target.dna.features["tail_shadekin"] = get_consistent_feature_entry(GLOB.tails_list_shadekin)
-	target.dna.features["ears_shadekin"] = get_consistent_feature_entry(GLOB.ears_list_shadekin)
-	target.dna.features["tail_monkey"] = get_consistent_feature_entry(GLOB.tails_list_monkey)
-	target.dna.features["fish_tail"] = get_consistent_feature_entry(GLOB.tails_list_fish)
-	target.dna.features["pod_hair"] = get_consistent_feature_entry(GLOB.pod_hair_list)
-	target.dna.features["fur"] = COLOR_MONKEY_BROWN //Monkestation Addition
-	target.dna.features["ethereal_horns"] = get_consistent_feature_entry(GLOB.ethereal_horns_list) //Monkestation Addition
-	target.dna.features["ethereal_tail"] = get_consistent_feature_entry(GLOB.ethereal_tail_list) //Monkestation Addition
-	target.dna.features["ipc_screen"] = get_consistent_feature_entry(GLOB.ipc_screens_list) //Monkestation Addition
-	target.dna.features["ipc_chassis"] = get_consistent_feature_entry(GLOB.ipc_chassis_list) //Monkestation Addition
-	target.dna.features["ipc_antenna"] = get_consistent_feature_entry(GLOB.ipc_antennas_list) //Monkestation Addition
-	target.dna.features["anime_top"] = get_consistent_feature_entry(GLOB.anime_top_list) //Monkestation Addition
-	target.dna.features["anime_middle"] = get_consistent_feature_entry(GLOB.anime_middle_list) //Monkestation Addition
-	target.dna.features["anime_bottom"] = get_consistent_feature_entry(GLOB.anime_bottom_list) //Monkestation Addition
-	target.dna.features["anime_halo"] = get_consistent_feature_entry(GLOB.anime_halo_list)
-	target.dna.features["arachnid_appendages"] = get_consistent_feature_entry(GLOB.arachnid_appendages_list) //Monkestation Addition
-	target.dna.features["arachnid_chelicerae"] = get_consistent_feature_entry(GLOB.arachnid_chelicerae_list) //Monkestation Addition
-	target.dna.features["goblin_ears"] = get_consistent_feature_entry(GLOB.goblin_ears_list) //Monkestation Addition
-	target.dna.features["goblin_nose"] = get_consistent_feature_entry(GLOB.goblin_nose_list) //Monkestation Addition
-	target.dna.features["floran_leaves"] = get_consistent_feature_entry(GLOB.floran_leaves_list) //Monkestation Addition
-	target.dna.features["satyr_fluff"] = get_consistent_feature_entry(GLOB.satyr_fluff_list) //Monkestation Addition
-	target.dna.features["satyr_tail"] = get_consistent_feature_entry(GLOB.satyr_tail_list) //Monkestation Addition
-	target.dna.features["satyr_horns"] = get_consistent_feature_entry(GLOB.satyr_horns_list) //Monkestation Addition
-	target.dna.features["arm_wings"] = get_consistent_feature_entry(GLOB.arm_wings_list) //Monkestation Addition
-	target.dna.features["ears_avian"] = get_consistent_feature_entry(GLOB.avian_ears_list) //Monkestation Addition
-	target.dna.features["tail_avian"] = get_consistent_feature_entry(GLOB.tails_list_avian) //Monkestation Addition
-	target.dna.features["oni_horns"] = get_consistent_feature_entry(GLOB.oni_horns_list)
-	target.dna.features["oni_wings"] = get_consistent_feature_entry(GLOB.oni_wings_list)
-	target.dna.features["oni_tail"] = get_consistent_feature_entry(GLOB.oni_tail_list)
-	target.dna.features["apid_wings"] = get_consistent_feature_entry(GLOB.apid_wings_list)
-	target.dna.features["apid_antenna"] = get_consistent_feature_entry(GLOB.apid_antenna_list)
+	target.dna.features[FEATURE_LIZARD_MARKINGS] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_LIZARD_MARKINGS])
+	target.dna.features[FEATURE_EARS] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_EARS])
+	target.dna.features[FEATURE_FRILLS] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_FRILLS])
+	target.dna.features[FEATURE_HORNS] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_HORNS])
+	target.dna.features[FEATURE_MOTH_ANTENNAE] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_MOTH_ANTENNAE])
+	target.dna.features[FEATURE_MOTH_MARKINGS] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_MOTH_MARKINGS])
+	target.dna.features[FEATURE_MOTH_WINGS] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_MOTH_WINGS])
+	target.dna.features[FEATURE_SNOUT] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_SNOUT])
+	target.dna.features[FEATURE_SPINES] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_SPINES])
+	target.dna.features[FEATURE_TAIL_CAT] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_TAIL_CAT]) // it's a lie
+	target.dna.features[FEATURE_TAIL_LIZARD] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_TAIL_LIZARD])
+	target.dna.features[FEATURE_TAIL_SHADEKIN] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_TAIL_SHADEKIN])
+	target.dna.features[FEATURE_EARS_SHADEKIN] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_EARS_SHADEKIN])
+	target.dna.features[FEATURE_TAIL_MONKEY] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_TAIL_MONKEY])
+	target.dna.features[FEATURE_TAIL_FISH] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_TAIL_FISH])
+	target.dna.features[FEATURE_POD_HAIR] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_POD_HAIR])
+	target.dna.features[FEATURE_FUR] = COLOR_MONKEY_BROWN //Monkestation Addition
+	target.dna.features[FEATURE_ETHEREAL_HORNS] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_ETHEREAL_HORNS]) //Monkestation Addition
+	target.dna.features[FEATURE_ETHEREAL_TAIL] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_ETHEREAL_TAIL]) //Monkestation Addition
+	target.dna.features[FEATURE_IPC_SCREEN] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_IPC_SCREEN]) //Monkestation Addition
+	target.dna.features[FEATURE_IPC_CHASSIS] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_IPC_CHASSIS]) //Monkestation Addition
+	target.dna.features[FEATURE_IPC_ANTENNA] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_IPC_ANTENNA]) //Monkestation Addition
+	target.dna.features[FEATURE_ANIME_TOP] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_ANIME_TOP]) //Monkestation Addition
+	target.dna.features[FEATURE_ANIME_MIDDLE] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_ANIME_MIDDLE]) //Monkestation Addition
+	target.dna.features[FEATURE_ANIME_BOTTOM] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_ANIME_BOTTOM]) //Monkestation Addition
+	target.dna.features[FEATURE_ANIME_HALO] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_ANIME_HALO])
+	target.dna.features[FEATURE_ARACHNID_APPENDAGES] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_ARACHNID_APPENDAGES]) //Monkestation Addition
+	target.dna.features[FEATURE_ARACHNID_CHELICERAE] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_ARACHNID_CHELICERAE]) //Monkestation Addition
+	target.dna.features[FEATURE_GOBLIN_EARS] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_GOBLIN_EARS]) //Monkestation Addition
+	target.dna.features[FEATURE_GOBLIN_NOSE] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_GOBLIN_NOSE]) //Monkestation Addition
+	target.dna.features[FEATURE_FLORAN_LEAVES] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_FLORAN_LEAVES]) //Monkestation Addition
+	target.dna.features[FEATURE_SATYR_FLUFF] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_SATYR_FLUFF]) //Monkestation Addition
+	target.dna.features[FEATURE_SATYR_TAIL] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_SATYR_TAIL]) //Monkestation Addition
+	target.dna.features[FEATURE_SATYR_HORNS] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_SATYR_HORNS]) //Monkestation Addition
+	target.dna.features[FEATURE_ARM_WINGS] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_ARM_WINGS]) //Monkestation Addition
+	target.dna.features[FEATURE_EARS_AVIAN] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_EARS_AVIAN]) //Monkestation Addition
+	target.dna.features[FEATURE_TAIL_AVIAN] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_TAIL_AVIAN]) //Monkestation Addition
+	target.dna.features[FEATURE_ONI_HORNS] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_ONI_HORNS])
+	target.dna.features[FEATURE_ONI_WINGS] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_ONI_WINGS])
+	target.dna.features[FEATURE_ONI_TAIL] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_ONI_TAIL])
+	target.dna.features[FEATURE_APID_WINGS] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_APID_WINGS])
+	target.dna.features[FEATURE_APID_ANTENNA] = get_consistent_feature_entry(SSaccessories.feature_list[FEATURE_APID_ANTENNA])
 
 
 	var/datum/color_palette/generic_colors/palette = target.dna.color_palettes[/datum/color_palette/generic_colors]
@@ -164,6 +164,7 @@ INITIALIZE_IMMEDIATE(/mob/living/carbon/human/dummy)
 	palette.mutant_color_secondary = COLOR_VIBRANT_LIME
 	palette.ethereal_color = COLOR_WHITE
 	target.dna.initialize_dna(create_mutation_blocks = FALSE, randomize_features = FALSE)
+	target.dna.features[FEATURE_TAIL_FISH_COLOR] = "#8AC7ED"
 	// UF and UI are nondeterministic, even though the features are the same some blocks will randomize slightly
 	// In practice this doesn't matter, but this is for the sake of 100%(ish) consistency
 	var/static/consistent_UF

@@ -7,7 +7,7 @@
 	istate = ISTATE_HARM|ISTATE_BLOCKING
 	sentience_type = SENTIENCE_BOSS
 	environment_smash = ENVIRONMENT_SMASH_RWALLS
-	mob_biotypes = MOB_ORGANIC|MOB_EPIC|MOB_MINING
+	mob_biotypes = MOB_ORGANIC|MOB_SPECIAL|MOB_MINING
 	obj_damage = 400
 	light_outer_range = 3
 	faction = list(FACTION_MINING, FACTION_BOSS)
@@ -30,7 +30,6 @@
 	pull_force = MOVE_FORCE_OVERPOWERING
 	mob_size = MOB_SIZE_HUGE
 	layer = LARGE_MOB_LAYER //Looks weird with them slipping under mineral walls and cameras and shit otherwise
-	plane = GAME_PLANE_UPPER_FOV_HIDDEN
 	mouse_opacity = MOUSE_OPACITY_OPAQUE // Easier to click on in melee, they're giant targets anyway
 	flags_1 = parent_type::flags_1 | PREVENT_CONTENTS_EXPLOSION_1
 	life_subsystem_type = /datum/controller/subsystem/mobs/megafauna
@@ -85,7 +84,7 @@
 	if(gps_name && true_spawn)
 		AddComponent(/datum/component/gps, gps_name)
 	ADD_TRAIT(src, TRAIT_SPACEWALK, INNATE_TRAIT)
-	add_traits(list(TRAIT_NO_TELEPORT, TRAIT_MARTIAL_ARTS_IMMUNE), MEGAFAUNA_TRAIT)
+	add_traits(list(TRAIT_NO_TELEPORT), MEGAFAUNA_TRAIT)
 	for(var/action_type in attack_action_types)
 		var/datum/action/innate/megafauna_attack/attack_action = new action_type()
 		attack_action.Grant(src)
@@ -132,7 +131,7 @@
 
 	return ..()
 
-/mob/living/simple_animal/hostile/megafauna/dust(just_ash, drop_items, force)
+/mob/living/simple_animal/hostile/megafauna/dust(just_ash, drop_items, give_moodlet, force)
 	if(!force && health > 0)
 		return
 
@@ -201,7 +200,6 @@
 		if (EXPLODE_LIGHT)
 			adjustBruteLoss(50)
 
-// MONKESTATION EDIT ADDITION START
 // This on purpose does not call parent, do not make it call parent, we literally use NOTHING from our parents, we're fine.
 /mob/living/simple_animal/hostile/megafauna/Life(seconds_per_tick, times_fired)
 	if(AIStatus != AI_IDLE)
@@ -234,12 +232,11 @@
 	COOLDOWN_START(src, rawr_cooldown, 3 SECONDS)
 
 /mob/living/simple_animal/hostile/megafauna/proc/warn_players(list/targets)
-	playsound(src, rawr_sound, 100, extrarange = 5, falloff_distance = (vision_range + 2))
+	playsound(src, rawr_sound, 100, extrarange = 5, falloff_distance = min(vision_range + 2, SOUND_RANGE + 4))
 	if(prob(0.1))
 		visible_message(span_userdanger("[src] roars loudly, visibly being annoyed with your presence!"))
 		return
 	visible_message(span_userdanger("[src] roars loudly!"))
-// MONKESTATION EDIT ADDITION END
 
 /// Sets/adds the next time the megafauna can use a melee or ranged attack, in deciseconds. It is a list to allow using named args. Use the ignore_staggered var if youre setting the cooldown to ranged_cooldown_time.
 /mob/living/simple_animal/hostile/megafauna/proc/update_cooldowns(list/cooldown_updates, ignore_staggered = FALSE)

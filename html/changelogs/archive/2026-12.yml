@@ -1,0 +1,223 @@
+2026-12-01:
+  AitorLogedo, Ben10Omintrix:
+  - bugfix: lobstrosities, goldgrubs and gutlunch warriors listen to pet commands
+      again
+  - bugfix: lobstrosities fish when told to, fish on their own when hungry and drag
+      off loose arms to eat them again
+  - bugfix: wild bees move into empty hives again
+  - qol: you can feed animals directly from your hand by clicking them with their
+      food
+  EuSouAFazer, dragomagol, Ghommie:
+  - rscadd: The gateway is back, leading to a beach where you can fish and relax.
+  - image: New sand and coastline sprites.
+  - map: Updated every beach to the new coastline.
+  - config: Added GATEWAY_DELAYS_BY_ID to set the gateway delay of specific away missions.
+  - server: ROUNDSTART_AWAY and TheBeach need to be enabled in the server config.
+  Longestarmlonglaw:
+  - qol: debug chemdispenser has a reagent search feature
+  Tractor-Maam:
+  - map: added blast doors to the Blueshift Supermatter Exhaust Tank, allowing it
+      to be vented to space.
+  - map: the Blueshift Supermatter Exhaust Tank's air injector is now maxed out instead
+      of at 50 L/S by default.
+2026-12-02:
+  Absolucy:
+  - rscadd: Bloom lighting is back, fully configurable now!
+  AitorLogedo:
+  - balance: Space ninjas no longer feel bad when they see someone die.
+  - balance: Beepsky and ED209 take two hits to stamcrit you again instead of paralyzing
+      in one.
+  - balance: Honkbots stamcrit in one hit instead of paralyzing.
+  - balance: Watchers and other temperature projectiles no longer stop your body temperature
+      from recovering.
+  - rscdel: Removed the thermally destabilized status effect.
+2026-12-03:
+  Absolucy:
+  - rscadd: (timothymtorres) Added new weather types for rain and sandstorms. Rain
+      now uses a reagent that gets exposed to the turfs, mobs, and objects. There
+      is also a thunder strike setting you can apply to any weather.
+  - rscadd: (timothymtorres) Hydro trays and soil will now add reagents to their trays
+      when exposed to a chemical reaction. (weather, shower, chem spills, foam grenades,
+      etc.)
+  - rscadd: (timothymtorres) Weather temperature now affects weather reagents and
+      mobs body temperature.
+  - balance: (timothymtorres) Snowstorm temperature calculations were tweaked to allow
+      universal weather temperature effects.
+  - rscadd: (timothymtorres) Add rare chance of thunder strikes during ash storms
+      on lavaland
+  - rscadd: (timothymtorres) Thunder from weather will now smelt any mining ores it
+      hits.
+  - sound: (timothymtorres) Added weather sounds from TGMC for rain and sirens (attributed
+      to Cuboos and IFartInUrGeneralDirection )
+  - image: (timothymtorres) Added weather images from TGMC for rain and sand storms
+      (attributed to Novaepee and Bimmer)
+  - admin: (timothymtorres) Admins can now control more weather related options when
+      running weather events. The weather admin verbs have been moved to their own
+      "Weather" category under the Admin tab.
+  - sound: (Melbert) Snowstorms now have sounds associated.
+  - bugfix: (Sealed101) mechs are now snow storm immune
+  - rscadd: (Time-Green) Adds a Forever Storm planetary station trait! Sometimes,
+      the storm never stops. Stay inside or get some coffee and warm clothes
+  - rscadd: '(Melbert) Weather anomalies, in four variants: Rain, snow, sand, and
+      the rare lightning storm.'
+  - rscadd: (Melbert) Reactive Weather Armor
+  - rscadd: (CoiledLamb, Jacquerel) Adds mining weather radio
+  - rscadd: (Melbert) Adds doppler radar towers to Lavaland and the Icemoon. These
+      towers ensure weather radios have accurate readings.
+  - rscadd: (Melbert) Adding a weather anomaly core to a radar tower upgrades it,
+      giving you control of weather - allowing you to cancel storms or even spawn
+      a weather event of your choice. However, the core will expire after use, requiring
+      replacement.
+  - rscadd: (Melbert) You can construct radar towers with plasteel. Even on the station.
+      Yes, you can summon weather onto the station.
+  - refactor: (SmArtKar) Rain and ash storms have been refactored to use particles
+      rather than overlays
+  - qol: (SmArtKar) Particle weather can now be disabled in favor of old weather.
+      !!! AMD GPU USERS NEED TO SWITCH TO OLD WEATHER TO FIX THE LAG!!!
+  - rscadd: (LemonInTheDark) Space parallax now works through cameras and other "external
+      maps"
+  - rscadd: (LemonInTheDark) Cameras and friends will no longer be incorrectly culled/shrunk
+      when displaying a z level other then your own.
+  - bugfix: two weathers on the same level can't hit the same mob twice anymore
+  Absolucy, grungussuss:
+  - sound: Added a new unique sound effect (by grungussuss) for the "Follow Suit"
+      Monster Hunter spell.
+  AitorLogedo:
+  - bugfix: Mice and rats only chew cables when someone is around instead of munching
+      through maint all round.
+  - bugfix: Watchers no longer shoot you from off screen.
+  - balance: Watchers keep a bit closer to their target.
+  EnterTheJake:
+  - rscadd: Traitors now spawn with a syndicate radio implant.
+  - balance: Sleeping Carp has been reworked around style. Wearing martial arts or
+      carp clothing and keeping your hands free lets you deflect projectiles and dodge
+      melee attacks, while armor, held items and lying down make you worse at both.
+  - balance: Sleeping Carp no longer has a cooldown or stamina cost on deflecting
+      projectiles.
+  - balance: Gnashing Teeth is now a Punch Grab wrist wrench that disarms your target.
+      The new Kraken Wrack (Grab Punch) knees them in the stomach, silencing and briefly
+      stunning them.
+  - balance: Sleeping Carp no longer replaces your normal punch, which now always
+      lands, and your grabs are harder to break.
+  - balance: The Sleeping Carp scroll now comes in a 15 TC kit with a gi, sandals
+      and a strange bandana.
+  - balance: Syndicate body armor counts toward your carp style and its armor doesn't
+      hold you back.
+  - rscadd: Added the strange bandana, which lets you eat raw fish.
+  - qol: Recall Teachings now shows your current dodge and deflect chance.
+  - image: Ported the strange bandana sprite from tgstation.
+  - bugfix: Nuclear operatives who were traitors earlier no longer have their telecrystals
+      and team discounts sent to their old traitor uplink.
+  - bugfix: Opening a different kind of uplink later in the same session, like a nuke
+      ops uplink after a traitor one, now shows its full shop instead of only the
+      items both share.
+  - rscadd: Added Syndicate Facility access. Every Syndicate facility's turrets and
+      turret controls now use it, and Syndicate ghost roles, operatives and contractors
+      start with it.
+  - balance: Agent cards can hold unlimited wildcard accesses and can copy Syndicate
+      accesses.
+  - bugfix: Syndicate ghost roles no longer get shot by their own base's turrets.
+  - bugfix: Syndicate Leader access now has a name and can be copied with an agent
+      card.
+  - bugfix: Station AIs can no longer control machinery locked behind any Syndicate
+      access.
+  - spellcheck: Renamed the Survivalist Bunker to Syndicate Bunker.
+  - bugfix: Meteor shield satellites can no longer be emagged or switched on while
+      emagged when they aren't on the station's z-level, so they can't summon a Dark
+      Matt-eor from off-station.
+  KingkumaArt, san7890, SmArtKar:
+  - image: Resprited mi-gos to not use plagiarized art from CDDA, they also face the
+      direction they move now
+  - rscadd: Very rare hatsune mi-go variant, friendly, gold slime spawnable and drops
+      a keyboard synth on death
+  - bugfix: Fixed a potential server crash caused by mi-gos dodging
+  Longestarmlonglaw:
+  - bugfix: Clown ops using reinforcements now actually brings in a clown op reinforcment
+      instead of a nuke op one
+  - bugfix: fixed antidrop implants not throwing things when emp'ed
+  - bugfix: Fix being able to equip certain items when they are held by an anti drop
+      implant.
+  Tractor-Maam:
+  - map: standardizes robotics across all maps to contain a RoboTech and Positronic
+      Alert Console.
+  - map: Lead Poisoning Station also gets a RoboDrobe.
+2026-12-05:
+  Absolucy:
+  - refactor: Redid the plant DNA editor's UI to be a proper tgui window now.
+  - qol: The seed extractor UI should be much less laggy with thousands of seeds.
+  - code_imp: (Maia-J) feature keys are no longer magical strings floating around
+      the codebase and use proper defines
+  - refactor: (Maia-J) DNA blocks are now handled with singleton datums.
+  - bugfix: (Seven) Paradox clones (and changelings) now properly copy hair gradients
+      and heterochromia eye colors.
+  - code_imp: (CabinetOnFire) Improved performance of corpse spawners
+  - balance: (Melbert) HARS cannot spawn as an innate gene - it will only show up
+      in scrambled DNA (such as from the DNA console)
+  - balance: (ElGitificador) mutations coming from most random mutation sources can
+      now be saved in dna consoles
+  - qol: (Melbert) Height is now an element of DNA, meaning it can be changed via
+      genetics or radstorms and is carried between genetic copies (Changelings, etc)
+  - refactor: (Melbert) Refactored species unique organs slightly, particularly how
+      they are set up at game start. Report any oddities, like invisible tails or
+      wings
+  - refactor: (SmArtKar) Refactored genetic meltdown code into datums, making it more
+      extendable.
+  - rscadd: (carlarctg) Chance to become crab on nonlethal DNA meltdown
+  - refactor: (Melbert) Refactored dna injectors (both the ones that change appearance
+      and activate mutations), report any oddities with them like failing to revert
+      your appearance or mutations not applying correctly
+  - code_imp: (Melbert) Ever so slightly changed how diseases tick, report any oddities
+  - code_imp: (Melbert) Ever so slightly changed how some species mechanics tick,
+      like golems and slimes, report any oddities
+  - code_imp: (Melbert) The code behind printing appearance modifying dna injectors
+      from genetics has changed, report any oddities
+  - code_imp: (Melbert) Some backend transformation sting code changed slightly, report
+      any oddities
+  - code_imp: (Melbert) Zombie "idle" groaning is now tied to the tongue rather than
+      the species itself
+  - admin: (Melbert) Force-injecting someone with HARS give an admin alert, the same
+      as force-injecting someone with Monkey
+  - bugfix: (Melbert) Several methods of copying DNA (including transformation sting)
+      mistakenly copied "active mutations", this has been fixed
+  - refactor: (Time-Green) Lizard and moth markings now use the bodypart overlay system
+  - bugfix: (Melbert) Non-humans should look less transparent while in space
+  - balance: (SmArtKar) Husked mobs now keep some of their bodypart overlays, such
+      as snouts, tails and horns
+  - balance: husked lizards and moths keep their markings, in grey
+  - bugfix: markings follow the limb they're on, so missing or robotic limbs don't
+      show them and a reattached limb takes on its new owner's markings
+  - rscdel: apids no longer have moth markings
+  - bugfix: scrambling someone's identity changes their hair and skin again, not their
+      tail and horns
+  - bugfix: dyed hair no longer reverts the next time genetics or a sting touches
+      your dna
+  - bugfix: replica pod clones get the donor's blood type
+  - bugfix: full heals that are meant to cure bad mutations actually remove them now
+  - bugfix: shadekin, ethereal and satyr tails don't get swapped for the wrong sprite
+      when your dna updates
+  - bugfix: devil bodies and ash drake blood actually remove cat tails
+  - rscdel: Borgs can no longer bump open confession/curator-style doors.
+  - balance: magdumping brains no longer destroys them. if you wanna RR someone, put
+      some effort into it - go throw the brain into lava or blow it up or just hide
+      it in a toilet or something.
+  EnterTheJake:
+  - balance: Lone operatives now spawn with 4 spare Bulldog magazines in their MODsuit
+      storage.
+  - config: Blood Brother can now be redeemed with a low threat antag token.
+  - balance: Lizards and their subspecies no longer catch diseases from eating rats,
+      drinking infected blood or eating germy food.
+  - server: Nuclear operative uplink purchases are now logged separately from traitor
+      purchases.
+  - bugfix: Becoming a traitor or contractor no longer takes over the nuke op uplink
+      you're carrying.
+  - bugfix: Losing traitor or contractor no longer deletes your nuke op uplink.
+  Longestarmlonglaw:
+  - rscadd: The allstar hitscan laser cannon used by security now has an accelerator
+      mode shot (It's not hitscan though, and is bound to the same 1 second firing
+      delay as the normal mode)
+  - balance: Laser cannons of all types require 2 hands to shoot
+  - code_imp: Laser cannons now share a base type. This base type is the OG laser
+      cannon from 2016 before it got changed into being an accerlator cannon. Maybe
+      if you ask the admins nicely enough you can experience soul?
+  chumtoadmonke:
+  - rscadd: Added character headshots

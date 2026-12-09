@@ -4,6 +4,7 @@
 /obj/item/dualsaber
 	icon = 'icons/obj/weapons/transforming_energy.dmi'
 	icon_state = "dualsaber0"
+	icon_angle = -45
 	inhand_icon_state = "dualsaber0"
 	lefthand_file = 'icons/mob/inhands/weapons/swords_lefthand.dmi'
 	righthand_file = 'icons/mob/inhands/weapons/swords_righthand.dmi'
@@ -151,12 +152,22 @@
 		user.stamina.adjust(-13)
 
 /obj/item/dualsaber/hit_reaction(mob/living/carbon/human/owner, atom/movable/hitby, attack_text = "the attack", final_block_chance = 0, damage = 0, attack_type = MELEE_ATTACK)
-	if(HAS_TRAIT(src, TRAIT_WIELDED))
-		//Dswords, like eswords, have reduced chances of blocking tackles, body throws, or leaps.
-		if(attack_type == LEAP_ATTACK)
-			final_block_chance = 25
-		return ..()
-	return 0
+	if(!HAS_TRAIT(src, TRAIT_WIELDED))
+		return FALSE
+
+	if(attack_type == PROJECTILE_ATTACK)
+		var/obj/projectile/our_projectile = hitby
+		if(our_projectile.reflectable)
+			final_block_chance = 0 //we handle this via IsReflect(), effectively 75% block
+		else
+			final_block_chance -= 25 //We aren't AS good at blocking physical projectiles, like ballistics and thermals
+
+	if(attack_type == LEAP_ATTACK)
+		final_block_chance = ENERGY_BLADE_LEAP_BLOCK_CHANCE
+	if(HAS_TRAIT(hitby, TRAIT_UNBLOCKABLE_BY_ENERGY_BLADES))
+		final_block_chance = 0
+
+	return ..()
 
 /obj/item/dualsaber/process()
 	if(HAS_TRAIT(src, TRAIT_WIELDED))
@@ -167,8 +178,8 @@
 		STOP_PROCESSING(SSobj, src)
 
 /obj/item/dualsaber/IsReflect()
-	if(HAS_TRAIT(src, TRAIT_WIELDED))
-		return 1
+	if(HAS_TRAIT(src, TRAIT_WIELDED) && prob(block_chance))
+		return TRUE
 
 /obj/item/dualsaber/ignition_effect(atom/A, mob/user)
 	// same as /obj/item/melee/energy, mostly

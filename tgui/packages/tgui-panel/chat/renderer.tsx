@@ -10,6 +10,7 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { Tooltip } from 'tgui/components';
 import { createLogger } from 'tgui/logging';
+import { reportUncaughtError } from 'tgui/stack';
 import { defaultSettings, settingsAtom } from 'tgui-panel/settings/atoms';
 import { store } from '../events/store';
 import { scrollTrackingAtom } from './atom';
@@ -471,7 +472,9 @@ class ChatRenderer {
             childNode.removeChild(childNode.firstChild);
           }
 
-          const reactRoot = createRoot(childNode);
+          const reactRoot = createRoot(childNode, {
+            onUncaughtError: reportUncaughtError,
+          });
           // `flushSync()` because of a chat scroll issue where whether or not
           // the line wraps was being decided before the name loaded
           flushSync(() => {

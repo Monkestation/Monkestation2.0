@@ -2,10 +2,6 @@
 
 #define CHECK_DNA_AND_SPECIES(C) if(!(C.dna?.species)) return
 
-#define UE_CHANGED "ue changed"
-#define UI_CHANGED "ui changed"
-#define UF_CHANGED "uf changed"
-
 #define CHAMELEON_MUTATION_DEFAULT_TRANSPARENCY 204
 
 // String identifiers for associative list lookup
@@ -20,8 +16,6 @@
 #define MUTATION_SOURCE_ACTIVATED "activated"
 ///Source for mutations that have been added via mutators
 #define MUTATION_SOURCE_MUTATOR "mutator"
-///From timed dna injectors.
-#define MUTATION_SOURCE_TIMED_INJECTOR "timed_injector"
 ///From mob/living/carbon/human/proc/crewlike_monkify()
 #define MUTATION_SOURCE_CREW_MONKEY "crew_monkey"
 #define MUTATION_SOURCE_MEDIEVAL_CTF "medieval_ctf"
@@ -43,55 +37,80 @@
 
 //DNA - Because fuck you and your magic numbers being all over the codebase.
 #define DNA_BLOCK_SIZE 3
-
 #define DNA_BLOCK_SIZE_COLOR DEFAULT_HEX_COLOR_LEN
-
-#define DNA_GENDER_BLOCK 1
-#define DNA_SKIN_TONE_BLOCK 2
-#define DNA_EYE_COLOR_LEFT_BLOCK 3
-#define DNA_EYE_COLOR_RIGHT_BLOCK 4
-#define DNA_HAIRSTYLE_BLOCK 5
-#define DNA_HAIR_COLOR_BLOCK 6
-#define DNA_FACIAL_HAIRSTYLE_BLOCK 7
-#define DNA_FACIAL_HAIR_COLOR_BLOCK 8
-
-#define DNA_UNI_IDENTITY_BLOCKS 8
-
-#define DNA_MUTANT_COLOR_BLOCK 1
-#define DNA_ETHEREAL_COLOR_BLOCK 2
-#define DNA_LIZARD_MARKINGS_BLOCK 3
-#define DNA_TAIL_BLOCK 4
-#define DNA_LIZARD_TAIL_BLOCK 5
-#define DNA_SNOUT_BLOCK 6
-#define DNA_HORNS_BLOCK 7
-#define DNA_FRILLS_BLOCK 8
-#define DNA_SPINES_BLOCK 9
-#define DNA_EARS_BLOCK 10
-#define DNA_MOTH_WINGS_BLOCK 11
-#define DNA_MOTH_ANTENNAE_BLOCK 12
-#define DNA_MOTH_MARKINGS_BLOCK 13
-#define DNA_MUSHROOM_CAPS_BLOCK 14
-#define DNA_POD_HAIR_BLOCK 15
-#define DNA_MUTANT_COLOR_SECONDARY 16
-#define DNA_ARM_WINGS_BLOCK 17 // NON-MODULE CHANGE
-#define DNA_AVIAN_EARS_BLOCK 18 // NON-MODULE CHANGE
-#define DNA_AVIAN_TAIL_BLOCK 19 // NON-MODULE CHANGE
-#define DNA_FEATHER_COLOR_BLOCK 20 // NON-MODULE CHANGE
-#define DNA_FISH_TAIL_BLOCK 21
-#define DNA_IPC_SCREEN_BLOCK 22
-
-/// This number needs to equal the total number of DNA blocks
-#define DNA_FEATURE_BLOCKS 22
 
 #define DNA_SEQUENCE_LENGTH 4
 #define DNA_MUTATION_BLOCKS 8
 #define DNA_UNIQUE_ENZYMES_LEN 32
 
-///flag for the transfer_flag argument from dna/proc/copy_dna(). This one makes it so the SE is copied too.
+//Features - No more magic strings
+//These can't just simply use dna block paths like identities, because there's keys that aren't tied to blocks
+
+// Block tied
+#define FEATURE_MUTANT_COLOR "mcolor"
+#define FEATURE_TAIL_FISH_COLOR "fish_tail_color"
+#define FEATURE_EARS "ears"
+#define FEATURE_TAIL_CAT "tail_cat"
+#define FEATURE_TAIL_LIZARD "tail_lizard"
+#define FEATURE_TAIL_FISH "fish_tail"
+#define FEATURE_SNOUT "snout"
+#define FEATURE_LIZARD_MARKINGS "marking_lizard"
+#define FEATURE_HORNS "horns"
+#define FEATURE_FRILLS "frills"
+#define FEATURE_SPINES "spines"
+#define FEATURE_MOTH_WINGS "moth_wings"
+#define FEATURE_MOTH_ANTENNAE "moth_antennae"
+#define FEATURE_MOTH_MARKINGS "moth_markings"
+#define FEATURE_MUSH_CAP "caps"
+#define FEATURE_POD_HAIR "pod_hair"
+#define FEATURE_ETHEREAL_COLOR "ethcolor"
+#define FEATURE_ARM_WINGS "arm_wings"
+#define FEATURE_EARS_AVIAN "ears_avian"
+#define FEATURE_TAIL_AVIAN "tail_avian"
+#define FEATURE_IPC_SCREEN "ipc_screen"
+
+// Other
+#define FEATURE_WINGS "wings"
+#define FEATURE_WINGS_OPEN "wingsopen"
+#define FEATURE_TAIL_MONKEY "tail_monkey"
+#define FEATURE_LEGS "legs"
+#define FEATURE_ARM_WINGS_OPEN "arm_wingsopen"
+#define FEATURE_TAIL_SHADEKIN "tail_shadekin"
+#define FEATURE_EARS_SHADEKIN "ears_shadekin"
+#define FEATURE_ETHEREAL_HORNS "ethereal_horns"
+#define FEATURE_ETHEREAL_TAIL "ethereal_tail"
+#define FEATURE_APID_ANTENNA "apid_antenna"
+#define FEATURE_APID_WINGS "apid_wings"
+#define FEATURE_IPC_ANTENNA "ipc_antenna"
+#define FEATURE_IPC_CHASSIS "ipc_chassis"
+#define FEATURE_ANIME_TOP "anime_top"
+#define FEATURE_ANIME_MIDDLE "anime_middle"
+#define FEATURE_ANIME_BOTTOM "anime_bottom"
+#define FEATURE_ANIME_HALO "anime_halo"
+#define FEATURE_ARACHNID_APPENDAGES "arachnid_appendages"
+#define FEATURE_ARACHNID_CHELICERAE "arachnid_chelicerae"
+#define FEATURE_GOBLIN_EARS "goblin_ears"
+#define FEATURE_GOBLIN_NOSE "goblin_nose"
+#define FEATURE_FLORAN_LEAVES "floran_leaves"
+#define FEATURE_SATYR_FLUFF "satyr_fluff"
+#define FEATURE_SATYR_TAIL "satyr_tail"
+#define FEATURE_SATYR_HORNS "satyr_horns"
+#define FEATURE_ONI_TAIL "oni_tail"
+#define FEATURE_ONI_WINGS "oni_wings"
+#define FEATURE_ONI_HORNS "oni_horns"
+#define FEATURE_FUR "fur"
+#define FEATURE_HEADSHOT "headshot"
+#define FEATURE_ANIME_COLOR "animecolor"
+#define FEATURE_ANIME_HALO_COLOR "animehalocolor"
+#define FEATURE_ORIGINAL_MOTH_WINGS "original_moth_wings"
+#define FEATURE_ORIGINAL_MOTH_ANTENNAE "original_moth_antennae"
+
+// flag for the transfer_flag argument from dna/proc/copy_dna().
+/// Copies SE (mob's innate mutations)
 #define COPY_DNA_SE (1<<0)
-///flag for the transfer_flag argument from dna/proc/copy_dna(). This one copies the species.
+/// Copies the species.
 #define COPY_DNA_SPECIES (1<<1)
-///flag for the transfer_flag argument from dna/proc/copy_dna(). This one copies the mutations.
+/// Copies active mutations and anything mutated from other means
 #define COPY_DNA_MUTATIONS (1<<2)
 
 #define CLONER_FRESH_CLONE "fresh"

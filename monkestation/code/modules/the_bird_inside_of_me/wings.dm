@@ -6,14 +6,14 @@
 	icon_state = "arm_wings"
 	icon = 'monkestation/code/modules/the_bird_inside_of_me/icons/ornithidfeatures.dmi'
 
-	dna_block = DNA_ARM_WINGS_BLOCK
+	dna_block = /datum/dna_block/feature/accessory/arm_wings
 	bodypart_overlay = /datum/bodypart_overlay/mutant/wings/functional/arm_wings
 	preference = "feature_arm_wings"
 	organ_traits = list(TRAIT_TACKLING_WINGED_ATTACKER)
 	//Yes, because this is a direct sub-type of functional wings, this means its stored on body, and yes, this means if one or both of the arms are dismembered, there will be floating feathers/wings.
 	//However, there is no "both arms" storage, and having one for each arm is sort of inefficient. Leaving very few methods that could fix this, most of which are harder than what I can do or necessitate a refactor of code. Too Bad!
 
-/obj/item/organ/external/wings/functional/arm_wings/can_fly(mob/living/carbon/human/human)
+/obj/item/organ/external/wings/functional/arm_wings/can_fly(mob/living/carbon/human/human, taking_off = FALSE)
 	if(HAS_TRAIT(human, TRAIT_RESTRAINED))
 		to_chat(human, span_warning("You are restrained! You cannot fly!"))
 		return FALSE
@@ -85,7 +85,7 @@
 	layers = list("first" = "feather_main", "second" = "feather_secondary", "third" = "feather_tri")
 
 /datum/bodypart_overlay/mutant/wings/functional/arm_wings
-	feature_key = "arm_wings"
+	feature_key = FEATURE_ARM_WINGS
 	layers = list(
 		EXTERNAL_BEHIND = BODY_BEHIND_LAYER,
 		EXTERNAL_ADJACENT = BODY_ADJ_LAYER,
@@ -94,17 +94,13 @@
 	color_source = ORGAN_COLOR_OVERRIDE
 
 	///Feature render key for opened arm wings
-	open_feature_key = "arm_wingsopen"
+	open_feature_key = FEATURE_ARM_WINGS_OPEN
 	palette = /datum/color_palette/ornithids
 	palette_key = "feather_main"
 
-/datum/bodypart_overlay/mutant/wings/functional/arm_wings/get_global_feature_list()
-	if(wings_open)
-		return GLOB.arm_wingsopen_list
-	else
-		return GLOB.arm_wings_list
-
-/datum/bodypart_overlay/mutant/wings/functional/arm_wings/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner)
+/datum/bodypart_overlay/mutant/wings/functional/arm_wings/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner, mob/living/carbon/owner)
+	if(!..())
+		return FALSE
 	var/mob/living/carbon/human/human = bodypart_owner.owner
 	if(!istype(human))
 		return TRUE

@@ -6,7 +6,7 @@
 	name = "Shuttle"
 	requires_power = FALSE
 	static_lighting = TRUE
-	has_gravity = STANDARD_GRAVITY
+	default_gravity = STANDARD_GRAVITY
 	always_unpowered = FALSE
 	// Loading the same shuttle map at a different time will produce distinct area instances.
 	area_flags = NONE
@@ -74,6 +74,10 @@
 	name = "Flying Dutchman"
 	requires_power = FALSE
 
+/area/shuttle/pirate/siren
+	default_gravity = ZERO_GRAVITY
+	area_flags = NO_GRAVITY
+
 ////////////////////////////Bounty Hunter Shuttles////////////////////////////
 
 /area/shuttle/hunter
@@ -133,7 +137,6 @@
 		var/atom/movable/screen/splash/Spl = new(null, null, boarder.client, TRUE)
 		Spl.Fade(TRUE)
 		boarder.playsound_local(get_turf(boarder), 'sound/announcer/duke/welcome/welcome2.ogg', 50) //MONKESTATION EDIT
-	boarder.update_parallax_teleport()
 
 
 /area/shuttle/pod_1
@@ -267,7 +270,7 @@
 // ----------- Arena Shuttle
 /area/shuttle/shuttle_arena
 	name = "arena"
-	has_gravity = STANDARD_GRAVITY
+	default_gravity = STANDARD_GRAVITY
 	requires_power = FALSE
 
 /obj/effect/forcefield/arena_shuttle

@@ -38,8 +38,9 @@
 			//heart attack stuff
 			handle_heart(seconds_per_tick, times_fired)
 			handle_liver(seconds_per_tick, times_fired)
-
-		dna.species.spec_life(src, seconds_per_tick, times_fired) // for mutantraces
+			// Crit damage but specifically for people who don't get suffocate while in crit so they can actually die eventually
+			if(HAS_TRAIT(src, TRAIT_NOBREATH) && (health < crit_threshold) && !HAS_TRAIT(src, TRAIT_NOCRITDAMAGE))
+				adjustBruteLoss(0.5 * seconds_per_tick)
 	else
 		for(var/i in all_wounds)
 			var/datum/wound/iter_wound = i
@@ -86,6 +87,8 @@
 			throw_alert(ALERT_NOT_ENOUGH_CO2, /atom/movable/screen/alert/not_enough_co2)
 		if("n2")
 			throw_alert(ALERT_NOT_ENOUGH_NITRO, /atom/movable/screen/alert/not_enough_nitro)
+		if("water_vapor")
+			throw_alert(ALERT_NOT_ENOUGH_WATER, /atom/movable/screen/alert/not_enough_water)
 	return FALSE
 
 /**

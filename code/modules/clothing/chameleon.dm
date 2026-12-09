@@ -238,6 +238,7 @@
 			if(initial(picked_item.greyscale_config_inhand_right))
 				item_target.righthand_file = SSgreyscale.GetColoredIconByType(initial(picked_item.greyscale_config_inhand_right), initial(picked_item.greyscale_colors))
 		item_target.worn_icon_state = initial(picked_item.worn_icon_state)
+		item_target.hair_mask = initial(picked_item.hair_mask)
 		item_target.inhand_icon_state = initial(picked_item.inhand_icon_state)
 		if(isclothing(item_target) && ispath(picked_item, /obj/item/clothing))
 			var/obj/item/clothing/clothing_target = item_target
@@ -387,6 +388,7 @@
 	sensor_mode = SENSOR_OFF //Hey who's this guy on the Syndicate Shuttle??
 	random_sensor = FALSE
 	resistance_flags = NONE
+	clothing_flags = CARP_STYLE_FACTOR
 	can_adjust = FALSE
 	armor_type = /datum/armor/under_chameleon
 
@@ -451,6 +453,7 @@
 	inhand_icon_state = "armor"
 	blood_overlay_type = "armor"
 	resistance_flags = NONE
+	clothing_flags = CARP_STYLE_FACTOR
 	armor_type = /datum/armor/suit_chameleon
 	var/datum/action/item_action/chameleon/change/chameleon_action
 	action_slots = ALL
@@ -708,6 +711,7 @@
 	worn_icon = 'icons/mob/clothing/head/hats.dmi'
 	icon_state = "greysoft"
 	resistance_flags = NONE
+	clothing_flags = CARP_STYLE_FACTOR
 	armor_type = /datum/armor/head_chameleon
 	action_slots = ALL
 
@@ -725,7 +729,7 @@
 	acid = 50
 
 /obj/item/clothing/head/chameleon/attack_self(mob/user)
-	var/hair_id = tgui_input_list(user, "How should your hair look while its disguised?", "Pick!", GLOB.hairstyles_list)
+	var/hair_id = tgui_input_list(user, "How should your hair look while its disguised?", "Pick!", SSaccessories.hairstyles_list)
 	if(!hair_id || hair_id == "Bald")
 		balloon_alert(user, "error!")
 		return
@@ -817,7 +821,7 @@
 	inhand_icon_state = "gas_alt"
 	resistance_flags = NONE
 	armor_type = /datum/armor/mask_chameleon
-	clothing_flags = BLOCK_GAS_SMOKE_EFFECT | MASKINTERNALS
+	clothing_flags = BLOCK_GAS_SMOKE_EFFECT | MASKINTERNALS | CARP_STYLE_FACTOR
 	flags_inv = HIDEEARS|HIDEEYES|HIDEFACE|HIDEFACIALHAIR|HIDESNOUT
 	flags_cover = MASKCOVERSEYES | MASKCOVERSMOUTH | PEPPERPROOF
 	w_class = WEIGHT_CLASS_SMALL
@@ -912,7 +916,10 @@
 	greyscale_config_inhand_right = /datum/greyscale_config/sneakers/inhand_right
 	greyscale_colors = "#545454#ffffff"
 	resistance_flags = NONE
+	clothing_flags = CARP_STYLE_FACTOR
 	armor_type = /datum/armor/shoes_chameleon
+	supports_variations_flags = CLOTHING_DIGITIGRADE_MASK
+	bodyshapes_with_variations = BODYSHAPE_DIGITIGRADE
 
 	var/datum/action/item_action/chameleon/change/chameleon_action
 	action_slots = ALL

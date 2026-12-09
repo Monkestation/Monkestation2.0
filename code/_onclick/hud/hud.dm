@@ -38,8 +38,6 @@ GLOBAL_LIST_INIT(available_ui_styles, list(
 
 	var/atom/movable/screen/bloodling_bio_display
 
-	var/atom/movable/screen/combo/combo_display
-
 	var/atom/movable/screen/action_intent
 	var/atom/movable/screen/zone_select
 	var/atom/movable/screen/pull_icon
@@ -47,6 +45,8 @@ GLOBAL_LIST_INIT(available_ui_styles, list(
 	var/atom/movable/screen/throw_icon
 
 	var/list/static_inventory = list() //the screen objects which are static
+	/// Assoc list of hud key => screen object, for screen objects added with [/datum/hud/proc/add_screen_object]
+	var/list/atom/movable/screen/screen_objects = list()
 	var/list/toggleable_inventory = list() //the screen objects which can be hidden
 	var/list/atom/movable/screen/hotkeybuttons = list() //the buttons that can be used via hotkeys
 	var/list/infodisplay = list() //the screen objects that display mob info (health, alien plasma, etc...)
@@ -60,12 +60,6 @@ GLOBAL_LIST_INIT(available_ui_styles, list(
 	var/list/datum/plane_master_group/master_groups = list()
 	///Assoc list of controller groups, associated with key string group name with value of the plane master controller ref
 	var/list/atom/movable/plane_master_controller/plane_master_controllers = list()
-
-	/// Think of multiz as a stack of z levels. Each index in that stack has its own group of plane masters
-	/// This variable is the plane offset our mob/client is currently "on"
-	/// We use it to track what we should show/not show
-	/// Goes from 0 to the max (z level stack size - 1)
-	var/current_plane_offset = 0
 
 	///UI for screentips that appear when you mouse over things
 	var/atom/movable/screen/screentip/screentip_text
@@ -113,9 +107,8 @@ GLOBAL_LIST_INIT(available_ui_styles, list(
 /datum/hud/New(mob/owner)
 	mymob = owner
 
-	if (!ui_style)
-		// will fall back to the default if any of these are null
-		ui_style = ui_style2icon(owner.client?.prefs?.read_preference(/datum/preference/choiced/ui_style))
+	// will fall back to the default if any of these are null
+	ui_style ||= ui_style2icon(owner.client?.prefs?.read_preference(/datum/preference/choiced/ui_style))
 
 	toggle_palette = new()
 	toggle_palette.set_hud(src)
@@ -155,11 +148,56 @@ GLOBAL_LIST_INIT(available_ui_styles, list(
 
 	vis_holder = new(null, src)
 
+/**
+ * Adds a screen object to this hud under the passed key, so it can be found later with screen_objects\[hud_key\].
+ * Lighter version of tg's add_screen_object from their hud refactor, only the static group is supported.
+ */
+/datum/hud/proc/add_screen_object(atom/movable/screen/new_object, hud_key, group_key = HUD_GROUP_STATIC, ui_icon, ui_loc, update_screen = FALSE)
+	if(ispath(new_object))
+		new_object = new new_object(null, src)
+
+	if(isnull(hud_key))
+		hud_key = REF(new_object)
+
+	if(!isnull(ui_icon))
+		new_object.icon = ui_icon
+
+	if(!isnull(ui_loc))
+		new_object.screen_loc = ui_loc
+
+	if(group_key != HUD_GROUP_STATIC)
+		CRASH("Attempted to add [new_object] to the [src] hud with an unsupported group key [group_key]!")
+
+	new_object.hud_key = hud_key
+	if(screen_objects[hud_key])
+		CRASH("Attempted to add a new [new_object] screen object to the [src] hud while an object with the same key [hud_key] is already present!")
+
+	screen_objects[hud_key] = new_object
+	static_inventory |= new_object
+
+	if(update_screen)
+		show_hud(hud_version)
+	return new_object
+
+/// Removes a screen object added with [/datum/hud/proc/add_screen_object] and refreshes the hud. Can just be passed a key.
+/datum/hud/proc/remove_screen_object(atom/movable/screen/to_remove, update = TRUE)
+	if(!istype(to_remove))
+		to_remove = screen_objects[to_remove]
+		if(!to_remove)
+			return
+	qdel(to_remove)
+	if(update && !QDELETED(src))
+		show_hud(hud_version)
+
 /datum/hud/proc/client_refresh(datum/source)
 	SIGNAL_HANDLER
 	var/client/client = mymob.canon_client
 	RegisterSignal(client, COMSIG_CLIENT_SET_EYE, PROC_REF(on_eye_change))
 	on_eye_change(null, null, client.eye)
+	// if we changed z while nobody was logged in, the offset got built without client prefs, and on_eye_change won't redo it since the offset matches
+	for(var/group_key in master_groups)
+		var/datum/plane_master_group/group = master_groups[group_key]
+		group.refresh_planes_offset()
 
 /datum/hud/proc/clear_client(datum/source)
 	SIGNAL_HANDLER
@@ -191,9 +229,9 @@ GLOBAL_LIST_INIT(available_ui_styles, list(
 	if(should_sight_scale(new_sight) == should_sight_scale(old_sight))
 		return
 
-	for(var/group_key in master_groups)
-		var/datum/plane_master_group/group = master_groups[group_key]
-		group.build_planes_offset(src, current_plane_offset)
+	for(var/group_key, _group in master_groups)
+		var/datum/plane_master_group/group = _group
+		group.refresh_planes_offset()
 
 /datum/hud/proc/should_use_scale()
 	return should_sight_scale(mymob.sight)
@@ -203,21 +241,10 @@ GLOBAL_LIST_INIT(available_ui_styles, list(
 
 /datum/hud/proc/eye_z_changed(atom/eye)
 	SIGNAL_HANDLER
-	update_parallax_pref() // If your eye changes z level, so should your parallax prefs
 	var/turf/eye_turf = get_turf(eye)
 	if(isnull(eye_turf))
 		return
 	SEND_SIGNAL(src, COMSIG_HUD_Z_CHANGED, eye_turf.z)
-	var/new_offset = GET_TURF_PLANE_OFFSET(eye_turf)
-	if(current_plane_offset == new_offset)
-		return
-	var/old_offset = current_plane_offset
-	current_plane_offset = new_offset
-
-	SEND_SIGNAL(src, COMSIG_HUD_OFFSET_CHANGED, old_offset, new_offset)
-	for(var/group_key in master_groups)
-		var/datum/plane_master_group/group = master_groups[group_key]
-		group.build_planes_offset(src, new_offset)
 
 /datum/hud/Destroy()
 	if(mymob.hud_used == src)
@@ -257,7 +284,6 @@ GLOBAL_LIST_INIT(available_ui_styles, list(
 	alien_plasma_display = null
 	bloodling_bio_display = null
 	alien_queen_finder = null
-	combo_display = null
 	mapvote_hud = null
 
 	QDEL_LIST_ASSOC_VAL(master_groups)
@@ -276,30 +302,29 @@ GLOBAL_LIST_INIT(available_ui_styles, list(
 
 /// Creates the required plane masters to fill out new z layers (because each "level" of multiz gets its own plane master set)
 /datum/hud/proc/build_plane_groups(starting_offset, ending_offset)
-	for(var/group_key in master_groups)
-		var/datum/plane_master_group/group = master_groups[group_key]
+	for(var/group_key, _group in master_groups)
+		var/datum/plane_master_group/group = _group
 		group.build_plane_masters(starting_offset, ending_offset)
 
 /// Returns the plane master that matches the input plane from the passed in group
-/datum/hud/proc/get_plane_master(plane, group_key = PLANE_GROUP_MAIN)
-	var/plane_key = "[plane]"
+/datum/hud/proc/get_plane_master(plane, group_key = PLANE_GROUP_MAIN) as /atom/movable/screen/plane_master
 	var/datum/plane_master_group/group = master_groups[group_key]
-	return group.plane_masters[plane_key]
+	return group.plane_masters[plane]
 
 /// Returns a list of all plane masters that match the input true plane, drawn from the passed in group (ignores z layer offsets)
-/datum/hud/proc/get_true_plane_masters(true_plane, group_key = PLANE_GROUP_MAIN)
+/datum/hud/proc/get_true_plane_masters(true_plane, group_key = PLANE_GROUP_MAIN) as /list
 	var/list/atom/movable/screen/plane_master/masters = list()
 	for(var/plane in TRUE_PLANE_TO_OFFSETS(true_plane))
 		masters += get_plane_master(plane, group_key)
 	return masters
 
 /// Returns all the planes belonging to the passed in group key
-/datum/hud/proc/get_planes_from(group_key)
+/datum/hud/proc/get_planes_from(group_key) as /alist
 	var/datum/plane_master_group/group = master_groups[group_key]
 	return group.plane_masters
 
 /// Returns the corresponding plane group datum if one exists
-/datum/hud/proc/get_plane_group(key)
+/datum/hud/proc/get_plane_group(key) as /datum/plane_master_group
 	return master_groups[key]
 
 /mob/proc/create_mob_hud()
@@ -331,6 +356,7 @@ GLOBAL_LIST_INIT(available_ui_styles, list(
 	// Seriously, why
 	screenmob.client.clear_screen()
 	screenmob.client.apply_clickcatcher()
+	screenmob.client.apply_parallax()
 
 	var/display_hud_version = version
 	if(!display_hud_version) //If 0 or blank, display the next hud version
@@ -409,11 +435,6 @@ GLOBAL_LIST_INIT(available_ui_styles, list(
 	reorganize_alerts(screenmob)
 	screenmob.reload_fullscreen()
 
-	if(screenmob == mymob)
-		update_parallax_pref(screenmob)
-	else
-		viewmob.hud_used.update_parallax_pref()
-
 	// ensure observers get an accurate and up-to-date view
 	if (!viewmob)
 		plane_masters_update()
@@ -427,8 +448,8 @@ GLOBAL_LIST_INIT(available_ui_styles, list(
 	return TRUE
 
 /datum/hud/proc/plane_masters_update()
-	for(var/group_key in master_groups)
-		var/datum/plane_master_group/group = master_groups[group_key]
+	for(var/group_key, _group in master_groups)
+		var/datum/plane_master_group/group = _group
 		// Plane masters are always shown to OUR mob, never to observers
 		group.refresh_hud()
 

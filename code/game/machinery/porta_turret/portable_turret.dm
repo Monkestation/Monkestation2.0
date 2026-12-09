@@ -773,12 +773,28 @@ DEFINE_BITFIELD(turret_flags, list(
 	. = ..()
 	AddElement(/datum/element/empprotection, EMP_PROTECT_SELF | EMP_PROTECT_WIRES)
 	AddElement(/datum/element/nav_computer_icon, 'icons/effects/nav_computer_indicators.dmi', "turret", FALSE)
+	add_minimap_blip(src, MINIMAP_SYNDIE_TURRET_BLIP, "sentry_passive")
+
+/// Sets the icon state of this turret's tactical map blip
+/obj/machinery/porta_turret/syndicate/proc/update_turret_minimap_icon(new_icon_state)
+	var/atom/movable/screen/minimap_element/blip/blip = get_minimap_blip(MINIMAP_SYNDIE_TURRET_BLIP, src)
+	if(isnull(blip))
+		return
+	blip.icon_state = new_icon_state
+
+/obj/machinery/porta_turret/syndicate/shootAt(atom/movable/target)
+	. = ..()
+	if(raised && (obj_flags & EMAGGED || last_fired == world.time))
+		update_turret_minimap_icon("sentry_firing")
+		addtimer(CALLBACK(src, PROC_REF(update_turret_minimap_icon), "sentry_passive"), shot_delay + 1 SECONDS, TIMER_UNIQUE | TIMER_OVERRIDE)
 
 /obj/machinery/porta_turret/syndicate/setup()
 	return
 
 /obj/machinery/porta_turret/syndicate/assess_perp(mob/living/carbon/human/perp)
-	return 10 //Syndicate turrets shoot everything not in their faction
+	if((ACCESS_SYNDICATE_FACILITY in req_access) && check_access_list(perp.get_access()))
+		return 0
+	return THREAT_ASSESS_MAXIMUM //Syndicate turrets shoot everything not in their faction
 
 /obj/machinery/porta_turret/syndicate/energy
 	icon_state = "standard_lethal"
@@ -791,9 +807,9 @@ DEFINE_BITFIELD(turret_flags, list(
 	armor_type = /datum/armor/syndicate_turret
 
 /obj/machinery/porta_turret/syndicate/energy/ruin/assess_perp(mob/living/carbon/human/perp)
-	if (!check_access(perp.wear_id?.GetID()))
-		return 10
-	return 0
+	if(check_access_list(perp.get_access()))
+		return 0
+	return THREAT_ASSESS_MAXIMUM
 
 /datum/armor/syndicate_turret
 	melee = 40

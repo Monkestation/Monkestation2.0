@@ -1,0 +1,15 @@
+author: "EnterTheJake"
+delete-after: True
+changes:
+  - balance: "Tackles and thrown bodies now roll against energy sword and desword wielders instead of a flat block chance. A bad enough roll costs the tackler a limb, or their head."
+  - balance: "energy and Double bladed energy swords now grant the wielder tackle defense when they are on."
+  - balance: "Clumsy and cursed tacklers always get decapitated when tackling someone holding a lit energy blade."
+  - balance: "A second energy sword held with the dual wield implant adds to the tackle defense."
+  - balance: "Energy blades now block pounces and charges 50% of the time, up from 25%."
+  - balance: "The desword reflects energy projectiles 75% of the time instead of always, and blocks bullets 50% of the time instead of 75%"
+  - balance: "Desword now deals 40 force instead of 34."
+  - balance: "The desword can now once again be held with an anti-drop implant."
+  - balance: "The MOD shock absorber module now makes the wearer harder to tackle."
+  - balance: "Energy sword costs 6 TC and desword costs 13 TC, and neither has a progression requirement anymore."
+  - balance: "Tossed bodies now count as tackles against energy sword users, if it fails their legs get chopped off."
+  - bugfix: "Toy double-bladed energy swords are no longer sharp."

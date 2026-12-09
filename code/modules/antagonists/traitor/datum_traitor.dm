@@ -13,6 +13,7 @@
 	hijack_speed = 0.5 //10 seconds per hijack stage by default
 	ui_name = "AntagInfoTraitor"
 	suicide_cry = "FOR THE SYNDICATE!!"
+	desensitized_modifier = DESENSITIZED_THRESHOLD * 0.5
 	preview_outfit = /datum/outfit/traitor
 	can_assign_self_objectives = TRUE
 	default_custom_objective = "Perform an overcomplicated heist on valuable Nanotrasen assets."
@@ -68,9 +69,12 @@
 
 	if(give_uplink)
 		owner.give_uplink(silent = TRUE, antag_datum = src)
+		var/obj/item/implant/radio/syndicate/syndicate_radio = new
+		if(!syndicate_radio.implant(owner.current, silent = TRUE))
+			qdel(syndicate_radio)
 	generate_replacement_codes()
 
-	var/datum/component/uplink/uplink = owner.find_syndicate_uplink()
+	var/datum/component/uplink/uplink = owner.find_syndicate_uplink(preferred_flag = UPLINK_TRAITORS)
 	uplink_ref = WEAKREF(uplink)
 	if(uplink)
 		if(uplink_handler)
@@ -226,6 +230,7 @@
 	if(is_hijacker)
 		ending_objective = new /datum/objective/hijack
 		ending_objective.owner = owner
+		objectives += ending_objective
 		return
 
 	var/martyr_compatibility = TRUE
