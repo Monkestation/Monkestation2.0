@@ -1332,7 +1332,7 @@ GLOBAL_LIST_EMPTY(blended_hair_icons_cache)
 
 /datum/sprite_accessory/hair/monke/recluse
 	name = "Recluse"
-	icon_state = "hair_shortbedhead_amaris"
+	icon_state = "hair_short_bedhead_amaris"
 
 /datum/sprite_accessory/hair/monke/pigtails4
 	name = "Pigtails 4"
@@ -1513,7 +1513,7 @@ GLOBAL_LIST_EMPTY(blended_hair_icons_cache)
 
 /datum/sprite_accessory/hair/monke/bartender
 	name = "Bartender"
-	icon_state = "hair_long4_bartender"
+	icon_state = "hair_long4_lyze"
 
 /datum/sprite_accessory/hair/monke/fluffy_short
 	name = "Fluffy Short"
