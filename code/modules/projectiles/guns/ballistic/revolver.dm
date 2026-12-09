@@ -63,7 +63,7 @@
 	if(single_action)
 		desc_controls = trim("[desc_controls] This revolver is single-action: cock the hammer back (use in hand) before every shot. Alt-click to empty the cylinder.")
 	if(can_fan_fire)
-		desc_controls = trim("[desc_controls] This one fans real nice: in combat mode, with your off hand free and a holster on, hold right-click to let it rip[single_action ? ", no cocking needed" : ""]. The revolver fires rapidly but inaccurately and each shot hits [round((1 - fan_damage_multiplier) * 100)]% weaker.")
+		desc_controls = trim("[desc_controls] This one fans real nice: in combat mode, with your off hand free and a holster on, hold right-click to let it rip[single_action ? ", no cocking needed" : ""]. The revolver fires rapidly but inaccurately and each shot hits [round((1 - fan_damage_multiplier) * 100, 1)]% weaker.")
 		AddComponent(/datum/component/automatic_fire, max((fire_delay || CLICK_CD_RANGE) * fan_delay_multiplier, world.tick_lag), allow_akimbo = FALSE, right_click = TRUE, double_tap_speedup = FALSE)
 
 /obj/item/gun/ballistic/revolver/proc/has_fanning_hand(mob/living/user)
