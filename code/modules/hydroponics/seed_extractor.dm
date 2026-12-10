@@ -41,6 +41,24 @@
 	qdel(object)
 	return seeds
 
+/// Everything the ui shows about a kind of seed except its stats. Sent to the ui once, piles point at it by id.
+/datum/seed_extractor_variety
+	var/id
+	var/hash
+	/// What the ui gets for this variety
+	var/list/info
+	var/pile_count = 0
+
+/// Seeds of one variety that also share all six stats. One row in the ui.
+/datum/seed_extractor_pile
+	var/id
+	var/hash
+	var/datum/seed_extractor_variety/variety
+	/// Weakrefs to the seeds in the machine
+	var/list/seeds = list()
+	/// Potency, yield, endurance, lifespan, maturation, production. Same order the ui reads them.
+	var/list/stats
+
 /obj/machinery/seed_extractor
 	name = "seed extractor"
 	desc = "Extracts and bags seeds from produce."
@@ -48,11 +66,25 @@
 	icon_state = "sextractor"
 	density = TRUE
 	circuit = /obj/item/circuitboard/machine/seed_extractor
-	/// Associated list of seeds, they are all weak refs.  We check the len to see how many refs we have for each
-	// seed
+	/// Pile hash to pile
 	var/list/piles = list()
+	/// Pile id (as text) to pile, the ui asks for piles by id
+	var/list/piles_by_id = list()
+	/// Variety hash to variety
+	var/list/varieties = list()
+	var/next_id = 1
+	/// Set when a variety the ui hasn't been sent yet appears, so the next refresh resends static data
+	var/new_variety_added = FALSE
+	/// Seeds held in the piles. length(contents) would count the circuit board and stock parts too.
+	var/stored_seeds = 0
 	var/max_seeds = 1000
 	var/seed_multiplier = 1
+	/// Plant trait ui data, built on first use. Traits are sent to the ui as indexes into this.
+	var/static/list/trait_db
+	/// Trait type to its index in trait_db
+	var/static/list/trait_indexes
+	/// Product type to the juice, grind and ferment results of its produce
+	var/static/list/product_results = list()
 
 /obj/machinery/seed_extractor/Initialize(mapload, obj/item/seeds/new_seed)
 	. = ..()
@@ -109,7 +141,7 @@
 	if(istype(attacking_item, /obj/item/storage/bag/plants))
 		var/loaded = 0
 		for(var/obj/item/seeds/to_store in attacking_item.contents)
-			if(length(contents) >= max_seeds)
+			if(stored_seeds >= max_seeds)
 				to_chat(user, span_warning("[src] is full."))
 				break
 			if(!add_seed(to_store, attacking_item))
@@ -117,7 +149,7 @@
 			loaded = TRUE
 
 		if(loaded)
-			INVOKE_ASYNC(src, TYPE_PROC_REF(/datum, update_static_data_for_all_viewers)) // monkestation edit: lagfixing
+			refresh_uis()
 			to_chat(user, span_notice("You put as many seeds from [attacking_item] into [src] as you can."))
 		else
 			to_chat(user, span_warning("There are no seeds in [attacking_item]."))
@@ -131,7 +163,7 @@
 			var/loaded = FALSE
 			for(var/obj/item/seeds/seed as anything in generated_seeds)
 				//machine is full
-				if(length(contents) >= max_seeds)
+				if(stored_seeds >= max_seeds)
 					to_chat(user, span_warning("[src] is full."))
 					break
 				//add seed to machine. second argument is null which means just force move into the machine
@@ -139,15 +171,15 @@
 					loaded = TRUE
 			if(loaded)
 				to_chat(user, span_notice("You extract some seeds."))
-				INVOKE_ASYNC(src, TYPE_PROC_REF(/datum, update_static_data_for_all_viewers)) // monkestation edit: lagfixing
+				refresh_uis()
 		return TRUE
 
 	else if(istype(attacking_item, /obj/item/seeds))
-		if(length(contents) >= max_seeds)
+		if(stored_seeds >= max_seeds)
 			to_chat(user, span_warning("[src] is full."))
 		else if(add_seed(attacking_item, user))
 			to_chat(user, span_notice("You add [attacking_item] to [src]."))
-			INVOKE_ASYNC(src, TYPE_PROC_REF(/datum, update_static_data_for_all_viewers)) // monkestation edit: lagfixing
+			refresh_uis()
 		else
 			to_chat(user, span_warning("You can't seem to add [attacking_item] to [src]."))
 		return TRUE
@@ -161,15 +193,82 @@
 /**
  * Generate seed string
  *
- * Creates a string based of the traits of a seed.  We use this string as a bucket for all
- * seeds that match as well as the key the ui uses to get the seed.  We also use the key
- * for the data shown in the ui.  Javascript parses this string to display
+ * Creates a string out of everything the ui shows about a seed. Seeds with the same string
+ * share a pile.
  *
  * Arguments:
- * * O - seed to generate the string from
+ * * seed - seed to generate the string from
  */
-/obj/machinery/seed_extractor/proc/generate_seed_hash(obj/item/seeds/O)
-	return "name=[O.name];lifespan=[O.lifespan];endurance=[O.endurance];maturation=[O.maturation];production=[O.production];yield=[O.yield];potency=[O.potency]"
+/obj/machinery/seed_extractor/proc/generate_seed_hash(obj/item/seeds/seed)
+	return "[json_encode(get_variety_data(seed))];[seed.potency];[seed.yield];[seed.endurance];[seed.lifespan];[seed.maturation];[seed.production]"
+
+/// Fills trait_db and trait_indexes the first time anything needs them.
+/obj/machinery/seed_extractor/proc/build_trait_cache()
+	if(trait_db)
+		return
+	trait_db = list()
+	trait_indexes = list()
+	for(var/trait_path in subtypesof(/datum/plant_gene/trait))
+		var/datum/plant_gene/trait/trait = new trait_path
+		trait_indexes[trait_path] = length(trait_db)
+		trait_db += list(list(
+			"name" = trait.name,
+			"icon" = trait.icon,
+			"description" = trait.description,
+		))
+
+/// Juice, grind and ferment results of the produce a seed grows, as reagent names. Built once per product type.
+/obj/machinery/seed_extractor/proc/get_product_results(product_type)
+	if(!ispath(product_type, /obj/item))
+		return null
+	if(product_results[product_type])
+		return product_results[product_type]
+	var/obj/item/product = new product_type
+	var/list/results = list(
+		"juice_results" = list(),
+		"grind_results" = list(),
+	)
+	if(istype(product, /obj/item/food/grown))
+		var/obj/item/food/grown/grown_product = product
+		var/datum/reagent/distill_reagent = grown_product.distill_reagent
+		if(distill_reagent)
+			results["distill_reagent"] = initial(distill_reagent.name)
+	for(var/datum/reagent/reagent as anything in product.juice_results)
+		results["juice_results"] += initial(reagent.name)
+	for(var/datum/reagent/reagent as anything in product.grind_results)
+		results["grind_results"] += initial(reagent.name)
+	qdel(product)
+	product_results[product_type] = results
+	return results
+
+/// Everything the ui shows about a seed except its stats.
+/obj/machinery/seed_extractor/proc/get_variety_data(obj/item/seeds/seed)
+	build_trait_cache()
+	var/list/variety_data = list()
+	variety_data["icon"] = seed.icon
+	variety_data["icon_state"] = seed.icon_state
+	variety_data["name"] = capitalize(replacetext(seed.name, "pack of ", ""))
+	variety_data["traits"] = list()
+	for(var/datum/plant_gene/trait/trait in seed.genes)
+		variety_data["traits"] += trait_indexes[trait.type]
+	variety_data["reagents"] = list()
+	for(var/datum/plant_gene/reagent/reagent in seed.genes)
+		variety_data["reagents"] += list(list(
+			"name" = reagent.name,
+			"rate" = reagent.rate,
+		))
+	var/datum/plant_gene/trait/maxchem/volume_trait = locate(/datum/plant_gene/trait/maxchem) in seed.genes
+	var/datum/plant_gene/trait/modified_volume/volume_unit_trait = locate(/datum/plant_gene/trait/modified_volume) in seed.genes
+	variety_data["volume_mod"] = volume_trait ? volume_trait.rate : 1
+	variety_data["volume_units"] = volume_unit_trait ? volume_unit_trait.new_capcity : PLANT_REAGENT_VOLUME
+	variety_data["mutatelist"] = list()
+	for(var/obj/item/seeds/mutant as anything in seed.mutatelist)
+		variety_data["mutatelist"] += initial(mutant.plantname)
+	var/list/product_data = get_product_results(seed.product)
+	variety_data["distill_reagent"] = product_data?["distill_reagent"]
+	variety_data["juice_results"] = product_data?["juice_results"] || list()
+	variety_data["grind_results"] = product_data?["grind_results"] || list()
+	return variety_data
 
 
 /** Add Seeds Proc.
@@ -192,49 +291,46 @@
 	else
 		to_add.forceMove(src)
 
-	var/seed_id = generate_seed_hash(to_add)
-	if(piles[seed_id])
-		piles[seed_id]["refs"] += WEAKREF(to_add)
-	else
-		var/list/seed_data = list()
-		seed_data["icon"] = to_add.icon
-		seed_data["icon_state"] = to_add.icon_state
-		seed_data["name"] = capitalize(replacetext(to_add.name,"pack of ", ""));
-		seed_data["lifespan"] = to_add.lifespan
-		seed_data["endurance"] = to_add.endurance
-		seed_data["maturation"] = to_add.maturation
-		seed_data["production"] = to_add.production
-		seed_data["yield"] = to_add.yield
-		seed_data["potency"] = to_add.potency
-		seed_data["refs"] = list(WEAKREF(to_add))
-		seed_data["traits"] = list()
-		for(var/datum/plant_gene/trait/trait in to_add.genes)
-			seed_data["traits"] += trait.type
-		seed_data["reagents"] = list()
-		for(var/datum/plant_gene/reagent/reagent in to_add.genes)
-			seed_data["reagents"] += list(list(
-				"name" = reagent.name,
-				"rate" = reagent.rate
-			))
-		var/datum/plant_gene/trait/maxchem/volume_trait = locate(/datum/plant_gene/trait/maxchem) in to_add.genes
-		var/datum/plant_gene/trait/modified_volume/volume_unit_trait = locate(/datum/plant_gene/trait/modified_volume) in to_add.genes
-		seed_data["volume_mod"] = volume_trait ? volume_trait.rate : 1
-		seed_data["volume_units"] = volume_unit_trait ? volume_unit_trait.new_capcity : PLANT_REAGENT_VOLUME
-		seed_data["mutatelist"] = list()
-		for(var/obj/item/seeds/mutant as anything in to_add.mutatelist)
-			seed_data["mutatelist"] += initial(mutant.plantname)
-		if(to_add.product && istype(to_add.product, /obj/item))
-			var/obj/item/food/grown/product = new to_add.product
-			var/datum/reagent/product_distill_reagent = istype(to_add.product, /obj/item/food/grown) ? product.distill_reagent : null
-			seed_data["distill_reagent"] = initial(product_distill_reagent.name)
-			seed_data["juice_results"] = list()
-			for(var/datum/reagent/reagent as anything in product.juice_results)
-				seed_data["juice_results"] += initial(reagent.name)
-			seed_data["grind_results"] = list()
-			for(var/datum/reagent/reagent as anything in product.grind_results)
-				seed_data["grind_results"] += initial(reagent.name)
-		piles[seed_id] = seed_data
+	var/pile_hash = generate_seed_hash(to_add)
+	var/datum/seed_extractor_pile/pile = piles[pile_hash]
+	if(!pile)
+		var/list/variety_data = get_variety_data(to_add)
+		var/variety_hash = json_encode(variety_data)
+		var/datum/seed_extractor_variety/variety = varieties[variety_hash]
+		if(!variety)
+			variety = new
+			variety.id = next_id++
+			variety.hash = variety_hash
+			variety.info = variety_data
+			varieties[variety_hash] = variety
+			new_variety_added = TRUE
+		variety.pile_count++
+		pile = new
+		pile.id = next_id++
+		pile.hash = pile_hash
+		pile.variety = variety
+		pile.stats = list(to_add.potency, to_add.yield, to_add.endurance, to_add.lifespan, to_add.maturation, to_add.production)
+		piles[pile_hash] = pile
+		piles_by_id["[pile.id]"] = pile
+	pile.seeds += WEAKREF(to_add)
+	stored_seeds++
 	return TRUE
+
+/// Resends whatever the open uis need after seeds came or went. Static data only goes out when there's a new variety to show.
+/obj/machinery/seed_extractor/proc/refresh_uis()
+	if(new_variety_added)
+		new_variety_added = FALSE
+		INVOKE_ASYNC(src, TYPE_PROC_REF(/datum, update_static_data_for_all_viewers))
+		return
+	SStgui.update_uis(src)
+
+/// Drops a pile that has no seeds left, and its variety if nothing else uses it.
+/obj/machinery/seed_extractor/proc/remove_pile(datum/seed_extractor_pile/pile)
+	piles -= pile.hash
+	piles_by_id -= "[pile.id]"
+	var/datum/seed_extractor_variety/variety = pile.variety
+	if(--variety.pile_count <= 0)
+		varieties -= variety.hash
 
 /obj/machinery/seed_extractor/ui_state(mob/user)
 	return GLOB.notcontained_state
@@ -247,66 +343,63 @@
 		ui.open()
 
 /obj/machinery/seed_extractor/ui_data()
-	var/list/seeds = list()
-	for(var/seed_id in piles)
-		if (!length(piles[seed_id]["refs"]))
-			piles.Remove(seed_id) // This shouldn't happen but still
-			continue
-		var/list/seed_data = piles[seed_id]
-		seed_data = seed_data.Copy()
-		seed_data["key"] = seed_id
-		seed_data["amount"] = length(seed_data["refs"])
-		seed_data.Remove("refs")
-		seeds += list(seed_data)
-	. = list()
-	.["seeds"] = seeds
+	var/list/pile_rows = list()
+	for(var/id in piles_by_id)
+		var/datum/seed_extractor_pile/pile = piles_by_id[id]
+		pile_rows += list(list(pile.id, pile.variety.id, length(pile.seeds)) + pile.stats)
+	return list("piles" = pile_rows)
 
 /obj/machinery/seed_extractor/ui_static_data(mob/user)
-	var/list/data = list()
-	data["cycle_seconds"] = HYDROTRAY_CYCLE_DELAY / 10
-	data["trait_db"] = list()
-	for(var/trait_path in subtypesof(/datum/plant_gene/trait))
-		var/datum/plant_gene/trait/trait = new trait_path
-		var/trait_data = list(list(
-			"path" = trait.type,
-			"name" = trait.name,
-			"icon" = trait.icon,
-			"description" = trait.description
-		))
-		data["trait_db"] += trait_data
-	return data
+	build_trait_cache()
+	var/list/varieties_by_id = list()
+	for(var/variety_hash in varieties)
+		var/datum/seed_extractor_variety/variety = varieties[variety_hash]
+		varieties_by_id["[variety.id]"] = variety.info
+	return list(
+		"cycle_seconds" = HYDROTRAY_CYCLE_DELAY / 10,
+		"trait_db" = trait_db,
+		"varieties" = varieties_by_id,
+	)
+
+/// Takes the newest seed of a pile that still exists out of the pile, throwing away weakrefs to seeds that got deleted.
+/obj/machinery/seed_extractor/proc/pop_seed(datum/seed_extractor_pile/pile)
+	while(length(pile.seeds))
+		var/datum/weakref/seed_ref = pop(pile.seeds)
+		stored_seeds--
+		var/obj/item/seeds/found_seed = seed_ref.resolve()
+		if(found_seed)
+			. = found_seed
+			break
+	if(!length(pile.seeds))
+		remove_pile(pile)
 
 /obj/machinery/seed_extractor/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
 	if(.)
 		return
 
+	var/datum/seed_extractor_pile/pile = piles_by_id["[params["item"]]"]
+	if(!pile)
+		return
+
 	switch(action)
 		if("scrap")
-			var/item = params["item"]
-			if(piles[item])
-				piles.Remove(item)
-				. = TRUE
+			for(var/datum/weakref/seed_ref as anything in pile.seeds)
+				qdel(seed_ref.resolve())
+			stored_seeds -= length(pile.seeds)
+			pile.seeds.Cut()
+			remove_pile(pile)
+			return TRUE
 		if("take")
-			var/item = params["item"]
-			if(piles[item] && length(piles[item]) > 0)
-				var/datum/weakref/found_seed_weakref = piles[item]["refs"][1]
-				var/obj/item/seeds/found_seed = found_seed_weakref.resolve()
-				if(!found_seed)
-					return
-
-				piles[item]["refs"] -= found_seed_weakref
-				if(usr)
-					var/mob/user = usr
-					if(user.put_in_hands(found_seed))
-						to_chat(user, span_notice("You take [found_seed] out of the slot."))
-					else
-						to_chat(user, span_notice("[found_seed] falls onto the floor."))
-				else
-					found_seed.forceMove(drop_location())
-					visible_message(span_notice("[found_seed] falls onto the floor."), null, span_hear("You hear a soft clatter."), COMBAT_MESSAGE_RANGE)
-				INVOKE_ASYNC(src, TYPE_PROC_REF(/datum, update_static_data_for_all_viewers)) // monkestation edit: lagfixing
-				. = TRUE
+			var/obj/item/seeds/found_seed = pop_seed(pile)
+			if(!found_seed)
+				return TRUE
+			var/mob/user = ui.user
+			if(user.put_in_hands(found_seed))
+				to_chat(user, span_notice("You take [found_seed] out of the slot."))
+			else
+				to_chat(user, span_notice("[found_seed] falls onto the floor."))
+			return TRUE
 
 /obj/machinery/seed_extractor/perftest/Initialize(mapload, obj/item/seeds/new_seed)
 	. = ..()

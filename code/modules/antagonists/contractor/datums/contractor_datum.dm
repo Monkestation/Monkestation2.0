@@ -52,7 +52,7 @@
 	equip_guy()
 	. = ..()
 
-	var/datum/component/uplink/found_uplink = owner.find_syndicate_uplink()
+	var/datum/component/uplink/found_uplink = owner.find_syndicate_uplink(preferred_flag = UPLINK_TRAITORS)
 	if(!found_uplink)
 		CRASH("Unable to find uplink for contractor [owner].")
 

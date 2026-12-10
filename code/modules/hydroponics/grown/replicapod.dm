@@ -205,8 +205,8 @@
 	var/datum/color_palette/generic_colors/palette = podman.dna.color_palettes[/datum/color_palette/generic_colors]
 	if(!palette.mutant_color)
 		palette.mutant_color = "#59CE00"
-	if(!features["pod_hair"])
-		features["pod_hair"] = pick(GLOB.pod_hair_list)
+	if(!features[FEATURE_POD_HAIR])
+		features[FEATURE_POD_HAIR] = pick(SSaccessories.feature_list[FEATURE_POD_HAIR])
 
 	for(var/V in quirks)
 		new V(podman)
