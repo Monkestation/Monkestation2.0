@@ -255,3 +255,9 @@
   - balance: The cargo teleporter can now be printed by cargo from roundstart and
       no longer needs to be researched.
   - balance: The cargo teleporter no longer requires uranium or plastic to craft.
+2026-12-10:
+  LettuceGuardian:
+  - rscadd: You can now reskin the SWAT pig mask with alt+click.
+  Longestarmlonglaw:
+  - qol: Ghosts who are about to join as a paradox clone are now told who they will
+      be impersonating
