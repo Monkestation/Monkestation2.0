@@ -111,10 +111,12 @@
 
 /datum/antagonist/vassal/on_gain()
 	ADD_TRAIT(owner, TRAIT_VAMPIRE_ALIGNED, REF(src))
-	. = ..()
 	if(!master)
 		owner.remove_antag_datum(src)
 		CRASH("[owner.current] was vassilized without a master!")
+
+	master.vassals |= src
+	. = ..()
 
 	vampire_team = master.vampire_team
 	vampire_team.add_member(owner)
@@ -123,7 +125,6 @@
 		owner.special_role = "Vassal"
 
 	// Enslave them to their Master
-	master.vassals |= src
 	owner.enslave_mind_to_creator(master.owner.current)
 	owner.current.log_message("has been vassalized by [master.owner.name]!", LOG_ATTACK, color="#960000")
 	owner.current.remove_status_effect(/datum/status_effect/blood_bond)
