@@ -45,11 +45,10 @@ free to skip this step.
 However, if you want finer control over the installation or build process, you
 will need these:
 
-- [Node v22.11+](https://nodejs.org/en/download/)
+- [Node v22.12+](https://nodejs.org/en/download/)
   - **LTS** release is recommended instead of latest
   - **DO NOT install Chocolatey if Node installer asks you to!**
-- [Yarn v4.5.1+](https://yarnpkg.com/getting-started/install)
-  - You can run `npm install -g yarn` to install it.
+- [Bun v1.4.5+](https://bun.sh/docs/installation)
 
 ## Usage
 
@@ -60,10 +59,6 @@ will need these:
 - `bin/tgui-dev` - Launch a development server.
   - `bin/tgui-dev --reload` - Reload byond cache once.
   - `bin/tgui-dev --debug` - Run server with debug logging enabled.
-  - `bin/tgui-dev --no-hot` - Disable hot module replacement (helps when doing
-    development on IE8).
-- `bin/tgui-sonar` - Analyze code with SonarQube.
-- `bin/tgui-bench` - Run benchmarks.
 
 > To open a CMD or PowerShell window in any open folder, right click **while
 > holding Shift** on any free space in the folder, then click on either
@@ -76,13 +71,9 @@ will need these:
   - `tools/build/build tgui-dev --reload` - Reload byond cache once.
   - `tools/build/build tgui-dev --debug` - Run server with debug logging
     enabled.
-  - `tools/build/build tgui-dev --no-hot` - Disable hot module replacement
-    (helps when doing development on IE8).
 - `tools/build/build tgui-lint` - Show (and auto-fix) problems with the code.
-- `tools/build/build tgui-sonar` - Analyze code with SonarQube.
 - `tools/build/build tgui-test` - Run unit and integration tests.
 - `tools/build/build tgui-analyze` - Run a bundle analyzer.
-- `tools/build/build tgui-bench` - Run benchmarks.
 - `tools/build/build tgui-clean` - Clean up tgui folder.
 
 > With Juke Build, you can run multiple targets together, e.g.:
@@ -91,26 +82,20 @@ will need these:
 > tools/build/build tgui tgui-lint tgui-tsc tgui-test
 > ```
 
-**Via Yarn (cross-platform)**:
+**Via Bun (cross-platform)**:
 
-Run `yarn install` once to install tgui dependencies.
+Run `bun install` once to install tgui dependencies.
 
-- `yarn tgui:build` - Build tgui in production mode.
-  - `yarn tgui:build [options]` - Build tgui with custom webpack options.
-- `yarn tgui:dev` - Launch a development server.
-  - `yarn tgui:dev --reload` - Reload byond cache once.
-  - `yarn tgui:dev --debug` - Run server with debug logging enabled.
-  - `yarn tgui:dev --no-hot` - Disable hot module replacement (helps when doing
-    development on IE8).
-- `yarn tgui:lint` - Show (and auto-fix) problems with the code.
-- `yarn tgui:sonar` - Analyze code with SonarQube.
-- `yarn tgui:tsc` - Check code with TypeScript compiler.
-- `yarn tgui:test` - Run unit and integration tests.
-- `yarn tgui:analyze` - Run a bundle analyzer.
-- `yarn tgui:bench` - Run benchmarks.
-- `yarn tgfont:build` - Build icon fonts.
-- `yarn tgui-polyfill:build` - Build polyfills. You need to run it when updating
-  any of the static (numbered) polyfills.
+- `bun tgui:build` - Build tgui in production mode.
+  - `bun tgui:build [options]` - Build tgui with custom webpack options.
+- `bun tgui:dev` - Launch a development server.
+  - `bun tgui:dev --reload` - Reload byond cache once.
+  - `bun tgui:dev --debug` - Run server with debug logging enabled.
+- `bun tgui:lint` - Show (and auto-fix) problems with the code.
+- `bun tgui:tsc` - Check code with TypeScript compiler.
+- `bun tgui:test` - Run unit and integration tests.
+- `bun tgui:analyze` - Run a bundle analyzer.
+- `bun tgfont:build` - Build icon fonts.
 
 ## Important Memo
 
@@ -129,9 +114,6 @@ Make sure path to your working directory does not contain spaces, special
 unicode characters, exclamation marks or any other special symbols. If so, move
 codebase to a location which does not contain these characters.
 
-This is a known issue with Yarn (and some other tools, like Webpack), and fix is
-going to happen eventually.
-
 **Development server doesn't find my BYOND cache!**
 
 This happens if your Documents folder in Windows has a custom location, for
@@ -144,15 +126,11 @@ with a full path to BYOND cache.
 BYOND_CACHE="E:/Libraries/Documents/BYOND/cache"
 ```
 
-**Webpack errors out with some cryptic messages!**
+**Rspack errors out with cryptic messages, or the build ignores my changes!**
 
-> Example: `No template for dependency: PureExpressionDependency`
-
-Webpack stores its cache on disk since tgui 4.3, and it is very sensitive to
-build configuration. So if you update webpack, or share the same cache directory
-between development and production build, it will start hallucinating.
-
-To fix this kind of problem, run `bin/tgui --clean` and try again.
+Rspack keeps a build cache on disk in `node_modules/.cache/rspack`, so rebuilds
+only redo what changed. If it ever gets confused, run
+`tools/build/build tgui-clean` (or delete that folder) and build again.
 
 ## Dev Server Tools
 
