@@ -1,5 +1,33 @@
 /// A Syndicate-manufactured alternate rapid construction fabricator with its own recipe list.
 
+/datum/design/omnilathe_shell
+	name = "Omnilathe Shell"
+	id = "omnilathe_shell"
+	build_type = AUTOLATHE
+	materials = list(/datum/material/iron = SMALL_MATERIAL_AMOUNT * 4)
+	build_path = /obj/item/ammo_casing/shotgun/techshell
+	category = list(RND_CATEGORY_WEAPONS + RND_SUBCATEGORY_WEAPONS_AMMO)
+
+/datum/design/omnilathe_shell/techshell
+	name = "Unloaded Technological Shell"
+	id = "omnilathe_shell_techshell"
+	build_path = /obj/item/ammo_casing/shotgun/techshell
+
+/datum/design/omnilathe_shell/ion
+	name = "Ion Shell"
+	id = "omnilathe_shell_ion"
+	build_path = /obj/item/ammo_casing/shotgun/ion
+
+/datum/design/omnilathe_shell/dragonsbreath
+	name = "Dragonsbreath Shell"
+	id = "omnilathe_shell_dragonsbreath"
+	build_path = /obj/item/ammo_casing/shotgun/dragonsbreath
+
+/datum/design/omnilathe_shell/meteorslug
+	name = "Meteor Slug"
+	id = "omnilathe_shell_meteorslug"
+	build_path = /obj/item/ammo_casing/shotgun/meteorslug
+
 /obj/machinery/rnd/production/omnilathe
 	name = "Omnilathe"
 	desc = "A sleek, unmarked fabrication unit of Cybersun industries. Capable of producing advanced munitions and hacked autolathe designs. It has drive slots for accepting techfab circuit boards to unlock additional design sets."
@@ -38,7 +66,13 @@
 		/obj/item/ammo_casing/shotgun/ion,
 		/obj/item/ammo_casing/shotgun/dragonsbreath,
 		/obj/item/ammo_casing/shotgun/meteorslug,
-		/obj/item/ammo_casing/shotgun/techshell, // the unloaded one you can craft with
+	)
+	/// Designs only the omnilathe can print, added to its autolathe recipe list by id.
+	var/list/bonus_design_ids = list(
+		"omnilathe_shell_techshell",
+		"omnilathe_shell_ion",
+		"omnilathe_shell_dragonsbreath",
+		"omnilathe_shell_meteorslug",
 	)
 	/// Material cost multiplier per round in ammo mode.
 	var/creation_efficiency = 1.0
@@ -269,6 +303,11 @@
 			if(!(RND_CATEGORY_INITIAL in design.category) && !(RND_CATEGORY_HACKED in design.category))
 				continue
 			cached_designs |= design
+
+		for(var/design_id in bonus_design_ids)
+			var/datum/design/design = SSresearch.techweb_design_by_id(design_id)
+			if(design && !(design in cached_designs))
+				cached_designs |= design
 
 		for(var/design_id in imported_designs)
 			var/datum/design/design = SSresearch.techweb_design_by_id(design_id)
@@ -631,7 +670,7 @@
 			continue
 		if(initial(our_casing.advanced_print_req) && !allowed_advanced)
 			continue
-		if(isnull(initial(our_casing.projectile_type)) && !(our_casing in bonus_printable_casings))
+		if(isnull(initial(our_casing.projectile_type)))
 			continue
 
 		var/obj/item/ammo_casing/casing_actual = new our_casing
