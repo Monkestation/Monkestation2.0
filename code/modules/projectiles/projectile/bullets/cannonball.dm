@@ -48,7 +48,7 @@
 	name = "explosive shell"
 	color = "#FF0000"
 	projectile_piercing = NONE
-	damage = 40
+	damage = 40 // they gonna get gibbed anyway
 
 /obj/projectile/bullet/cannonball/explosive/on_hit(atom/target, blocked = 0, pierce_hit)
 	explosion(target, devastation_range = 2, heavy_impact_range = 3, light_impact_range = 4, explosion_cause = src)
