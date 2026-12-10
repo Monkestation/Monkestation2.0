@@ -202,6 +202,14 @@
 	update_appearance()
 	return CLICK_ACTION_SUCCESS
 
+/obj/item/clothing/head/helmet/hos
+	name = "shielded helmet"
+	desc = "An extremely robust helmet with a golden Nanotrasen logo emblazoned on the top."
+	icon_state = "hos"
+	hud_attachable = TRUE
+	flags_cover = HEADCOVERSEYES | HEADCOVERSMOUTH | PEPPERPROOF
+	armor_type = /datum/armor/helmet_swat // everyone targets head, c'est la vie
+
 /obj/item/clothing/head/helmet/surplus
 	name = "surplus helmet"
 	desc = "Standard Security gear. Protects the head from impacts."
