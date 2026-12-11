@@ -1,0 +1,4 @@
+author: "LettuceGuardian"
+delete-after: True
+changes:
+  - image: "Cleans up the alt sec MOD mob sprites."
