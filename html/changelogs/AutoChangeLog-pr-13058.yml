@@ -1,0 +1,4 @@
+author: "mqiib"
+delete-after: True
+changes:
+  - rscadd: "new ling weapon"
