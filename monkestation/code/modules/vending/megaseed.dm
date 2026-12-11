@@ -96,6 +96,7 @@
 		/obj/item/seeds/coconut = 3,
 		/obj/item/seeds/banana = 3,
 		/obj/item/seeds/tomato = 3,
+		/obj/item/seeds/poppy/opium = 2,
 		/obj/item/seeds/random = 2,
 	)
 
