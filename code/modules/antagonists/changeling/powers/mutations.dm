@@ -645,7 +645,7 @@
 	helptext = "We may reabsorb the mass in the same way it was formed. It is too heavy to be used in our lesser form."
 	button_icon_state = "flesh_maul"
 	chemical_cost = 20
-	dna_cost = 3
+	dna_cost = 2
 	req_human = TRUE
 	weapon_type = /obj/item/melee/flesh_maul
 	weapon_name_simple = "maul"
