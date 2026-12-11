@@ -1,0 +1,8 @@
+author: "MrMelbert, SmArtKar, SyncIt21, grungussuss, Jacquerel"
+delete-after: True
+changes:
+  - rscadd: "Any normal or bulky sized item can be used as a prosthetic arm, instead of just chainsaws. Secure it with sutures or tape or it might fall off."
+  - rscadd: "Chainsaws can cut the head off a corpse if you turn them on, aim for the head and take your time."
+  - bugfix: "Chainsaws can now be sharpened."
+  - bugfix: "Chainsaws aren't invisible in hand when turned off and the mounted chainsaw has an animated sprite."
+  - bugfix: "Chainsaws, boxes, paperwork, flashbangs and reflected smites no longer act like they removed a limb that can't be removed."
