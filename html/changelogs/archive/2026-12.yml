@@ -261,3 +261,13 @@
   Longestarmlonglaw:
   - qol: Ghosts who are about to join as a paradox clone are now told who they will
       be impersonating
+2026-12-11:
+  Absolucy:
+  - bugfix: soulcatcher souls no longer count as being "alive" for objectives.
+  LettuceGuardian:
+  - image: Cleans up the alt sec MOD mob sprites.
+  Needicla:
+  - bugfix: APC cells can no longer be charged into negative charge when their power
+      network has negative power.
+  mqiib:
+  - rscadd: new ling weapon
