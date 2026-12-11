@@ -1,4 +1,0 @@
-author: "EnterTheJake"
-delete-after: True
-changes:
-  - bugfix: "Failing a tackle against an energy blade no longer chains you into tackling them over and over."

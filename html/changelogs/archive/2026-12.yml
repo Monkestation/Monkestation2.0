@@ -264,10 +264,45 @@
 2026-12-11:
   Absolucy:
   - bugfix: soulcatcher souls no longer count as being "alive" for objectives.
+  EnterTheJake:
+  - bugfix: Failing a tackle against an energy blade no longer chains you into tackling
+      them over and over.
   LettuceGuardian:
   - image: Cleans up the alt sec MOD mob sprites.
+  MrMelbert, SmArtKar, SyncIt21, grungussuss, Jacquerel:
+  - rscadd: Any normal or bulky sized item can be used as a prosthetic arm, instead
+      of just chainsaws. Secure it with sutures or tape or it might fall off.
+  - rscadd: Chainsaws can cut the head off a corpse if you turn them on, aim for the
+      head and take your time.
+  - bugfix: Chainsaws can now be sharpened.
+  - bugfix: Chainsaws aren't invisible in hand when turned off and the mounted chainsaw
+      has an animated sprite.
+  - bugfix: Chainsaws, boxes, paperwork, flashbangs and reflected smites no longer
+      act like they removed a limb that can't be removed.
   Needicla:
   - bugfix: APC cells can no longer be charged into negative charge when their power
       network has negative power.
+  ashallaryn:
+  - rscadd: 'hairstyle: Recluse'
+  - rscadd: 'hairstyle: Bartender'
+  - rscadd: 'hairstyle: Brigmed'
+  - rscadd: 'hairstyle: Trickster'
+  - rscadd: 'hairstyle: Drunkard'
+  - rscadd: 'hairstyle: Musician'
+  - rscadd: 'loadout clothing: Dress of the Drunkard'
+  - rscadd: 'loadout clothing: Dress of the Musician'
+  - rscadd: 'loadout clothing: Sweater Vest'
+  - image: add sprites for hair_short_bedhead_amaris (Recluse)
+  - image: add sprites for hair_long4_lyze (Bartender)
+  - image: add sprites for hair_feather_lucian (Brigmed)
+  - image: add sprites for hair_hairfre_trista (Trickster)
+  - image: add sprites for hair_long_bedhead_iris (Drunkard)
+  - image: add sprites for hair_long_bedhead_raine (Musician)
+  - image: add sprites for Dress of the Drunkard
+  - image: add sprites for Dress of the Musician
+  - image: add sprites for Sweater Vest
+  - image: 'updated sprites: hair_long4 (long4)'
+  - image: 'updated sprites: hair_feather (feather)'
+  - image: 'updated sprites: hair_hairfre (hairfre)'
   mqiib:
   - rscadd: new ling weapon
