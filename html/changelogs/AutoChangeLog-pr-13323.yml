@@ -1,0 +1,4 @@
+author: "Absolucy"
+delete-after: True
+changes:
+  - bugfix: "soulcatcher souls no longer count as being \"alive\" for objectives."
