@@ -16,9 +16,8 @@
 	name = "Energy Sword"
 	desc = "The energy sword is an edged weapon with a blade of pure energy. The sword is small enough to be \
 			pocketed when inactive. Activating it produces a loud, distinctive noise."
-	progression_minimum = 20 MINUTES
 	item = /obj/item/melee/energy/sword/saber
-	cost = 8
+	cost = 6
 	purchasable_from = ~UPLINK_CLOWN_OPS
 
 /datum/uplink_item/melees/powerfist
@@ -41,12 +40,11 @@
 
 /datum/uplink_item/melees/doublesword
 	name = "Double-Bladed Energy Sword"
-	desc = "The double-bladed energy sword does slightly more damage than a standard energy sword and will deflect \
-			all energy projectiles along with better blocking of most other attacks, but requires two hands to wield. It also struggles to protect you from tackles. \
-			The grip is difficult to handle and cannot be operated by hulks, and its ridges make it impossible to hold with an anti-drop implant or sticky glue."
-	progression_minimum = 30 MINUTES
+	desc = "The double-bladed energy sword does slightly more damage than a standard energy sword and requires two hands to wield. \
+			It excels at deflecting lasers and other energy weapons, but bullets get past it more often. Anyone trying to tackle its wielder had better not miss. \
+			The grip is difficult to handle and cannot be operated by hulks, and its ridges make it impossible to hold with sticky glue."
 	item = /obj/item/dualsaber
-	cost = 16
+	cost = 13
 	purchasable_from = ~(UPLINK_CLOWN_OPS | UPLINK_SPY)
 	population_minimum = 30
 

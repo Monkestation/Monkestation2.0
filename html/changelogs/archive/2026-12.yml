@@ -221,3 +221,88 @@
       if you ask the admins nicely enough you can experience soul?
   chumtoadmonke:
   - rscadd: Added character headshots
+2026-12-09:
+  Absolucy:
+  - bugfix: tgui/ntos crash reports should have more useful information now.
+  EOBGames, Gboster:
+  - rscadd: '(EOBGames) No longer content to speak purely in Galactic Common, the
+      Space Russians have begun to use their own language: Spinwarder Russian. Best
+      of luck in understanding them; we sure don''t!'
+  - bugfix: fixed russian revolvers being called russian despite not speaking russian
+      language, they now speak russian
+  EnterTheJake:
+  - balance: Tackles and thrown bodies now roll against energy sword and desword wielders
+      instead of a flat block chance. A bad enough roll costs the tackler a limb,
+      or their head.
+  - balance: energy and Double bladed energy swords now grant the wielder tackle defense
+      when they are on.
+  - balance: Clumsy and cursed tacklers always get decapitated when tackling someone
+      holding a lit energy blade.
+  - balance: A second energy sword held with the dual wield implant adds to the tackle
+      defense.
+  - balance: Energy blades now block pounces and charges 50% of the time, up from
+      25%.
+  - balance: The desword reflects energy projectiles 75% of the time instead of always,
+      and blocks bullets 50% of the time instead of 75%
+  - balance: Desword now deals 40 force instead of 34.
+  - balance: The desword can now once again be held with an anti-drop implant.
+  - balance: The MOD shock absorber module now makes the wearer harder to tackle.
+  - balance: Energy sword costs 6 TC and desword costs 13 TC, and neither has a progression
+      requirement anymore.
+  - balance: Tossed bodies now count as tackles against energy sword users, if it
+      fails their legs get chopped off.
+  - bugfix: Toy double-bladed energy swords are no longer sharp.
+  - balance: The cargo teleporter can now be printed by cargo from roundstart and
+      no longer needs to be researched.
+  - balance: The cargo teleporter no longer requires uranium or plastic to craft.
+2026-12-10:
+  LettuceGuardian:
+  - rscadd: You can now reskin the SWAT pig mask with alt+click.
+  Longestarmlonglaw:
+  - qol: Ghosts who are about to join as a paradox clone are now told who they will
+      be impersonating
+2026-12-11:
+  Absolucy:
+  - bugfix: soulcatcher souls no longer count as being "alive" for objectives.
+  EnterTheJake:
+  - bugfix: Failing a tackle against an energy blade no longer chains you into tackling
+      them over and over.
+  LettuceGuardian:
+  - image: Cleans up the alt sec MOD mob sprites.
+  MrMelbert, SmArtKar, SyncIt21, grungussuss, Jacquerel:
+  - rscadd: Any normal or bulky sized item can be used as a prosthetic arm, instead
+      of just chainsaws. Secure it with sutures or tape or it might fall off.
+  - rscadd: Chainsaws can cut the head off a corpse if you turn them on, aim for the
+      head and take your time.
+  - bugfix: Chainsaws can now be sharpened.
+  - bugfix: Chainsaws aren't invisible in hand when turned off and the mounted chainsaw
+      has an animated sprite.
+  - bugfix: Chainsaws, boxes, paperwork, flashbangs and reflected smites no longer
+      act like they removed a limb that can't be removed.
+  Needicla:
+  - bugfix: APC cells can no longer be charged into negative charge when their power
+      network has negative power.
+  ashallaryn:
+  - rscadd: 'hairstyle: Recluse'
+  - rscadd: 'hairstyle: Bartender'
+  - rscadd: 'hairstyle: Brigmed'
+  - rscadd: 'hairstyle: Trickster'
+  - rscadd: 'hairstyle: Drunkard'
+  - rscadd: 'hairstyle: Musician'
+  - rscadd: 'loadout clothing: Dress of the Drunkard'
+  - rscadd: 'loadout clothing: Dress of the Musician'
+  - rscadd: 'loadout clothing: Sweater Vest'
+  - image: add sprites for hair_short_bedhead_amaris (Recluse)
+  - image: add sprites for hair_long4_lyze (Bartender)
+  - image: add sprites for hair_feather_lucian (Brigmed)
+  - image: add sprites for hair_hairfre_trista (Trickster)
+  - image: add sprites for hair_long_bedhead_iris (Drunkard)
+  - image: add sprites for hair_long_bedhead_raine (Musician)
+  - image: add sprites for Dress of the Drunkard
+  - image: add sprites for Dress of the Musician
+  - image: add sprites for Sweater Vest
+  - image: 'updated sprites: hair_long4 (long4)'
+  - image: 'updated sprites: hair_feather (feather)'
+  - image: 'updated sprites: hair_hairfre (hairfre)'
+  mqiib:
+  - rscadd: new ling weapon
