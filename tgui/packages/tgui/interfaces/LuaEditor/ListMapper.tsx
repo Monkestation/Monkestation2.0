@@ -1,12 +1,8 @@
-import type { BooleanLike } from 'common/react';
 import React, {
   type ComponentProps,
   type Dispatch,
-  isValidElement,
   type SetStateAction,
 } from 'react';
-
-import { useBackend } from '../../backend';
 import {
   Box,
   Button,
@@ -14,7 +10,10 @@ import {
   LabeledList,
   Section,
   Tooltip,
-} from '../../components';
+} from 'tgui-core/components';
+import type { BooleanLike } from 'tgui-core/react';
+
+import { useBackend } from '../../backend';
 import { logger } from '../../logging';
 import type {
   CallInfo,
@@ -225,7 +224,7 @@ export const ListMapper = (props: ListMapperProps) => {
     const uniquelyIndexable =
       typeof key === 'string' ||
       typeof key === 'number' ||
-      (isValidElement(key) && key.key === 'ref');
+      (React.isValidElement(key) && key.key === 'ref');
     const valueNode = ThingNode(
       value,
       typeof key === 'number' ? keyPath : valuePath,

@@ -390,7 +390,7 @@ SUBSYSTEM_DEF(garbage)
 		if(isnull(to_delete))
 			return
 #ifndef DISABLE_DREAMLUAU
-		DREAMLUAU_CLEAR_REF_USERDATA(to_delete)
+		DREAMLUAU_CLEAR_REF_USERDATA(list(to_delete))
 #endif
 		non_datum_qdel(to_delete)
 		return

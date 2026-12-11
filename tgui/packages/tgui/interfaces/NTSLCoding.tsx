@@ -1,144 +1,271 @@
-import { useState } from 'react';
-import { UI_UPDATE } from 'tgui-core/constants';
-import { sleep } from 'tgui-core/timer';
-import { useBackend } from '../backend';
+import type { Completion } from '@codemirror/autocomplete';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Box,
-  Button,
   Divider,
   Input,
   Section,
   Stack,
   Tabs,
-} from '../components';
-import { AceEditor } from '../components/Ace/Editor';
+} from 'tgui-core/components';
+import { UI_UPDATE } from 'tgui-core/constants';
+import type { BooleanLike } from 'tgui-core/react';
+
+import { useBackend } from '../backend';
+import { Button } from '../components';
 import { RADIO_CHANNELS } from '../constants';
 import { Window } from '../layouts';
+import { LuaCodeEditor } from './LuaEditor/LuaCodeEditor';
 
-// NTSLTextArea component start
-// This is literally just TextArea but without ENTER updating anything, for NTSL
+enum TAB {
+  COMPILE = 1,
+  NETWORK = 2,
+  MEMORY = 3,
+  LOGS = 4,
+  REFERENCE = 5,
+}
 
-type NTSLTextAreaProps = {
-  storedNtslCode: [string, (field: string) => void];
+type MemoryEntry = {
+  key: string;
+  value: string;
 };
 
-// NTSLTextArea component end
+type ServerData = {
+  run_code: BooleanLike;
+  server: string;
+  server_id: string;
+  server_name: string;
+  ready: BooleanLike;
+  memory_bytes: number;
+  error_count: number;
+  memory?: MemoryEntry[];
+};
 
 type Data = {
-  admin_view: boolean;
-  emagged: boolean;
+  admin_view: BooleanLike;
+  emagged: BooleanLike;
   stored_code: string;
+  last_error?: string;
   user_name: string;
   network: string;
   compiler_output: string[];
+  runtime_log: string[];
   access_log: string[];
-  server_data: Server_Data[];
+  shared_memory?: MemoryEntry[];
+  server_data: ServerData[];
 };
 
-type Server_Data = {
-  run_code: boolean;
-  server: string;
-  server_name: string;
-};
+function formatKiB(bytes: number): string {
+  return `${(bytes / 1024).toFixed(1)} KiB`;
+}
 
-export const NTSLCoding = (props) => {
-  const { act, data } = useBackend<Data>();
-  const { emagged, user_name, admin_view } = data;
-  // Make sure we don't start larger than 50%/80% of screen width/height.
+export const NTSLCoding = () => {
+  const { act, data, config } = useBackend<Data>();
+  const { emagged, user_name, admin_view, stored_code, last_error } = data;
+
   const winWidth = Math.min(
-    user_name ? 900 : 250,
-    window.screen.availWidth * 0.5,
+    user_name ? 1100 : 260,
+    window.screen.availWidth * 0.7,
   );
   const winHeight = Math.min(
-    user_name ? 600 : 240,
+    user_name ? 660 : 240,
     window.screen.availHeight * 0.8,
   );
 
-  const storedNtslCode = useState('');
-  const [tabIndex, setTabIndex] = useState(1);
+  const [localCode, setLocalCode] = useState(stored_code ?? '');
+  const [lintError, setLintError] = useState<string | undefined>(last_error);
+  const [tab, setTab] = useState<TAB>(TAB.COMPILE);
+
+  const dynamicMembers = useMemo<Record<string, Completion[]>>(() => {
+    const sharedItems: Completion[] = (data.shared_memory ?? []).map(
+      (entry) => ({
+        label: entry.key,
+        type: 'property',
+        detail: entry.value,
+        info: `Shared (${data.network})`,
+      }),
+    );
+
+    const byKey = new Map<string, { server: string; value: string }[]>();
+    for (const server of data.server_data ?? []) {
+      for (const entry of server.memory ?? []) {
+        const list = byKey.get(entry.key) ?? [];
+        list.push({ server: server.server_id, value: entry.value });
+        byKey.set(entry.key, list);
+      }
+    }
+    const serverItems: Completion[] = [];
+    for (const [key, entries] of byKey) {
+      const first = entries[0];
+      const allSame = entries.every((e) => e.value === first.value);
+      serverItems.push({
+        label: key,
+        type: 'property',
+        detail: allSame ? first.value : `${entries.length} servers`,
+        info: entries.map((e) => `${e.server}: ${e.value}`).join('\n'),
+      });
+    }
+
+    return {
+      memory: sharedItems,
+      server_memory: serverItems,
+    };
+  }, [data.shared_memory, data.server_data, data.network]);
+
+  const lastRemoteCodeRef = useRef<string | undefined>(undefined);
+  const latestCodeRef = useRef(localCode);
+  latestCodeRef.current = localCode;
+
+  useEffect(() => {
+    if (
+      stored_code !== undefined &&
+      stored_code !== lastRemoteCodeRef.current
+    ) {
+      lastRemoteCodeRef.current = stored_code;
+      setLocalCode(stored_code);
+    }
+  }, [stored_code]);
+
+  useEffect(() => {
+    setLintError(last_error || undefined);
+  }, [data, last_error]);
+
+  const readOnly = !user_name || config.status <= UI_UPDATE;
+
+  const handleSave = () => {
+    const code = latestCodeRef.current;
+    if (!code) {
+      return;
+    }
+    act('save_code', { saved_code: code });
+  };
+
+  const handleCompile = () => {
+    act('save_and_compile', { saved_code: latestCodeRef.current });
+  };
 
   return (
     <Window title="Traffic Control Console" width={winWidth} height={winHeight}>
       <Window.Content>
         <Stack fill>
-          {user_name && (
-            <Stack.Item width={winWidth - 240}>
-              <ScriptEditor storedNtslCode={storedNtslCode} />
+          {!!user_name && (
+            <Stack.Item grow>
+              <Section fill>
+                <LuaCodeEditor
+                  value={localCode}
+                  isolated
+                  definitionsAsset="tcomms_lua_definitions.json"
+                  chunkName="tcomms"
+                  readOnly={readOnly}
+                  errorMessage={lintError}
+                  dynamicMembers={dynamicMembers}
+                  onChange={(next) => {
+                    setLocalCode(next);
+                    setLintError(undefined);
+                  }}
+                  onSave={handleSave}
+                  onRun={handleCompile}
+                />
+              </Section>
             </Stack.Item>
           )}
-          <Stack.Item>
-            {admin_view ? (
-              <Button
-                icon="power-off"
-                color="red"
-                onClick={() => act('admin_reset')}
-              >
-                !(ADMIN) reset code and compile!
-              </Button>
-            ) : (
-              ''
-            )}
-            <Section width="240px">
-              {user_name ? (
-                <Stack>
-                  <Stack.Item>
+          <Stack.Item width="330px">
+            <Stack fill vertical>
+              {!!admin_view && (
+                <Stack.Item>
+                  <Button
+                    fluid
+                    icon="power-off"
+                    color="red"
+                    onClick={() => act('admin_reset')}
+                  >
+                    !(ADMIN) reset code and compile!
+                  </Button>
+                </Stack.Item>
+              )}
+              <Stack.Item>
+                <Section>
+                  {user_name ? (
+                    <Stack align="center">
+                      <Stack.Item>
+                        <Button
+                          icon="power-off"
+                          color="purple"
+                          disabled={!!emagged}
+                          onClick={() => act('log_out')}
+                        >
+                          Log Out
+                        </Button>
+                      </Stack.Item>
+                      <Stack.Item grow>{user_name}</Stack.Item>
+                    </Stack>
+                  ) : (
                     <Button
                       icon="power-off"
-                      color="purple"
-                      disabled={emagged}
-                      onClick={() => act('log_out')}
+                      color="green"
+                      onClick={() => act('log_in')}
                     >
-                      Log Out
+                      Log In
                     </Button>
-                  </Stack.Item>
-                  <Stack.Item verticalAlign="middle">{user_name}</Stack.Item>
-                </Stack>
-              ) : (
-                <Button
-                  icon="power-off"
-                  color="green"
-                  onClick={() => act('log_in')}
-                >
-                  Log In
-                </Button>
+                  )}
+                </Section>
+              </Stack.Item>
+              {!!user_name && (
+                <Stack.Item grow>
+                  <Section fill>
+                    <Stack fill vertical>
+                      <Stack.Item>
+                        <Tabs>
+                          <Tabs.Tab
+                            selected={tab === TAB.COMPILE}
+                            onClick={() => setTab(TAB.COMPILE)}
+                          >
+                            Compile
+                          </Tabs.Tab>
+                          <Tabs.Tab
+                            selected={tab === TAB.NETWORK}
+                            onClick={() => setTab(TAB.NETWORK)}
+                          >
+                            Network
+                          </Tabs.Tab>
+                          <Tabs.Tab
+                            selected={tab === TAB.MEMORY}
+                            onClick={() => setTab(TAB.MEMORY)}
+                          >
+                            Memory
+                          </Tabs.Tab>
+                          <Tabs.Tab
+                            selected={tab === TAB.LOGS}
+                            onClick={() => setTab(TAB.LOGS)}
+                          >
+                            Logs
+                          </Tabs.Tab>
+                          <Tabs.Tab
+                            selected={tab === TAB.REFERENCE}
+                            onClick={() => setTab(TAB.REFERENCE)}
+                          >
+                            Ref
+                          </Tabs.Tab>
+                        </Tabs>
+                      </Stack.Item>
+                      <Stack.Item grow>
+                        {tab === TAB.COMPILE && (
+                          <CompilerOutput
+                            code={localCode}
+                            onSave={handleSave}
+                            onCompile={handleCompile}
+                          />
+                        )}
+                        {tab === TAB.NETWORK && <ServerList />}
+                        {tab === TAB.MEMORY && <MemoryViewer />}
+                        {tab === TAB.LOGS && <LogViewer />}
+                        {tab === TAB.REFERENCE && <Guide />}
+                      </Stack.Item>
+                    </Stack>
+                  </Section>
+                </Stack.Item>
               )}
-            </Section>
-            {user_name && (
-              <Section width="240px" height="90%" fill>
-                <Tabs>
-                  <Tabs.Tab
-                    selected={tabIndex === 1}
-                    onClick={() => setTabIndex(1)}
-                  >
-                    Compile
-                  </Tabs.Tab>
-                  <Tabs.Tab
-                    selected={tabIndex === 2}
-                    onClick={() => setTabIndex(2)}
-                  >
-                    Network
-                  </Tabs.Tab>
-                  <Tabs.Tab
-                    selected={tabIndex === 3}
-                    onClick={() => setTabIndex(3)}
-                  >
-                    Logs
-                  </Tabs.Tab>
-                  <Tabs.Tab
-                    selected={tabIndex === 4}
-                    onClick={() => setTabIndex(4)}
-                  >
-                    Reference
-                  </Tabs.Tab>
-                </Tabs>
-                {tabIndex === 1 && (
-                  <CompilerOutput storedNtslCode={storedNtslCode} />
-                )}
-                {tabIndex === 2 && <ServerList />}
-                {tabIndex === 3 && <LogViewer />}
-                {tabIndex === 4 && <Guide />}
-              </Section>
-            )}
+            </Stack>
           </Stack.Item>
         </Stack>
       </Window.Content>
@@ -146,92 +273,93 @@ export const NTSLCoding = (props) => {
   );
 };
 
-const ScriptEditor = (props: NTSLTextAreaProps) => {
-  const { act, data, config } = useBackend<Data>();
-  const { stored_code, user_name } = data;
-  const [_ntslCode, setNtslCode] = props.storedNtslCode;
-
-  return (
-    <Box width="100%" height="100%">
-      <AceEditor
-        value={stored_code}
-        language="ntsl"
-        width="100%"
-        height="100%"
-        onChange={setNtslCode}
-        style={{
-          mixBlendMode: 'overlay',
-        }}
-        onCtrlS={(value) => {
-          if (value === '') return false;
-          act('save_code', { saved_code: value });
-          return true;
-        }}
-        onCtrlShiftB={(value) => {
-          act('save_code', { saved_code: value });
-          sleep(150).then(() => act('compile_code'));
-          return true;
-        }}
-        readOnly={!user_name || config.status <= UI_UPDATE}
-      />
-    </Box>
-  );
+type CompilerOutputProps = {
+  code: string;
+  onSave: () => void;
+  onCompile: () => void;
 };
 
-const CompilerOutput = (props: NTSLTextAreaProps) => {
+const CompilerOutput = (props: CompilerOutputProps) => {
   const { act, data } = useBackend<Data>();
-  const { compiler_output } = data;
-  const [ntslCode] = props.storedNtslCode;
+  const { compiler_output, runtime_log } = data;
+  const { code, onSave, onCompile } = props;
+
   return (
-    <>
-      <Box>
-        <Button
-          mb={1}
-          icon="save"
-          disabled={ntslCode === ''}
-          tooltip={
-            'Must be done before compiling! (Hint: Ctrl-S in the editor to save)'
+    <Stack fill vertical>
+      <Stack.Item>
+        <Stack>
+          <Stack.Item>
+            <Button
+              icon="save"
+              disabled={code === ''}
+              tooltip="Save script (Ctrl+S)"
+              onClick={onSave}
+            >
+              Save
+            </Button>
+          </Stack.Item>
+          <Stack.Item grow>
+            <Button
+              fluid
+              icon="running"
+              tooltip="Save & compile to linked servers (Ctrl+Enter or Ctrl+Shift+B)"
+              onClick={onCompile}
+            >
+              Compile & Run
+            </Button>
+          </Stack.Item>
+        </Stack>
+      </Stack.Item>
+      <Stack.Item>
+        <Divider />
+      </Stack.Item>
+      <Stack.Item grow basis="45%">
+        <Section fill scrollable title="Compiler">
+          {compiler_output?.length
+            ? compiler_output.map((msg, i) => <Box key={i}>{msg}</Box>)
+            : 'No compile errors.'}
+        </Section>
+      </Stack.Item>
+      <Stack.Item grow basis="55%">
+        <Section
+          fill
+          scrollable
+          title="Runtime Output"
+          buttons={
+            <Button
+              icon="trash"
+              tooltip="Clear runtime output"
+              onClick={() => act('clear_runtime_log')}
+            />
           }
-          onClick={() => act('save_code', { saved_code: ntslCode })}
         >
-          Save
-        </Button>
-      </Box>
-      <Box>
-        <Button
-          mb={1}
-          icon="running"
-          onClick={() => act('compile_code')}
-          tooltip={'Hint: Ctrl-Shift-B in the editor to save & compile'}
-        >
-          Compile & Run
-        </Button>
-      </Box>
-      <Divider />
-      <Section fill scrollable height="87.2%">
-        {compiler_output
-          ? compiler_output.map((error_message, index) => (
-              <Box key={index}>{error_message}</Box>
+          {runtime_log?.length ? (
+            runtime_log.map((line, i) => (
+              <Box key={i} fontSize="0.9em">
+                {line}
+              </Box>
             ))
-          : 'No compile errors.'}
-      </Section>
-    </>
+          ) : (
+            <Box color="label">No print() or runtime messages.</Box>
+          )}
+        </Section>
+      </Stack.Item>
+    </Stack>
   );
 };
 
-const ServerList = (props) => {
+const ServerList = () => {
   const { act, data } = useBackend<Data>();
   const { network, server_data } = data;
+
   return (
-    <>
-      <Box>
-        <Button mb={1} icon="sync" onClick={() => act('refresh_servers')}>
+    <Stack fill vertical>
+      <Stack.Item>
+        <Button fluid mb={1} icon="sync" onClick={() => act('refresh_servers')}>
           Reconnect to Network
         </Button>
-      </Box>
-      <Box>
         <Input
-          mb={1}
+          fluid
           value={network}
           onBlur={(value) =>
             act('set_network', {
@@ -239,54 +367,214 @@ const ServerList = (props) => {
             })
           }
         />
-      </Box>
-      <Divider />
-      <Section fill scrollable height="82%">
-        {server_data.map((nt_server, index) => (
-          <Box key={index}>
-            <Button.Checkbox
-              mb={0.5}
-              checked={nt_server.run_code}
-              onClick={() =>
-                act('toggle_code_execution', {
-                  selected_server: nt_server.server,
-                })
-              }
-            >
-              {nt_server.server_name}
-            </Button.Checkbox>
-          </Box>
-        ))}
-      </Section>
-    </>
+      </Stack.Item>
+      <Stack.Item>
+        <Divider />
+      </Stack.Item>
+      <Stack.Item grow>
+        <Section fill scrollable>
+          {server_data.map((server, index) => (
+            <Box key={index} mb={0.5}>
+              <Button.Checkbox
+                fluid
+                checked={!!server.run_code}
+                onClick={() =>
+                  act('toggle_code_execution', {
+                    selected_server: server.server,
+                  })
+                }
+              >
+                {server.server_name}
+              </Button.Checkbox>
+              {!!server.ready && (
+                <Box color="label" fontSize="0.85em" pl={1}>
+                  {formatKiB(server.memory_bytes)} / 2048 KiB
+                  {server.error_count > 0
+                    ? ` | ${server.error_count} errors`
+                    : ''}
+                </Box>
+              )}
+            </Box>
+          ))}
+        </Section>
+      </Stack.Item>
+    </Stack>
   );
 };
 
-const LogViewer = (props) => {
+const MemoryViewer = () => {
+  const { act, data } = useBackend<Data>();
+  const { network, shared_memory, server_data } = data;
+  const [search, setSearch] = useState('');
+  const needle = search.trim().toLowerCase();
+
+  const matchesFilter = (entry: MemoryEntry) =>
+    !needle ||
+    entry.key.toLowerCase().includes(needle) ||
+    entry.value.toLowerCase().includes(needle);
+
+  const sharedTotal = shared_memory?.length ?? 0;
+  const sharedEntries = (shared_memory ?? []).filter(matchesFilter);
+
+  const serversWithMem = (server_data ?? [])
+    .map((server) => {
+      const entries = (server.memory ?? []).filter(matchesFilter);
+      return { server, entries, total: server.memory?.length ?? 0 };
+    })
+    .filter((item) => item.entries.length > 0);
+
+  const hasAny = sharedEntries.length > 0 || serversWithMem.length > 0;
+
+  return (
+    <Stack fill vertical>
+      <Stack.Item>
+        <Input
+          fluid
+          placeholder="Filter memory keys or values..."
+          value={search}
+          onChange={setSearch}
+        />
+      </Stack.Item>
+      <Stack.Item>
+        <Divider />
+      </Stack.Item>
+      <Stack.Item grow>
+        <Section fill scrollable>
+          {!hasAny ? (
+            <Box color="label">
+              {needle
+                ? 'No matching memory entries.'
+                : 'No memory values stored.'}
+            </Box>
+          ) : (
+            <>
+              {sharedEntries.length > 0 && (
+                <Section
+                  title={`Shared: ${network} (${sharedTotal}/500)`}
+                  buttons={
+                    <Button.Confirm
+                      color="red"
+                      icon="trash"
+                      confirmIcon="trash"
+                      confirmContent={null}
+                      tooltip="Clear all shared memory keys on this network"
+                      onClick={() => act('clear_shared_mem')}
+                    />
+                  }
+                >
+                  {sharedEntries.map((entry) => (
+                    <Stack key={entry.key} align="center" mb={0.5}>
+                      <Stack.Item grow>
+                        <Box
+                          fontSize="0.9em"
+                          style={{ wordBreak: 'break-word' }}
+                        >
+                          <code>{entry.key}</code>
+                          {' = '}
+                          <Box inline color="label">
+                            <code>{entry.value}</code>
+                          </Box>
+                        </Box>
+                      </Stack.Item>
+                      <Stack.Item>
+                        <Button
+                          color="transparent"
+                          icon="times"
+                          tooltip={`Delete "${entry.key}"`}
+                          onClick={() =>
+                            act('delete_shared_mem_key', { key: entry.key })
+                          }
+                        />
+                      </Stack.Item>
+                    </Stack>
+                  ))}
+                </Section>
+              )}
+              {serversWithMem.map(({ server, entries, total }) => (
+                <Section
+                  key={server.server}
+                  title={`Server: ${server.server_id} (${total}/500)`}
+                  buttons={
+                    <Button.Confirm
+                      color="red"
+                      icon="trash"
+                      confirmIcon="trash"
+                      confirmContent={null}
+                      tooltip="Clear all server_memory keys on this server"
+                      onClick={() =>
+                        act('clear_server_mem', {
+                          selected_server: server.server,
+                        })
+                      }
+                    />
+                  }
+                >
+                  {entries.map((entry) => (
+                    <Stack key={entry.key} align="center" mb={0.5}>
+                      <Stack.Item grow>
+                        <Box
+                          fontSize="0.9em"
+                          style={{ wordBreak: 'break-word' }}
+                        >
+                          <code>{entry.key}</code>
+                          {' = '}
+                          <Box inline color="label">
+                            <code>{entry.value}</code>
+                          </Box>
+                        </Box>
+                      </Stack.Item>
+                      <Stack.Item>
+                        <Button
+                          color="transparent"
+                          icon="times"
+                          tooltip={`Delete "${entry.key}"`}
+                          onClick={() =>
+                            act('delete_mem_key', {
+                              selected_server: server.server,
+                              key: entry.key,
+                            })
+                          }
+                        />
+                      </Stack.Item>
+                    </Stack>
+                  ))}
+                </Section>
+              ))}
+            </>
+          )}
+        </Section>
+      </Stack.Item>
+    </Stack>
+  );
+};
+
+const LogViewer = () => {
   const { act, data } = useBackend<Data>();
   const { access_log } = data;
-  // This is terrible but nothing else will work
+
   return (
-    <>
-      <Box>
-        <Button mb={1} icon="trash" onClick={() => act('clear_logs')}>
+    <Stack fill vertical>
+      <Stack.Item>
+        <Button icon="trash" onClick={() => act('clear_logs')}>
           Clear Logs
         </Button>
-      </Box>
-      <Divider />
-      <Section fill scrollable height="87.2%">
-        {access_log
-          ? access_log.map((access_message, index) => (
-              <Box key={index}>{access_message}</Box>
-            ))
-          : 'Access log could not be found. Please contact an administrator.'}
-      </Section>
-    </>
+      </Stack.Item>
+      <Stack.Item>
+        <Divider />
+      </Stack.Item>
+      <Stack.Item grow>
+        <Section fill scrollable>
+          {access_log
+            ? access_log.map((access_message, index) => (
+                <Box key={index}>{access_message}</Box>
+              ))
+            : 'Access log could not be found. Please contact an administrator.'}
+        </Section>
+      </Stack.Item>
+    </Stack>
   );
 };
 
-// These frequencies wont show up the list of the frequencies in the guide,
-// Because you cant use them.
 const blacklistedChannels = [
   'Syndicate',
   'Red Team',
@@ -295,66 +583,54 @@ const blacklistedChannels = [
   'Yellow Team',
 ];
 
-const Guide = (props) => {
+const Guide = () => {
   return (
-    <Section fill scrollable height="95.5%">
-      NT Recognized Frequencies: <br />
-      (var = channels.channel_name) <br />
-      {RADIO_CHANNELS.filter(
-        (channel) => !blacklistedChannels.includes(channel.name),
-      ).map((channel, index) => (
-        <div key={index} style={{ color: channel.color }}>
-          {channel.name}: {channel.freq}
-        </div>
-      ))}
-      <br />
-      Signal flags
-      <br />
-      source: Name of person.
-      <br />
-      content: Message being said.
-      <br />
-      job: Job of the person.
-      <br />
-      freq: See NT Recognized Frequencies.
-      <br />
-      pass: Boolean, whether message will go through.
-      <br />
-      say: Say verb of the person.
-      <br />
-      ask: Ask verb of the person.
-      <br />
-      yell: Yell verb of the person.
-      <br />
-      exclaim: Exclaim verb of the person.
-      <br />
-      filters: See Radio Filters.
-      <br />
-      language: See Readable Languages.
-      <br />
-      <br />
-      NT radio filters: <br />
-      (var = filter_types.filter_name) <br /># fonts <br />
-      &quot;robot&quot; (robot) <br />
-      &quot;sans&quot; (wacky) <br /># manipulation <br />
-      <i>&quot;italics&quot; (emphasis)</i> <br />
-      <b>&quot;yell&quot; (loud)</b> <br />
-      &quot;command_headset&quot; (commanding) <br />
-      <br /> {/* Btw, clown is also allowed. But we don't tell them that */}
-      <br />
-      NT Readable languages: <br />
-      (var = languages.language_name) <br />1 (common) <br />2 (monkey) <br />3
-      (robot) <br />4 (draconic) <br />5 (beachtounge) <br />6 (sylvan) <br />7
-      (voltaic) <br />8 (calcic) <br />9 (moffic) <br />
-      10 (ash) <br />
-      11 (yangyu) <br />
-      12 (uncommon) <br />
-      13 (goblin) <br />
-      14 (nekomimetic) <br />
-      15 (slime) <br />
-      <br />
-      <br />
-      Broadcasted signals will not run itself through Scripts.
+    <Section fill scrollable>
+      <b>Entrypoint</b>
+      <Box mb={1} fontSize="0.9em">
+        Define <code>function process_signal(sig)</code>. Return the modified{' '}
+        <code>sig</code> table (or <code>false</code> to drop it).
+      </Box>
+      <b>Signal Fields (sig)</b>
+      <Box mb={1} fontSize="0.9em">
+        <code>content</code> (string), <code>freq</code> (number),{' '}
+        <code>source</code> (string), <code>job</code> (string),{' '}
+        <code>pass</code> (boolean), <code>filters</code> (array of{' '}
+        <code>filters.*</code>), <code>language</code> (<code>languages.*</code>
+        ), <code>sector</code> (array of z-levels), <code>say</code>,{' '}
+        <code>ask</code>, <code>yell</code>, <code>exclaim</code>.
+      </Box>
+      <b>Globals &amp; Functions</b>
+      <Box mb={1} fontSize="0.9em">
+        <code>memory</code> (shared across network), <code>server_memory</code>{' '}
+        (per-server), <code>SERVER_ID</code>, <code>broadcast(sigTable)</code>,{' '}
+        <code>remote_signal(freq, code)</code>, <code>timestamp()</code>,{' '}
+        <code>round_time()</code>, <code>print(...)</code>,{' '}
+        <code>warn(...)</code>, <code>is_true(v)</code>.
+      </Box>
+      <b>Channels (channels.*)</b>
+      <Box mb={1}>
+        {RADIO_CHANNELS.filter(
+          (channel) => !blacklistedChannels.includes(channel.name),
+        ).map((channel, index) => (
+          <div key={index} style={{ color: channel.color }}>
+            {channel.name}: {channel.freq}
+          </div>
+        ))}
+      </Box>
+      <b>Filters (filters.*)</b>
+      <Box mb={1} fontSize="0.9em">
+        <code>robot</code>, <code>wacky</code>, <code>emphasis</code>,{' '}
+        <code>loud</code>, <code>commanding</code>
+      </Box>
+      <b>Languages (languages.*)</b>
+      <Box fontSize="0.9em">
+        <code>common</code>, <code>monkey</code>, <code>robot</code>,{' '}
+        <code>draconic</code>, <code>beachtongue</code>, <code>sylvan</code>,{' '}
+        <code>voltaic</code>, <code>calcic</code>, <code>moffic</code>,{' '}
+        <code>ash</code>, <code>yangyu</code>, <code>uncommon</code>,{' '}
+        <code>goblin</code>, <code>nekomimetic</code>, <code>slime</code>
+      </Box>
     </Section>
   );
 };

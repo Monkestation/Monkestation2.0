@@ -25,11 +25,12 @@ export SPACEMAN_DMM_VERSION=suite-1.12
 # Python version for mapmerge and other tools
 export PYTHON_VERSION=3.10.0
 
+# swap this back to tgstation/dreamluau whenever 0.3.0 releases
 #dreamluau repo
-export DREAMLUAU_REPO="tgstation/dreamluau"
+export DREAMLUAU_REPO="Absolucy/dreamluau"
 
 #dreamluau git tag
-export DREAMLUAU_VERSION=0.1.3
+export DREAMLUAU_VERSION="5f4a0508e204c1f1dea9e1b1b1b4dbae5e28eca5"
 
 #navmap-pathfinder repo
 export NAVMAP_PATHFINDER_REPO="CabinetOnFire/navmap-pathfinder"
