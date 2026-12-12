@@ -71,7 +71,8 @@
 		readout += "Up to [span_warning("[max_ammo] [caliber] rounds")] can be found within this magazine. \
 		\nAccidentally discharging any of these projectiles may void your insurance contract."
 
-	var/obj/item/ammo_casing/mag_ammo = get_and_shuffle_round()
+	var/list/rounds = ammo_list()
+	var/obj/item/ammo_casing/mag_ammo = length(rounds) ? rounds[length(rounds)] : null
 
 	if(istype(mag_ammo))
 		readout += "\n[mag_ammo.add_notes_ammo()]"
