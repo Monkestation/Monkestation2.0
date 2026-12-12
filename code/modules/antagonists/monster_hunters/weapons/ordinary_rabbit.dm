@@ -92,7 +92,7 @@
 /datum/martial_art/ordinary_rabbit/proc/can_guard(mob/living/user)
 	if(!active || QDELETED(user))
 		return FALSE
-	if(!user.throw_mode || user.is_holding_items())
+	if(!user.throw_mode || user.is_holding_droppable_items())
 		return FALSE
 	if(user.body_position != STANDING_UP || user.incapacitated(IGNORE_GRAB))
 		return FALSE
@@ -209,7 +209,7 @@
 	var/obj/structure/target_structure = attack_target
 	if(!target_structure.uses_integrity || (target_structure.resistance_flags & INDESTRUCTIBLE))
 		return NONE
-	if(source.is_holding_items())
+	if(source.is_holding_droppable_items())
 		source.balloon_alert(source, "free your other hand!")
 		return NONE
 
@@ -239,7 +239,7 @@
 /datum/martial_art/ordinary_rabbit/harm_act(mob/living/attacker, mob/living/defender)
 	if(attacker == defender)
 		return MARTIAL_ATTACK_INVALID
-	if(attacker.is_holding_items())
+	if(attacker.is_holding_droppable_items())
 		attacker.balloon_alert(attacker, "free your other hand!")
 		return MARTIAL_ATTACK_INVALID
 
@@ -303,7 +303,7 @@
 /datum/martial_art/ordinary_rabbit/disarm_act(mob/living/attacker, mob/living/defender)
 	if(attacker == defender)
 		return MARTIAL_ATTACK_INVALID
-	if(attacker.is_holding_items())
+	if(attacker.is_holding_droppable_items())
 		attacker.balloon_alert(attacker, "free your other hand!")
 		return MARTIAL_ATTACK_INVALID
 	if(!COOLDOWN_FINISHED(src, kick_cooldown))
@@ -441,7 +441,7 @@
 
 /// Runs Bite the Hand's guards, visuals, audio, and messaging; returns TRUE if the counter fired.
 /datum/martial_art/ordinary_rabbit/proc/bite_the_hand(mob/living/source, mob/living/attacker, obj/item/touch_weapon)
-	if(!can_use(source) || source.is_holding_items() || source.incapacitated(IGNORE_GRAB) || !(source.mobility_flags & MOBILITY_USE))
+	if(!can_use(source) || source.is_holding_droppable_items() || source.incapacitated(IGNORE_GRAB) || !(source.mobility_flags & MOBILITY_USE))
 		return FALSE
 
 	source.do_attack_animation(attacker, ATTACK_EFFECT_BITE)
@@ -551,6 +551,13 @@
 
 	var/datum/component/bloodysoles/feet/feet_soles = human_owner.AddComponent(/datum/component/bloodysoles/feet, trail_blood_dna)
 	feet_soles?.change_blood_amount(BLOOD_ITEM_MAX)
+
+/// Returns TRUE if this mob is holding anything that doesn't have nodrop (anti-drop implants don't count tho)
+/mob/proc/is_holding_droppable_items()
+	. = FALSE
+	for(var/obj/item/thing as anything in get_held_items())
+		if(!HAS_TRAIT_NOT_FROM(thing, TRAIT_NODROP, IMPLANT_TRAIT))
+			return TRUE
 
 /// Slow crimson flecks dripping off a hunter during post-fight aftermath.
 /particles/ordinary_rabbit_aftermath

@@ -50,7 +50,7 @@
 	var/mob/living/carbon/hunter = owner
 	if(!isturf(hunter.loc) || hunter.body_position != STANDING_UP)
 		return FALSE
-	if(hunter.is_holding_items())
+	if(hunter.is_holding_droppable_items())
 		hunter.balloon_alert(hunter, "free your hands!")
 		return FALSE
 	var/turf/target_turf = get_turf(target_atom)

@@ -46,7 +46,7 @@
 	if(user?.mind != hunter_mind)
 		return SECONDARY_ATTACK_CALL_NORMAL
 	if(istype(GET_ACTIVE_MARTIAL_ART(user), /datum/martial_art/ordinary_rabbit))
-		if(user.is_holding_items())
+		if(user.is_holding_droppable_items())
 			balloon_alert(user, "free your other hand!")
 			return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 		open_rift(user, null)
