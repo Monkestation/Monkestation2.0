@@ -277,6 +277,7 @@
 	siemens_coefficient = 0
 	slowdown_inactive = 1.5
 	slowdown_active = 1
+	complexity_max = DEFAULT_MAX_COMPLEXITY + 1
 	allowed_suit_storage = list(
 		/obj/item/construction/rcd,
 		/obj/item/fireaxe/metal_h2_axe,
@@ -376,6 +377,7 @@
 	max_heat_protection_temperature = FIRE_IMMUNITY_MAX_TEMP_PROTECT
 	slowdown_inactive = 1.5
 	slowdown_active = 1
+	complexity_max = DEFAULT_MAX_COMPLEXITY + 1
 	allowed_suit_storage = list(
 		/obj/item/analyzer,
 		/obj/item/extinguisher,
