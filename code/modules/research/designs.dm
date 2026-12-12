@@ -63,6 +63,12 @@ other types of metals and chemistry for reagents).
 	/// bitflags for special interactions, currently only used in exosuit fabricators
 	var/special_design_flags = NONE
 
+/// Whether an autolathe (or omnilathe) may import this design from a design disk.
+/datum/design/proc/can_import_to_autolathe()
+	if(build_type & AUTOLATHE)
+		return TRUE
+	return autolathe_exportable && !length(reagents_list)
+
 /datum/design/error_design
 	name = "ERROR"
 	desc = "This usually means something in the database has corrupted. If this doesn't go away automatically, inform Central Comamnd so their techs can fix this ASAP(tm)"
@@ -106,12 +112,24 @@ other types of metals and chemistry for reagents).
 
 	///List of all `/datum/design` stored on the disk.
 	var/list/blueprints = list()
+	/// How many designs the disk can hold. A disk that spawned with more designs than this, like most found ones, just has no free slots.
+	var/max_blueprints = 1
 
 /obj/item/disk/design_disk/Initialize(mapload)
 	. = ..()
 	if(mapload)
 		pixel_x = base_pixel_x + rand(-5, 5)
 		pixel_y = base_pixel_y + rand(-5, 5)
+
+/// How many design slots the disk shows, its capacity or however many designs it spawned with if that's more.
+/obj/item/disk/design_disk/proc/get_slot_count()
+	return max(max_blueprints, length(blueprints))
+
+/obj/item/disk/design_disk/adv
+	name = "Advanced Component Design Disk"
+	desc = "A disk for storing device design data for construction in lathes. This one has extra storage space."
+	custom_materials = list(/datum/material/iron = SMALL_MATERIAL_AMOUNT * 3, /datum/material/glass = SMALL_MATERIAL_AMOUNT, /datum/material/silver = SMALL_MATERIAL_AMOUNT * 0.5)
+	max_blueprints = 5
 
 /**
  * Used for special interactions with a techweb when uploading the designs.
