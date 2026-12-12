@@ -4184,6 +4184,9 @@
 	},
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2,
 /obj/machinery/light_switch/directional/west,
+/obj/effect/mapping_helpers/syndicate_base_shield{
+	protected_areas = list(/area/ruin/space/has_grav/syndicate_depot)
+	},
 /turf/open/floor/wood,
 /area/ruin/space/has_grav/syndicate_depot/control_room)
 "SP" = (

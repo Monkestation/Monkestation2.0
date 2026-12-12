@@ -2218,6 +2218,9 @@
 	pixel_x = 0;
 	pixel_y = 3
 	},
+/obj/effect/mapping_helpers/syndicate_base_shield/lavaland{
+	protected_areas = list(/area/ruin/syndicate_lava_base)
+	},
 /turf/open/floor/carpet/grimey,
 /area/ruin/syndicate_lava_base/dormitories)
 "oM" = (
