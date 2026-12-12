@@ -29,7 +29,7 @@ export PYTHON_VERSION=3.10.0
 export DREAMLUAU_REPO="tgstation/dreamluau"
 
 #dreamluau git tag
-export DREAMLUAU_VERSION=0.1.3
+export DREAMLUAU_VERSION="0.3.0"
 
 #navmap-pathfinder repo
 export NAVMAP_PATHFINDER_REPO="CabinetOnFire/navmap-pathfinder"

@@ -99,6 +99,7 @@
 		return FALSE
 	opened_at = world.time
 	window.acquire_lock(src)
+	SStgui.on_open(src)
 	if(!window.is_ready())
 		window.initialize(
 			strict_mode = TRUE,
@@ -115,7 +116,6 @@
 		with_static_data = TRUE))
 	if(mouse_hooked)
 		window.set_mouse_macro()
-	SStgui.on_open(src)
 
 	return TRUE
 

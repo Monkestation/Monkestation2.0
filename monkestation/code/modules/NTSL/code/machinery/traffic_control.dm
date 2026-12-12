@@ -23,13 +23,19 @@
 	/// The network to probe
 	var/network = "NULL"
 	/// The current code being used
-	var/storedcode = "def process_signal(sig){return sig;}"
+	var/storedcode = "function process_signal(sig: Signal)\n\treturn sig\nend"
 	/// The name and job on the ID used to log in
 	var/user_name = ""
 	/// Logs for users logging in/out or compiling code
 	var/list/access_log = list()
 	/// Output from compiling to the servers
 	var/list/compiler_output = list()
+	/// Latest compile error for inline editor diagnostics
+	var/last_error
+	/// In-round cached source matching `compiled_bytecode`
+	var/compiled_source
+	/// In-round compiled base64 bytecode shared across linked servers
+	var/compiled_bytecode
 
 	var/unlimited_range = FALSE
 
@@ -56,8 +62,13 @@
 		CRASH("[type] tried to create a log with no user_name!")
 	access_log += "\[[get_timestamp()]\] [user_name] [entry]"
 
+/obj/machinery/computer/telecomms/traffic/ui_assets(mob/user)
+	return list(
+		get_asset_datum(/datum/asset/json/tcomms_lua_definitions),
+	)
+
 /obj/machinery/computer/telecomms/traffic/ui_interact(mob/user, datum/tgui/ui)
-	if(is_banned_from(user.ckey, JOB_NETWORK_ADMIN) || is_banned_from(user.ckey, JOB_SIGNAL_TECHNICIAN))
+	if(is_banned_from(user.ckey, list(JOB_NETWORK_ADMIN, JOB_SIGNAL_TECHNICIAN)))
 		to_chat(user, span_warning("You are banned from using the NTSL console"))
 		return "You are banned from using NTSL."
 
@@ -67,18 +78,54 @@
 		ui = new(user, src, "NTSLCoding")
 		ui.open()
 
+/proc/format_tcomms_mem_preview(value)
+	if(isnull(value))
+		return "nil"
+	if(isnum(value))
+		return "[value]"
+	if(istext(value))
+		return copytext_char("\"[value]\"", 1, 161)
+	if(islist(value))
+		return copytext_char(json_encode(deep_copy_without_cycles(value)), 1, 161)
+	return copytext_char("[value]", 1, 161)
+
 /obj/machinery/computer/telecomms/traffic/ui_data(mob/user)
 	var/list/data = list()
 	var/list/server_data = list()
+	var/list/runtime_log = list()
 	for(var/obj/machinery/telecomms/server/server in servers)
-		server_data.Add(list(list(
+		var/list/stats = server.lua_runner?.get_stats()
+		var/list/mem_entries = list()
+		for(var/mem_key, value in server.memory)
+			mem_entries += list(list(
+				"key" = "[mem_key]",
+				"value" = format_tcomms_mem_preview(value),
+			))
+		server_data += list(list(
 			"server" = REF(server),
 			"server_id" = server.id,
 			"server_name" = server.name,
 			"run_code" = server.autoruncode,
-		)))
+			"ready" = !!server.lua_runner?.ready,
+			"memory_bytes" = stats ? stats["memory_bytes"] : 0,
+			"error_count" = stats ? stats["error_count"] : 0,
+			"memory" = mem_entries,
+		))
+		if(server.lua_runner && length(server.lua_runner.runtime_log))
+			for(var/entry in server.lua_runner.runtime_log)
+				runtime_log += "\[[server.id]\] [entry]"
+	var/list/shared_entries = list()
+	var/list/net_mem = get_tcomms_network_memory(network)
+	for(var/mem_key, value in net_mem)
+		shared_entries += list(list(
+			"key" = "[mem_key]",
+			"value" = format_tcomms_mem_preview(value),
+		))
+	data["shared_memory"] = shared_entries
 	data["server_data"] = server_data
+	data["runtime_log"] = runtime_log
 	data["stored_code"] = storedcode
+	data["last_error"] = last_error
 	data["network"] = network
 	data["user_name"] = user_name
 	data["access_log"] = access_log.Copy()
@@ -101,8 +148,9 @@
 			return
 		network = "tcommsat"
 		refresh_servers()
+		storedcode = initial(storedcode)
 		for(var/obj/machinery/telecomms/server/server as anything in servers)
-			server.rawcode = "def process_signal(sig){ return sig;" // bare minimum
+			server.rawcode = storedcode
 		compiler_output.Cut()
 		compiler_output = compile_all(user)
 		var/message = "[key_name_admin(user)] has completelly cleared the NTSL console of code and re-compiled as an admin, this should only be done in severe rule infractions."
@@ -128,8 +176,9 @@
 			selected_server.autoruncode = !selected_server.autoruncode
 			return TRUE
 		if("save_code")
-			storedcode = params["saved_code"]
-			compiler_output += "Code saved"
+			if(istext(params["saved_code"]))
+				storedcode = params["saved_code"]
+				compiler_output += "Code saved"
 			return TRUE
 		if("compile_code")
 			if(!user_name)
@@ -140,6 +189,60 @@
 					server.rawcode = storedcode
 			compiler_output.Cut()
 			compiler_output = compile_all(user)
+			return TRUE
+		if("save_and_compile")
+			if(!user_name)
+				message_admins("[key_name_admin(user)] attempted compiling NTSL without being logged in.")
+				return
+			if(istext(params["saved_code"]))
+				storedcode = params["saved_code"]
+			for(var/obj/machinery/telecomms/server/server as anything in servers)
+				if(istext(storedcode))
+					server.rawcode = storedcode
+			compiler_output.Cut()
+			compiler_output = compile_all(user)
+			return TRUE
+		if("clear_runtime_log")
+			if(!user_name)
+				return
+			for(var/obj/machinery/telecomms/server/server as anything in servers)
+				server.lua_runner?.runtime_log.Cut()
+			return TRUE
+		if("delete_shared_mem_key")
+			if(!user_name)
+				return
+			var/mem_key = params["key"]
+			if(!istext(mem_key))
+				return
+			var/list/net_mem = get_tcomms_network_memory(network)
+			net_mem -= mem_key
+			bump_tcomms_network_memory_rev(network)
+			return TRUE
+		if("clear_shared_mem")
+			if(!user_name)
+				return
+			var/list/net_mem = get_tcomms_network_memory(network)
+			net_mem.Cut()
+			bump_tcomms_network_memory_rev(network)
+			return TRUE
+		if("delete_mem_key")
+			if(!user_name)
+				return
+			var/obj/machinery/telecomms/server/selected_server = locate(params["selected_server"]) in servers
+			var/mem_key = params["key"]
+			if(!selected_server || !istext(mem_key))
+				return
+			selected_server.memory -= mem_key
+			selected_server.memory_rev += 1
+			return TRUE
+		if("clear_server_mem")
+			if(!user_name)
+				return
+			var/obj/machinery/telecomms/server/selected_server = locate(params["selected_server"]) in servers
+			if(!selected_server)
+				return
+			selected_server.memory.Cut()
+			selected_server.memory_rev += 1
 			return TRUE
 		if("set_network")
 			if(!user_name)
@@ -181,24 +284,42 @@
 			continue
 		if(!unlimited_range && get_dist(src, new_server) > 15)
 			continue
-		servers.Add(new_server)
+		servers += new_server
 
 /obj/machinery/computer/telecomms/traffic/proc/compile_all(mob/user)
 	if(is_banned_from(user.ckey, JOB_NETWORK_ADMIN) || is_banned_from(user.ckey, JOB_SIGNAL_TECHNICIAN))
 		return list("You are banned from using NTSL.")
 	if(!length(servers))
+		last_error = null
 		return list("No servers detected.")
+	if(!reject_bad_ntsl_text(storedcode, require_pretty = FALSE, allow_newline = TRUE, allow_code = TRUE))
+		last_error = "Please use galactic common characters only."
+		return list(last_error)
+	if(length(storedcode) > 15000)
+		last_error = "Over character limit: [length(storedcode)]/15000"
+		return list(last_error)
+	if(storedcode != compiled_source || !istext(compiled_bytecode))
+		var/list/compiled = compile_tcomms_lua_bytecode(storedcode)
+		if(compiled["error"])
+			compiled_source = null
+			compiled_bytecode = null
+			last_error = compiled["error"]
+			return splittext(last_error, "\n")
+		compiled_source = storedcode
+		compiled_bytecode = compiled["bytecode"]
 	for(var/obj/machinery/telecomms/server/server as anything in servers)
-		var/list/compile_errors = server.compile(user)
+		var/compile_errors = server.compile(user, compiled_bytecode)
 		if(!compile_errors)
-			return list("A fatal error has occured. Please contact your local network adminstrator.")
+			last_error = "A fatal error has occurred. Please contact your local network administrator."
+			return list(last_error)
 		if(istext(compile_errors))
-			return splittext(compile_errors, "\n")
-		var/list/text_list = list()
-		for(var/datum/scriptError/error in compile_errors)
-			text_list.Add(error.message)
-		if(length(text_list))
-			return text_list
+			var/list/split_errors = splittext(compile_errors, "\n")
+			last_error = compile_errors
+			return split_errors
+		if(islist(compile_errors) && length(compile_errors))
+			last_error = compile_errors[1]
+			return compile_errors
+	last_error = null
 	create_log("compiled to all linked servers on [network].")
 	return list("Compiling finished.")
 
