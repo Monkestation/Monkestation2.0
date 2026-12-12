@@ -7,6 +7,7 @@
 	var/added_nojaunt = FALSE
 
 /obj/effect/forcefield/syndicate_base/Initialize(mapload)
+	AddElement(/datum/element/blocks_explosives)
 	. = ..()
 	ADD_TRAIT(src, TRAIT_CHASM_STOPPER, INNATE_TRAIT)
 	apply_nojaunt(loc)
