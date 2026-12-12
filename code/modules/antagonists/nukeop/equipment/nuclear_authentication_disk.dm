@@ -72,12 +72,11 @@
 
 	unsecured_time += 2 SECONDS // Yes two.
 	if(unsecured_time == junior_lone_operative_trigger_time && can_trigger_junior_operative)
-		var/datum/round_event_control/loneopflavor
-		if(prob(50))
-			loneopflavor = SSevents.control_by_type[/datum/round_event_control/operative]
-		else
+		var/player_count = SSgamemode.get_correct_popcount()
+		var/datum/round_event_control/loneopflavor = SSevents.control_by_type[/datum/round_event_control/operative]
+		if(player_count < loneopflavor.min_players)
 			loneopflavor = SSevents.control_by_type[/datum/round_event_control/junior_lone_operative]
-		if(istype(loneopflavor) && loneopflavor.get_occurrences() < loneopflavor.max_occurrences)
+		if(player_count >= loneopflavor.min_players && loneopflavor.get_occurrences() < loneopflavor.max_occurrences)
 			force_event(loneopflavor.type, "the nuke disk being unsecured for [round((unsecured_time/600), 1)] minutes")
 		else
 			junior_lone_operative_trigger_time += 5 MINUTES
