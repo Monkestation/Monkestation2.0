@@ -1,0 +1,4 @@
+author: "Longestarmlonglaw"
+delete-after: True
+changes:
+  - bugfix: "Abandoned IPCs get mechanical toolboxes so they can actually escape maint if their doorjack is not good enough. (surrounded by walls)\n:cl:\n## Pre-Merge Checklist\n- [x] You tested this on a local server.\n- [x] This code did not runtime during testing.\n- [x] You documented all of your changes."
