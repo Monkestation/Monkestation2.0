@@ -378,9 +378,6 @@ Nothing else in the console has ID requirements.
 				return
 			var/datum/design/design = SSresearch.techweb_design_by_id(design_id)
 			if(can_write_to_disk(design))
-				if(design.autolathe_exportable && !design.reagents_list.len)
-					design.build_type |= AUTOLATHE
-				design.category |= RND_CATEGORY_IMPORTED
 				// Empty slots aren't kept in the list, so other disk code can loop over the designs without checking for nulls
 				if(slot <= length(d_disk.blueprints))
 					d_disk.blueprints[slot] = design

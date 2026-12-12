@@ -63,6 +63,12 @@ other types of metals and chemistry for reagents).
 	/// bitflags for special interactions, currently only used in exosuit fabricators
 	var/special_design_flags = NONE
 
+/// Whether an autolathe (or omnilathe) may import this design from a design disk.
+/datum/design/proc/can_import_to_autolathe()
+	if(build_type & AUTOLATHE)
+		return TRUE
+	return autolathe_exportable && !length(reagents_list)
+
 /datum/design/error_design
 	name = "ERROR"
 	desc = "This usually means something in the database has corrupted. If this doesn't go away automatically, inform Central Comamnd so their techs can fix this ASAP(tm)"

@@ -66,6 +66,21 @@
 		/obj/item/ammo_casing/shotgun/ion,
 		/obj/item/ammo_casing/shotgun/dragonsbreath,
 		/obj/item/ammo_casing/shotgun/meteorslug,
+		/obj/item/ammo_casing/shotgun/dart/bioterror,
+	)
+	/// Casings (and their subtypes) the omnilathe will not print for reasons listed below
+	var/list/blacklisted_casings = list(
+		/obj/item/ammo_casing/shotgun/honkshot, // this is useless for antagging
+		/obj/item/ammo_casing/shotgun/antitide, // im pretty sure this got removed from crew access for being stupidly OP
+		/obj/item/ammo_casing/shotgun/beehive, // this shotty shell is kinda ass nobody should use this
+		/obj/item/ammo_casing/shotgun/hydrakinetic, // These don't fit in regular shotgun rounds so there's no reason to let them be printable
+		/obj/item/ammo_casing/shotgun/kinetic, // see above
+		/obj/item/ammo_casing/shotgun/scatterlaser, // NT energy syndie ballistics
+		/obj/item/ammo_casing/shotgun/dart, // bioterror darts are still printable Dont worry. im removing this because it's redundant. (I COMPILED THE GAME AND BIOTERROR DARTS SHOW)
+	)
+	/// Override a casing's current name with a custom one in the UI.
+	var/list/casing_name_overrides = list(
+		/obj/item/ammo_casing/shotgun/dart/bioterror = "bioterror shotgun dart",
 	)
 	/// Designs only the omnilathe can print, added to its autolathe recipe list by id.
 	var/list/bonus_design_ids = list(
@@ -140,7 +155,7 @@
 	. = ..()
 	// Flatpacker original code is stupid and uses stock parts but doesnt have stock parts so I just hardcode ts
 	if(materials && !materials.silo)
-		materials.set_local_size(500 * SHEET_MATERIAL_AMOUNT)
+		materials.set_local_size(10000 * SHEET_MATERIAL_AMOUNT)
 	efficiency_coeff = 1
 	creation_efficiency = 1.0
 	time_per_round = 0.4 SECONDS
@@ -473,7 +488,7 @@
 		for(var/datum/design/blueprint as anything in disky.blueprints)
 			if(!blueprint)
 				continue
-			if(blueprint.build_type & AUTOLATHE)
+			if(blueprint.can_import_to_autolathe())
 				imported_designs[blueprint.id] = TRUE
 			else
 				LAZYADD(not_imported, blueprint.name)
@@ -496,6 +511,10 @@
 		update_appearance()
 		playsound(loc, 'sound/items/weapons/autoguninsert.ogg', 18, TRUE)
 		return ITEM_INTERACT_SUCCESS
+
+	if(istype(tool, /obj/item/ammo_box))
+		balloon_alert(user, "disable combat mode to load!")
+		return ITEM_INTERACT_BLOCKING
 
 	if(isliving(user) && materials?.mat_container)
 		var/mob/living/living_user = user
@@ -664,6 +683,14 @@
 		possible_ammo_types = list(ammo_type)
 
 	for(var/obj/item/ammo_casing/our_casing as anything in possible_ammo_types)
+		var/casing_blacklisted = FALSE
+		// Explicit bonus entries override the blacklist (a blacklisted parent shouldn't hide a bonus subtype).
+		for(var/blacklisted_path in (our_casing in bonus_printable_casings) ? list() : blacklisted_casings)
+			if(ispath(our_casing, blacklisted_path))
+				casing_blacklisted = TRUE
+				break
+		if(casing_blacklisted)
+			continue
 		if(!(initial(our_casing.can_be_printed)) && !(our_casing in bonus_printable_casings))
 			continue
 		if(initial(our_casing.harmful) && !allowed_harmful)
@@ -691,7 +718,7 @@
 				mat_string += ", "
 
 		valid_casings += our_casing
-		valid_casings[our_casing] = initial(our_casing.name)
+		valid_casings[our_casing] = casing_name_overrides[our_casing] || initial(our_casing.name)
 		casing_mat_strings += mat_string
 
 /obj/machinery/rnd/production/omnilathe/proc/fill_magazine_start(casing_type)
