@@ -38,6 +38,11 @@
 /obj/effect/forcefield/syndicate_base/lavaland
 	icon_state = "shield-old"
 
+/obj/effect/forcefield/syndicate_base/hotel
+	icon_state = "shield-old"
+	name = "hotel security field"
+	desc = "A Twin-Nexus security barrier. It stays up until the hotel staff clock in."
+
 /obj/effect/mapping_helpers/syndicate_base_shield
 	name = "syndicate base shield"
 	icon = 'icons/effects/effects.dmi'
@@ -46,12 +51,18 @@
 	late = TRUE
 	var/list/protected_areas
 	var/field_type = /obj/effect/forcefield/syndicate_base
+	var/field_on_perimeter = FALSE
 	var/list/field_turfs = list()
 	var/list/sealed_areas = list()
 
 /obj/effect/mapping_helpers/syndicate_base_shield/lavaland
 	icon_state = "shield-old"
 	field_type = /obj/effect/forcefield/syndicate_base/lavaland
+
+/obj/effect/mapping_helpers/syndicate_base_shield/hotel
+	icon_state = "shield-old"
+	field_type = /obj/effect/forcefield/syndicate_base/hotel
+	field_on_perimeter = TRUE
 
 /obj/effect/mapping_helpers/syndicate_base_shield/LateInitialize(mapload_arg)
 	var/list/base_turfs = list()
@@ -65,10 +76,13 @@
 			RegisterSignal(spawner, COMSIG_GHOSTROLE_SPAWNED, PROC_REF(lower_shield))
 			spawner_count++
 		for(var/turf/edge_turf as anything in RANGE_TURFS(1, base_turf))
-			if(base_turfs[edge_turf] || field_turfs[edge_turf])
+			if(base_turfs[edge_turf])
 				continue
-			field_turfs[edge_turf] = TRUE
-			new field_type(edge_turf)
+			var/turf/field_turf = field_on_perimeter ? base_turf : edge_turf
+			if(field_turfs[field_turf])
+				continue
+			field_turfs[field_turf] = TRUE
+			new field_type(field_turf)
 		var/area/base_area = get_area(base_turf)
 		if(!(base_area.area_flags & NOTELEPORT))
 			base_area.area_flags |= NOTELEPORT
