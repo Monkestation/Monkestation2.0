@@ -220,6 +220,13 @@
 			parts += BP
 	return parts
 
+/// Returns TRUE if at least one of our bodyparts is organic (so fully augmented people are FALSE)
+/mob/living/carbon/proc/has_organic_bodypart()
+	for(var/obj/item/bodypart/part as anything in bodyparts)
+		if(part.bodytype & BODYTYPE_ORGANIC)
+			return TRUE
+	return FALSE
+
 ///Returns a list of damageable bodyparts
 /mob/living/carbon/proc/get_damageable_bodyparts(required_bodytype)
 	var/list/obj/item/bodypart/parts = list()
