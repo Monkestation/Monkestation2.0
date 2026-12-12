@@ -306,3 +306,58 @@
   - image: 'updated sprites: hair_hairfre (hairfre)'
   mqiib:
   - rscadd: new ling weapon
+2026-12-12:
+  DrDiasyl (DrTuxedo), SmArtKar, QuiteLiterallyAnything, 00-Steven, Hatterhat, SirNightKnight:
+  - refactor: Refactored the folder/biscuit interaction chain. Please report any issues.
+  - bugfix: Picking up paper into a folder/biscuit by clicking on the paper with it
+      is now less prone to inventory jank.
+  - qol: Picking up paper into a folder/biscuit now plays the pickup animation, consistent
+      with inserting it otherwise.
+  - qol: Folders and biscuit cards now have screentips.
+  - sound: Inserting paper into a folder now plays the pickup/drop sounds, consistent
+      with taking it out.
+  - rscadd: added white and black clipboards to the crafting menu.
+  - bugfix: Clipboards should no longer retain pens that got removed via Instant Recall
+  - bugfix: Paper on clipboards uses its own colour rather than that of the clipboard.
+  - image: Penlights got a new cleaner sprite to replace its ancient one
+  - rscadd: Penlights now emit purple light.
+  - image: fixed security pens having a jank sprite when clicked.
+  - bugfix: fixed monkey/banana pens not working correctly.
+  - spellcheck: fixed some spelling with penlight UV interactions with burn wounds.
+  - qol: You can now cut folders apart back into cardboard with wirecutters or a knife.
+  - qol: clipboards can pick up papers similar to folders.
+  - qol: paper renaming takes the initial name of the paper into account.
+  Longestarmlonglaw:
+  - code_imp: Redid the code of cannonballs. they now no longer have a hidden 10 damage
+      penalty
+  - balance: 'As a consequence, cannonball damage has been increased across the board
+      by 10
+
+      :cl:
+
+      ## Pre-Merge Checklist
+
+      - [x] You tested this on a local server.
+
+      - [x] This code did not runtime during testing.
+
+      - [x] You documented all of your changes.'
+  - qol: shotgun boxes now keep loading one shell at a time until the gun is full
+      or the box is empty. Less spamclicking yay!
+  - bugfix: shotgun shell boxes can now load guns that still have spent shells inside,
+      such as double-barreled shotguns.
+  - bugfix: Checking a gun's or magazine's ammo info no longer shuffles its rounds
+      or rotates it's cylinder.
+  - bugfix: Spent shells that fire multiple pellets no longer look unused.
+  - bugfix: 'Abandoned IPCs get mechanical toolboxes so they can actually escape maint
+      if their doorjack is not good enough. (surrounded by walls)
+
+      :cl:
+
+      ## Pre-Merge Checklist
+
+      - [x] You tested this on a local server.
+
+      - [x] This code did not runtime during testing.
+
+      - [x] You documented all of your changes.'

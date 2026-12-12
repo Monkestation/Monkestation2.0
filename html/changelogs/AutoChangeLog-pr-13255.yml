@@ -1,7 +1,0 @@
-author: "Longestarmlonglaw"
-delete-after: True
-changes:
-  - qol: "shotgun boxes now keep loading one shell at a time until the gun is full or the box is empty. Less spamclicking yay!"
-  - bugfix: "shotgun shell boxes can now load guns that still have spent shells inside, such as double-barreled shotguns."
-  - bugfix: "Checking a gun's or magazine's ammo info no longer shuffles its rounds or rotates it's cylinder."
-  - bugfix: "Spent shells that fire multiple pellets no longer look unused."
