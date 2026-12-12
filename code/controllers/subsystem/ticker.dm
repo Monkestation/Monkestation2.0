@@ -489,6 +489,7 @@ SUBSYSTEM_DEF(ticker)
 	if(length(spare_id_candidates))
 		picked_spare_id_candidate = pick(spare_id_candidates)
 
+	var/list/clocked_in = list()
 	for(var/mob/dead/new_player/new_player_mob as anything in GLOB.new_player_list)
 		if(QDELETED(new_player_mob) || !isliving(new_player_mob.new_character) || !new_player_mob.client)
 			CHECK_TICK
@@ -501,6 +502,7 @@ SUBSYSTEM_DEF(ticker)
 		if(player_assigned_role.job_flags & JOB_EQUIP_RANK)
 			SSjob.EquipRank(new_player_living, player_assigned_role, new_player_mob.client)
 		player_assigned_role.after_roundstart_spawn(new_player_living, new_player_mob.client)
+		clocked_in[new_player_mob.ckey] = 100
 		if(picked_spare_id_candidate == new_player_mob)
 			captainless = FALSE
 			var/acting_captain = !is_captain_job(player_assigned_role)
@@ -525,6 +527,8 @@ SUBSYSTEM_DEF(ticker)
 			new_player_mob.client.readied_store.finalize_purchase_spawn(new_player_mob, new_player_living)
 
 		CHECK_TICK
+
+	INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(mass_adjust_metacoins), clocked_in, "Clocked in on time!", TRUE, FALSE)
 
 	if(captainless)
 		for(var/mob/dead/new_player/new_player_mob as anything in GLOB.new_player_list)
