@@ -40349,6 +40349,9 @@
 	dir = 8
 	},
 /obj/machinery/light/small/directional/north,
+/obj/effect/mapping_helpers/syndicate_base_shield{
+	protected_areas = list(/area/ruin/syndicate_lava_base)
+	},
 /turf/open/floor/carpet/grimey,
 /area/ruin/syndicate_lava_base)
 "pCt" = (

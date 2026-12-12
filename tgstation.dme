@@ -8997,6 +8997,7 @@
 #include "monkestation\code\modules\surgery\organs\internal\appendix\fidgetappendix.dm"
 #include "monkestation\code\modules\surgery\organs\internal\spleen\_spleen.dm"
 #include "monkestation\code\modules\syndicate_ghostroles\_base.dm"
+#include "monkestation\code\modules\syndicate_ghostroles\base_shield.dm"
 #include "monkestation\code\modules\syndicate_ghostroles\depot.dm"
 #include "monkestation\code\modules\syndicate_ghostroles\listeningpost.dm"
 #include "monkestation\code\modules\tgui\states\holder.dm"
