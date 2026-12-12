@@ -1,5 +1,0 @@
-author: "Longestarmlonglaw"
-delete-after: True
-changes:
-  - code_imp: "Redid the code of cannonballs. they now no longer have a hidden 10 damage penalty"
-  - balance: "As a consequence, cannonball damage has been increased across the board by 10\n:cl:\n## Pre-Merge Checklist\n- [x] You tested this on a local server.\n- [x] This code did not runtime during testing.\n- [x] You documented all of your changes."
