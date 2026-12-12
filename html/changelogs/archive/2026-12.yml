@@ -307,6 +307,10 @@
   mqiib:
   - rscadd: new ling weapon
 2026-12-12:
+  Absolucy, mc-oofert:
+  - code_imp: slightly cleans up dance machine code
+  - bugfix: disco dances are less comparable to having a seizure
+  - qol: disco dances are now synchronized
   DrDiasyl (DrTuxedo), SmArtKar, QuiteLiterallyAnything, 00-Steven, Hatterhat, SirNightKnight:
   - refactor: Refactored the folder/biscuit interaction chain. Please report any issues.
   - bugfix: Picking up paper into a folder/biscuit by clicking on the paper with it
