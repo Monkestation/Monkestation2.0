@@ -38,11 +38,6 @@
 /obj/effect/forcefield/syndicate_base/lavaland
 	icon_state = "shield-old"
 
-/obj/effect/forcefield/syndicate_base/hotel
-	icon_state = "shield-old"
-	name = "hotel security field"
-	desc = "A Twin-Nexus security barrier. It stays up until the hotel staff clock in."
-
 /obj/effect/mapping_helpers/syndicate_base_shield
 	name = "syndicate base shield"
 	icon = 'icons/effects/effects.dmi'
@@ -61,7 +56,7 @@
 
 /obj/effect/mapping_helpers/syndicate_base_shield/hotel
 	icon_state = "shield-old"
-	field_type = /obj/effect/forcefield/syndicate_base/hotel
+	field_type = /obj/effect/forcefield/syndicate_base/lavaland
 	field_on_perimeter = TRUE
 
 /obj/effect/mapping_helpers/syndicate_base_shield/LateInitialize(mapload_arg)
