@@ -21,6 +21,8 @@
 	#define STOP_GENERIC_REAGENT_EXAMINE (1<<0)
 ///from base of atom/examine_more(): (/mob)
 #define COMSIG_ATOM_EXAMINE_MORE "atom_examine_more"
+/// from atom/examine_more(): (/atom/examining, examine_list)
+#define COMSIG_MOB_EXAMINING_MORE "mob_examining_more"
 	//Positions for overrides list
 	#define EXAMINE_POSITION_ARTICLE (1<<0)
 	#define EXAMINE_POSITION_BEFORE (1<<1)

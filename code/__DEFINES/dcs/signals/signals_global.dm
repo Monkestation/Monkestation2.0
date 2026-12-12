@@ -114,6 +114,9 @@
 ///Global signal sent when the player list grows. Called by [mob/add_to_player_list] (mob/player)
 #define COMSIG_GLOB_PLAYER_LOGIN "!player_login"
 
+/// Sent from broadcast() after every radio hearer got the message: (list/radios, list/receive, atom/movable/virtualspeaker/virt, datum/language/language, message, frequency, list/spans, list/message_mods)
+#define COMSIG_GLOB_RADIO_BROADCAST "!radio_broadcast"
+
 ///Global signal sent when the player list shrinks. Called by [mob/remove_from_player_list] (mob/player)
 #define COMSIG_GLOB_PLAYER_LOGOUT "!player_logout"
 
