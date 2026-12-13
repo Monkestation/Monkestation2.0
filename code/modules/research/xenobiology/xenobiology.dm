@@ -576,7 +576,7 @@
 		if(SLIME_ACTIVATE_MAJOR)
 			to_chat(user, span_warning("You feel time slow down..."))
 			if(do_after(user, 3 SECONDS, target = user))
-				new /obj/effect/timestop(get_turf(user), 2, 5 SECONDS, null)
+				new /obj/effect/timestop(get_turf(user), 2, 5 SECONDS, list(user))
 				return 120 SECONDS
 
 /obj/item/slime_extract/rainbow
