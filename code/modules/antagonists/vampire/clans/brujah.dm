@@ -16,7 +16,7 @@
 		/datum/discipline/presence/brujah,
 	)
 
-/datum/vampire_clan/brujah/New(datum/antagonist/vampire/owner_datum)
+/datum/vampire_clan/brujah/on_join()
 	. = ..()
 	vampiredatum.frenzy_threshold = 75
 

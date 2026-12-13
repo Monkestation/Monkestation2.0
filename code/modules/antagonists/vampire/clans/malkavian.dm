@@ -25,7 +25,7 @@
 	favorite_phobia = null
 	return ..()
 
-/datum/vampire_clan/malkavian/New(datum/antagonist/vampire/owner_datum)
+/datum/vampire_clan/malkavian/on_join()
 	. = ..()
 	vampiredatum.owner.current.playsound_local(get_turf(vampiredatum.owner.current), 'sound/music/antag/creepalert.ogg', 80, FALSE, pressure_affected = FALSE, use_reverb = FALSE)
 	to_chat(vampiredatum.owner.current, span_hypnophrase("Welcome, childe of Malkav..."))

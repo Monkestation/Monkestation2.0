@@ -267,11 +267,13 @@
 			return "Methuselah"
 
 /datum/antagonist/vampire/proc/get_clan_description(datum/vampire_clan/clan_type)
+	var/static/list/clan_previews = init_subtypes_w_path_keys(/datum/vampire_clan)
+	var/datum/vampire_clan/clan = clan_previews[clan_type]
 	var/list/discipline_names = list()
-	for(var/datum/discipline/discipline_type as anything in clan_type::discipline_types)
+	for(var/datum/discipline/discipline_type as anything in clan.discipline_types)
 		discipline_names += span_tooltip(discipline_type::discipline_explanation, discipline_type::name)
 	var/disciplines = span_tooltip("Disciplines are the supernatural gifts of the vampiric curse. Spend Ranks to advance them and unlock new powers.", "Disciplines")
-	return "[clan_type::join_description]\n<b>[disciplines]:</b> [jointext(discipline_names, ", ")]"
+	return "[clan.join_description]\n<b>[disciplines]:</b> [jointext(discipline_names, ", ")]"
 
 /// Checks to see if an entity counts as a mortal who would notice a vampire doing something supernatural
 /datum/antagonist/vampire/proc/is_mortal_witness(mob/living/watcher, recursion = 1)

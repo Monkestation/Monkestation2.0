@@ -18,7 +18,7 @@
 		/datum/discipline/thaumaturgy,
 	)
 
-/datum/vampire_clan/debug/New(datum/antagonist/vampire/owner_datum)
+/datum/vampire_clan/debug/on_join()
 	. = ..()
 	vampiredatum.vampire_level_unspent = 35
 #endif

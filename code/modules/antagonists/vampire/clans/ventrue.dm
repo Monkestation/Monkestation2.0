@@ -23,7 +23,7 @@
 		"service" = DEPARTMENT_BITFLAG_SERVICE,
 	)
 
-/datum/vampire_clan/ventrue/New(datum/antagonist/vampire/owner_datum)
+/datum/vampire_clan/ventrue/on_join()
 	// picked before the parent runs, since it pushes the description to the UI
 	var/list/staffed_departments = list()
 	for(var/mob/living/carbon/human/crew in GLOB.alive_mob_list)

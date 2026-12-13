@@ -50,7 +50,7 @@
 
 /**
  * Starting Humanity score, some clans are closer to the beast, some closer to humanity.
- * We start out at null and set it in new because we want a fall back to the global default if none is set.
+ * Clans that leave this null use the global default when a vampire joins.
  * 10 	Saintly			Toreador
  * 9 	Compassionate	Ventrue
  * 8 	Caring			Malkavian, Brujah
@@ -67,7 +67,14 @@
 
 /datum/vampire_clan/New(datum/antagonist/vampire/owner_datum)
 	. = ..()
+	if(!owner_datum)
+		return
+
 	vampiredatum = owner_datum
+	on_join()
+
+/// Run clan effects only when a vampire joins. Menu previews have no owner.
+/datum/vampire_clan/proc/on_join()
 	// Apply clan-specific default humanity; fall back to the global default only if none was set.
 	if(isnull(default_humanity))
 		default_humanity = VAMPIRE_DEFAULT_HUMANITY
