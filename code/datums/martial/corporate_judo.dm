@@ -153,16 +153,17 @@
 	reset_streak(defender)
 	if(!attacker.body_position == STANDING_UP || !defender.body_position == STANDING_UP)
 		return MARTIAL_ATTACK_INVALID
-
+/*
 	if(defender.pulledby != attacker)
 		defender.visible_message("<span class='warning'>[defender] managed to struggle out of [attacker]'s throw.</span>", \
 						"<span class='userdanger'>You wrestle out of [attacker]'s grip!</span>")
 		return MARTIAL_ATTACK_INVALID
+*/
 	defender.visible_message("<span class='warning'>[attacker] judo throws [defender] to ground!</span>", \
 						"<span class='userdanger'>[attacker] judo throws you to the ground!</span>")
 	playsound(get_turf(attacker), 'sound/items/weapons/slam.ogg', 40, TRUE, -1)
 	defender.apply_damage(25, STAMINA)
-	defender.Knockdown(7 SECONDS, prevent_drop = TRUE)
+	defender.Knockdown(5 SECONDS, prevent_drop = TRUE)
 	log_combat(attacker, defender, "Melee attacked with martial-art [src] : Judo Throw")
 	return MARTIAL_ATTACK_SUCCESS
 
