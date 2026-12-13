@@ -108,6 +108,10 @@ GLOBAL_LIST_INIT(hailer_phrases, list(
 
 /obj/item/clothing/mask/gas/sechailer/swat/alt/pig
 	icon_state = "swat2"
+	unique_reskin = list(
+		Bulky = "swat2",
+		Slim = "swat3"
+	)
 
 /obj/item/clothing/mask/gas/sechailer/swat/spacepol
 	name = "spacepol mask"
