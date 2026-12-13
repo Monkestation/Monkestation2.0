@@ -181,13 +181,15 @@
 		return null
 
 ///Returns a random reagent path minus blacklisted reagents
-/proc/get_random_reagent_id()
+/proc/get_random_reagent_id(list/blacklist)
 	var/static/list/random_reagents
 	if(!length(random_reagents))
 		random_reagents = list()
 		for(var/datum/reagent/reagent_path as anything in subtypesof(/datum/reagent))
 			if(initial(reagent_path.chemical_flags) & REAGENT_CAN_BE_SYNTHESIZED)
 				random_reagents += reagent_path
+	if(length(blacklist))
+		return pick(random_reagents - blacklist)
 	return pick(random_reagents)
 
 ///Returns a random reagent path

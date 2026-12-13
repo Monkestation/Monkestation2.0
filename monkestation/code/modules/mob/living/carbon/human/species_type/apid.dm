@@ -22,9 +22,6 @@
 	plural_form = "Apids"
 	id = SPECIES_APID
 
-	inherent_traits = list(
-		TRAIT_HAS_MARKINGS,
-	)
 	inert_mutation = /datum/mutation/wings
 	inherent_biotypes = MOB_ORGANIC|MOB_HUMANOID|MOB_BUG
 	inherent_factions = list(FACTION_HIVE)
@@ -79,12 +76,20 @@
 	change_stat.Grant(human_who_gained_species)
 
 	if(human_who_gained_species.hud_used)
-		var/datum/hud/hud_used = human_who_gained_species.hud_used
+		on_hud_created(human_who_gained_species)
+	else
+		RegisterSignal(human_who_gained_species, COMSIG_MOB_HUD_CREATED, PROC_REF(on_hud_created))
 
-		honeydisplay = new /atom/movable/screen/apid/honey(null, hud_used)
-		hud_used.infodisplay += honeydisplay
-		adjust_honeycount(0)
-		hud_used.show_hud(hud_used.hud_version)
+/// Gives the apid its honey counter once it has a HUD to put it on
+/datum/species/apid/proc/on_hud_created(mob/source)
+	SIGNAL_HANDLER
+	if(honeydisplay)
+		return
+	var/datum/hud/hud_used = source.hud_used
+	honeydisplay = new /atom/movable/screen/apid/honey(null, hud_used)
+	hud_used.infodisplay += honeydisplay
+	adjust_honeycount(0)
+	hud_used.show_hud(hud_used.hud_version)
 
 /datum/species/apid/proc/adjust_honeycount(amount)
 	stored_honey = max(0, amount + stored_honey)
@@ -92,7 +97,7 @@
 
 /datum/species/apid/on_species_loss(mob/living/carbon/human/C, datum/species/new_species, pref_load)
 	. = ..()
-	UnregisterSignal(C, COMSIG_MOB_APPLY_DAMAGE_MODIFIERS)
+	UnregisterSignal(C, list(COMSIG_MOB_APPLY_DAMAGE_MODIFIERS, COMSIG_MOB_HUD_CREATED))
 	if(build)
 		build.Remove(C)
 	if(pollinate)
@@ -105,19 +110,6 @@
 
 		hud_used.infodisplay -= honeydisplay
 		QDEL_NULL(honeydisplay)
-
-/datum/species/apid/spec_life(mob/living/carbon/human/H, seconds_per_tick, times_fired)
-	. = ..()
-	if(honeydisplay)
-		return
-
-	if(H.hud_used)
-		var/datum/hud/hud_used = H.hud_used
-
-		honeydisplay = new /atom/movable/screen/apid/honey(null, hud_used)
-		hud_used.infodisplay += honeydisplay
-		adjust_honeycount(0)
-		hud_used.show_hud(hud_used.hud_version)
 
 /datum/species/apid/proc/damage_weakness(datum/source, list/damage_mods, damage_amount, damagetype, def_zone, sharpness, attack_direction, obj/item/attacking_item)
 	SIGNAL_HANDLER

@@ -519,10 +519,6 @@
 
 	return bodypart_organs
 
-//Return TRUE to get whatever mob this is in to update health.
-/obj/item/bodypart/proc/on_life(seconds_per_tick, times_fired)
-	SHOULD_CALL_PARENT(TRUE)
-
 /**
  * #receive_damage
  *
@@ -1042,7 +1038,8 @@
 			var/datum/color_palette/located = human_owner.dna.color_palettes[palette]
 			if(!located)
 				species_color = initial(palette.default_color)
-			species_color = located.return_color(palette_key)
+			else
+				species_color = located.return_color(palette_key)
 		else
 			var/datum/species/owner_species = human_owner.dna.species
 			if(owner_species.fixed_mut_color)
@@ -1057,6 +1054,9 @@
 	update_draw_color()
 
 	recolor_external_organs()
+	// Ensures marking overlays are updated accordingly as well
+	for(var/datum/bodypart_overlay/simple/body_marking/marking in bodypart_overlays)
+		marking.set_appearance(human_owner.dna.features[marking.dna_feature_key], species_color, human_owner.dna)
 	return TRUE
 
 /// Returns the limb style from style_icons this limb is drawn with right now, or null if it uses its normal icon
@@ -1251,18 +1251,17 @@
 			// it's more important to keep it consistent for things like getflaticon
 			owner.apply_height(generated_overlay, ENTIRE_BODY)
 
-	// And finally put bodypart_overlays on if not husked
-	if(!is_husked)
-		//Draw external organs like horns and frills
-		// Height is applied again in here so we can specify where the overlay is set (ie offset_location)
-		for(var/datum/bodypart_overlay/overlay as anything in bodypart_overlays)
-			if(!overlay.can_draw_on_bodypart(src, owner))
-				continue
-			for(var/actual_overlay, actual_overlay_flags in overlay.get_all_overlays(src))
-				if(has_height)
-					owner.apply_height(actual_overlay, overlay.offset_location)
-				.[actual_overlay] = actual_overlay_flags
+	//Draw external organs like horns and frills
+	// Height is applied again in here so we can specify where the overlay is set (ie offset_location)
+	for(var/datum/bodypart_overlay/overlay as anything in bodypart_overlays)
+		if(!overlay.can_draw_on_bodypart(src, owner))
+			continue
+		for(var/actual_overlay, actual_overlay_flags in overlay.get_all_overlays(src))
+			if(has_height)
+				owner.apply_height(actual_overlay, overlay.offset_location)
+			.[actual_overlay] = actual_overlay_flags
 
+	if(!is_husked)
 		// Then texture everything at once, including bodypart overlays
 		for(var/datum/bodypart_texture/texture as anything in bodypart_textures)
 			if(!texture.can_texture_bodypart(src))

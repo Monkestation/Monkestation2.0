@@ -36,7 +36,7 @@
 		/obj/item/organ/external/ipc_screen = "BSOD",
 	)
 
-	mutant_bodyparts = list("ipc_chassis")
+	mutant_bodyparts = list(FEATURE_IPC_CHASSIS)
 
 	changesource_flags = MIRROR_BADMIN | WABBAJACK | MIRROR_MAGIC | MIRROR_PRIDE | ERT_SPAWN | RACE_SWAP | SLIME_EXTRACT
 	reagent_tag = PROCESS_SYNTHETIC
@@ -151,12 +151,12 @@
 	if(!features)
 		return
 
-	var/datum/sprite_accessory/ipc_chassis/chassis_of_choice = GLOB.ipc_chassis_list[features["ipc_chassis"]]
+	var/datum/sprite_accessory/ipc_chassis/chassis_of_choice = SSaccessories.feature_list[FEATURE_IPC_CHASSIS][features[FEATURE_IPC_CHASSIS]]
 
 	if(!chassis_of_choice)
-		var/random_chassis = pick(GLOB.ipc_chassis_list)
-		chassis_of_choice = GLOB.ipc_chassis_list[random_chassis]
-		features["ipc_chassis"] = random_chassis
+		var/random_chassis = pick(SSaccessories.feature_list[FEATURE_IPC_CHASSIS])
+		chassis_of_choice = SSaccessories.feature_list[FEATURE_IPC_CHASSIS][random_chassis]
+		features[FEATURE_IPC_CHASSIS] = random_chassis
 
 	for(var/obj/item/bodypart/bodypart as anything in target.bodyparts) //Override bodypart data as necessary
 		if(QDELETED(bodypart))

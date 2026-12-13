@@ -77,6 +77,13 @@
 	icon = 'icons/obj/devices/new_assemblies.dmi'
 	icon_state = "rawcore_dimensional"
 
+/obj/item/raw_anomaly_core/weather
+	name = "raw weather core"
+	desc = "The raw core of a weather anomaly. It makes you wish for a rainy day."
+	anomaly_type = /obj/item/assembly/signaler/anomaly/weather
+	icon = 'icons/obj/devices/new_assemblies.dmi'
+	icon_state = "rawcore_weather"
+
 /obj/item/raw_anomaly_core/ectoplasm //Has no cargo order option, but can sometimes be a roundstart pick
 	name = "\improper ectoplasm anomaly core"
 	desc = "The raw core of an ectoplasmic anomaly. It wants to share its secrets with you."

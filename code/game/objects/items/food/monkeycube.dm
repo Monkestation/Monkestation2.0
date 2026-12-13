@@ -41,7 +41,7 @@
 
 	var/mob/living/bananas
 	if(ispath(spawned_mob, /mob/living/carbon/human/species/monkey))
-		bananas = new spawned_mob(drop_location(), TRUE, spammer)
+		bananas = new spawned_mob(drop_location(), null, TRUE, spammer)
 	else
 		bananas = new spawned_mob(drop_location())
 

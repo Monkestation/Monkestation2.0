@@ -27,3 +27,13 @@
 #define LIMB_OVERLAY_TALL_ICON (1<<3)
 /// Core part of the bodypart, like the actual bodypart icon
 #define LIMB_OVERLAY_CORE (1<<4)
+
+/// Do not draw this bodypart overlay on husks
+#define HUSK_OVERLAY_NONE 0
+/// Draw this overlay on husks but grayscale it
+#define HUSK_OVERLAY_GRAYSCALE 1
+/// Draw this overlay on husks as normal
+#define HUSK_OVERLAY_NORMAL 2
+
+/// Bodypart overlay emissives sit this far above their layer, so another overlay's blocker on the same layer can't cover them
+#define EMISSIVE_OVER_BLOCKER_OFFSET 0.01

@@ -46,7 +46,11 @@
 
 /// Creates whatever mob the spawner makes. Return FALSE if we want to exit from here without doing that, returning NULL will be logged to admins.
 /obj/effect/mob_spawn/proc/create(mob/mob_possessor, newname, is_pref_loaded)
-	var/mob/living/spawned_mob = new mob_type(get_turf(src)) //living mobs only
+	var/mob/living/spawned_mob
+	if(ispath(mob_type, /mob/living/carbon/human))
+		spawned_mob = new mob_type(get_turf(src), get_mob_species(mob_possessor, is_pref_loaded))
+	else
+		spawned_mob = new mob_type(get_turf(src)) //living mobs only
 	name_mob(spawned_mob, newname)
 	special(spawned_mob, mob_possessor)
 	if(!is_pref_loaded)
@@ -54,14 +58,16 @@
 	spawned_mob_ref = WEAKREF(spawned_mob)
 	return spawned_mob
 
+/// Returns the species typepath a human spawned by this spawner should be initialized with.
+/obj/effect/mob_spawn/proc/get_mob_species(mob/mob_possessor, apply_prefs)
+	return mob_species
+
 /obj/effect/mob_spawn/proc/special(mob/living/spawned_mob)
 	SHOULD_CALL_PARENT(TRUE)
 	if(faction)
 		spawned_mob.faction = faction
 	if(ishuman(spawned_mob))
 		var/mob/living/carbon/human/spawned_human = spawned_mob
-		if(mob_species)
-			spawned_human.set_species(mob_species)
 		spawned_human.dna.species.give_important_for_life(spawned_human) // for preventing plasmamen from combusting immediately upon spawning
 		spawned_human.underwear = "Nude"
 		spawned_human.undershirt = "Nude"

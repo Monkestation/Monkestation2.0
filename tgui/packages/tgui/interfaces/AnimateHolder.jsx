@@ -49,8 +49,7 @@ const AnimateSteps = (props) => {
           <LabeledList>
             {variables.map(({ name, type }) => {
               const isRandom = step[name] === 'RANDOM';
-              const randomRange =
-                isRandom && random_vars[index] && random_vars[index][name];
+              const randomRange = isRandom && random_vars[index]?.[name];
               const [randomMin, randomMax] = randomRange || [0, 0];
 
               return (

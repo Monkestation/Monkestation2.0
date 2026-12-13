@@ -16,15 +16,14 @@
 		EXTERNAL_FRONT = BODY_FRONT_LAYER,
 		EXTERNAL_BEHIND = BODY_BEHIND_LAYER,
 	)
-	feature_key = "arachnid_appendages"
-
-/datum/bodypart_overlay/mutant/arachnid_appendages/get_global_feature_list()
-	return GLOB.arachnid_appendages_list
+	feature_key = FEATURE_ARACHNID_APPENDAGES
 
 /datum/bodypart_overlay/mutant/arachnid_appendages/get_base_icon_state()
 	return sprite_datum.icon_state //i hate you
 
-/datum/bodypart_overlay/mutant/arachnid_appendages/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner)
+/datum/bodypart_overlay/mutant/arachnid_appendages/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner, mob/living/carbon/owner)
+	if(!..())
+		return FALSE
 	var/mob/living/carbon/human/human = bodypart_owner.owner
 	if(!istype(human))
 		return TRUE

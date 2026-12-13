@@ -14,21 +14,18 @@
 	icon_state = "plumage"
 	icon = 'monkestation/code/modules/the_bird_inside_of_me/icons/ornithidfeatures.dmi'
 
-	dna_block = DNA_AVIAN_EARS_BLOCK // putting this as a reminder to future c*ders, this used to be part of ears.
+	dna_block = /datum/dna_block/feature/accessory/ears_avian // putting this as a reminder to future c*ders, this used to be part of ears.
 	bodypart_overlay = /datum/bodypart_overlay/mutant/plumage
 	use_mob_sprite_as_obj_sprite = TRUE
 	slot = ORGAN_SLOT_EXTERNAL_FEATHERS
 
 /datum/bodypart_overlay/mutant/plumage
-	feature_key = "ears_avian"
+	feature_key = FEATURE_EARS_AVIAN
 	layers = list(EXTERNAL_FRONT = BODY_FRONT_LAYER)
 	color_source = ORGAN_COLOR_OVERRIDE
 	palette = /datum/color_palette/ornithids
 	palette_key = "plummage"
 	fallback_key = "feather_main"
-
-/datum/bodypart_overlay/mutant/plumage/get_global_feature_list()
-	return GLOB.avian_ears_list
 
 /datum/sprite_accessory/plumage
 	icon = 'monkestation/code/modules/the_bird_inside_of_me/icons/ornithidfeatures.dmi'

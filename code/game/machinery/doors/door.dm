@@ -591,6 +591,10 @@
 	. = ..()
 	AddComponent(/datum/component/redirect_attack_hand_from_turf)
 
+/obj/machinery/door/morgue/bumpopen(mob/user)
+	if(!issilicon(user)) // this door isn't electronic, you NEED hands to open, womp womp
+		return ..()
+
 /obj/machinery/door/get_dumping_location()
 	return null
 
