@@ -26,10 +26,10 @@ export SPACEMAN_DMM_VERSION=suite-1.12
 export PYTHON_VERSION=3.10.0
 
 #dreamluau repo
-export DREAMLUAU_REPO="tgstation/dreamluau"
+export DREAMLUAU_REPO="Absolucy/dreamluau"
 
 #dreamluau git tag
-export DREAMLUAU_VERSION="0.3.0"
+export DREAMLUAU_VERSION="ca3c18f7c96b774f681639f5025040884328231b"
 
 #navmap-pathfinder repo
 export NAVMAP_PATHFINDER_REPO="CabinetOnFire/navmap-pathfinder"

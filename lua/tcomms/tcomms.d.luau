@@ -120,3 +120,21 @@ declare function warn(...: any): ()
 
 --- Evaluates `value` using DM truthiness rules (`nil`, `false`, `0`, and `""` are false).
 declare function is_true(value: any): boolean
+
+--- Returns a 16-digit hexadecimal fingerprint of a Luau table. Skips BYOND userdata.
+--- Checks the deadline between tables and cannot yield during the walk.
+declare function table_hash(t: { [any]: any }): string
+
+--- Volatile fields describing the current execution context.
+declare _exec: {
+	--- The active execution time limit in milliseconds (per-state override or global), or `nil` if unset.
+	limit: number?,
+	--- Elapsed milliseconds for the top-level call, including compilation, loading and re-entrant DM calls.
+	time: number,
+	--- Remaining milliseconds before DM's shared tick deadline expires (`DREAMLUAU_SET_TICK_DEADLINE_MILLIS`), or `nil` if unset.
+	tick_remaining: number?,
+	--- The step budget for this state (per-state override or global), or `nil` if unset.
+	step_budget: number?,
+	--- Luau interrupt checks so far, including callbacks during loading, even without a budget.
+	steps_used: number?,
+}

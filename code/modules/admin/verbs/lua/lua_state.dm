@@ -131,6 +131,9 @@ GLOBAL_PROTECT(lua_state_stack)
 				entry["repeats"] = 0
 			index_of_log = index
 			entry["repeats"]++
+			if(isnum(result["steps"]))
+				entry["steps"] = result["steps"]
+				entry["elapsed_ms"] = result["elapsed_ms"]
 			append_to_log = FALSE
 			break
 	if(append_to_log)
@@ -151,6 +154,10 @@ GLOBAL_PROTECT(lua_state_stack)
 /datum/lua_state/proc/compile_script(script)
 	return DREAMLUAU_COMPILE(internal_id, script)
 
+/// Returns bytecode on success or the syntax error and its line number.
+/datum/lua_state/proc/try_compile_script(script)
+	return DREAMLUAU_TRY_COMPILE(internal_id, script)
+
 /datum/lua_state/proc/_finalize_load(result, chunk_name, chunk_source)
 	// Internal errors unrelated to the code being executed are returned as text rather than lists
 	if(isnull(result))
@@ -167,7 +174,11 @@ GLOBAL_PROTECT(lua_state_stack)
 	GLOB.lua_usr = usr
 	DREAMLUAU_SET_USR
 	GLOB.lua_state_stack += WEAKREF(src)
-	var/result = DREAMLUAU_LOAD(internal_id, script, chunk_name)
+	var/result
+	try
+		result = DREAMLUAU_LOAD(internal_id, script, chunk_name)
+	catch(var/exception/error)
+		result = parse_error(error.name, chunk_name)
 	SSlua.needs_gc_cycle |= src
 	pop(GLOB.lua_state_stack)
 	GLOB.lua_usr = tmp_usr
@@ -333,6 +344,18 @@ GLOBAL_PROTECT(lua_state_stack)
 		CRASH(result)
 	execution_limit_ms = null
 
+/// Sets the maximum number of Luau interrupt checks per run.
+/datum/lua_state/proc/set_step_budget(steps)
+	DREAMLUAU_SET_STATE_STEP_BUDGET(internal_id, steps)
+
+/// Falls back to the global step budget.
+/datum/lua_state/proc/clear_step_budget()
+	DREAMLUAU_CLEAR_STATE_STEP_BUDGET(internal_id)
+
+/// Prevents scripts from sleeping or yielding to DM. Requires preemption to be off.
+/datum/lua_state/proc/set_forbid_yield(forbid)
+	DREAMLUAU_SET_STATE_FORBID_YIELD(internal_id, !!forbid)
+
 /// Enables or disables preemptive yielding when this state reaches its execution limit.
 /datum/lua_state/proc/set_preemptive(enabled)
 	var/flag = !!enabled
@@ -370,6 +393,10 @@ GLOBAL_PROTECT(lua_state_stack)
 	if(!isnull(result))
 		CRASH(result)
 	optimization_level = level
+
+/// Keeps field reads live for the named global tables in future compilations.
+/datum/lua_state/proc/set_mutable_globals(list/names)
+	DREAMLUAU_SET_STATE_MUTABLE_GLOBALS(internal_id, names)
 
 /// Mounts a named API template defined with DREAMLUAU_DEFINE_API onto this state's globals.
 /datum/lua_state/proc/load_api(api_name)

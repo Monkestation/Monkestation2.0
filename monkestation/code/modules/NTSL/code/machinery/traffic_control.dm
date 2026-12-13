@@ -108,6 +108,8 @@
 			"run_code" = server.autoruncode,
 			"ready" = !!server.lua_runner?.ready,
 			"memory_bytes" = stats ? stats["memory_bytes"] : 0,
+			"total_steps" = stats ? stats["total_steps"] : 0,
+			"max_steps" = stats ? stats["max_steps"] : 0,
 			"error_count" = stats ? stats["error_count"] : 0,
 			"memory" = mem_entries,
 		))

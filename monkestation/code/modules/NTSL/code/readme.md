@@ -6,8 +6,17 @@ MODULE ID: NTSL
 
 ### Description:
 
-Allows people to modify radio traffic in sandboxed isolated Luau states via dreamluau 0.3,
+Allows people to modify radio traffic in sandboxed isolated Luau states via Dreamluau 0.3.1,
 for example adding jobs, filtering words, or building custom radio bots.
+
+Scripts have 50 ms for setup and 5 ms per signal. The server tracks Luau interrupt checks
+as steps without setting a step cap. Read `_exec.steps_used` during a run or check total and
+peak steps on the Network tab. Scripts must return immediately. Calling `sleep()` or yielding
+back to DM raises a Luau error. Coroutines can still yield to their Luau callers.
+
+`memory` is shared across a network and `server_memory` belongs to one server. Both retain
+up to 500 top-level keys. The server uses `table_hash` to detect nested changes, with a limit
+of 4,096 entries per walk. Update fields in place so code holding the table sees later edits.
 
 ### TG Proc/File Changes:
 

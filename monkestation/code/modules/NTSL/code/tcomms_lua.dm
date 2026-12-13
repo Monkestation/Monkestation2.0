@@ -146,8 +146,7 @@ GLOBAL_LIST_EMPTY(tcomms_network_memory_rev)
 	if(!isnum(cid))
 		return istext(cid) ? cid : "Failed to create Luau compiler state."
 
-	// O0 avoids Luau's GETIMPORT caching of mutable global table fields like memory.foo in sandboxed states
-	DREAMLUAU_SET_STATE_OPTIMIZATION_LEVEL(cid, 0)
+	DREAMLUAU_SET_STATE_MUTABLE_GLOBALS(cid, list("memory", "server_memory"))
 	DREAMLUAU_LOAD_CONSTANTS(cid, "channels")
 	DREAMLUAU_LOAD_CONSTANTS(cid, "filters")
 	DREAMLUAU_LOAD_CONSTANTS(cid, "languages")
@@ -155,33 +154,17 @@ GLOBAL_LIST_EMPTY(tcomms_network_memory_rev)
 
 	// here be network dragons. i'm sorry.
 	var/bootstrap = "local __tcomms_max_mem_keys = [TCOMMS_LUA_MAX_MEM_VARS]\n" + @{"
-memory = {}
-server_memory = {}
-local __tcomms_shared_hash = '{}'
-local __tcomms_server_hash = '{}'
+local shared, server = {}, {}
+memory, server_memory = shared, server
+local shared_hash, server_hash
+local hash = table_hash
 
-local function __tcomms_hash(v, depth, seen)
-	local t = type(v)
-	if t == 'string' or t == 'number' or t == 'boolean' then
-		return t .. ':' .. tostring(v)
+-- Luau can cache the table itself even when field lookups are mutable
+local function replace_contents(target, source)
+	table.clear(target)
+	for key, value in next, source do
+		rawset(target, key, value)
 	end
-	if t ~= 'table' or depth > 6 or seen[v] then
-		return ''
-	end
-	seen[v] = true
-	local parts = {}
-	for k, val in pairs(v) do
-		local kt = type(k)
-		if kt == 'string' or kt == 'number' then
-			local h = __tcomms_hash(val, depth + 1, seen)
-			if h ~= '' then
-				table.insert(parts, kt .. ':' .. tostring(k) .. '=' .. h)
-			end
-		end
-	end
-	seen[v] = nil
-	table.sort(parts)
-	return '{' .. table.concat(parts, ',') .. '}'
 end
 
 local function __tcomms_clean_mem(v, depth, seen)
@@ -216,50 +199,44 @@ function __tcomms_has_entrypoint()
 	return type(process_signal) == 'function'
 end
 
-function __tcomms_init_memory(shared_mem, server_mem)
-	memory = if type(shared_mem) == 'table' then shared_mem else {}
-	server_memory = if type(server_mem) == 'table' then server_mem else {}
-	__tcomms_shared_hash = __tcomms_hash(memory, 0, {})
-	__tcomms_server_hash = __tcomms_hash(server_memory, 0, {})
+function __tcomms_init_memory(new_shared, new_server)
+	if new_shared ~= nil then
+		replace_contents(shared, new_shared)
+		shared_hash = hash(shared)
+		memory = shared
+	end
+	if new_server ~= nil then
+		replace_contents(server, new_server)
+		server_hash = hash(server)
+		server_memory = server
+	end
+end
+
+local function flush(target, current, previous_hash)
+	if type(current) ~= 'table' then
+		current = {}
+	end
+	if hash(current) == previous_hash and rawequal(current, target) then
+		return nil, previous_hash
+	end
+	local cleaned = __tcomms_clean_mem(current, 0, {})
+	replace_contents(target, cleaned)
+	local next_hash = hash(target)
+	return if next_hash ~= previous_hash then cleaned else nil, next_hash
 end
 
 function __tcomms_flush_memory()
-	if type(memory) ~= 'table' then
-		memory = {}
-	end
-	if type(server_memory) ~= 'table' then
-		server_memory = {}
-	end
-	local next_shared = __tcomms_hash(memory, 0, {})
-	local next_server = __tcomms_hash(server_memory, 0, {})
-	local shared_changed = next_shared ~= __tcomms_shared_hash
-	local server_changed = next_server ~= __tcomms_server_hash
-	local out = {
-		shared_changed = shared_changed,
-		server_changed = server_changed,
-	}
-	if shared_changed then
-		memory = __tcomms_clean_mem(memory, 0, {})
-		__tcomms_shared_hash = __tcomms_hash(memory, 0, {})
-		out.shared = memory
-	end
-	if server_changed then
-		server_memory = __tcomms_clean_mem(server_memory, 0, {})
-		__tcomms_server_hash = __tcomms_hash(server_memory, 0, {})
-		out.server = server_memory
-	end
+	local out = {}
+	out.shared, shared_hash = flush(shared, memory, shared_hash)
+	out.server, server_hash = flush(server, server_memory, server_hash)
+	out.shared_changed = out.shared ~= nil
+	out.server_changed = out.server ~= nil
+	memory, server_memory = shared, server
 	return out
 end
 
 function __tcomms_run_signal(sig, new_shared, new_server)
-	if new_shared ~= nil then
-		memory = if type(new_shared) == 'table' then new_shared else {}
-		__tcomms_shared_hash = __tcomms_hash(memory, 0, {})
-	end
-	if new_server ~= nil then
-		server_memory = if type(new_server) == 'table' then new_server else {}
-		__tcomms_server_hash = __tcomms_hash(server_memory, 0, {})
-	end
+	__tcomms_init_memory(new_shared, new_server)
 	sig.pass = is_true(sig.pass)
 	local res = process_signal(sig)
 	local out_sig
@@ -275,18 +252,13 @@ function __tcomms_run_signal(sig, new_shared, new_server)
 	return mem_sync
 end
 "}
-	var/boot_bc
-	try
-		boot_bc = DREAMLUAU_COMPILE(cid, bootstrap)
-	catch(var/exception/e)
+	var/list/boot = DREAMLUAU_TRY_COMPILE(cid, bootstrap)
+	if(boot["status"] != "ok")
 		DREAMLUAU_KILL_STATE(cid)
-		return e.name
-	if(!istext(boot_bc))
-		DREAMLUAU_KILL_STATE(cid)
-		return "Failed to compile telecomms bootstrap bytecode."
+		return boot["message"]
 
 	GLOB.tcomms_lua_compiler_state = cid
-	GLOB.tcomms_bootstrap_bytecode = boot_bc
+	GLOB.tcomms_bootstrap_bytecode = boot["bytecode"]
 	return null
 #endif
 
@@ -299,13 +271,12 @@ end
 	var/init_err = ensure_tcomms_lua_compiler()
 	if(init_err)
 		return list("error" = init_err)
-	try
-		var/bytecode = DREAMLUAU_COMPILE(GLOB.tcomms_lua_compiler_state, code)
-		if(!istext(bytecode))
-			return list("error" = "Failed to compile Luau bytecode.")
-		return list("bytecode" = bytecode)
-	catch(var/exception/e)
-		return list("error" = e.name)
+	var/list/result = DREAMLUAU_TRY_COMPILE(GLOB.tcomms_lua_compiler_state, code)
+	if(result["status"] == "ok")
+		return result
+	var/line = result["line"]
+	var/message = result["message"]
+	return list("error" = isnum(line) ? "tcomms:[line]: [message]" : message)
 #endif
 
 /// Manages an isolated dreamluau state for a single telecomms server.
@@ -419,9 +390,9 @@ end
 	state_id = new_id
 	GLOB.tcomms_lua_states[state_id] = src
 
-	DREAMLUAU_SET_STATE_PREEMPTIVE(state_id, FALSE)
+	DREAMLUAU_SET_STATE_FORBID_YIELD(state_id, TRUE)
 	DREAMLUAU_SET_STATE_MEMORY_LIMIT(state_id, TCOMMS_LUA_MEMORY_LIMIT)
-	DREAMLUAU_SET_STATE_OPTIMIZATION_LEVEL(state_id, 0)
+	DREAMLUAU_SET_STATE_MUTABLE_GLOBALS(state_id, list("memory", "server_memory"))
 	DREAMLUAU_SET_STATE_EXECUTION_LIMIT_MILLIS(state_id, TCOMMS_LUA_COMPILE_LIMIT_MS)
 
 	DREAMLUAU_LOAD_API(state_id, "tcomms")
@@ -441,7 +412,11 @@ end
 	var/net = holder?.network
 	var/list/init_shared = get_tcomms_network_memory(net)
 	var/list/init_server = islist(holder?.memory) ? holder.memory : list()
-	DREAMLUAU_CALL_FUNCTION(state_id, list("__tcomms_init_memory"), list(init_shared, init_server))
+	var/list/init_result = DREAMLUAU_CALL_FUNCTION(state_id, list("__tcomms_init_memory"), list(init_shared, init_server))
+	if(init_result["status"] != "finished")
+		last_error = init_result["message"]
+		destroy_state()
+		return list(last_error)
 	synced_network = net
 	synced_shared_rev = get_tcomms_network_memory_rev(net)
 	synced_server_rev = holder ? holder.memory_rev : 0
@@ -458,25 +433,23 @@ end
 		destroy_state()
 		return list(last_error)
 
-	switch(result["status"])
-		if("finished")
-			var/entry_check = DREAMLUAU_CALL_FUNCTION(state_id, list("__tcomms_has_entrypoint"), list())
-			var/has_entry = islist(entry_check) && length(entry_check["return_values"]) && entry_check["return_values"][1]
-			if(!has_entry)
-				last_error = "Script must define a global function named process_signal(sig)."
-				destroy_state()
-				return list(last_error)
-			var/flush_res = DREAMLUAU_CALL_FUNCTION(state_id, list("__tcomms_flush_memory"), list())
-			if(islist(flush_res) && flush_res["status"] == "finished" && length(flush_res["return_values"]))
-				apply_memory_sync(flush_res["return_values"][1])
-		if("sleep", "yield")
-			last_error = "Top-level telecomms script cannot sleep or yield."
-			destroy_state()
-			return list(last_error)
-		else
-			last_error = result["message"] || "Script error during load."
-			destroy_state()
-			return list(last_error)
+	if(result["status"] != "finished")
+		last_error = result["message"] || "Script error during load."
+		destroy_state()
+		return list(last_error)
+
+	var/list/entry_check = DREAMLUAU_CALL_FUNCTION(state_id, list("__tcomms_has_entrypoint"))
+	if(entry_check["status"] != "finished" || !length(entry_check["return_values"]) || !entry_check["return_values"][1])
+		last_error = entry_check["message"] || "Script must define a global function named process_signal(sig)."
+		destroy_state()
+		return list(last_error)
+
+	var/list/flush_result = DREAMLUAU_CALL_FUNCTION(state_id, list("__tcomms_flush_memory"))
+	if(flush_result["status"] != "finished" || !length(flush_result["return_values"]))
+		last_error = flush_result["message"] || "Failed to sync telecomms memory."
+		destroy_state()
+		return list(last_error)
+	apply_memory_sync(flush_result["return_values"][1])
 
 	DREAMLUAU_SET_STATE_EXECUTION_LIMIT_MILLIS(state_id, TCOMMS_LUA_EXEC_LIMIT_MS)
 	compiled_bytecode = bytecode
@@ -553,94 +526,83 @@ end
 	src.dry_run = FALSE
 	DREAMLUAU_STEP_GARBAGE(state_id)
 
-	if(!islist(result))
-		var/err = istext(result) ? result : "Unknown Luau execution failure."
-		append_log("\[ERROR\] ", err)
-		holder.add_entry(err, "Execution Error")
+	if(!islist(result) || result["status"] != "finished")
+		synced_shared_rev = -1
+		synced_server_rev = -1
+		var/error_message = islist(result) ? result["message"] : result
+		if(!istext(error_message))
+			error_message = "Unknown Luau execution failure."
+		append_log("\[ERROR\] ", error_message)
+		holder.add_entry(error_message, "Execution Error")
 		return
 
-	switch(result["status"])
-		if("finished")
-			var/list/ret_vals = result["return_values"]
-			var/list/envelope = length(ret_vals) ? ret_vals[1] : null
-			if(!islist(envelope))
-				return
-			if(dry_run)
-				if(envelope["shared_changed"])
-					synced_shared_rev = -1
-				if(envelope["server_changed"])
-					synced_server_rev = -1
-			else
-				apply_memory_sync(envelope)
-			var/ret = envelope["result"]
-			if(ret == FALSE)
-				signal.data["reject"] = TRUE
-				return
-			if(!islist(ret))
-				return
+	var/list/ret_vals = result["return_values"]
+	var/list/envelope = length(ret_vals) ? ret_vals[1] : null
+	if(!islist(envelope))
+		return
+	if(dry_run)
+		if(envelope["shared_changed"])
+			synced_shared_rev = -1
+		if(envelope["server_changed"])
+			synced_server_rev = -1
+	else
+		apply_memory_sync(envelope)
+	var/ret = envelope["result"]
+	if(ret == FALSE)
+		signal.data["reject"] = TRUE
+		return
+	if(!islist(ret))
+		return
 
-			var/msg = clean_field(ret["content"], orig_content, orig_content_enc, "content", MAX_BROADCAST_LEN, allow_num = TRUE)
-			if(!msg)
-				signal.data["reject"] = TRUE
-				return
-			signal.data["message"] = msg
+	var/msg = clean_field(ret["content"], orig_content, orig_content_enc, "content", MAX_BROADCAST_LEN, allow_num = TRUE)
+	if(!msg)
+		signal.data["reject"] = TRUE
+		return
+	signal.data["message"] = msg
 
-			if(isnum(ret["freq"]))
-				var/freq = ret["freq"]
-				if(findtext(num2text(freq), "."))
-					freq *= 10
-				signal.frequency = sanitize_frequency(freq, free = TRUE)
+	if(isnum(ret["freq"]))
+		var/freq = ret["freq"]
+		if(findtext(num2text(freq), "."))
+			freq *= 10
+		signal.frequency = sanitize_frequency(freq, free = TRUE)
 
-			var/set_source = clean_field(ret["source"], orig_source, orig_source_enc, "source", MAX_NAME_LEN)
-			if(set_source != orig_source_enc)
-				signal.data["realname"] = orig_source_enc
-				signal.virt.name = set_source
-			signal.data["name"] = set_source
+	var/set_source = clean_field(ret["source"], orig_source, orig_source_enc, "source", MAX_NAME_LEN)
+	if(set_source != orig_source_enc)
+		signal.data["realname"] = orig_source_enc
+		signal.virt.name = set_source
+	signal.data["name"] = set_source
 
-			var/set_job = clean_field(ret["job"], orig_job, orig_job_enc, "job", MAX_NAME_LEN)
-			signal.data["job"] = set_job
-			signal.virt.job = set_job
+	var/set_job = clean_field(ret["job"], orig_job, orig_job_enc, "job", MAX_NAME_LEN)
+	signal.data["job"] = set_job
+	signal.virt.job = set_job
 
-			if("pass" in ret)
-				signal.data["reject"] = !ret["pass"]
+	if("pass" in ret)
+		signal.data["reject"] = !ret["pass"]
 
-			signal.virt.verb_say = clean_field(ret["say"], orig_say, orig_say_enc, "say", 32)
-			signal.virt.verb_ask = clean_field(ret["ask"], orig_ask, orig_ask_enc, "ask", 32)
-			signal.virt.verb_yell = clean_field(ret["yell"], orig_yell, orig_yell_enc, "yell", 32)
-			signal.virt.verb_exclaim = clean_field(ret["exclaim"], orig_exclaim, orig_exclaim_enc, "exclaim", 32)
+	signal.virt.verb_say = clean_field(ret["say"], orig_say, orig_say_enc, "say", 32)
+	signal.virt.verb_ask = clean_field(ret["ask"], orig_ask, orig_ask_enc, "ask", 32)
+	signal.virt.verb_yell = clean_field(ret["yell"], orig_yell, orig_yell_enc, "yell", 32)
+	signal.virt.verb_exclaim = clean_field(ret["exclaim"], orig_exclaim, orig_exclaim_enc, "exclaim", 32)
 
-			if(islist(ret["sector"]))
-				var/list/valid_levels = list()
-				for(var/lvl in ret["sector"])
-					if(isnum(lvl))
-						valid_levels += round(lvl)
-				if(length(valid_levels))
-					signal.levels = valid_levels
+	if(islist(ret["sector"]))
+		var/list/valid_levels = list()
+		for(var/lvl in ret["sector"])
+			if(isnum(lvl))
+				valid_levels += round(lvl)
+		if(length(valid_levels))
+			signal.levels = valid_levels
 
-			if(islist(ret["filters"]))
-				var/list/set_spans = ret["filters"]
-				signal.data["spans"] = set_spans & GLOB.allowed_custom_spans
-			else
-				signal.data["spans"] = list()
+	if(islist(ret["filters"]))
+		var/list/set_spans = ret["filters"]
+		signal.data["spans"] = set_spans & GLOB.allowed_custom_spans
+	else
+		signal.data["spans"] = list()
 
-			var/new_lang = istext(ret["language"]) ? GLOB.tcomms_languages_by_name[ret["language"]] : null
-			if(new_lang && new_lang != old_lang && (old_lang in GLOB.allowed_translations))
-				signal.language = new_lang
-				var/datum/language/lang_instance = GLOB.language_datum_instances[new_lang]
-				signal.data["language"] = lang_instance ? lang_instance.name : new_lang
-		if("sleep")
-			DREAMLUAU_KILL_SLEEPING_THREAD(state_id, 1)
-			append_log("\[ERROR\] ", "process_signal() attempted to sleep.")
-			holder.add_entry("process_signal() attempted to sleep.", "Execution Error")
-		if("yield")
-			if(isnum(result["index"]))
-				DREAMLUAU_KILL_YIELDED_THREAD(state_id, result["index"])
-			append_log("\[ERROR\] ", "process_signal() attempted to yield.")
-			holder.add_entry("process_signal() attempted to yield.", "Execution Error")
-		else
-			var/msg = result["message"] || "Runtime error."
-			append_log("\[ERROR\] ", msg)
-			holder.add_entry(msg, "Execution Error")
+	var/new_lang = istext(ret["language"]) ? GLOB.tcomms_languages_by_name[ret["language"]] : null
+	if(new_lang && new_lang != old_lang && (old_lang in GLOB.allowed_translations))
+		signal.language = new_lang
+		var/datum/language/lang_instance = GLOB.language_datum_instances[new_lang]
+		signal.data["language"] = lang_instance ? lang_instance.name : new_lang
 #endif
 
 /datum/tcomms_lua/proc/get_stats()

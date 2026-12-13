@@ -37,6 +37,8 @@ type ServerData = {
   server_name: string;
   ready: BooleanLike;
   memory_bytes: number;
+  total_steps: number;
+  max_steps: number;
   error_count: number;
   memory?: MemoryEntry[];
 };
@@ -392,6 +394,10 @@ const ServerList = () => {
                   {server.error_count > 0
                     ? ` | ${server.error_count} errors`
                     : ''}
+                  <Box>
+                    {server.total_steps.toLocaleString()} steps total /{' '}
+                    {server.max_steps.toLocaleString()} max
+                  </Box>
                 </Box>
               )}
             </Box>
@@ -606,7 +612,8 @@ const Guide = () => {
         (per-server), <code>SERVER_ID</code>, <code>broadcast(sigTable)</code>,{' '}
         <code>remote_signal(freq, code)</code>, <code>timestamp()</code>,{' '}
         <code>round_time()</code>, <code>print(...)</code>,{' '}
-        <code>warn(...)</code>, <code>is_true(v)</code>.
+        <code>warn(...)</code>, <code>is_true(v)</code>,{' '}
+        <code>table_hash(t)</code>, <code>_exec.steps_used</code>.
       </Box>
       <b>Channels (channels.*)</b>
       <Box mb={1}>
