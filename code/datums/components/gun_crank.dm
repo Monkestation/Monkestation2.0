@@ -2,6 +2,7 @@
 /datum/component/gun_crank
 	/// Our cell to charge
 	var/obj/item/stock_parts/power_store/cell/charging_cell
+	/// If TRUE, the gun is spun instead of cranked. Requires TRAIT_GUNFLIP and gives one charge per spin
 	var/spin_to_win = FALSE
 	/// How much charge we give our cell on each crank
 	var/charge_amount
