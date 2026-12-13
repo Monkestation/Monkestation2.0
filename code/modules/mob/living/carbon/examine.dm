@@ -12,6 +12,8 @@
 
 /mob/living/carbon/human/examine_title(mob/user, thats = FALSE)
 	. = ..()
+	if(HAS_TRAIT(src, TRAIT_UNKNOWN))
+		return
 
 	. += ", \a <em>[dna.species.name]</em>"
 
