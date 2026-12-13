@@ -365,3 +365,24 @@
       - [x] This code did not runtime during testing.
 
       - [x] You documented all of your changes.'
+2026-12-13:
+  EnterTheJake:
+  - bugfix: Traitors and spies can roll steal objectives for station items again,
+      such as the nuke core and SM sliver.
+  - bugfix: Examining someone in an active infiltrator suit (or wearing lock robes)
+      no longer reveals their species.
+  - balance: Lone Operative now requires 30 or more players, and Junior Lone Operative
+      can only spawn between 10 and 29 players.
+  - balance: Neither Lone Operative can spawn below 10 players.
+  - balance: The engineering and atmospherics MODsuits now start with an ion jetpack
+      module installed.
+  - balance: The engineering and atmospherics MODsuits have 1 extra point of max complexity.
+  - balance: Electrolyzers now spawn with a cell.
+  - balance: Mansus grasp no longer applies stamina damage, instead it now applies
+      a static slowdown.
+  - balance: Ash mark detonation now deals 200 stamina damage, and 40 to secondary
+      targets, decreasing with each detonation.
+  Jukeblock:
+  - map: Modifies centcom admin office hallway and adds a new room to it
+  Longestarmlonglaw:
+  - bugfix: Toggling internals no longer pulls down your welding gas mask.

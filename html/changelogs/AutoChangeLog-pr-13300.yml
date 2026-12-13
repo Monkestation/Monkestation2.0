@@ -1,5 +1,0 @@
-author: "EnterTheJake"
-delete-after: True
-changes:
-  - balance: "Mansus grasp no longer applies stamina damage, instead it now applies a static slowdown."
-  - balance: "Ash mark detonation now deals 200 stamina damage, and 40 to secondary targets, decreasing with each detonation."
