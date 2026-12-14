@@ -19244,14 +19244,6 @@
 /obj/effect/turf_decal/sand/plating,
 /turf/open/misc/asteroid,
 /area/centcom/central_command_areas/admin)
-"beN" = (
-/obj/structure/bed/maint{
-	desc = "An old grubby mattress. It appears to have had coffee spilled all over it."
-	},
-/obj/structure/closet/secure_closet/personal/wall/directional/north,
-/obj/item/clothing/under/rank/centcom/intern,
-/turf/open/misc/dirt,
-/area/centcom/central_command_areas/admin)
 "bfA" = (
 /obj/structure/flora/bush/fullgrass/style_random,
 /obj/structure/flora/bush/large/style_3,
@@ -21090,10 +21082,6 @@
 /obj/effect/turf_decal/raven/seven,
 /turf/open/floor/circuit/green,
 /area/centcom/central_command_areas/adminroom)
-"dPt" = (
-/obj/item/reagent_containers/cup/bucket/wooden,
-/turf/open/misc/dirt,
-/area/centcom/central_command_areas/admin)
 "dPS" = (
 /obj/structure/stone_tile/surrounding_tile{
 	dir = 8
@@ -21740,7 +21728,6 @@
 /area/centcom/central_command_areas/evacuation)
 "eWP" = (
 /obj/machinery/light/directional/north,
-/obj/machinery/light/directional/north,
 /turf/open/floor/wood/large,
 /area/centcom/central_command_areas/adminroom)
 "eXc" = (
@@ -22062,6 +22049,7 @@
 /obj/structure/chair/sofa/corp/corner{
 	dir = 4
 	},
+/obj/machinery/light/floor/has_bulb,
 /obj/machinery/light/directional/north,
 /obj/effect/turf_decal/siding/wood{
 	dir = 9
@@ -23044,10 +23032,6 @@
 /obj/effect/turf_decal/stripes/line,
 /turf/open/floor/sandy_dirt,
 /area/centcom/central_command_areas/adminroom)
-"gQO" = (
-/atom/movable,
-/turf/open/floor/wood/tile,
-/area/centcom/central_command_areas/adminroom)
 "gRd" = (
 /obj/machinery/status_display/evac/directional/west,
 /obj/machinery/light/directional/west,
@@ -23469,6 +23453,10 @@
 	},
 /obj/effect/mapping_helpers/airlock/access/any/admin/captain{
 	name = "Rigel's Office"
+	},
+/obj/machinery/door/poddoor/shutters/indestructible/preopen{
+	id = "donutstealthisid";
+	dir = 4
 	},
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
@@ -24833,10 +24821,10 @@
 /area/centcom/central_command_areas/evacuation)
 "jnv" = (
 /obj/structure/bed,
+/obj/item/bedsheet/nanotrasen,
 /obj/effect/turf_decal/siding/wood{
 	dir = 6
 	},
-/obj/item/bedsheet/nanotrasen,
 /turf/open/floor/wood/large,
 /area/centcom/central_command_areas/adminroom)
 "jnx" = (
@@ -26162,12 +26150,6 @@
 	},
 /turf/open/floor/sandy_dirt,
 /area/centcom/central_command_areas/admin)
-"ljM" = (
-/obj/machinery/light/cold/dim/directional/west{
-	use_power = 0
-	},
-/turf/open/misc/dirt,
-/area/centcom/central_command_areas/admin)
 "lki" = (
 /obj/effect/turf_decal/trimline/dark_blue/line,
 /obj/effect/turf_decal/trimline/dark_blue/filled/line{
@@ -27108,6 +27090,13 @@
 /obj/effect/turf_decal/siding/dark,
 /turf/open/floor/mineral/plastitanium,
 /area/centcom/central_command_areas/adminroom)
+"mYT" = (
+/obj/structure/chair/office,
+/obj/effect/turf_decal/siding/wood{
+	dir = 1
+	},
+/turf/open/floor/wood/parquet,
+/area/centcom/central_command_areas/admin)
 "mZX" = (
 /obj/item/toy/plush/admin/jace,
 /obj/effect/turf_decal/tile/hot_pink/full{
@@ -28461,15 +28450,6 @@
 /obj/structure/safe,
 /turf/open/floor/mineral/titanium/tiled,
 /area/centcom/central_command_areas/adminroom)
-"piU" = (
-/obj/machinery/door/airlock/cult/glass/friendly{
-	desc = "Upon closer examination, it's still dirt.";
-	name = "John Intern's Cell";
-	req_access = null;
-	use_power = 0
-	},
-/turf/open/misc/dirt,
-/area/centcom/central_command_areas/admin)
 "pkc" = (
 /obj/structure/flora/bush/stalky/style_3,
 /turf/open/floor/sandy_dirt,
@@ -32704,16 +32684,6 @@
 	},
 /turf/open/floor/iron/dark/diagonal,
 /area/centcom/central_command_areas/adminroom)
-"vRs" = (
-/obj/item/paper{
-	raw_text_inputs = "FUUUUUUUUUUU-"
-	},
-/obj/effect/temp_visual/cult/rune_spawn/rune4{
-	color = "#880808";
-	desc = "A strange symbol, it seems to be slightly glowing."
-	},
-/turf/open/misc/dirt,
-/area/centcom/central_command_areas/admin)
 "vRu" = (
 /obj/machinery/light/directional/south,
 /turf/open/indestructible/dark,
@@ -49489,7 +49459,7 @@ kCu
 gCQ
 sEQ
 mNW
-gQO
+iug
 iug
 vsM
 oAl
@@ -70224,7 +70194,7 @@ aOn
 aOn
 aOn
 blK
-qKa
+mYT
 lpd
 flv
 ijQ
@@ -76652,9 +76622,9 @@ aOn
 aeB
 aeB
 aeB
-vRs
-ljM
-piU
+aeB
+aeB
+aeB
 exa
 aeB
 aeB
@@ -76909,8 +76879,8 @@ aOn
 aeB
 aeB
 aeB
-beN
-dPt
+aeB
+aeB
 aeB
 exa
 exa
