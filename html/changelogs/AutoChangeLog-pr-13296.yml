@@ -1,0 +1,4 @@
+author: "Mantlecrawler"
+delete-after: True
+changes:
+  - sound: "Mothroaches now share the same scream noise as moths"
