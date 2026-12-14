@@ -168,16 +168,6 @@
 	dir = 1
 	},
 /area/centcom/central_command_areas/hall)
-"aay" = (
-/obj/structure/closet/secure_closet/nanotrasen_consultant,
-/obj/item/clothing/head/hats/centcom_cap,
-/obj/item/clothing/head/hats/warden/drill/centcom_admiral,
-/obj/item/clothing/suit/toggle/centcom_jacket,
-/obj/effect/turf_decal/siding/wood{
-	dir = 10
-	},
-/turf/open/floor/wood/large,
-/area/centcom/central_command_areas/adminroom)
 "aaz" = (
 /obj/machinery/vending/imported/mothic,
 /obj/effect/turf_decal/siding/purple{
@@ -267,14 +257,6 @@
 	},
 /turf/open/floor/iron,
 /area/centcom/central_command_areas/ferry)
-"aaL" = (
-/obj/structure/bed,
-/obj/item/bedsheet/nanotrasen,
-/obj/effect/turf_decal/siding/wood{
-	dir = 6
-	},
-/turf/open/floor/wood/large,
-/area/centcom/central_command_areas/adminroom)
 "aaM" = (
 /obj/structure/hedge,
 /obj/machinery/light/floor/has_bulb,
@@ -1097,19 +1079,6 @@
 	},
 /turf/open/floor/carpet,
 /area/centcom/central_command_areas/adminroom)
-"acN" = (
-/obj/structure/filingcabinet/employment{
-	pixel_x = 11
-	},
-/obj/structure/filingcabinet/security,
-/obj/structure/filingcabinet/medical{
-	pixel_x = -11
-	},
-/obj/effect/turf_decal/siding/wood{
-	dir = 10
-	},
-/turf/open/floor/wood/tile,
-/area/centcom/central_command_areas/adminroom)
 "acO" = (
 /obj/structure/statue/uranium/nuke,
 /turf/open/misc/asteroid/snow/icemoon,
@@ -1653,14 +1622,6 @@
 /obj/effect/turf_decal/tile/bar/opposingcorners,
 /turf/open/floor/iron,
 /area/centcom/syndicate_mothership/control)
-"aec" = (
-/obj/machinery/door/airlock/centcom{
-	name = "Bedroom";
-	dir = 8
-	},
-/obj/effect/mapping_helpers/airlock/access/any/admin/captain,
-/turf/open/floor/wood/tile,
-/area/centcom/central_command_areas/adminroom)
 "aed" = (
 /obj/effect/turf_decal/siding/dark{
 	dir = 5
@@ -2316,13 +2277,6 @@
 /obj/machinery/door/airlock/maintenance_hatch,
 /turf/open/floor/catwalk_floor,
 /area/centcom/central_command_areas/evacuation/ship)
-"agf" = (
-/obj/machinery/light/directional/north,
-/obj/effect/turf_decal/siding/wood{
-	dir = 1
-	},
-/turf/open/floor/wood/large,
-/area/centcom/central_command_areas/adminroom)
 "agg" = (
 /obj/machinery/light/small/maintenance/directional/east,
 /obj/structure/window/reinforced/tinted/spawner/directional/south,
@@ -2401,19 +2355,6 @@
 /obj/machinery/atmospherics/components/unary/portables_connector/visible,
 /turf/open/floor/mineral/plastitanium/red,
 /area/centcom/syndicate_mothership/expansion_bombthreat)
-"agq" = (
-/obj/structure/sign/poster/contraband/lusty_xenomorph/directional/north{
-	name = "poster - Lusty Xenomorph"
-	},
-/obj/structure/table/wood,
-/obj/item/kirbyplants/random{
-	pixel_y = 10
-	},
-/obj/effect/turf_decal/siding/wood{
-	dir = 5
-	},
-/turf/open/floor/wood/large,
-/area/centcom/central_command_areas/adminroom)
 "agr" = (
 /obj/structure/chair/sofa/right{
 	color = "#e6a7b9";
@@ -2467,13 +2408,6 @@
 	},
 /turf/open/floor/iron/dark,
 /area/centcom/central_command_areas/botany)
-"agw" = (
-/obj/machinery/photocopier/gratis,
-/obj/effect/turf_decal/siding/wood{
-	dir = 8
-	},
-/turf/open/floor/wood/tile,
-/area/centcom/central_command_areas/adminroom)
 "agx" = (
 /obj/structure/chair/sofa/corp/left{
 	dir = 1
@@ -2671,18 +2605,6 @@
 	},
 /turf/open/floor/iron,
 /area/centcom/central_command_areas/armory)
-"agY" = (
-/obj/structure/table/bronze,
-/obj/item/paper_bin{
-	pixel_x = 7;
-	pixel_y = 3
-	},
-/obj/item/paper_bin/carbon{
-	pixel_x = -7;
-	pixel_y = 3
-	},
-/turf/open/floor/wood/tile,
-/area/centcom/central_command_areas/adminroom)
 "agZ" = (
 /obj/structure/hedge,
 /obj/structure/railing/wood,
@@ -2759,13 +2681,6 @@
 /obj/structure/railing/wood,
 /turf/open/floor/iron/dark,
 /area/centcom/central_command_areas/hall)
-"ahj" = (
-/obj/machinery/light/directional/east,
-/obj/effect/turf_decal/siding/wood{
-	dir = 4
-	},
-/turf/open/floor/wood/tile,
-/area/centcom/central_command_areas/adminroom)
 "ahk" = (
 /obj/effect/decal/remains/xeno/larva,
 /turf/open/floor/grass,
@@ -3095,10 +3010,6 @@
 /obj/effect/turf_decal/siding/wood,
 /turf/open/floor/wood/parquet,
 /area/centcom/central_command_areas/borbop)
-"aid" = (
-/obj/machinery/modular_computer/preset/id/centcom,
-/turf/open/floor/wood,
-/area/centcom/central_command_areas/adminroom)
 "aie" = (
 /obj/effect/turf_decal/tile/dark/diagonal_edge,
 /obj/structure/table/wood/fancy/royalblue,
@@ -3185,12 +3096,6 @@
 /obj/machinery/light/directional/south,
 /turf/open/floor/iron/dark,
 /area/centcom/central_command_areas/hall)
-"aip" = (
-/obj/effect/spawner/random/entertainment/arcade{
-	dir = 8
-	},
-/turf/open/floor/wood,
-/area/centcom/central_command_areas/adminroom)
 "aiq" = (
 /obj/machinery/computer/records/security/laptop{
 	dir = 4
@@ -3691,30 +3596,6 @@
 	},
 /turf/open/floor/iron/dark/textured_half,
 /area/centcom/syndicate_mothership/control)
-"ajG" = (
-/obj/structure/table/bronze,
-/obj/item/pen/fourcolor{
-	pixel_x = -2;
-	pixel_y = -2
-	},
-/obj/item/pen/fountain/captain{
-	pixel_x = -7;
-	pixel_y = -4
-	},
-/obj/item/stamp/granted{
-	pixel_x = 7;
-	pixel_y = 3
-	},
-/obj/item/stamp/denied{
-	pixel_x = 4;
-	pixel_y = 7
-	},
-/obj/item/stamp/centcom{
-	pixel_x = 2;
-	pixel_y = 11
-	},
-/turf/open/floor/wood/tile,
-/area/centcom/central_command_areas/adminroom)
 "ajH" = (
 /turf/closed/indestructible/syndicate,
 /area/centcom/syndicate_mothership)
@@ -3763,14 +3644,6 @@
 	},
 /turf/open/floor/iron,
 /area/centcom/central_command_areas/supply)
-"ajM" = (
-/obj/machinery/door/airlock/centcom{
-	name = "Bathroom";
-	dir = 8
-	},
-/obj/effect/mapping_helpers/airlock/access/any/admin/captain,
-/turf/open/floor/wood/tile,
-/area/centcom/central_command_areas/adminroom)
 "ajN" = (
 /obj/structure/flora/tree/dead/style_random,
 /obj/structure/flora/grass/both/style_random,
@@ -3848,12 +3721,6 @@
 /obj/machinery/light/small/directional/south,
 /turf/open/floor/wood/tile,
 /area/centcom/syndicate_mothership/control)
-"ajW" = (
-/obj/effect/turf_decal/siding{
-	dir = 10
-	},
-/turf/open/floor/iron/white/herringbone,
-/area/centcom/central_command_areas/adminroom)
 "ajX" = (
 /obj/structure/table/wood/fancy/black,
 /obj/machinery/light/floor/has_bulb,
@@ -3949,24 +3816,6 @@
 "akm" = (
 /turf/closed/wall/mineral/wood,
 /area/centcom/syndicate_mothership/control)
-"akn" = (
-/obj/machinery/light/small/directional/south,
-/obj/effect/turf_decal/siding{
-	dir = 2;
-	use_holiday_colors = 0
-	},
-/turf/open/floor/iron/white/herringbone,
-/area/centcom/central_command_areas/adminroom)
-"ako" = (
-/obj/structure/toilet/snappop{
-	dir = 8;
-	icon_state = "toilet10"
-	},
-/obj/effect/turf_decal/siding{
-	dir = 6
-	},
-/turf/open/floor/iron/white/herringbone,
-/area/centcom/central_command_areas/adminroom)
 "akp" = (
 /obj/effect/turf_decal/siding/wood/corner{
 	dir = 1
@@ -4507,14 +4356,6 @@
 	},
 /turf/open/floor/wood/large,
 /area/centcom/central_command_areas/hall)
-"alF" = (
-/obj/structure/table/bronze,
-/obj/machinery/fax/messageadmins,
-/obj/effect/turf_decal/siding/wood{
-	dir = 8
-	},
-/turf/open/floor/wood/tile,
-/area/centcom/central_command_areas/adminroom)
 "alG" = (
 /obj/structure/showcase/machinery/rng,
 /turf/open/floor/engine/cult,
@@ -4598,13 +4439,6 @@
 /obj/machinery/light/cold/directional/south,
 /turf/open/floor/mineral/titanium,
 /area/centcom/syndicate_mothership/control)
-"alQ" = (
-/obj/structure/table/bronze,
-/obj/item/reagent_containers/cup/maunamug{
-	pixel_x = 11
-	},
-/turf/open/floor/wood/tile,
-/area/centcom/central_command_areas/adminroom)
 "alR" = (
 /obj/structure/chair/stool/directional/west,
 /obj/effect/landmark/start/nukeop,
@@ -5136,15 +4970,6 @@
 	},
 /turf/open/floor/wood/large,
 /area/centcom/central_command_areas/kitchen)
-"ane" = (
-/obj/structure/sign/poster/contraband/babel_device/directional/east{
-	name = "poster - Linguafacile Babel Device"
-	},
-/obj/effect/turf_decal/siding/wood{
-	dir = 4
-	},
-/turf/open/floor/wood/tile,
-/area/centcom/central_command_areas/adminroom)
 "anf" = (
 /obj/effect/turf_decal/siding/dark/corner{
 	dir = 4
@@ -5287,13 +5112,6 @@
 "anB" = (
 /turf/cordon,
 /area/misc/cordon)
-"anC" = (
-/obj/structure/sink/directional/south,
-/obj/effect/turf_decal/siding{
-	dir = 9
-	},
-/turf/open/floor/iron/white/herringbone,
-/area/centcom/central_command_areas/adminroom)
 "anD" = (
 /obj/structure/flora/grass/both/style_random,
 /turf/open/misc/asteroid/snow/airless,
@@ -5402,20 +5220,6 @@
 /obj/structure/cable,
 /turf/open/floor/iron/smooth,
 /area/centcom/syndicate_mothership/control)
-"anU" = (
-/obj/machinery/shower/directional/south,
-/obj/structure/curtain{
-	color = "#acd1e9"
-	},
-/obj/structure/drain,
-/obj/effect/turf_decal/siding/white{
-	dir = 10
-	},
-/obj/effect/turf_decal/siding{
-	dir = 5
-	},
-/turf/open/floor/iron/white/herringbone,
-/area/centcom/central_command_areas/adminroom)
 "anV" = (
 /turf/closed/indestructible/rock,
 /area/centcom/syndicate_mothership/golden_eye)
@@ -5563,6 +5367,19 @@
 /obj/structure/table/glass,
 /turf/open/floor/iron/dark/small,
 /area/centcom/central_command_areas/botany)
+"aoo" = (
+/obj/machinery/light/directional/east,
+/obj/effect/turf_decal/siding/wood{
+	dir = 4
+	},
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/machinery/light/directional/east,
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
 "aop" = (
 /obj/structure/window/reinforced/spawner/directional/north{
 	color = "#008000";
@@ -5778,14 +5595,6 @@
 	},
 /turf/open/floor/iron/terracotta/small,
 /area/centcom/central_command_areas/retirement_home)
-"aoU" = (
-/obj/machinery/light/directional/west,
-/obj/item/kirbyplants/random,
-/obj/effect/turf_decal/siding/wood{
-	dir = 8
-	},
-/turf/open/floor/wood/tile,
-/area/centcom/central_command_areas/adminroom)
 "aoV" = (
 /obj/structure/sign/poster/contraband/free_drone/directional/north,
 /turf/open/floor/iron/dark/textured_half{
@@ -5831,10 +5640,6 @@
 /obj/effect/decal/cleanable/blood/splatter,
 /turf/open/floor/grass,
 /area/centcom/wizard_station)
-"apc" = (
-/obj/structure/chair/office/light,
-/turf/open/floor/wood/tile,
-/area/centcom/central_command_areas/adminroom)
 "apd" = (
 /obj/item/clipboard,
 /obj/item/stamp/denied{
@@ -5846,18 +5651,6 @@
 /obj/effect/turf_decal/tile/neutral/fourcorners,
 /turf/open/floor/iron/dark,
 /area/centcom/central_command_areas/supply)
-"ape" = (
-/obj/structure/closet/crate/bin{
-	name = "treat storage"
-	},
-/obj/effect/turf_decal/siding/wood{
-	dir = 8
-	},
-/obj/effect/turf_decal/siding/wood{
-	dir = 8
-	},
-/turf/open/floor/wood/tile,
-/area/centcom/central_command_areas/adminroom)
 "apf" = (
 /obj/structure/chair/sofa/left/brown{
 	dir = 4
@@ -5940,11 +5733,6 @@
 	},
 /turf/open/floor/wood/large,
 /area/centcom/central_command_areas/borbop)
-"app" = (
-/obj/machinery/light/directional/south,
-/obj/structure/bookcase/random,
-/turf/open/floor/wood/tile,
-/area/centcom/central_command_areas/adminroom)
 "apq" = (
 /obj/structure/railing/wood{
 	dir = 1
@@ -6168,22 +5956,6 @@
 	},
 /turf/open/floor/wood/large,
 /area/centcom/central_command_areas/adminroom)
-"apQ" = (
-/obj/structure/table/reinforced,
-/obj/item/storage/box/coffeepack/robusta{
-	pixel_x = 6;
-	pixel_y = -3
-	},
-/obj/item/storage/box/coffeepack/robusta{
-	pixel_x = -7;
-	pixel_y = -3
-	},
-/obj/item/reagent_containers/cup/coffeepot/bluespace{
-	pixel_x = 5;
-	pixel_y = 9
-	},
-/turf/open/floor/iron/dark/herringbone,
-/area/centcom/central_command_areas/admin)
 "apR" = (
 /obj/effect/turf_decal/tile/neutral/fourcorners,
 /turf/open/floor/iron/dark,
@@ -6220,10 +5992,12 @@
 /turf/open/ai_visible,
 /area/centcom/ai_multicam_room)
 "apX" = (
-/obj/structure/window/spawner/directional/west,
-/obj/structure/window/spawner/directional,
-/obj/structure/safe,
-/turf/open/floor/mineral/titanium/tiled,
+/obj/machinery/door/poddoor/shutters/indestructible/preopen{
+	id = "trisk_shutters";
+	dir = 1;
+	auto_dir_align = 0
+	},
+/turf/closed/indestructible/fakeglass,
 /area/centcom/central_command_areas/adminroom)
 "apY" = (
 /obj/structure/frame/computer{
@@ -6238,32 +6012,6 @@
 /obj/structure/closet/emcloset,
 /turf/open/floor/iron/dark/smooth_large,
 /area/centcom/central_command_areas/evacuation/ship)
-"aqa" = (
-/obj/structure/table/reinforced,
-/obj/item/reagent_containers/cup/glass/mug/britcup{
-	pixel_x = -8;
-	pixel_y = -2
-	},
-/obj/item/reagent_containers/cup/glass/mug/nanotrasen{
-	pixel_x = -7;
-	pixel_y = 11
-	},
-/obj/item/reagent_containers/cup/glass/mug/britcup{
-	pixel_x = 8;
-	pixel_y = -2
-	},
-/obj/item/reagent_containers/cup/glass/mug/britcup{
-	pixel_y = -2
-	},
-/obj/item/reagent_containers/cup/glass/mug/nanotrasen{
-	pixel_y = 11
-	},
-/obj/item/reagent_containers/cup/glass/mug/nanotrasen{
-	pixel_x = 8;
-	pixel_y = 11
-	},
-/turf/open/floor/iron/dark/herringbone,
-/area/centcom/central_command_areas/admin)
 "aqb" = (
 /obj/item/stack/spacecash/c20,
 /turf/open/misc/asteroid/snow/icemoon,
@@ -6379,15 +6127,6 @@
 /obj/machinery/door/airlock/maintenance_hatch,
 /turf/open/floor/catwalk_floor,
 /area/centcom/central_command_areas/evacuation/ship)
-"aqq" = (
-/obj/structure/table/reinforced,
-/obj/item/storage/fancy/donut_box/random{
-	icon_state = "donutbox_inner";
-	pixel_y = 7
-	},
-/obj/machinery/light/directional/south,
-/turf/open/floor/iron/dark/herringbone,
-/area/centcom/central_command_areas/admin)
 "aqr" = (
 /obj/machinery/light/small/directional/south,
 /obj/structure/cable,
@@ -6588,10 +6327,6 @@
 /obj/machinery/atmospherics/components/trinary/filter/flipped,
 /turf/open/floor/mineral/titanium/tiled/yellow,
 /area/centcom/syndicate_mothership/expansion_bombthreat)
-"aqT" = (
-/obj/item/kirbyplants/organic/plant16,
-/turf/open/floor/iron/dark/herringbone,
-/area/centcom/central_command_areas/admin)
 "aqU" = (
 /obj/structure/fence,
 /turf/open/misc/asteroid/snow/airless,
@@ -6708,12 +6443,6 @@
 /obj/effect/turf_decal/tile/dark/opposingcorners,
 /turf/open/floor/iron/dark,
 /area/centcom/central_command_areas/hall)
-"ark" = (
-/obj/structure/chair/comfy/brown{
-	dir = 4
-	},
-/turf/open/floor/iron/dark/herringbone,
-/area/centcom/central_command_areas/admin)
 "arl" = (
 /obj/effect/turf_decal/tile/dark/opposingcorners,
 /obj/structure/railing/wood{
@@ -6735,10 +6464,6 @@
 	},
 /turf/open/floor/iron,
 /area/centcom/central_command_areas/ferry)
-"aro" = (
-/obj/structure/table/wood,
-/turf/open/floor/iron/dark/herringbone,
-/area/centcom/central_command_areas/admin)
 "arp" = (
 /obj/effect/turf_decal/stripes/box,
 /obj/machinery/shower/directional/south,
@@ -6869,12 +6594,6 @@
 /obj/structure/flora/biolumi/mine,
 /turf/open/floor/grass,
 /area/centcom/central_command_areas/retirement_yard)
-"arJ" = (
-/obj/structure/chair/comfy/brown{
-	dir = 8
-	},
-/turf/open/floor/iron/dark/herringbone,
-/area/centcom/central_command_areas/admin)
 "arK" = (
 /obj/structure/sign/poster/contraband/cc64k_ad,
 /turf/closed/indestructible/syndicate,
@@ -6969,10 +6688,6 @@
 	},
 /turf/open/floor/iron/white/textured,
 /area/centcom/central_command_areas/admin)
-"arW" = (
-/obj/machinery/light/directional/south,
-/turf/open/floor/iron/dark/herringbone,
-/area/centcom/central_command_areas/admin)
 "arX" = (
 /obj/structure/railing/wood{
 	dir = 4
@@ -7010,12 +6725,6 @@
 	},
 /turf/open/floor/iron/dark/herringbone,
 /area/centcom/central_command_areas/hall)
-"asc" = (
-/obj/machinery/computer/arcade/orion_trail{
-	dir = 8
-	},
-/turf/open/floor/iron/dark/herringbone,
-/area/centcom/central_command_areas/admin)
 "asd" = (
 /obj/machinery/door/airlock/centcom{
 	name = "Orbital Drop Pod Loading"
@@ -7043,19 +6752,6 @@
 /obj/item/kirbyplants/random,
 /turf/open/floor/mineral/titanium/white,
 /area/centcom/central_command_areas/adminroom)
-"asi" = (
-/obj/structure/chair/sofa/corp/right{
-	dir = 4
-	},
-/obj/machinery/light/floor/has_bulb,
-/obj/effect/turf_decal/siding/wood{
-	dir = 8
-	},
-/obj/effect/turf_decal/siding/wood{
-	dir = 8
-	},
-/turf/open/floor/wood/tile,
-/area/centcom/central_command_areas/adminroom)
 "asj" = (
 /obj/structure/hedge,
 /obj/effect/turf_decal/siding/wood{
@@ -7082,13 +6778,6 @@
 /obj/machinery/light/directional/south,
 /turf/open/floor/iron/dark/herringbone,
 /area/centcom/central_command_areas/evacuation/ship)
-"asn" = (
-/obj/structure/bookcase/random,
-/obj/effect/turf_decal/siding/wood{
-	dir = 4
-	},
-/turf/open/floor/wood/tile,
-/area/centcom/central_command_areas/adminroom)
 "aso" = (
 /obj/effect/turf_decal/siding/green{
 	dir = 9
@@ -7149,14 +6838,6 @@
 /obj/structure/filingcabinet/filingcabinet,
 /turf/open/floor/iron,
 /area/centcom/central_command_areas/ferry)
-"asw" = (
-/obj/structure/table/reinforced,
-/obj/machinery/coffeemaker/impressa{
-	pixel_x = -1;
-	pixel_y = 3
-	},
-/turf/open/floor/iron/dark/herringbone,
-/area/centcom/central_command_areas/admin)
 "asx" = (
 /obj/item/kirbyplants{
 	icon_state = "plant-21"
@@ -7386,15 +7067,6 @@
 	},
 /turf/open/floor/wood/large,
 /area/centcom/central_command_areas/borbop)
-"atf" = (
-/obj/machinery/modular_computer/preset/id/centcom{
-	dir = 4
-	},
-/obj/effect/turf_decal/siding/wood{
-	dir = 8
-	},
-/turf/open/floor/wood/tile,
-/area/centcom/central_command_areas/adminroom)
 "atg" = (
 /obj/effect/turf_decal/siding/wideplating/dark,
 /obj/structure/chair/sofa/bench/left,
@@ -7566,15 +7238,6 @@
 /obj/machinery/light/small/directional/north,
 /turf/open/floor/iron/smooth_large,
 /area/centcom/central_command_areas/evacuation/ship)
-"atB" = (
-/obj/structure/chair/sofa/corp{
-	dir = 4
-	},
-/obj/effect/turf_decal/siding/wood{
-	dir = 8
-	},
-/turf/open/floor/wood/tile,
-/area/centcom/central_command_areas/adminroom)
 "atC" = (
 /obj/machinery/vending/wardrobe/science_wardrobe,
 /turf/open/floor/iron/dark/herringbone,
@@ -7738,10 +7401,6 @@
 /obj/structure/table,
 /turf/open/floor/iron/dark/herringbone,
 /area/centcom/central_command_areas/arcade)
-"atS" = (
-/obj/structure/table/wood,
-/turf/open/floor/wood/tile,
-/area/centcom/central_command_areas/adminroom)
 "atT" = (
 /obj/structure/chair/comfy/brown,
 /turf/open/floor/wood,
@@ -7761,15 +7420,6 @@
 	dir = 1
 	},
 /turf/open/floor/wood/large,
-/area/centcom/central_command_areas/adminroom)
-"atX" = (
-/obj/structure/table/wood,
-/obj/machinery/computer/camera_advanced{
-	icon_state = "television";
-	name = "old television"
-	},
-/obj/machinery/light/floor/has_bulb,
-/turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
 "atY" = (
 /obj/structure/railing/wood{
@@ -8001,22 +7651,10 @@
 	},
 /turf/open/floor/wood/large,
 /area/centcom/central_command_areas/ghost_spawn)
-"auB" = (
-/obj/machinery/button/door/directional/west{
-	name = "Emergency Assistants Fuck Off Button";
-	req_access = "cent_captain"
-	},
-/turf/open/floor/wood/large,
-/area/centcom/central_command_areas/admin)
 "auC" = (
 /obj/structure/railing/wood,
 /turf/open/floor/glass/reinforced,
 /area/centcom/central_command_areas/hall)
-"auD" = (
-/obj/structure/table/wood,
-/obj/item/banhammer,
-/turf/open/floor/wood/tile,
-/area/centcom/central_command_areas/adminroom)
 "auE" = (
 /obj/structure/hedge,
 /obj/structure/railing/wood,
@@ -8037,12 +7675,6 @@
 "auG" = (
 /turf/closed/indestructible/opsglass,
 /area/centcom/syndicate_mothership/expansion_bioterrorism)
-"auH" = (
-/obj/structure/window/spawner/directional/east,
-/obj/structure/window/spawner/directional,
-/obj/structure/safe,
-/turf/open/floor/mineral/titanium/tiled,
-/area/centcom/central_command_areas/adminroom)
 "auI" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 10
@@ -8298,17 +7930,6 @@
 	},
 /turf/open/floor/wood/large,
 /area/centcom/central_command_areas/admin_hangout)
-"avs" = (
-/obj/structure/chair/sofa/corp/corner{
-	dir = 4
-	},
-/obj/machinery/light/floor/has_bulb,
-/obj/machinery/light/directional/north,
-/obj/effect/turf_decal/siding/wood{
-	dir = 9
-	},
-/turf/open/floor/wood/tile,
-/area/centcom/central_command_areas/adminroom)
 "avt" = (
 /obj/effect/turf_decal/siding/purple{
 	dir = 1;
@@ -8329,23 +7950,6 @@
 /obj/structure/showcase/wizard,
 /turf/open/floor/engine/cult,
 /area/centcom/wizard_station)
-"avw" = (
-/obj/structure/chair/sofa/corp,
-/obj/structure/sign/poster/contraband/energy_swords/directional/north{
-	name = "poster - Energy Swords"
-	},
-/obj/effect/turf_decal/siding/wood{
-	dir = 1
-	},
-/turf/open/floor/wood/tile,
-/area/centcom/central_command_areas/adminroom)
-"avx" = (
-/obj/structure/chair/sofa/corp,
-/obj/effect/turf_decal/siding/wood{
-	dir = 1
-	},
-/turf/open/floor/wood/tile,
-/area/centcom/central_command_areas/adminroom)
 "avy" = (
 /obj/effect/turf_decal/siding/thinplating_new/dark/end,
 /obj/machinery/vending/hydroseeds{
@@ -8591,17 +8195,6 @@
 "awf" = (
 /turf/open/floor/carpet,
 /area/centcom/central_command_areas/hall)
-"awg" = (
-/obj/structure/chair/sofa/corp/left,
-/obj/structure/sign/poster/contraband/borg_fancy_2/directional/north{
-	name = "poster - Borg Fancy v2"
-	},
-/obj/machinery/light/floor/has_bulb,
-/obj/effect/turf_decal/siding/wood{
-	dir = 1
-	},
-/turf/open/floor/wood/tile,
-/area/centcom/central_command_areas/adminroom)
 "awh" = (
 /obj/effect/turf_decal/bot_white,
 /obj/effect/turf_decal/vg_decals/numbers/three,
@@ -8643,13 +8236,6 @@
 /obj/structure/cable,
 /turf/open/floor/catwalk_floor/iron_smooth,
 /area/centcom/syndicate_mothership/control)
-"awk" = (
-/obj/item/kirbyplants/random,
-/obj/effect/turf_decal/siding/wood{
-	dir = 5
-	},
-/turf/open/floor/wood/tile,
-/area/centcom/central_command_areas/adminroom)
 "awl" = (
 /obj/machinery/light/directional/east,
 /obj/effect/turf_decal/tile/neutral/fourcorners,
@@ -8670,13 +8256,6 @@
 /obj/effect/turf_decal/tile/bar/opposingcorners,
 /turf/open/floor/iron,
 /area/centcom/syndicate_mothership/control)
-"awo" = (
-/obj/structure/window/spawner/directional/west,
-/obj/machinery/computer/upload{
-	signal = 0
-	},
-/turf/open/floor/mineral/titanium/tiled,
-/area/centcom/central_command_areas/adminroom)
 "awp" = (
 /obj/structure/chair/sofa/left/brown{
 	dir = 4
@@ -9488,22 +9067,6 @@
 	},
 /turf/open/floor/iron/white/textured,
 /area/centcom/central_command_areas/medical)
-"ayp" = (
-/obj/structure/table/wood,
-/obj/item/reagent_containers/cup/glass/bottle/wine{
-	pixel_y = 5;
-	pixel_x = -5
-	},
-/obj/item/reagent_containers/cup/glass/drinkingglass{
-	pixel_y = 2;
-	pixel_x = 8
-	},
-/obj/item/reagent_containers/cup/glass/drinkingglass{
-	pixel_y = 8;
-	pixel_x = 2
-	},
-/turf/open/floor/wood/tile,
-/area/centcom/central_command_areas/adminroom)
 "ayq" = (
 /obj/structure/hedge,
 /obj/effect/turf_decal/siding/dark{
@@ -11647,12 +11210,6 @@
 	},
 /turf/open/floor/wood/large,
 /area/centcom/central_command_areas/admin_hangout)
-"aEn" = (
-/obj/structure/window/spawner/directional/east,
-/obj/structure/table/wood,
-/obj/item/food/grown/coconut,
-/turf/open/misc/beach/sand,
-/area/centcom/central_command_areas/adminroom)
 "aEo" = (
 /obj/structure/railing/wood{
 	dir = 4
@@ -11740,20 +11297,6 @@
 /mob/living/basic/cow,
 /turf/open/floor/grass,
 /area/centcom/central_command_areas/hall)
-"aEz" = (
-/obj/structure/chair/comfy/lime{
-	dir = 1
-	},
-/obj/machinery/button/door/directional/north{
-	name = "Emergency Assistants Fuck Off Button";
-	pixel_x = -9;
-	pixel_y = 40;
-	req_access = "cent_captain";
-	id = "donutstealthisid"
-	},
-/obj/machinery/light/floor/has_bulb,
-/turf/open/floor/wood/tile,
-/area/centcom/central_command_areas/adminroom)
 "aEA" = (
 /obj/machinery/computer/records/security/laptop,
 /obj/structure/table/wood,
@@ -11882,14 +11425,6 @@
 	},
 /turf/open/floor/wood/large,
 /area/centcom/central_command_areas/kitchen)
-"aEQ" = (
-/obj/machinery/button/door/directional/south{
-	name = "Emergency Assistants Fuck Off Button";
-	req_access = "cent_captain";
-	id = "donutstealthisid"
-	},
-/turf/open/floor/wood/large,
-/area/centcom/central_command_areas/admin)
 "aER" = (
 /obj/item/knife,
 /obj/item/knife,
@@ -11995,18 +11530,6 @@
 /obj/structure/weightmachine/weightlifter,
 /turf/open/floor/mineral/titanium,
 /area/centcom/syndicate_mothership/control)
-"aFe" = (
-/obj/machinery/door/airlock/centcom{
-	name = "Rigel's Office";
-	dir = 8
-	},
-/obj/effect/mapping_helpers/airlock/access/any/admin/captain,
-/obj/machinery/door/poddoor/shutters/indestructible/preopen{
-	id = "donutstealthisid";
-	dir = 4
-	},
-/turf/open/floor/wood/tile,
-/area/centcom/central_command_areas/adminroom)
 "aFf" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden{
 	dir = 8
@@ -12033,14 +11556,6 @@
 /obj/effect/landmark/basketball/game_area,
 /turf/open/space/basic,
 /area/space)
-"aFj" = (
-/obj/machinery/button/door/directional/north{
-	name = "Emergency Assistants Fuck Off Button";
-	req_access = "cent_captain";
-	id = "donutstealthisid"
-	},
-/turf/open/floor/wood/large,
-/area/centcom/central_command_areas/admin)
 "aFk" = (
 /obj/effect/turf_decal/siding/white{
 	dir = 1
@@ -12227,10 +11742,6 @@
 /obj/machinery/light/directional/east,
 /turf/open/floor/wood/large,
 /area/centcom/central_command_areas/evacuation)
-"aFJ" = (
-/obj/vehicle/sealed/mecha/clarke,
-/turf/open/floor/iron/recharge_floor,
-/area/centcom/central_command_areas/adminroom)
 "aFK" = (
 /obj/structure/hedge,
 /obj/effect/turf_decal/siding/wood/corner{
@@ -12238,11 +11749,6 @@
 	},
 /turf/open/floor/wood/large,
 /area/centcom/central_command_areas/hall)
-"aFL" = (
-/obj/structure/window/spawner/directional/west,
-/obj/structure/closet/secure_closet/freezer/fridge,
-/turf/open/misc/beach/sand,
-/area/centcom/central_command_areas/adminroom)
 "aFM" = (
 /obj/structure/railing/wood,
 /turf/open/floor/glass/reinforced,
@@ -12282,11 +11788,6 @@
 	},
 /turf/open/floor/wood/large,
 /area/centcom/central_command_areas/borbop)
-"aFQ" = (
-/obj/structure/window/spawner/directional/east,
-/obj/structure/flora/tree/palm/style_random,
-/turf/open/misc/beach/sand,
-/area/centcom/central_command_areas/adminroom)
 "aFR" = (
 /turf/closed/indestructible/riveted,
 /area/centcom/central_command_areas/arcade)
@@ -12296,13 +11797,6 @@
 	},
 /obj/structure/table/reinforced/plastitaniumglass,
 /turf/open/floor/circuit,
-/area/centcom/central_command_areas/adminroom)
-"aFT" = (
-/obj/machinery/door/airlock/centcom{
-	name = "AM Office Block"
-	},
-/obj/effect/mapping_helpers/airlock/access/any/admin/captain,
-/turf/open/floor/carpet/lone,
 /area/centcom/central_command_areas/adminroom)
 "aFU" = (
 /turf/open/floor/sepia{
@@ -12652,22 +12146,6 @@
 /obj/effect/spawner/random/bureaucracy/stamp,
 /turf/open/floor/iron,
 /area/centcom/central_command_areas/supply)
-"aGQ" = (
-/obj/machinery/door/airlock/centcom{
-	name = "Trisk's Office"
-	},
-/obj/effect/mapping_helpers/airlock/access/any/admin/captain,
-/obj/effect/turf_decal/siding/wood{
-	dir = 8
-	},
-/obj/effect/turf_decal/siding/wood{
-	dir = 4
-	},
-/obj/machinery/door/poddoor/shutters/indestructible/preopen{
-	id = "trisk_shutters"
-	},
-/turf/open/floor/wood/large,
-/area/centcom/central_command_areas/adminroom)
 "aGR" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 5
@@ -12702,23 +12180,9 @@
 "aGW" = (
 /turf/open/floor/carpet,
 /area/centcom/central_command_areas/admin_hangout)
-"aGX" = (
-/obj/machinery/door/airlock/centcom{
-	name = "Altjira's Office"
-	},
-/obj/effect/mapping_helpers/airlock/access/any/admin/captain,
-/turf/open/floor/emissive_test/white,
-/area/centcom/central_command_areas/adminroom)
 "aGY" = (
 /obj/structure/table/wood/fancy/purple,
 /turf/open/floor/plating/abductor,
-/area/centcom/central_command_areas/adminroom)
-"aGZ" = (
-/obj/effect/turf_decal/siding/wood{
-	dir = 10
-	},
-/obj/structure/table/wood,
-/turf/open/floor/wood/large,
 /area/centcom/central_command_areas/adminroom)
 "aHa" = (
 /obj/machinery/door/airlock/external/ruin,
@@ -12899,16 +12363,6 @@
 /obj/structure/fence/cut/large,
 /turf/open/misc/asteroid/snow/airless,
 /area/centcom/syndicate_mothership)
-"aHy" = (
-/obj/effect/turf_decal/siding/wood,
-/obj/machinery/light/small/directional/south,
-/obj/structure/chair/sofa/left/brown{
-	dir = 8;
-	pixel_x = 7;
-	pixel_y = 1
-	},
-/turf/open/floor/wood/large,
-/area/centcom/central_command_areas/adminroom)
 "aHz" = (
 /obj/structure/table/wood,
 /turf/open/floor/engine/cult,
@@ -13081,13 +12535,6 @@
 /obj/machinery/computer/security/telescreen,
 /turf/open/floor/iron/dark,
 /area/centcom/tdome/observation)
-"aHZ" = (
-/obj/effect/turf_decal/siding/wood/corner,
-/obj/effect/turf_decal/siding/wood/corner{
-	dir = 8
-	},
-/turf/open/floor/wood/large,
-/area/centcom/central_command_areas/adminroom)
 "aIa" = (
 /obj/effect/turf_decal/tile/blue/half/contrasted{
 	dir = 1
@@ -13248,14 +12695,6 @@
 	},
 /turf/open/floor/stone,
 /area/centcom/central_command_areas/evacuation/ship)
-"aIw" = (
-/obj/effect/decal/cleanable/dirt/dust,
-/obj/structure/filingcabinet/chestdrawer/wheeled,
-/obj/item/folder/syndicate/red,
-/obj/structure/extinguisher_cabinet/directional/west,
-/obj/structure/sign/departments/maint/directional/south,
-/turf/open/floor/mineral/plastitanium,
-/area/centcom/central_command_areas/adminroom)
 "aIx" = (
 /obj/structure/railing/wooden_fence{
 	dir = 6
@@ -13298,26 +12737,6 @@
 	},
 /turf/open/floor/wood/large,
 /area/centcom/central_command_areas/adminroom)
-"aIB" = (
-/obj/effect/decal/cleanable/dirt/dust,
-/obj/structure/closet/syndicate,
-/obj/machinery/button/door{
-	req_access = list("cent_captain");
-	pixel_x = 25;
-	pixel_y = 8;
-	id = "trisk_shutters";
-	name = "Privacy Shutters"
-	},
-/obj/item/clothing/mask/gas/syndicate,
-/obj/item/storage/fancy/cigarettes/cigpack_syndicate,
-/obj/item/clothing/under/syndicate,
-/obj/item/lighter/skull,
-/obj/item/mod/control/pre_equipped/stealth_operative{
-	desc = "The control unit of a Modular Outerwear Device, a powered suit that protects against various environments. Why the fuck is this even here?"
-	},
-/obj/item/card/id/advanced/chameleon,
-/turf/open/floor/mineral/plastitanium,
-/area/centcom/central_command_areas/adminroom)
 "aIC" = (
 /turf/open/floor/iron/dark/textured_half{
 	dir = 8
@@ -13351,14 +12770,6 @@
 	icon_state = "boxing"
 	},
 /area/centcom/central_command_areas/hall)
-"aIH" = (
-/obj/structure/chair/sofa/right/brown{
-	dir = 8;
-	pixel_x = 7;
-	pixel_y = 0
-	},
-/turf/open/floor/wood/large,
-/area/centcom/central_command_areas/adminroom)
 "aII" = (
 /obj/structure/railing/wood,
 /obj/structure/fake_stairs/wood/directional/east,
@@ -13496,17 +12907,6 @@
 	},
 /turf/open/floor/carpet,
 /area/centcom/wizard_station)
-"aJb" = (
-/obj/structure/falsewall/reinforced{
-	desc = "Effectively impervious to conventional methods of destruction.";
-	name = "wall"
-	},
-/obj/effect/turf_decal/siding/wood{
-	dir = 4
-	},
-/obj/effect/decal/cleanable/dirt/dust,
-/turf/open/floor/plating,
-/area/centcom/central_command_areas/adminroom)
 "aJc" = (
 /turf/open/floor/mineral/plastitanium,
 /area/centcom/syndicate_mothership/control)
@@ -13767,12 +13167,6 @@
 	},
 /turf/open/floor/grass,
 /area/centcom/central_command_areas/borbop)
-"aJN" = (
-/obj/effect/turf_decal/siding/wood{
-	dir = 8
-	},
-/turf/open/floor/wood/large,
-/area/centcom/central_command_areas/adminroom)
 "aJO" = (
 /obj/effect/turf_decal/siding/thinplating_new/dark{
 	dir = 8
@@ -13837,12 +13231,6 @@
 	},
 /turf/open/floor/carpet,
 /area/centcom/central_command_areas/hall)
-"aJW" = (
-/obj/effect/turf_decal/siding/wood/corner{
-	dir = 4
-	},
-/turf/open/floor/wood/large,
-/area/centcom/central_command_areas/adminroom)
 "aJX" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 1
@@ -14045,17 +13433,6 @@
 /obj/structure/fluff/iced_abductor,
 /turf/open/floor/carpet,
 /area/centcom/central_command_areas/admin_hangout)
-"aKt" = (
-/obj/machinery/fax/messageadmins{
-	visible_to_network = 0;
-	fax_name = "Trisk's Spare Fax Machine";
-	name = "Trisk's Fax Machine";
-	syndicate_network = 1
-	},
-/obj/structure/table/reinforced/plastitaniumglass,
-/obj/item/storage/backpack/satchel/flat/listening_post_secret_stash,
-/turf/open/floor/mineral/plastitanium,
-/area/centcom/central_command_areas/adminroom)
 "aKu" = (
 /obj/effect/turf_decal/trimline/green/line{
 	dir = 10
@@ -14069,39 +13446,6 @@
 /obj/item/staff/broom,
 /turf/open/floor/engine/cult,
 /area/centcom/wizard_station)
-"aKw" = (
-/obj/structure/table/reinforced/plastitaniumglass,
-/obj/structure/sign/poster/contraband/syndicate_recruitment/directional/north,
-/obj/item/paper_bin{
-	pixel_x = 7;
-	pixel_y = 4
-	},
-/obj/item/paper_bin/carbon{
-	pixel_x = -7;
-	pixel_y = 4
-	},
-/obj/item/pen/fourcolor{
-	pixel_x = -6;
-	pixel_y = 6
-	},
-/obj/item/pen/fountain/captain{
-	pixel_x = 7;
-	pixel_y = 7
-	},
-/turf/open/floor/mineral/plastitanium,
-/area/centcom/central_command_areas/adminroom)
-"aKx" = (
-/obj/structure/table/wood,
-/obj/machinery/computer/libraryconsole/bookmanagement{
-	dir = 4;
-	pixel_x = -1;
-	pixel_y = 12
-	},
-/obj/effect/turf_decal/siding/wood{
-	dir = 8
-	},
-/turf/open/floor/wood/large,
-/area/centcom/central_command_areas/adminroom)
 "aKy" = (
 /obj/structure/railing/wood{
 	dir = 1
@@ -14219,10 +13563,6 @@
 /obj/structure/closet/firecloset,
 /turf/open/floor/mineral/plastitanium,
 /area/centcom/syndicate_mothership/control)
-"aKM" = (
-/obj/structure/bookcase/random/nonfiction,
-/turf/open/floor/wood/large,
-/area/centcom/central_command_areas/adminroom)
 "aKN" = (
 /obj/structure/chair/sofa/corp/left,
 /obj/effect/turf_decal/tile/dark/opposingcorners,
@@ -14305,21 +13645,6 @@
 	dir = 8
 	},
 /area/centcom/syndicate_mothership/control)
-"aKX" = (
-/obj/effect/turf_decal/siding/wood{
-	dir = 8
-	},
-/obj/structure/table/wood,
-/obj/item/paper_bin{
-	pixel_x = -8;
-	pixel_y = 6
-	},
-/obj/item/pen{
-	pixel_x = -8;
-	pixel_y = 8
-	},
-/turf/open/floor/wood/large,
-/area/centcom/central_command_areas/adminroom)
 "aKY" = (
 /obj/structure/railing/wood,
 /obj/structure/railing/wood{
@@ -14524,13 +13849,6 @@
 /obj/structure/flora/bush/fullgrass,
 /turf/open/misc/grass,
 /area/centcom)
-"aLz" = (
-/obj/structure/chair/office/tactical{
-	dir = 8
-	},
-/obj/effect/turf_decal/siding/wood/corner,
-/turf/open/floor/wood/large,
-/area/centcom/central_command_areas/adminroom)
 "aLA" = (
 /obj/effect/turf_decal/siding/wideplating_new/dark{
 	dir = 8
@@ -14740,25 +14058,6 @@
 "aMc" = (
 /turf/open/floor/wood/large,
 /area/centcom/central_command_areas/admin)
-"aMd" = (
-/obj/effect/turf_decal/siding/wood{
-	dir = 9
-	},
-/obj/structure/table/wood,
-/obj/machinery/button/door{
-	req_access = list("cent_captain");
-	pixel_x = 6;
-	pixel_y = -7;
-	id = "trisk_shutters";
-	name = "Privacy Shutters"
-	},
-/obj/item/modular_computer/laptop/preset/security{
-	pixel_x = 2;
-	pixel_y = 7
-	},
-/obj/machinery/light/small/directional/west,
-/turf/open/floor/wood/large,
-/area/centcom/central_command_areas/adminroom)
 "aMe" = (
 /obj/structure/mineral_door/wood/large_gate,
 /turf/open/floor/wood/large,
@@ -14874,23 +14173,6 @@
 "aMs" = (
 /turf/closed/indestructible/riveted/uranium,
 /area/centcom/wizard_station)
-"aMt" = (
-/obj/effect/turf_decal/siding/wood{
-	dir = 1
-	},
-/obj/structure/table/wood,
-/obj/item/reagent_containers/cup/glass/mug/nanotrasen{
-	pixel_x = 8;
-	pixel_y = 6
-	},
-/obj/machinery/fax/messageadmins{
-	visible_to_network = 0;
-	fax_name = "Trisk's Spare Fax Machine";
-	name = "Trisk's Fax Machine";
-	syndicate_network = 1
-	},
-/turf/open/floor/wood/large,
-/area/centcom/central_command_areas/adminroom)
 "aMu" = (
 /obj/effect/turf_decal/delivery,
 /obj/machinery/door/airlock/titanium{
@@ -15001,13 +14283,6 @@
 /obj/structure/table/reinforced/plastitaniumglass,
 /turf/open/floor/glass/reinforced/plasma,
 /area/centcom/central_command_areas/adminroom)
-"aMJ" = (
-/obj/effect/turf_decal/siding/wood{
-	dir = 1
-	},
-/obj/effect/turf_decal/siding/wood/corner,
-/turf/open/floor/wood/large,
-/area/centcom/central_command_areas/adminroom)
 "aMK" = (
 /obj/effect/turf_decal/tile/dark/opposingcorners,
 /obj/structure/railing/wood,
@@ -15025,17 +14300,6 @@
 /obj/machinery/power/shuttle_engine/large,
 /turf/open/floor/plating,
 /area/centcom/central_command_areas/evacuation/ship)
-"aMN" = (
-/obj/effect/mapping_helpers/airlock/access/any/admin/captain,
-/obj/effect/turf_decal/siding/wood,
-/obj/effect/turf_decal/siding/wood{
-	dir = 1
-	},
-/obj/machinery/door/airlock/centcom{
-	name = "Trisk's Quarters"
-	},
-/turf/open/floor/wood/large,
-/area/centcom/central_command_areas/adminroom)
 "aMO" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 4
@@ -15116,14 +14380,6 @@
 /obj/item/storage/belt/medical,
 /turf/open/floor/mineral/titanium/tiled/blue,
 /area/centcom/syndicate_mothership/control)
-"aMW" = (
-/obj/machinery/door/poddoor/shutters/indestructible/preopen{
-	id = "trisk_shutters";
-	dir = 1;
-	auto_dir_align = 0
-	},
-/turf/closed/indestructible/fakeglass,
-/area/centcom/central_command_areas/adminroom)
 "aMX" = (
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
@@ -19967,6 +19223,17 @@
 /obj/machinery/light/small/directional/west,
 /turf/open/floor/iron/dark,
 /area/centcom/central_command_areas/adminroom)
+"bbv" = (
+/obj/machinery/door/airlock/centcom{
+	name = "Vacent Office";
+	dir = 8
+	},
+/obj/machinery/door/poddoor/shutters/indestructible/preopen{
+	id = "donutstealthisid";
+	dir = 8
+	},
+/turf/open/indestructible/dark,
+/area/centcom/central_command_areas/admin)
 "bcU" = (
 /obj/structure/closet/cabinet,
 /obj/item/clothing/mask/hheart,
@@ -19996,6 +19263,10 @@
 /obj/structure/flora/bush/large/style_3,
 /turf/open/floor/grass,
 /area/centcom/central_command_areas/evacuation)
+"bhx" = (
+/obj/structure/bookcase/random/nonfiction,
+/turf/open/floor/wood/large,
+/area/centcom/central_command_areas/adminroom)
 "bhE" = (
 /obj/structure/rack,
 /obj/item/food/canned/beans{
@@ -20070,6 +19341,19 @@
 /obj/machinery/light/street_lamp,
 /turf/open/floor/grass,
 /area/centcom/central_command_areas/retirement_yard)
+"bjS" = (
+/obj/structure/sink/directional/south,
+/obj/effect/turf_decal/siding{
+	dir = 9
+	},
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/structure/sink/directional/south,
+/turf/open/floor/iron/white/herringbone,
+/area/centcom/central_command_areas/adminroom)
 "bkY" = (
 /obj/effect/turf_decal/siding/thinplating_new/dark{
 	dir = 4
@@ -20388,6 +19672,27 @@
 	},
 /turf/open/floor/iron/dark,
 /area/centcom/central_command_areas/medical)
+"bGZ" = (
+/obj/structure/closet/crate/bin{
+	name = "treat storage";
+	pixel_y = 11
+	},
+/obj/machinery/light/small/directional/north,
+/obj/effect/turf_decal/siding{
+	dir = 1
+	},
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/structure/closet/crate/bin{
+	name = "treat storage";
+	pixel_y = 11
+	},
+/obj/machinery/light/small/directional/north,
+/turf/open/floor/iron/white/herringbone,
+/area/centcom/central_command_areas/adminroom)
 "bHb" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 8
@@ -20415,6 +19720,14 @@
 	},
 /turf/open/floor/wood/large,
 /area/centcom/central_command_areas/hall)
+"bHN" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/structure/filingcabinet/chestdrawer/wheeled,
+/obj/item/folder/syndicate/red,
+/obj/structure/extinguisher_cabinet/directional/west,
+/obj/structure/sign/departments/maint/directional/south,
+/turf/open/floor/mineral/plastitanium,
+/area/centcom/central_command_areas/adminroom)
 "bIo" = (
 /obj/structure/filingcabinet/filingcabinet,
 /turf/open/floor/wood,
@@ -20501,6 +19814,10 @@
 	},
 /turf/open/floor/iron/dark/smooth_large,
 /area/centcom/central_command_areas/retirement_yard)
+"bTI" = (
+/obj/vehicle/sealed/mecha/clarke,
+/turf/open/floor/iron/recharge_floor,
+/area/centcom/central_command_areas/adminroom)
 "bTX" = (
 /obj/effect/turf_decal/tile/blue,
 /turf/open/floor/iron/white/small,
@@ -20785,6 +20102,22 @@
 /obj/machinery/light/cold/directional/east,
 /turf/open/floor/engine,
 /area/centcom/syndicate_mothership/expansion_bioterrorism)
+"cox" = (
+/obj/structure/closet/secure_closet/nanotrasen_consultant,
+/obj/item/clothing/head/hats/centcom_cap,
+/obj/item/clothing/head/hats/warden/drill/centcom_admiral,
+/obj/item/clothing/suit/toggle/centcom_jacket,
+/obj/effect/turf_decal/siding/wood{
+	dir = 10
+	},
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/structure/closet/secure_closet/nanotrasen_consultant,
+/turf/open/floor/wood/large,
+/area/centcom/central_command_areas/adminroom)
 "coC" = (
 /obj/structure/sign/poster/quirk/engineering_slogan,
 /turf/closed/wall/mineral/titanium/nodiagonal,
@@ -20841,6 +20174,12 @@
 	},
 /turf/open/floor/iron/white/textured,
 /area/centcom/central_command_areas/admin)
+"csX" = (
+/obj/effect/turf_decal/siding/wood{
+	dir = 2
+	},
+/turf/open/floor/wood/large,
+/area/centcom/central_command_areas/adminroom)
 "ctK" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 1
@@ -20879,6 +20218,13 @@
 /obj/item/flashlight,
 /turf/open/floor/carpet/red,
 /area/centcom/central_command_areas/admin)
+"cuU" = (
+/obj/structure/window/spawner/directional/west,
+/obj/machinery/computer/upload{
+	signal = 0
+	},
+/turf/open/floor/mineral/titanium/tiled,
+/area/centcom/central_command_areas/adminroom)
 "cuW" = (
 /obj/machinery/photocopier/gratis{
 	pixel_y = -3
@@ -20943,13 +20289,6 @@
 	},
 /turf/open/floor/wood,
 /area/centcom/central_command_areas/adminroom)
-"cAb" = (
-/obj/machinery/button/door/directional/east{
-	name = "Emergency Assistants Fuck Off Button";
-	req_access = "cent_captain"
-	},
-/turf/open/floor/wood/large,
-/area/centcom/central_command_areas/admin)
 "cAA" = (
 /obj/structure/chair/office/light{
 	dir = 1
@@ -20961,6 +20300,17 @@
 /obj/effect/turf_decal/weather,
 /turf/closed/indestructible/wood,
 /area/centcom/central_command_areas/admin)
+"cCW" = (
+/obj/structure/falsewall/reinforced{
+	desc = "Effectively impervious to conventional methods of destruction.";
+	name = "wall"
+	},
+/obj/effect/turf_decal/siding/wood{
+	dir = 4
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/plating,
+/area/centcom/central_command_areas/adminroom)
 "cDd" = (
 /obj/structure/chair/office{
 	dir = 8
@@ -20998,6 +20348,31 @@
 /obj/structure/flora/grass/jungle/b/style_4,
 /turf/open/floor/sandy_dirt,
 /area/centcom/central_command_areas/adminroom)
+"cEM" = (
+/obj/structure/sign/poster/contraband/lusty_xenomorph/directional/north{
+	name = "poster - Lusty Xenomorph"
+	},
+/obj/structure/table/wood,
+/obj/item/kirbyplants/random{
+	pixel_y = 10
+	},
+/obj/effect/turf_decal/siding/wood{
+	dir = 5
+	},
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/structure/sign/poster/contraband/lusty_xenomorph/directional/north{
+	name = "poster - Lusty Xenomorph"
+	},
+/obj/structure/table/wood,
+/obj/item/kirbyplants/random{
+	pixel_y = 10
+	},
+/turf/open/floor/wood/large,
+/area/centcom/central_command_areas/adminroom)
 "cFh" = (
 /obj/structure/railing/wood{
 	dir = 4
@@ -21013,6 +20388,9 @@
 	dir = 8
 	},
 /area/centcom/central_command_areas/evacuation)
+"cFK" = (
+/turf/closed/wall/r_wall,
+/area/space)
 "cFY" = (
 /obj/structure/window/spawner/directional/west,
 /obj/structure/closet/wardrobe,
@@ -21457,6 +20835,12 @@
 /obj/machinery/light/directional/north,
 /turf/open/floor/grass,
 /area/centcom/central_command_areas/admin)
+"dpR" = (
+/obj/effect/spawner/random/entertainment/arcade{
+	dir = 8
+	},
+/turf/open/floor/wood,
+/area/centcom/central_command_areas/adminroom)
 "dqh" = (
 /obj/structure/closet/firecloset,
 /turf/open/floor/iron/dark/textured_large,
@@ -21558,6 +20942,14 @@
 	},
 /turf/open/floor/iron/white/textured,
 /area/centcom/central_command_areas/admin)
+"dxv" = (
+/obj/machinery/door/airlock/centcom{
+	name = "Bedroom";
+	dir = 8
+	},
+/obj/effect/mapping_helpers/airlock/access/any/admin/captain,
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
 "dxL" = (
 /obj/machinery/vending/cigarette/syndicate,
 /obj/effect/turf_decal/bot_white,
@@ -21712,6 +21104,13 @@
 	},
 /obj/structure/flora/bush/reed/style_2,
 /turf/open/water/arena,
+/area/centcom/central_command_areas/admin)
+"dNz" = (
+/obj/machinery/button/door/directional/east{
+	name = "Emergency Assistants Fuck Off Button";
+	req_access = "cent_captain"
+	},
+/turf/open/floor/wood/large,
 /area/centcom/central_command_areas/admin)
 "dNQ" = (
 /obj/structure/table/greyscale,
@@ -21886,17 +21285,9 @@
 /obj/structure/canister_frame/machine/finished_canister_frame,
 /turf/open/misc/asteroid,
 /area/centcom/syndicate_mothership/firebase_trident)
-"eaH" = (
-/obj/machinery/door/airlock/centcom{
-	name = "Vacent Office";
-	dir = 8
-	},
-/obj/machinery/door/poddoor/shutters/indestructible/preopen{
-	id = "donutstealthisid";
-	dir = 4
-	},
-/turf/open/floor/wood/large,
-/area/centcom/central_command_areas/admin)
+"dZC" = (
+/turf/open/indestructible/dark,
+/area/space)
 "edh" = (
 /obj/structure/table/reinforced/rglass,
 /obj/item/kirbyplants/organic/plant8{
@@ -21935,6 +21326,14 @@
 "egY" = (
 /turf/open/floor/iron/dark/herringbone,
 /area/centcom/central_command_areas/evacuation)
+"ehI" = (
+/obj/machinery/door/airlock/centcom{
+	name = "Bathroom";
+	dir = 8
+	},
+/obj/effect/mapping_helpers/airlock/access/any/admin/captain,
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
 "eit" = (
 /obj/machinery/door/airlock/centcom{
 	name = "Shuttle Control Office"
@@ -22244,6 +21643,23 @@
 /obj/structure/drain,
 /turf/open/floor/iron/freezer,
 /area/centcom/central_command_areas/prison)
+"eHd" = (
+/obj/structure/sign/poster/contraband/babel_device/directional/east{
+	name = "poster - Linguafacile Babel Device"
+	},
+/obj/effect/turf_decal/siding/wood{
+	dir = 4
+	},
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/structure/sign/poster/contraband/babel_device/directional/east{
+	name = "poster - Linguafacile Babel Device"
+	},
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
 "eHz" = (
 /turf/closed/indestructible/fakeglass,
 /area/centcom/central_command_areas/adminroom)
@@ -22371,6 +21787,19 @@
 /obj/effect/spawner/structure/window/reinforced,
 /turf/open/floor/iron/dark/herringbone,
 /area/centcom/central_command_areas/evacuation)
+"eWP" = (
+/obj/machinery/light/directional/north,
+/obj/effect/turf_decal/siding/wood{
+	dir = 1
+	},
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/machinery/light/directional/north,
+/turf/open/floor/wood/large,
+/area/centcom/central_command_areas/adminroom)
 "eXc" = (
 /obj/effect/turf_decal/tile/brown/half/contrasted{
 	dir = 4
@@ -22545,6 +21974,12 @@
 /obj/structure/flora/bush/fullgrass/style_2,
 /turf/open/floor/grass,
 /area/centcom/central_command_areas/retirement_yard)
+"fgg" = (
+/obj/effect/turf_decal/siding{
+	dir = 10
+	},
+/turf/open/floor/iron/white/herringbone,
+/area/centcom/central_command_areas/adminroom)
 "fgR" = (
 /obj/effect/turf_decal/siding/thinplating_new/dark{
 	dir = 8
@@ -22627,6 +22062,26 @@
 	},
 /turf/open/floor/plating,
 /area/centcom/syndicate_mothership/firebase_trident/hangar)
+"fpI" = (
+/obj/structure/closet/crate/bin{
+	name = "treat storage"
+	},
+/obj/effect/turf_decal/siding/wood{
+	dir = 8
+	},
+/obj/effect/turf_decal/siding/wood{
+	dir = 8
+	},
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/structure/closet/crate/bin{
+	name = "treat storage"
+	},
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
 "fqs" = (
 /obj/effect/turf_decal/trimline/red/real_red/filled/line{
 	dir = 1
@@ -22668,6 +22123,27 @@
 	},
 /turf/open/floor/carpet/orange,
 /area/centcom/central_command_areas/admin)
+"ftV" = (
+/obj/structure/chair/sofa/corp/corner{
+	dir = 4
+	},
+/obj/machinery/light/floor/has_bulb,
+/obj/machinery/light/directional/north,
+/obj/effect/turf_decal/siding/wood{
+	dir = 9
+	},
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/structure/chair/sofa/corp/corner{
+	dir = 4
+	},
+/obj/machinery/light/floor/has_bulb,
+/obj/machinery/light/directional/north,
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
 "fuy" = (
 /obj/machinery/light/neon_lining{
 	icon_state = "pink2_1"
@@ -22912,9 +22388,6 @@
 /obj/structure/window/reinforced/spawner/directional/south,
 /turf/open/floor/plastic,
 /area/centcom/central_command_areas/admin)
-"fLp" = (
-/turf/open/floor/catwalk_floor/iron_dark,
-/area/space)
 "fOu" = (
 /turf/closed/indestructible/fakedoor{
 	name = "Base Access"
@@ -22983,6 +22456,10 @@
 /area/centcom/central_command_areas/evacuation)
 "fXa" = (
 /turf/open/misc/dirt/jungle/dark/arena,
+/area/centcom/central_command_areas/admin)
+"fXf" = (
+/obj/item/kirbyplants/organic/plant16,
+/turf/open/floor/iron/dark/herringbone,
 /area/centcom/central_command_areas/admin)
 "fXF" = (
 /obj/machinery/computer/upload/ai{
@@ -23407,6 +22884,19 @@
 /obj/effect/spawner/random/entertainment/dice,
 /turf/open/floor/iron/dark/herringbone,
 /area/centcom/central_command_areas/evacuation)
+"gCQ" = (
+/obj/structure/chair/sofa/corp,
+/obj/effect/turf_decal/siding/wood{
+	dir = 1
+	},
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/structure/chair/sofa/corp,
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
 "gEk" = (
 /obj/item/mod/control/pre_equipped/enchanted,
 /obj/structure/table/wood/fancy/royalblue,
@@ -23490,6 +22980,12 @@
 	},
 /turf/open/floor/mineral/plastitanium,
 /area/centcom/central_command_areas/medical)
+"gIS" = (
+/obj/effect/turf_decal/siding/wood{
+	dir = 2
+	},
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
 "gJI" = (
 /obj/effect/turf_decal/weather/dirt{
 	dir = 6
@@ -23517,6 +23013,12 @@
 /obj/structure/sign/poster/contraband/communist_state/directional/north,
 /turf/open/floor/plating,
 /area/centcom/syndicate_mothership/firebase_trident/hangar)
+"gLf" = (
+/obj/structure/window/spawner/directional/east,
+/obj/structure/table/wood,
+/obj/item/food/grown/coconut,
+/turf/open/misc/beach/sand,
+/area/centcom/central_command_areas/adminroom)
 "gMa" = (
 /obj/machinery/light/directional/east{
 	dir = 1
@@ -23677,6 +23179,20 @@
 /obj/effect/spawner/random/trash/mess,
 /turf/open/floor/plating/rust,
 /area/centcom/central_command_areas/adminroom)
+"gUy" = (
+/obj/structure/chair/comfy/lime{
+	dir = 1
+	},
+/obj/machinery/button/door/directional/north{
+	name = "Emergency Assistants Fuck Off Button";
+	pixel_x = -9;
+	pixel_y = 40;
+	req_access = "cent_captain";
+	id = "donutstealthisid"
+	},
+/obj/machinery/light/floor/has_bulb,
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
 "gWc" = (
 /obj/effect/turf_decal/caution/red{
 	pixel_y = -15
@@ -23740,6 +23256,16 @@
 /obj/effect/turf_decal/syndicateemblem/top/middle,
 /turf/open/floor/mineral/plastitanium/red,
 /area/centcom/syndicate_mothership/firebase_trident)
+"gZV" = (
+/obj/effect/turf_decal/siding/wood,
+/obj/machinery/light/small/directional/south,
+/obj/structure/chair/sofa/left/brown{
+	dir = 8;
+	pixel_x = 7;
+	pixel_y = 1
+	},
+/turf/open/floor/wood/large,
+/area/centcom/central_command_areas/adminroom)
 "haS" = (
 /obj/effect/turf_decal/siding/thinplating_new/dark{
 	dir = 4
@@ -24010,6 +23536,35 @@
 /obj/structure/flora/bush/large/style_3,
 /turf/open/floor/grass,
 /area/centcom/central_command_areas/admin)
+"hpY" = (
+/obj/machinery/door/airlock/centcom{
+	name = "Rigel's Office";
+	dir = 8
+	},
+/obj/effect/mapping_helpers/airlock/access/any/admin/captain,
+/obj/machinery/door/poddoor/shutters/indestructible/preopen{
+	id = "donutstealthisid";
+	dir = 4
+	},
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/machinery/door/airlock/centcom{
+	name = "Wakey's Office";
+	dir = 8
+	},
+/obj/effect/mapping_helpers/airlock/access/any/admin/captain,
+/obj/machinery/door/poddoor/shutters/indestructible/preopen{
+	id = "donutstealthisid";
+	dir = 4
+	},
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
+"hqd" = (
+/turf/closed/indestructible/riveted,
+/area/space)
 "hqj" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 4
@@ -24591,6 +24146,19 @@
 	},
 /turf/open/floor/wood/parquet,
 /area/centcom/central_command_areas/admin)
+"ido" = (
+/obj/structure/bookcase/random,
+/obj/effect/turf_decal/siding/wood{
+	dir = 4
+	},
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/structure/bookcase/random,
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
 "idO" = (
 /obj/effect/turf_decal/tile/neutral/fourcorners,
 /obj/machinery/atmospherics/components/unary/vent_pump/on{
@@ -24644,6 +24212,23 @@
 	},
 /turf/open/floor/carpet/red,
 /area/centcom/syndicate_mothership/golden_eye)
+"igK" = (
+/obj/structure/chair/sofa/corp{
+	dir = 4
+	},
+/obj/effect/turf_decal/siding/wood{
+	dir = 8
+	},
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/structure/chair/sofa/corp{
+	dir = 4
+	},
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
 "ihy" = (
 /obj/effect/turf_decal/siding/wideplating_new/dark{
 	dir = 5
@@ -24652,6 +24237,33 @@
 	dir = 8
 	},
 /area/centcom/central_command_areas/evacuation)
+"iia" = (
+/obj/structure/filingcabinet/employment{
+	pixel_x = 11
+	},
+/obj/structure/filingcabinet/security,
+/obj/structure/filingcabinet/medical{
+	pixel_x = -11
+	},
+/obj/effect/turf_decal/siding/wood{
+	dir = 10
+	},
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/structure/filingcabinet/filingcabinet{
+	pixel_y = 1
+	},
+/obj/structure/filingcabinet/employment{
+	pixel_x = 11
+	},
+/obj/structure/filingcabinet{
+	pixel_x = -11
+	},
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
 "iiK" = (
 /obj/structure/table/reinforced,
 /obj/item/tank/jetpack/harness{
@@ -24830,6 +24442,13 @@
 	},
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/admin)
+"iwE" = (
+/obj/machinery/door/airlock/centcom{
+	name = "AM Office Block"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/admin/captain,
+/turf/open/floor/carpet/lone,
+/area/centcom/central_command_areas/adminroom)
 "ixP" = (
 /obj/structure/rack,
 /obj/effect/turf_decal/trimline/red/real_red/filled/line{
@@ -24853,6 +24472,11 @@
 /obj/structure/sign/warning/secure_area,
 /turf/open/floor/grass,
 /area/centcom/central_command_areas/admin)
+"iAg" = (
+/obj/machinery/light/directional/south,
+/obj/structure/bookcase/random,
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
 "iCr" = (
 /obj/structure/chair/sofa/corp/right{
 	dir = 4
@@ -25164,6 +24788,10 @@
 /obj/structure/mirror/magic/badmin,
 /turf/closed/indestructible/riveted,
 /area/centcom/central_command_areas/adminroom)
+"iXo" = (
+/obj/structure/table/wood,
+/turf/open/floor/iron/dark/herringbone,
+/area/centcom/central_command_areas/admin)
 "iYs" = (
 /obj/effect/turf_decal/siding/thinplating_new/dark{
 	dir = 8
@@ -25255,6 +24883,12 @@
 /obj/structure/bed/medical/emergency,
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
+"jeP" = (
+/obj/effect/turf_decal/siding/wood/corner{
+	dir = 4
+	},
+/turf/open/floor/wood/large,
+/area/centcom/central_command_areas/adminroom)
 "jhk" = (
 /obj/structure/marker_beacon/teal,
 /turf/open/misc/asteroid,
@@ -25318,12 +24952,42 @@
 "jmZ" = (
 /turf/open/floor/wood/large,
 /area/centcom/central_command_areas/evacuation)
+"jnv" = (
+/obj/structure/bed,
+/obj/item/bedsheet/nanotrasen,
+/obj/effect/turf_decal/siding/wood{
+	dir = 6
+	},
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/structure/bed,
+/obj/item/bedsheet/nanotrasen,
+/turf/open/floor/wood/large,
+/area/centcom/central_command_areas/adminroom)
 "jnx" = (
 /obj/machinery/atmospherics/components/unary/portables_connector/visible{
 	dir = 8
 	},
 /turf/open/floor/plating,
 /area/centcom/syndicate_mothership/firebase_trident)
+"jnC" = (
+/obj/effect/turf_decal/siding/wood{
+	dir = 8
+	},
+/obj/structure/table/wood,
+/obj/item/paper_bin{
+	pixel_x = -8;
+	pixel_y = 6
+	},
+/obj/item/pen{
+	pixel_x = -8;
+	pixel_y = 8
+	},
+/turf/open/floor/wood/large,
+/area/centcom/central_command_areas/adminroom)
 "jpy" = (
 /obj/effect/baseturf_helper/asteroid,
 /turf/closed/indestructible/syndicate,
@@ -25345,6 +25009,14 @@
 /obj/item/clothing/suit/costume/gumball_wizard_robe,
 /obj/item/highfrequencyblade/wizard,
 /turf/open/floor/grass,
+/area/centcom/central_command_areas/admin)
+"jrC" = (
+/obj/machinery/button/door/directional/south{
+	name = "Emergency Assistants Fuck Off Button";
+	req_access = "cent_captain";
+	id = "donutstealthisid"
+	},
+/turf/open/floor/wood/large,
 /area/centcom/central_command_areas/admin)
 "jsm" = (
 /obj/effect/turf_decal/siding/dark{
@@ -25603,12 +25275,6 @@
 	dir = 8
 	},
 /turf/open/floor/carpet/executive,
-/area/centcom/central_command_areas/adminroom)
-"jKM" = (
-/obj/effect/turf_decal/siding/wood{
-	dir = 6
-	},
-/turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
 "jLf" = (
 /obj/effect/turf_decal/syndicateemblem/middle/middle,
@@ -25911,6 +25577,22 @@
 	},
 /turf/open/floor/plastic,
 /area/centcom/central_command_areas/admin)
+"klx" = (
+/obj/structure/table/reinforced,
+/obj/item/storage/box/coffeepack/robusta{
+	pixel_x = 6;
+	pixel_y = -3
+	},
+/obj/item/storage/box/coffeepack/robusta{
+	pixel_x = -7;
+	pixel_y = -3
+	},
+/obj/item/reagent_containers/cup/coffeepot/bluespace{
+	pixel_x = 5;
+	pixel_y = 9
+	},
+/turf/open/floor/iron/dark/herringbone,
+/area/centcom/central_command_areas/admin)
 "klF" = (
 /obj/effect/turf_decal/stripes/line,
 /obj/structure/window/reinforced/unanchored/spawner/directional/north{
@@ -25945,6 +25627,9 @@
 /obj/machinery/light/directional/south,
 /turf/open/floor/carpet/neon/simple/green/nodots,
 /area/centcom/central_command_areas/admin)
+"knx" = (
+/turf/open/floor/catwalk_floor/iron_dark,
+/area/space)
 "kow" = (
 /obj/effect/turf_decal/tile/blue/half/contrasted{
 	dir = 1
@@ -26011,9 +25696,34 @@
 /obj/structure/sign/poster/official/no_erp,
 /turf/closed/indestructible/riveted,
 /area/centcom/central_command_areas/medical)
+"krT" = (
+/obj/effect/turf_decal/siding/wood{
+	dir = 6
+	},
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
 "ksD" = (
 /turf/open/floor/engine,
 /area/centcom/syndicate_mothership/expansion_bioterrorism)
+"ksI" = (
+/obj/structure/toilet/snappop{
+	dir = 8;
+	icon_state = "toilet10"
+	},
+/obj/effect/turf_decal/siding{
+	dir = 6
+	},
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/structure/toilet/snappop{
+	dir = 8;
+	icon_state = "toilet10"
+	},
+/turf/open/floor/iron/white/herringbone,
+/area/centcom/central_command_areas/adminroom)
 "kti" = (
 /turf/open/floor/sandy_dirt,
 /area/centcom/central_command_areas/adminroom)
@@ -26086,12 +25796,6 @@
 /obj/structure/window/reinforced/survival_pod/spawner/directional/north,
 /turf/open/water/arena,
 /area/centcom/central_command_areas/admin)
-"kBL" = (
-/obj/effect/turf_decal/siding/wood{
-	dir = 2
-	},
-/turf/open/floor/wood/tile,
-/area/centcom/central_command_areas/adminroom)
 "kBS" = (
 /obj/effect/turf_decal/siding/dark_green{
 	dir = 10
@@ -26457,6 +26161,12 @@
 	},
 /turf/open/misc/dirt/station,
 /area/centcom/central_command_areas/admin)
+"kYs" = (
+/obj/structure/chair/comfy/brown{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/herringbone,
+/area/centcom/central_command_areas/admin)
 "kZM" = (
 /obj/structure/flora/bush/sparsegrass/style_2,
 /obj/effect/turf_decal/sand/plating,
@@ -26516,6 +26226,18 @@
 /obj/structure/marker_beacon/yellow,
 /turf/open/floor/plating,
 /area/centcom/syndicate_mothership/firebase_trident/hangar)
+"lfk" = (
+/obj/structure/table/bronze,
+/obj/item/paper_bin{
+	pixel_x = 7;
+	pixel_y = 3
+	},
+/obj/item/paper_bin/carbon{
+	pixel_x = -7;
+	pixel_y = 3
+	},
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
 "lgW" = (
 /turf/open/misc/sandy_dirt,
 /area/centcom/central_command_areas/admin)
@@ -26551,6 +26273,17 @@
 	},
 /turf/open/floor/iron/dark,
 /area/centcom/central_command_areas/briefing)
+"lhS" = (
+/obj/effect/mapping_helpers/airlock/access/any/admin/captain,
+/obj/effect/turf_decal/siding/wood,
+/obj/effect/turf_decal/siding/wood{
+	dir = 1
+	},
+/obj/machinery/door/airlock/centcom{
+	name = "Trisk's Quarters"
+	},
+/turf/open/floor/wood/large,
+/area/centcom/central_command_areas/adminroom)
 "ljD" = (
 /obj/effect/turf_decal/siding/thinplating_new/dark{
 	dir = 4
@@ -26840,6 +26573,12 @@
 	},
 /turf/open/floor/mineral/plastitanium,
 /area/centcom/syndicate_mothership/firebase_trident)
+"lNb" = (
+/obj/effect/turf_decal/siding/wood{
+	dir = 4
+	},
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
 "lNd" = (
 /obj/machinery/light/cold/directional/south,
 /turf/open/floor/carpet/neon/simple/blue/nodots,
@@ -27106,6 +26845,35 @@
 /obj/effect/spawner/random/trash/garbage,
 /turf/open/floor/plating/rust,
 /area/centcom/central_command_areas/adminroom)
+"mtp" = (
+/obj/structure/table/reinforced,
+/obj/machinery/coffeemaker/impressa{
+	pixel_x = -1;
+	pixel_y = 3
+	},
+/turf/open/floor/iron/dark/herringbone,
+/area/centcom/central_command_areas/admin)
+"mui" = (
+/obj/structure/chair/sofa/corp/left,
+/obj/structure/sign/poster/contraband/borg_fancy_2/directional/north{
+	name = "poster - Borg Fancy v2"
+	},
+/obj/machinery/light/floor/has_bulb,
+/obj/effect/turf_decal/siding/wood{
+	dir = 1
+	},
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/structure/chair/sofa/corp/left,
+/obj/structure/sign/poster/contraband/borg_fancy_2/directional/north{
+	name = "poster - Borg Fancy v2"
+	},
+/obj/machinery/light/floor/has_bulb,
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
 "mvd" = (
 /obj/effect/decal/cleanable/blood/gibs/limb{
 	dir = 8;
@@ -27342,6 +27110,15 @@
 	},
 /turf/open/floor/mineral/plastitanium,
 /area/centcom/central_command_areas/adminroom)
+"mNW" = (
+/obj/structure/table/wood,
+/obj/machinery/computer/camera_advanced{
+	icon_state = "television";
+	name = "old television"
+	},
+/obj/machinery/light/floor/has_bulb,
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
 "mNY" = (
 /obj/structure/railing/wooden_fence,
 /obj/effect/turf_decal/siding/wood{
@@ -27402,6 +27179,17 @@
 	dir = 1
 	},
 /turf/open/floor/plastic,
+/area/centcom/central_command_areas/admin)
+"mRu" = (
+/obj/machinery/door/airlock/centcom{
+	name = "Vacent Office";
+	dir = 8
+	},
+/obj/machinery/door/poddoor/shutters/indestructible/preopen{
+	id = "donutstealthisid";
+	dir = 4
+	},
+/turf/open/floor/wood/large,
 /area/centcom/central_command_areas/admin)
 "mSk" = (
 /obj/effect/turf_decal/siding/red{
@@ -27625,6 +27413,11 @@
 /obj/machinery/stove,
 /turf/open/misc/beach/sand,
 /area/centcom/central_command_areas/adminroom)
+"nor" = (
+/obj/structure/table/wood,
+/obj/item/banhammer,
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
 "npG" = (
 /obj/effect/turf_decal/box/corners{
 	dir = 8
@@ -27802,6 +27595,15 @@
 	},
 /turf/open/floor/carpet/executive,
 /area/centcom/central_command_areas/adminroom)
+"nFJ" = (
+/obj/structure/table/reinforced,
+/obj/item/storage/fancy/donut_box/random{
+	icon_state = "donutbox_inner";
+	pixel_y = 7
+	},
+/obj/machinery/light/directional/south,
+/turf/open/floor/iron/dark/herringbone,
+/area/centcom/central_command_areas/admin)
 "nFO" = (
 /obj/machinery/button/door/directional/north{
 	name = "talking time button";
@@ -27878,6 +27680,11 @@
 /obj/machinery/chem_heater/withbuffer,
 /turf/open/floor/iron/dark/textured_large,
 /area/centcom/syndicate_mothership/golden_eye)
+"nNv" = (
+/obj/structure/window/spawner/directional/west,
+/obj/structure/closet/secure_closet/freezer/fridge,
+/turf/open/misc/beach/sand,
+/area/centcom/central_command_areas/adminroom)
 "nNA" = (
 /obj/machinery/door/airlock/centcom{
 	name = "Vault G-07"
@@ -27907,9 +27714,6 @@
 /obj/structure/rack,
 /turf/open/floor/iron/dark/herringbone,
 /area/centcom/central_command_areas/adminroom)
-"nSX" = (
-/turf/closed/wall/r_wall,
-/area/centcom/central_command_areas/admin)
 "nUl" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 1
@@ -27942,6 +27746,30 @@
 	},
 /turf/open/floor/plating,
 /area/centcom/syndicate_mothership/golden_eye)
+"nUT" = (
+/obj/machinery/photocopier/gratis,
+/obj/effect/turf_decal/siding/wood{
+	dir = 8
+	},
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/machinery/photocopier/gratis,
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
+"nVa" = (
+/obj/machinery/fax/messageadmins{
+	visible_to_network = 0;
+	fax_name = "Trisk's Spare Fax Machine";
+	name = "Trisk's Fax Machine";
+	syndicate_network = 1
+	},
+/obj/structure/table/reinforced/plastitaniumglass,
+/obj/item/storage/backpack/satchel/flat/listening_post_secret_stash,
+/turf/open/floor/mineral/plastitanium,
+/area/centcom/central_command_areas/adminroom)
 "nVw" = (
 /obj/item/clothing/shoes/heels/syndicate{
 	pixel_y = -14;
@@ -28350,6 +28178,11 @@
 	},
 /turf/open/floor/iron/dark/textured_large,
 /area/centcom/syndicate_mothership/golden_eye)
+"oxI" = (
+/obj/structure/window/spawner/directional/east,
+/obj/structure/flora/tree/palm/style_random,
+/turf/open/misc/beach/sand,
+/area/centcom/central_command_areas/adminroom)
 "oya" = (
 /obj/structure/railing{
 	dir = 10
@@ -28383,6 +28216,24 @@
 /obj/effect/turf_decal/syndicateemblem/middle/left,
 /turf/open/floor/mineral/plastitanium/red,
 /area/centcom/syndicate_mothership/firebase_trident)
+"oAl" = (
+/obj/structure/table/bronze,
+/obj/item/boombox{
+	pixel_y = 14;
+	pixel_x = 3
+	},
+/obj/structure/cassette_rack/prefilled{
+	pixel_x = 4;
+	pixel_y = -2
+	},
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/structure/table/bronze,
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
 "oAG" = (
 /obj/effect/turf_decal/trimline/red/real_red/filled/line{
 	dir = 4
@@ -28586,6 +28437,21 @@
 	},
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
+"oRu" = (
+/obj/machinery/light/directional/west,
+/obj/item/kirbyplants/random,
+/obj/effect/turf_decal/siding/wood{
+	dir = 8
+	},
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/machinery/light/directional/west,
+/obj/item/kirbyplants/random,
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
 "oSV" = (
 /obj/machinery/door/airlock/centcom{
 	name = "Checkpoint Office"
@@ -28755,6 +28621,12 @@
 	dir = 8
 	},
 /area/centcom/central_command_areas/evacuation)
+"piT" = (
+/obj/structure/window/spawner/directional/east,
+/obj/structure/window/spawner/directional,
+/obj/structure/safe,
+/turf/open/floor/mineral/titanium/tiled,
+/area/centcom/central_command_areas/adminroom)
 "piU" = (
 /obj/machinery/door/airlock/cult/glass/friendly{
 	desc = "Upon closer examination, it's still dirt.";
@@ -28825,6 +28697,23 @@
 /obj/structure/mop_bucket,
 /turf/open/floor/iron/dark/textured_large,
 /area/centcom/syndicate_mothership/golden_eye)
+"psf" = (
+/obj/machinery/modular_computer/preset/id/centcom{
+	dir = 4
+	},
+/obj/effect/turf_decal/siding/wood{
+	dir = 8
+	},
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/machinery/modular_computer/preset/id/centcom{
+	dir = 4
+	},
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
 "psX" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 8
@@ -29187,17 +29076,6 @@
 	},
 /turf/open/floor/mineral/plastitanium/red,
 /area/centcom/syndicate_mothership/firebase_trident)
-"pSA" = (
-/obj/machinery/door/airlock/centcom{
-	name = "Vacent Office";
-	dir = 8
-	},
-/obj/machinery/door/poddoor/shutters/indestructible/preopen{
-	id = "donutstealthisid";
-	dir = 8
-	},
-/turf/open/indestructible/dark,
-/area/centcom/central_command_areas/admin)
 "pUn" = (
 /obj/effect/turf_decal/weather,
 /obj/effect/turf_decal/weather/dirt{
@@ -29205,6 +29083,9 @@
 	},
 /turf/open/misc/sandy_dirt,
 /area/centcom/central_command_areas/admin)
+"pUV" = (
+/turf/closed/indestructible/fakeglass,
+/area/space)
 "pVf" = (
 /obj/effect/turf_decal/tile/dark/opposingcorners,
 /obj/structure/chair/sofa/corp,
@@ -29268,12 +29149,6 @@
 	dir = 1
 	},
 /turf/open/floor/wood,
-/area/centcom/central_command_areas/adminroom)
-"qao" = (
-/obj/effect/turf_decal/siding/wood{
-	dir = 4
-	},
-/turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
 "qaG" = (
 /obj/effect/turf_decal/siding/thinplating_new/dark{
@@ -29403,6 +29278,12 @@
 /obj/structure/flora/grass/jungle/a/style_random,
 /turf/open/misc/dirt/station,
 /area/centcom/central_command_areas/admin)
+"qmg" = (
+/obj/structure/window/spawner/directional/west,
+/obj/structure/window/spawner/directional,
+/obj/structure/safe,
+/turf/open/floor/mineral/titanium/tiled,
+/area/centcom/central_command_areas/adminroom)
 "qmo" = (
 /obj/structure/hedge,
 /obj/structure/flora/bush/flowers_pp,
@@ -29442,6 +29323,18 @@
 	},
 /turf/open/misc/grass,
 /area/centcom/central_command_areas/kitchen)
+"qpl" = (
+/obj/structure/table/wood,
+/obj/machinery/computer/libraryconsole/bookmanagement{
+	dir = 4;
+	pixel_x = -1;
+	pixel_y = 12
+	},
+/obj/effect/turf_decal/siding/wood{
+	dir = 8
+	},
+/turf/open/floor/wood/large,
+/area/centcom/central_command_areas/adminroom)
 "qpt" = (
 /obj/structure/flora/grass/jungle/b/style_2,
 /turf/open/misc/dirt/jungle/dark/arena,
@@ -29521,6 +29414,27 @@
 "qwu" = (
 /turf/open/floor/plating,
 /area/centcom/syndicate_mothership/golden_eye)
+"qxw" = (
+/obj/structure/table/reinforced/plastitaniumglass,
+/obj/structure/sign/poster/contraband/syndicate_recruitment/directional/north,
+/obj/item/paper_bin{
+	pixel_x = 7;
+	pixel_y = 4
+	},
+/obj/item/paper_bin/carbon{
+	pixel_x = -7;
+	pixel_y = 4
+	},
+/obj/item/pen/fourcolor{
+	pixel_x = -6;
+	pixel_y = 6
+	},
+/obj/item/pen/fountain/captain{
+	pixel_x = 7;
+	pixel_y = 7
+	},
+/turf/open/floor/mineral/plastitanium,
+/area/centcom/central_command_areas/adminroom)
 "qyJ" = (
 /turf/closed/indestructible{
 	base_icon_state = "crystal_cascade_1";
@@ -29628,6 +29542,26 @@
 /obj/structure/chair/sofa/corp/right,
 /turf/open/floor/iron/dark,
 /area/centcom/central_command_areas/hall)
+"qHo" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/structure/closet/syndicate,
+/obj/machinery/button/door{
+	req_access = list("cent_captain");
+	pixel_x = 25;
+	pixel_y = 8;
+	id = "trisk_shutters";
+	name = "Privacy Shutters"
+	},
+/obj/item/clothing/mask/gas/syndicate,
+/obj/item/storage/fancy/cigarettes/cigpack_syndicate,
+/obj/item/clothing/under/syndicate,
+/obj/item/lighter/skull,
+/obj/item/mod/control/pre_equipped/stealth_operative{
+	desc = "The control unit of a Modular Outerwear Device, a powered suit that protects against various environments. Why the fuck is this even here?"
+	},
+/obj/item/card/id/advanced/chameleon,
+/turf/open/floor/mineral/plastitanium,
+/area/centcom/central_command_areas/adminroom)
 "qHJ" = (
 /obj/effect/turf_decal/sand/plating,
 /obj/effect/turf_decal/weather/dirt{
@@ -29735,6 +29669,22 @@
 /obj/machinery/quantum_server/tutorial/coop,
 /turf/open/floor/iron/dark/textured,
 /area/centcom/central_command_areas/hall/tutorial_chamber)
+"qMF" = (
+/obj/machinery/door/airlock/centcom{
+	name = "Trisk's Office"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/admin/captain,
+/obj/effect/turf_decal/siding/wood{
+	dir = 8
+	},
+/obj/effect/turf_decal/siding/wood{
+	dir = 4
+	},
+/obj/machinery/door/poddoor/shutters/indestructible/preopen{
+	id = "trisk_shutters"
+	},
+/turf/open/floor/wood/large,
+/area/centcom/central_command_areas/adminroom)
 "qNE" = (
 /obj/structure/fence/corner,
 /obj/effect/turf_decal/weather/dirt{
@@ -29889,6 +29839,13 @@
 "rdl" = (
 /turf/closed/indestructible/opsglass,
 /area/centcom/syndicate_mothership/golden_eye)
+"rdp" = (
+/obj/effect/turf_decal/siding/wood/corner,
+/obj/effect/turf_decal/siding/wood/corner{
+	dir = 8
+	},
+/turf/open/floor/wood/large,
+/area/centcom/central_command_areas/adminroom)
 "rem" = (
 /obj/structure/meateor_fluff/flesh_pod_open,
 /turf/open/floor/material/meat,
@@ -29931,6 +29888,56 @@
 	},
 /turf/open/misc/sandy_dirt,
 /area/centcom/central_command_areas/admin)
+"rkJ" = (
+/obj/structure/table/bronze,
+/obj/item/pen/fourcolor{
+	pixel_x = -2;
+	pixel_y = -2
+	},
+/obj/item/pen/fountain/captain{
+	pixel_x = -7;
+	pixel_y = -4
+	},
+/obj/item/stamp/granted{
+	pixel_x = 7;
+	pixel_y = 3
+	},
+/obj/item/stamp/denied{
+	pixel_x = 4;
+	pixel_y = 7
+	},
+/obj/item/stamp/centcom{
+	pixel_x = 2;
+	pixel_y = 11
+	},
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/structure/table/bronze,
+/obj/item/pen/fourcolor{
+	pixel_x = -2;
+	pixel_y = -2
+	},
+/obj/item/pen/fountain/captain{
+	pixel_x = -7;
+	pixel_y = -4
+	},
+/obj/item/stamp/granted{
+	pixel_x = 7;
+	pixel_y = 3
+	},
+/obj/item/stamp/denied{
+	pixel_x = 4;
+	pixel_y = 7
+	},
+/obj/item/stamp/centcom{
+	pixel_x = -8;
+	pixel_y = 8
+	},
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
 "rlq" = (
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/misc/dirt/jungle/dark/arena,
@@ -30045,6 +30052,21 @@
 	req_access = "cent_captain"
 	},
 /turf/open/floor/mineral/titanium/tiled/white,
+/area/centcom/central_command_areas/adminroom)
+"rsB" = (
+/obj/structure/table/bronze,
+/obj/machinery/fax/messageadmins,
+/obj/effect/turf_decal/siding/wood{
+	dir = 8
+	},
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/structure/table/bronze,
+/obj/machinery/fax/messageadmins,
+/turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
 "rtz" = (
 /obj/effect/landmark/tutorial_start,
@@ -30166,6 +30188,22 @@
 	},
 /turf/open/floor/sandy_dirt,
 /area/centcom/central_command_areas/admin)
+"rGW" = (
+/obj/structure/table/wood,
+/obj/item/reagent_containers/cup/glass/bottle/wine{
+	pixel_y = 5;
+	pixel_x = -5
+	},
+/obj/item/reagent_containers/cup/glass/drinkingglass{
+	pixel_y = 2;
+	pixel_x = 8
+	},
+/obj/item/reagent_containers/cup/glass/drinkingglass{
+	pixel_y = 8;
+	pixel_x = 2
+	},
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
 "rHE" = (
 /obj/effect/turf_decal/box/corners{
 	dir = 8
@@ -30514,6 +30552,13 @@
 /obj/effect/mapping_helpers/airlock/access/any/admin/general,
 /turf/open/floor/iron/textured,
 /area/centcom/central_command_areas/admin)
+"scc" = (
+/obj/effect/turf_decal/siding/wood{
+	dir = 1
+	},
+/obj/effect/turf_decal/siding/wood/corner,
+/turf/open/floor/wood/large,
+/area/centcom/central_command_areas/adminroom)
 "scf" = (
 /obj/effect/turf_decal/siding/wood/end{
 	dir = 1
@@ -30644,6 +30689,36 @@
 /obj/structure/table/wood,
 /turf/open/floor/carpet/royalblack,
 /area/centcom/central_command_areas/adminroom)
+"sqf" = (
+/obj/effect/turf_decal/siding/wood{
+	dir = 1
+	},
+/obj/structure/table/wood,
+/obj/item/reagent_containers/cup/glass/mug/nanotrasen{
+	pixel_x = 8;
+	pixel_y = 6
+	},
+/obj/machinery/fax/messageadmins{
+	visible_to_network = 0;
+	fax_name = "Trisk's Spare Fax Machine";
+	name = "Trisk's Fax Machine";
+	syndicate_network = 1
+	},
+/turf/open/floor/wood/large,
+/area/centcom/central_command_areas/adminroom)
+"sqi" = (
+/obj/item/kirbyplants/random,
+/obj/effect/turf_decal/siding/wood{
+	dir = 5
+	},
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/item/kirbyplants/random,
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
 "sse" = (
 /obj/effect/turf_decal/tile/hot_pink/opposingcorners{
 	color = "#e6a7b9"
@@ -30731,6 +30806,19 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/plating,
 /area/centcom/syndicate_mothership/firebase_trident/hangar)
+"sBN" = (
+/obj/structure/table/bronze,
+/obj/item/reagent_containers/cup/maunamug{
+	pixel_x = 11
+	},
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/structure/table/bronze,
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
 "sCN" = (
 /obj/effect/spawner/random/vending/colavend,
 /obj/effect/turf_decal/bot_white,
@@ -30756,6 +30844,10 @@
 /area/centcom/central_command_areas/admin)
 "sEG" = (
 /turf/open/misc/beach/sand,
+/area/centcom/central_command_areas/adminroom)
+"sEQ" = (
+/obj/structure/table/wood,
+/turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
 "sFg" = (
 /obj/effect/turf_decal/weather/dirt{
@@ -30879,6 +30971,12 @@
 	},
 /turf/open/floor/carpet/neon/simple/green/nodots,
 /area/centcom/central_command_areas/admin)
+"sLO" = (
+/obj/effect/turf_decal/siding/wood{
+	dir = 8
+	},
+/turf/open/floor/wood/large,
+/area/centcom/central_command_areas/adminroom)
 "sMc" = (
 /obj/structure/flora/bush/grassy,
 /obj/structure/flora/bush/flowers_pp,
@@ -30965,12 +31063,6 @@
 /obj/structure/chair/plastic,
 /turf/open/floor/iron/smooth,
 /area/centcom/syndicate_mothership/golden_eye)
-"sUT" = (
-/obj/effect/turf_decal/siding/wood{
-	dir = 2
-	},
-/turf/open/floor/wood/large,
-/area/centcom/central_command_areas/adminroom)
 "sVb" = (
 /obj/item/pickaxe/drill/jackhammer{
 	pixel_x = 15;
@@ -31289,6 +31381,12 @@
 /obj/item/healthanalyzer/advanced,
 /turf/open/floor/iron/dark,
 /area/centcom/central_command_areas/medical)
+"txI" = (
+/obj/structure/chair/comfy/brown{
+	dir = 4
+	},
+/turf/open/floor/iron/dark/herringbone,
+/area/centcom/central_command_areas/admin)
 "txS" = (
 /obj/structure/chair/sofa/left{
 	dir = 8
@@ -31567,9 +31665,9 @@
 	},
 /turf/open/floor/iron/dark/textured,
 /area/centcom/central_command_areas/admin)
-"tQj" = (
-/turf/closed/indestructible/riveted,
-/area/space)
+"tQr" = (
+/turf/closed/wall/r_wall,
+/area/centcom/central_command_areas/admin)
 "tRW" = (
 /obj/effect/turf_decal/weather/dirt{
 	pixel_y = -1
@@ -31916,6 +32014,10 @@
 /obj/structure/window/reinforced/spawner/directional/south,
 /turf/open/floor/plastic,
 /area/centcom/central_command_areas/admin)
+"uzj" = (
+/obj/machinery/light/directional/south,
+/turf/open/floor/iron/dark/herringbone,
+/area/centcom/central_command_areas/admin)
 "uAy" = (
 /obj/effect/landmark/start/commando_nukeop_leader,
 /turf/open/floor/iron/dark/textured,
@@ -31970,6 +32072,13 @@
 	},
 /turf/open/floor/iron/dark/herringbone,
 /area/centcom/central_command_areas/supply)
+"uDO" = (
+/obj/machinery/door/airlock/centcom{
+	name = "Altjira's Office"
+	},
+/obj/effect/mapping_helpers/airlock/access/any/admin/captain,
+/turf/open/floor/emissive_test/white,
+/area/centcom/central_command_areas/adminroom)
 "uEk" = (
 /obj/structure/table/wood/fancy/black,
 /obj/item/taperecorder,
@@ -32029,6 +32138,20 @@
 	},
 /turf/open/floor/mineral/titanium/tiled/white,
 /area/centcom/central_command_areas/adminroom)
+"uJk" = (
+/obj/machinery/light/small/directional/south,
+/obj/effect/turf_decal/siding{
+	dir = 2;
+	use_holiday_colors = 0
+	},
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/machinery/light/small/directional/south,
+/turf/open/floor/iron/white/herringbone,
+/area/centcom/central_command_areas/adminroom)
 "uNf" = (
 /obj/machinery/light/neon_lining{
 	icon_state = "pink2_1"
@@ -32078,6 +32201,14 @@
 	color = "#55342b"
 	},
 /turf/open/floor/iron/dark/herringbone,
+/area/centcom/central_command_areas/adminroom)
+"uQp" = (
+/obj/structure/chair/sofa/right/brown{
+	dir = 8;
+	pixel_x = 7;
+	pixel_y = 0
+	},
+/turf/open/floor/wood/large,
 /area/centcom/central_command_areas/adminroom)
 "uQQ" = (
 /obj/structure/closet/cabinet,
@@ -32151,18 +32282,6 @@
 /obj/machinery/door/poddoor/shutters/indestructible/preopen,
 /turf/closed/indestructible/fakeglass,
 /area/centcom/central_command_areas/adminroom)
-"uWJ" = (
-/obj/structure/table/bronze,
-/obj/item/boombox{
-	pixel_y = 14;
-	pixel_x = 3
-	},
-/obj/structure/cassette_rack/prefilled{
-	pixel_x = 4;
-	pixel_y = -2
-	},
-/turf/open/floor/wood/tile,
-/area/centcom/central_command_areas/adminroom)
 "uXc" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 9
@@ -32211,6 +32330,12 @@
 /obj/effect/decal/cleanable/rubble,
 /turf/open/misc/asteroid,
 /area/centcom/syndicate_mothership/firebase_trident)
+"vcQ" = (
+/obj/machinery/computer/arcade/orion_trail{
+	dir = 8
+	},
+/turf/open/floor/iron/dark/herringbone,
+/area/centcom/central_command_areas/admin)
 "vdm" = (
 /obj/effect/turf_decal/siding/wood/corner{
 	dir = 1
@@ -32368,6 +32493,30 @@
 /obj/machinery/holopad/secure/hacked,
 /turf/open/floor/catwalk_floor/iron_smooth,
 /area/centcom/syndicate_mothership/control)
+"vpD" = (
+/obj/machinery/shower/directional/south,
+/obj/structure/curtain{
+	color = "#acd1e9"
+	},
+/obj/structure/drain,
+/obj/effect/turf_decal/siding/white{
+	dir = 10
+	},
+/obj/effect/turf_decal/siding{
+	dir = 5
+	},
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/machinery/shower/directional/south,
+/obj/structure/curtain{
+	color = "#acd1e9"
+	},
+/obj/structure/drain,
+/turf/open/floor/iron/white/herringbone,
+/area/centcom/central_command_areas/adminroom)
 "vqc" = (
 /obj/effect/turf_decal/siding/thinplating/dark{
 	dir = 8
@@ -32398,6 +32547,17 @@
 	dir = 8
 	},
 /turf/open/floor/wood/large,
+/area/centcom/central_command_areas/adminroom)
+"vsK" = (
+/obj/effect/turf_decal/siding/wood{
+	dir = 10
+	},
+/obj/structure/table/wood,
+/turf/open/floor/wood/large,
+/area/centcom/central_command_areas/adminroom)
+"vsM" = (
+/obj/structure/chair/office/light,
+/turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
 "vtn" = (
 /mob/living/basic/rabbit/daisy{
@@ -32512,6 +32672,25 @@
 /obj/structure/chair/plastic,
 /turf/open/floor/carpet/blue,
 /area/centcom/central_command_areas/admin)
+"vCp" = (
+/obj/effect/turf_decal/siding/wood{
+	dir = 9
+	},
+/obj/structure/table/wood,
+/obj/machinery/button/door{
+	req_access = list("cent_captain");
+	pixel_x = 6;
+	pixel_y = -7;
+	id = "trisk_shutters";
+	name = "Privacy Shutters"
+	},
+/obj/item/modular_computer/laptop/preset/security{
+	pixel_x = 2;
+	pixel_y = 7
+	},
+/obj/machinery/light/small/directional/west,
+/turf/open/floor/wood/large,
+/area/centcom/central_command_areas/adminroom)
 "vCr" = (
 /obj/structure/table/reinforced/plasmarglass,
 /obj/item/storage/toolbox/syndicate{
@@ -32524,17 +32703,6 @@
 	},
 /turf/open/floor/mineral/plastitanium,
 /area/centcom/syndicate_mothership/firebase_trident)
-"vCI" = (
-/obj/structure/closet/crate/bin{
-	name = "treat storage";
-	pixel_y = 11
-	},
-/obj/machinery/light/small/directional/north,
-/obj/effect/turf_decal/siding{
-	dir = 1
-	},
-/turf/open/floor/iron/white/herringbone,
-/area/centcom/central_command_areas/adminroom)
 "vDH" = (
 /obj/structure/fans/tiny/forcefield{
 	color = "#276c87"
@@ -32578,6 +32746,13 @@
 /obj/machinery/chem_heater/debug,
 /turf/open/floor/iron/dark/textured,
 /area/centcom/central_command_areas/medical)
+"vFL" = (
+/obj/machinery/button/door/directional/west{
+	name = "Emergency Assistants Fuck Off Button";
+	req_access = "cent_captain"
+	},
+/turf/open/floor/wood/large,
+/area/centcom/central_command_areas/admin)
 "vFS" = (
 /obj/structure/table/reinforced{
 	color = "#d5c9d6"
@@ -32602,6 +32777,32 @@
 	dir = 8
 	},
 /turf/open/floor/wood/large,
+/area/centcom/central_command_areas/admin)
+"vJr" = (
+/obj/structure/table/reinforced,
+/obj/item/reagent_containers/cup/glass/mug/britcup{
+	pixel_x = -8;
+	pixel_y = -2
+	},
+/obj/item/reagent_containers/cup/glass/mug/nanotrasen{
+	pixel_x = -7;
+	pixel_y = 11
+	},
+/obj/item/reagent_containers/cup/glass/mug/britcup{
+	pixel_x = 8;
+	pixel_y = -2
+	},
+/obj/item/reagent_containers/cup/glass/mug/britcup{
+	pixel_y = -2
+	},
+/obj/item/reagent_containers/cup/glass/mug/nanotrasen{
+	pixel_y = 11
+	},
+/obj/item/reagent_containers/cup/glass/mug/nanotrasen{
+	pixel_x = 8;
+	pixel_y = 11
+	},
+/turf/open/floor/iron/dark/herringbone,
 /area/centcom/central_command_areas/admin)
 "vJI" = (
 /obj/machinery/porta_turret/syndicate/assaultops/internal{
@@ -32992,6 +33193,10 @@
 	},
 /turf/open/floor/iron/dark/herringbone,
 /area/centcom/central_command_areas/evacuation)
+"wng" = (
+/obj/machinery/modular_computer/preset/id/centcom,
+/turf/open/floor/wood,
+/area/centcom/central_command_areas/adminroom)
 "wnj" = (
 /obj/machinery/computer/apc_control,
 /obj/effect/turf_decal/tile/yellow/anticorner/contrasted{
@@ -33051,9 +33256,6 @@
 /obj/effect/decal/cleanable/greenglow,
 /turf/open/floor/grass,
 /area/centcom/central_command_areas/admin)
-"wqJ" = (
-/turf/closed/wall/r_wall,
-/area/space)
 "wqY" = (
 /obj/effect/turf_decal/tile/bar/half/contrasted{
 	dir = 4
@@ -33403,6 +33605,28 @@
 	},
 /turf/open/floor/plastic,
 /area/centcom/central_command_areas/admin)
+"wXo" = (
+/obj/structure/chair/sofa/corp/right{
+	dir = 4
+	},
+/obj/machinery/light/floor/has_bulb,
+/obj/effect/turf_decal/siding/wood{
+	dir = 8
+	},
+/obj/effect/turf_decal/siding/wood{
+	dir = 8
+	},
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/structure/chair/sofa/corp/right{
+	dir = 4
+	},
+/obj/machinery/light/floor/has_bulb,
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
 "wXS" = (
 /turf/open/floor/glass/reinforced,
 /area/centcom/central_command_areas/admin)
@@ -33702,6 +33926,14 @@
 	dir = 4
 	},
 /area/centcom/central_command_areas/evacuation)
+"xtl" = (
+/obj/machinery/button/door/directional/north{
+	name = "Emergency Assistants Fuck Off Button";
+	req_access = "cent_captain";
+	id = "donutstealthisid"
+	},
+/turf/open/floor/wood/large,
+/area/centcom/central_command_areas/admin)
 "xtv" = (
 /obj/structure/sign{
 	name = "wall";
@@ -33711,6 +33943,13 @@
 	layer = 2.8
 	},
 /turf/open/floor/iron/dark/diagonal,
+/area/centcom/central_command_areas/adminroom)
+"xwl" = (
+/obj/structure/chair/office/tactical{
+	dir = 8
+	},
+/obj/effect/turf_decal/siding/wood/corner,
+/turf/open/floor/wood/large,
 /area/centcom/central_command_areas/adminroom)
 "xwy" = (
 /obj/effect/turf_decal/tile/yellow/half/contrasted,
@@ -33890,9 +34129,6 @@
 	},
 /turf/open/floor/iron/dark,
 /area/centcom/central_command_areas/adminroom)
-"xMM" = (
-/turf/open/indestructible/dark,
-/area/space)
 "xMO" = (
 /obj/structure/table/wood/fancy/red,
 /obj/item/paper/crumpled/bloody,
@@ -34143,9 +34379,6 @@
 /obj/machinery/light/directional/south,
 /turf/open/water/arena,
 /area/centcom/central_command_areas/admin)
-"yhl" = (
-/turf/closed/indestructible/fakeglass,
-/area/space)
 "yhF" = (
 /turf/open/floor/iron/dark/smooth_large,
 /area/centcom/central_command_areas/admin)
@@ -34163,6 +34396,25 @@
 	dir = 1
 	},
 /area/centcom/central_command_areas/evacuation)
+"yhZ" = (
+/obj/structure/chair/sofa/corp,
+/obj/structure/sign/poster/contraband/energy_swords/directional/north{
+	name = "poster - Energy Swords"
+	},
+/obj/effect/turf_decal/siding/wood{
+	dir = 1
+	},
+/obj/merge_conflict_marker{
+	name = "---Merge Conflict Marker---";
+	
+	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
+	},
+/obj/structure/chair/sofa/corp,
+/obj/structure/sign/poster/contraband/energy_swords/directional/north{
+	name = "poster - Energy Swords"
+	},
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
 "yix" = (
 /obj/machinery/light/directional/east{
 	dir = 1
@@ -48190,19 +48442,19 @@ aaa
 aaa
 aaa
 aaa
-wqJ
-yhl
-yhl
-yhl
-yhl
-yhl
-wqJ
-yhl
-yhl
-yhl
-yhl
-yhl
-wqJ
+cFK
+pUV
+pUV
+pUV
+pUV
+pUV
+cFK
+pUV
+pUV
+pUV
+pUV
+pUV
+cFK
 aaa
 aaa
 aaa
@@ -48447,19 +48699,19 @@ aaa
 aaa
 aaa
 aaa
-wqJ
-xMM
-xMM
-xMM
-xMM
-xMM
-wqJ
-xMM
-xMM
-xMM
-xMM
-xMM
-wqJ
+cFK
+dZC
+dZC
+dZC
+dZC
+dZC
+cFK
+dZC
+dZC
+dZC
+dZC
+dZC
+cFK
 aaa
 aaa
 aaa
@@ -48704,18 +48956,18 @@ aaa
 aaa
 aaa
 aaa
-wqJ
-xMM
-xMM
-fLp
-xMM
-xMM
-wqJ
-xMM
-xMM
-fLp
-xMM
-xMM
+cFK
+dZC
+dZC
+knx
+dZC
+dZC
+cFK
+dZC
+dZC
+knx
+dZC
+dZC
 kCu
 eHz
 eHz
@@ -48961,29 +49213,29 @@ aaa
 aaa
 aaa
 aaa
-wqJ
-xMM
-xMM
-fLp
-xMM
-xMM
-wqJ
-xMM
-xMM
-fLp
-xMM
-xMM
+cFK
+dZC
+dZC
+knx
+dZC
+dZC
+cFK
+dZC
+dZC
+knx
+dZC
+dZC
 kCu
-avs
-atB
-atB
-asi
-ape
-aoU
-alF
-atf
-agw
-acN
+ftV
+igK
+igK
+wXo
+fpI
+oRu
+rsB
+psf
+nUT
+iia
 eHz
 aaa
 aaa
@@ -49218,29 +49470,29 @@ aaa
 aaa
 aaa
 aaa
-wqJ
-xMM
-xMM
-fLp
-xMM
-xMM
-wqJ
-xMM
-xMM
-fLp
-xMM
-xMM
+cFK
+dZC
+dZC
+knx
+dZC
+dZC
+cFK
+dZC
+dZC
+knx
+dZC
+dZC
 kCu
-avw
-auD
-ayp
+yhZ
+nor
+rGW
 iug
 iug
-apc
-alQ
-aEz
+vsM
+sBN
+gUy
 iug
-kBL
+gIS
 eHz
 aaa
 aaa
@@ -49475,29 +49727,29 @@ aaa
 aaa
 aaa
 aaa
-wqJ
-xMM
-xMM
-fLp
-xMM
-xMM
-wqJ
-xMM
-xMM
-fLp
-xMM
-xMM
+cFK
+dZC
+dZC
+knx
+dZC
+dZC
+cFK
+dZC
+dZC
+knx
+dZC
+dZC
 kCu
-avx
-atS
-atX
+gCQ
+sEQ
+mNW
 iug
 iug
-apc
-uWJ
-ajG
-agY
-kBL
+vsM
+oAl
+rkJ
+lfk
+gIS
 eHz
 aaa
 aaa
@@ -49732,29 +49984,29 @@ aaa
 aaa
 aaa
 aaa
-wqJ
-xMM
-xMM
-fLp
-xMM
-xMM
-wqJ
-xMM
-xMM
-fLp
-xMM
-xMM
+cFK
+dZC
+dZC
+knx
+dZC
+dZC
+cFK
+dZC
+dZC
+knx
+dZC
+dZC
 kCu
-awg
+mui
 iug
 iug
 iug
 iug
-qao
-ane
-qao
-ahj
-jKM
+lNb
+eHd
+lNb
+aoo
+krT
 eHz
 aaa
 aaa
@@ -49989,29 +50241,29 @@ aaa
 aaa
 aaa
 aaa
-wqJ
-xMM
-xMM
-xMM
-xMM
-xMM
-wqJ
-xMM
-xMM
-xMM
-xMM
-xMM
+cFK
+dZC
+dZC
+dZC
+dZC
+dZC
+cFK
+dZC
+dZC
+dZC
+dZC
+dZC
 kCu
-awk
-qao
-qao
-asn
-app
+sqi
+lNb
+lNb
+ido
+iAg
 kCu
 kCu
-ajM
+ehI
 kCu
-aec
+dxv
 kCu
 kCu
 aaa
@@ -50246,30 +50498,30 @@ xZe
 xZe
 aOn
 aOn
-nSX
+tQr
 aOn
 aOn
-eaH
+mRu
 aOn
 aOn
 aOn
 aOn
 aOn
-eaH
+mRu
 aOn
 aOn
 kpH
 kpH
-aFe
+hpY
 kpH
 kpH
 kCu
 kCu
-anC
-ajW
+bjS
+fgg
 kCu
 oOW
-aay
+cox
 aua
 aaa
 aaa
@@ -50507,26 +50759,26 @@ aZf
 ldC
 aMc
 aMc
-auB
+vFL
 aMc
 aMc
 aMc
 aMc
 aMc
-auB
+vFL
 aMc
 aMc
 aMc
 aMc
-auB
-asw
-apQ
+vFL
+mtp
+klx
 kCu
-vCI
-akn
+bGZ
+uJk
 kCu
-agf
-sUT
+eWP
+csX
 aua
 aaa
 aaa
@@ -50777,13 +51029,13 @@ aMc
 adQ
 aMc
 quF
-aqa
+vJr
 kCu
-anU
-ako
+vpD
+ksI
 kCu
-agq
-aaL
+cEM
+jnv
 aua
 aaa
 aaa
@@ -51019,7 +51271,7 @@ aMc
 ldC
 aZf
 ldC
-cAb
+dNz
 aMc
 aMc
 aMc
@@ -51034,7 +51286,7 @@ aMc
 aMc
 aMc
 quF
-aqq
+nFJ
 kCu
 kCu
 kCu
@@ -51277,7 +51529,7 @@ aOn
 aOn
 aOn
 aOn
-pSA
+bbv
 aOn
 aOn
 aOn
@@ -51291,14 +51543,14 @@ aMc
 wXS
 aMc
 quF
-aqT
+fXf
 kCu
 xkv
 xVy
 xkv
 eJg
 yiH
-aid
+wng
 xkv
 lzq
 kCu
@@ -51531,14 +51783,14 @@ aaa
 aaa
 aaa
 aaa
-wqJ
-xMM
-xMM
-xMM
-xMM
-xMM
-xMM
-tQj
+cFK
+dZC
+dZC
+dZC
+dZC
+dZC
+dZC
+hqd
 aaa
 aaa
 aaa
@@ -51788,13 +52040,13 @@ aaa
 aaa
 aaa
 aaa
-wqJ
-xMM
-xMM
-fLp
-xMM
-xMM
-xMM
+cFK
+dZC
+dZC
+knx
+dZC
+dZC
+dZC
 kpH
 kpH
 kpH
@@ -51804,12 +52056,12 @@ kpH
 aMc
 wXS
 aMc
-ark
-ark
+txI
+txI
 kCu
 kyZ
 txS
-aip
+dpR
 eJg
 eJg
 xkv
@@ -52045,28 +52297,28 @@ aaa
 aaa
 aaa
 aaa
-wqJ
-xMM
-xMM
-fLp
-xMM
-xMM
-xMM
+cFK
+dZC
+dZC
+knx
+dZC
+dZC
+dZC
 kpH
-aKt
+nVa
 bAF
-aIw
+bHN
 kpH
 kpH
 aMc
 aMc
 aMc
-aro
-aro
+iXo
+iXo
 kCu
 reO
-awo
-apX
+cuU
+qmg
 eJg
 eJg
 mxc
@@ -52302,26 +52554,26 @@ aaa
 aaa
 aaa
 aaa
-wqJ
-xMM
-xMM
-fLp
-xMM
-xMM
-xMM
+cFK
+dZC
+dZC
+knx
+dZC
+dZC
+dZC
 kpH
-aKw
+qxw
 ssg
-aIB
+qHo
 lJr
 kpH
 aMc
 adQ
 aMc
-arJ
-arJ
+kYs
+kYs
 kCu
-aFJ
+bTI
 hgM
 ryK
 eJg
@@ -52559,16 +52811,16 @@ aaa
 aaa
 aaa
 aaa
-wqJ
-xMM
-xMM
-xMM
-xMM
+cFK
+dZC
+dZC
+dZC
+dZC
 kpH
 kpH
 kpH
 kpH
-aJb
+cCW
 kpH
 kpH
 kpH
@@ -52576,11 +52828,11 @@ aMc
 aMc
 aMc
 quF
-arW
+uzj
 kCu
 ewG
 qbN
-auH
+piT
 eJg
 eJg
 iqF
@@ -52816,18 +53068,18 @@ aaa
 aaa
 aaa
 aaa
-wqJ
-yhl
-yhl
-yhl
-yhl
+cFK
+pUV
+pUV
+pUV
+pUV
 kpH
-aMd
-aKX
-aKx
-aJN
+vCp
+jnC
+qpl
+sLO
 psX
-aGZ
+vsK
 kpH
 aMc
 wXS
@@ -52835,7 +53087,7 @@ aMc
 quF
 quF
 kCu
-aFL
+nNv
 nnO
 sln
 eJg
@@ -53078,19 +53330,19 @@ aaa
 aaa
 aaa
 aaa
-aMW
-aMt
-aLz
+apX
+sqf
+xwl
 pKn
-aJW
-aIH
-aHy
+jeP
+uQp
+gZV
 kpH
 aMc
 wXS
 aMc
-asc
-asc
+vcQ
+vcQ
 kCu
 gcp
 xcG
@@ -53336,21 +53588,21 @@ aaa
 aaa
 aaa
 kpH
-aMJ
+scc
 eAl
-aKM
+bhx
 jkS
 xfe
 abK
 kpH
-aFj
+xtl
 wXS
 aMc
 kpH
 kCu
 kCu
-aFQ
-aEn
+oxI
+gLf
 xOQ
 eJg
 eJg
@@ -53593,16 +53845,16 @@ aaa
 aaa
 aaa
 kpH
-aMN
+lhS
 kpH
 kpH
 jkS
 aID
-aHZ
-aGQ
+rdp
+qMF
 aMc
 aMc
-aEQ
+jrC
 kpH
 yiH
 eJg
@@ -53860,7 +54112,7 @@ kpH
 aMc
 adQ
 aMc
-aFT
+iwE
 eJg
 eJg
 eJg
@@ -55398,7 +55650,7 @@ wnW
 krE
 fPm
 cNw
-aGX
+uDO
 aMc
 adQ
 aMc

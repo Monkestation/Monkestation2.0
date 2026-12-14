@@ -1593,6 +1593,7 @@
 				total_stability += mutation.instability
 
 			// Force apply any mutations, this is functionality similar to mutators
+			injector.doitanyway = TRUE
 			injector.name = "Advanced [inj_name] injector"
 
 			// If there's an operational connected scanner, we can use its upgrades

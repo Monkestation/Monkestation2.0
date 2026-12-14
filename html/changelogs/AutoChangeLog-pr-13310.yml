@@ -1,4 +1,0 @@
-author: "Needicla"
-delete-after: True
-changes:
-  - bugfix: "APC cells can no longer be charged into negative charge when their power network has negative power."
