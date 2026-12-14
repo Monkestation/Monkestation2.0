@@ -5372,10 +5372,6 @@
 /obj/effect/turf_decal/siding/wood{
 	dir = 4
 	},
-/obj/merge_conflict_marker{
-	name = "---Merge Conflict Marker---";
-	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
-	},
 /obj/machinery/light/directional/east,
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
@@ -19232,7 +19228,7 @@
 	dir = 8
 	},
 /turf/open/indestructible/dark,
-/area/centcom/central_command_areas/admin)
+/area/centcom/central_command_areas/adminroom)
 "bcU" = (
 /obj/structure/closet/cabinet,
 /obj/item/clothing/mask/hheart,
@@ -19344,10 +19340,6 @@
 /obj/structure/sink/directional/south,
 /obj/effect/turf_decal/siding{
 	dir = 9
-	},
-/obj/merge_conflict_marker{
-	name = "---Merge Conflict Marker---";
-	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
 	},
 /obj/structure/sink/directional/south,
 /turf/open/floor/iron/white/herringbone,
@@ -19678,10 +19670,6 @@
 /obj/machinery/light/small/directional/north,
 /obj/effect/turf_decal/siding{
 	dir = 1
-	},
-/obj/merge_conflict_marker{
-	name = "---Merge Conflict Marker---";
-	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
 	},
 /obj/structure/closet/crate/bin{
 	name = "treat storage";
@@ -20103,13 +20091,8 @@
 /obj/structure/closet/secure_closet/nanotrasen_consultant,
 /obj/item/clothing/head/hats/centcom_cap,
 /obj/item/clothing/head/hats/warden/drill/centcom_admiral,
-/obj/item/clothing/suit/toggle/centcom_jacket,
 /obj/effect/turf_decal/siding/wood{
 	dir = 10
-	},
-/obj/merge_conflict_marker{
-	name = "---Merge Conflict Marker---";
-	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
 	},
 /obj/structure/closet/secure_closet/nanotrasen_consultant,
 /turf/open/floor/wood/large,
@@ -20355,10 +20338,6 @@
 /obj/effect/turf_decal/siding/wood{
 	dir = 5
 	},
-/obj/merge_conflict_marker{
-	name = "---Merge Conflict Marker---";
-	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
-	},
 /obj/structure/sign/poster/contraband/lusty_xenomorph/directional/north{
 	name = "poster - Lusty Xenomorph"
 	},
@@ -20383,9 +20362,6 @@
 	dir = 8
 	},
 /area/centcom/central_command_areas/evacuation)
-"cFK" = (
-/turf/closed/wall/r_wall,
-/area/space)
 "cFY" = (
 /obj/structure/window/spawner/directional/west,
 /obj/structure/closet/wardrobe,
@@ -21282,7 +21258,7 @@
 /area/centcom/syndicate_mothership/firebase_trident)
 "dZC" = (
 /turf/open/indestructible/dark,
-/area/space)
+/area/centcom/central_command_areas/adminroom)
 "edh" = (
 /obj/structure/table/reinforced/rglass,
 /obj/item/kirbyplants/organic/plant8{
@@ -21645,10 +21621,6 @@
 /obj/effect/turf_decal/siding/wood{
 	dir = 4
 	},
-/obj/merge_conflict_marker{
-	name = "---Merge Conflict Marker---";
-	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
-	},
 /obj/structure/sign/poster/contraband/babel_device/directional/east{
 	name = "poster - Linguafacile Babel Device"
 	},
@@ -21785,10 +21757,6 @@
 /obj/machinery/light/directional/north,
 /obj/effect/turf_decal/siding/wood{
 	dir = 1
-	},
-/obj/merge_conflict_marker{
-	name = "---Merge Conflict Marker---";
-	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
 	},
 /obj/machinery/light/directional/north,
 /turf/open/floor/wood/large,
@@ -22065,10 +22033,6 @@
 /obj/effect/turf_decal/siding/wood{
 	dir = 8
 	},
-/obj/merge_conflict_marker{
-	name = "---Merge Conflict Marker---";
-	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
-	},
 /obj/structure/closet/crate/bin{
 	name = "treat storage"
 	},
@@ -22123,10 +22087,6 @@
 /obj/machinery/light/directional/north,
 /obj/effect/turf_decal/siding/wood{
 	dir = 9
-	},
-/obj/merge_conflict_marker{
-	name = "---Merge Conflict Marker---";
-	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
 	},
 /obj/structure/chair/sofa/corp/corner{
 	dir = 4
@@ -22880,11 +22840,6 @@
 /obj/effect/turf_decal/siding/wood{
 	dir = 1
 	},
-/obj/merge_conflict_marker{
-	name = "---Merge Conflict Marker---";
-	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
-	},
-/obj/structure/chair/sofa/corp,
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
 "gEk" = (
@@ -23551,9 +23506,6 @@
 	},
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
-"hqd" = (
-/turf/closed/indestructible/riveted,
-/area/space)
 "hqj" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 4
@@ -24207,10 +24159,6 @@
 /obj/effect/turf_decal/siding/wood{
 	dir = 8
 	},
-/obj/merge_conflict_marker{
-	name = "---Merge Conflict Marker---";
-	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
-	},
 /obj/structure/chair/sofa/corp{
 	dir = 4
 	},
@@ -24234,10 +24182,6 @@
 	},
 /obj/effect/turf_decal/siding/wood{
 	dir = 10
-	},
-/obj/merge_conflict_marker{
-	name = "---Merge Conflict Marker---";
-	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
 	},
 /obj/structure/filingcabinet/filingcabinet{
 	pixel_y = 1
@@ -24944,10 +24888,6 @@
 /obj/effect/turf_decal/siding/wood{
 	dir = 6
 	},
-/obj/merge_conflict_marker{
-	name = "---Merge Conflict Marker---";
-	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
-	},
 /obj/structure/bed,
 /obj/item/bedsheet/nanotrasen,
 /turf/open/floor/wood/large,
@@ -25614,7 +25554,7 @@
 /area/centcom/central_command_areas/admin)
 "knx" = (
 /turf/open/floor/catwalk_floor/iron_dark,
-/area/space)
+/area/centcom/central_command_areas/adminroom)
 "kow" = (
 /obj/effect/turf_decal/tile/blue/half/contrasted{
 	dir = 1
@@ -25697,10 +25637,6 @@
 	},
 /obj/effect/turf_decal/siding{
 	dir = 6
-	},
-/obj/merge_conflict_marker{
-	name = "---Merge Conflict Marker---";
-	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
 	},
 /obj/structure/toilet/snappop{
 	dir = 8;
@@ -26846,10 +26782,6 @@
 /obj/effect/turf_decal/siding/wood{
 	dir = 1
 	},
-/obj/merge_conflict_marker{
-	name = "---Merge Conflict Marker---";
-	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
-	},
 /obj/structure/chair/sofa/corp/left,
 /obj/structure/sign/poster/contraband/borg_fancy_2/directional/north{
 	name = "poster - Borg Fancy v2"
@@ -27173,7 +27105,7 @@
 	dir = 4
 	},
 /turf/open/floor/wood/large,
-/area/centcom/central_command_areas/admin)
+/area/centcom/central_command_areas/adminroom)
 "mSk" = (
 /obj/effect/turf_decal/siding/red{
 	dir = 4
@@ -27734,10 +27666,6 @@
 /obj/effect/turf_decal/siding/wood{
 	dir = 8
 	},
-/obj/merge_conflict_marker{
-	name = "---Merge Conflict Marker---";
-	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
-	},
 /obj/machinery/photocopier/gratis,
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
@@ -28208,10 +28136,6 @@
 	pixel_x = 4;
 	pixel_y = -2
 	},
-/obj/merge_conflict_marker{
-	name = "---Merge Conflict Marker---";
-	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
-	},
 /obj/structure/table/bronze,
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
@@ -28423,10 +28347,6 @@
 /obj/item/kirbyplants/random,
 /obj/effect/turf_decal/siding/wood{
 	dir = 8
-	},
-/obj/merge_conflict_marker{
-	name = "---Merge Conflict Marker---";
-	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
 	},
 /obj/machinery/light/directional/west,
 /obj/item/kirbyplants/random,
@@ -28683,10 +28603,6 @@
 	},
 /obj/effect/turf_decal/siding/wood{
 	dir = 8
-	},
-/obj/merge_conflict_marker{
-	name = "---Merge Conflict Marker---";
-	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
 	},
 /obj/machinery/modular_computer/preset/id/centcom{
 	dir = 4
@@ -29062,9 +28978,6 @@
 	},
 /turf/open/misc/sandy_dirt,
 /area/centcom/central_command_areas/admin)
-"pUV" = (
-/turf/closed/indestructible/fakeglass,
-/area/space)
 "pVf" = (
 /obj/effect/turf_decal/tile/dark/opposingcorners,
 /obj/structure/chair/sofa/corp,
@@ -29889,10 +29802,6 @@
 	pixel_x = 2;
 	pixel_y = 11
 	},
-/obj/merge_conflict_marker{
-	name = "---Merge Conflict Marker---";
-	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
-	},
 /obj/structure/table/bronze,
 /obj/item/pen/fourcolor{
 	pixel_x = -2;
@@ -30036,10 +29945,6 @@
 /obj/machinery/fax/messageadmins,
 /obj/effect/turf_decal/siding/wood{
 	dir = 8
-	},
-/obj/merge_conflict_marker{
-	name = "---Merge Conflict Marker---";
-	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
 	},
 /obj/structure/table/bronze,
 /obj/machinery/fax/messageadmins,
@@ -30688,10 +30593,6 @@
 /obj/effect/turf_decal/siding/wood{
 	dir = 5
 	},
-/obj/merge_conflict_marker{
-	name = "---Merge Conflict Marker---";
-	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
-	},
 /obj/item/kirbyplants/random,
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
@@ -30786,10 +30687,6 @@
 /obj/structure/table/bronze,
 /obj/item/reagent_containers/cup/maunamug{
 	pixel_x = 11
-	},
-/obj/merge_conflict_marker{
-	name = "---Merge Conflict Marker---";
-	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
 	},
 /obj/structure/table/bronze,
 /turf/open/floor/wood/tile,
@@ -31640,9 +31537,6 @@
 	},
 /turf/open/floor/iron/dark/textured,
 /area/centcom/central_command_areas/admin)
-"tQr" = (
-/turf/closed/wall/r_wall,
-/area/centcom/central_command_areas/admin)
 "tRW" = (
 /obj/effect/turf_decal/weather/dirt{
 	pixel_y = -1
@@ -32119,10 +32013,6 @@
 	dir = 2;
 	use_holiday_colors = 0
 	},
-/obj/merge_conflict_marker{
-	name = "---Merge Conflict Marker---";
-	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
-	},
 /obj/machinery/light/small/directional/south,
 /turf/open/floor/iron/white/herringbone,
 /area/centcom/central_command_areas/adminroom)
@@ -32479,15 +32369,10 @@
 /obj/effect/turf_decal/siding{
 	dir = 5
 	},
-/obj/merge_conflict_marker{
-	name = "---Merge Conflict Marker---";
-	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
-	},
 /obj/machinery/shower/directional/south,
 /obj/structure/curtain{
 	color = "#acd1e9"
 	},
-/obj/structure/drain,
 /turf/open/floor/iron/white/herringbone,
 /area/centcom/central_command_areas/adminroom)
 "vqc" = (
@@ -33589,10 +33474,6 @@
 /obj/effect/turf_decal/siding/wood{
 	dir = 8
 	},
-/obj/merge_conflict_marker{
-	name = "---Merge Conflict Marker---";
-	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
-	},
 /obj/structure/chair/sofa/corp/right{
 	dir = 4
 	},
@@ -34375,10 +34256,6 @@
 	},
 /obj/effect/turf_decal/siding/wood{
 	dir = 1
-	},
-/obj/merge_conflict_marker{
-	name = "---Merge Conflict Marker---";
-	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
 	},
 /obj/structure/chair/sofa/corp,
 /obj/structure/sign/poster/contraband/energy_swords/directional/north{
@@ -48413,19 +48290,19 @@ aaa
 aaa
 aaa
 aaa
-cFK
-pUV
-pUV
-pUV
-pUV
-pUV
-cFK
-pUV
-pUV
-pUV
-pUV
-pUV
-cFK
+kCu
+eHz
+eHz
+eHz
+eHz
+eHz
+kCu
+eHz
+eHz
+eHz
+eHz
+eHz
+kCu
 aaa
 aaa
 aaa
@@ -48670,19 +48547,19 @@ aaa
 aaa
 aaa
 aaa
-cFK
+kCu
 dZC
 dZC
 dZC
 dZC
 dZC
-cFK
+kCu
 dZC
 dZC
 dZC
 dZC
 dZC
-cFK
+kCu
 aaa
 aaa
 aaa
@@ -48927,13 +48804,13 @@ aaa
 aaa
 aaa
 aaa
-cFK
+kCu
 dZC
 dZC
 knx
 dZC
 dZC
-cFK
+kCu
 dZC
 dZC
 knx
@@ -49184,13 +49061,13 @@ aaa
 aaa
 aaa
 aaa
-cFK
+kCu
 dZC
 dZC
 knx
 dZC
 dZC
-cFK
+kCu
 dZC
 dZC
 knx
@@ -49441,13 +49318,13 @@ aaa
 aaa
 aaa
 aaa
-cFK
+kCu
 dZC
 dZC
 knx
 dZC
 dZC
-cFK
+kCu
 dZC
 dZC
 knx
@@ -49698,13 +49575,13 @@ aaa
 aaa
 aaa
 aaa
-cFK
+kCu
 dZC
 dZC
 knx
 dZC
 dZC
-cFK
+kCu
 dZC
 dZC
 knx
@@ -49955,13 +49832,13 @@ aaa
 aaa
 aaa
 aaa
-cFK
+kCu
 dZC
 dZC
 knx
 dZC
 dZC
-cFK
+kCu
 dZC
 dZC
 knx
@@ -50212,13 +50089,13 @@ aaa
 aaa
 aaa
 aaa
-cFK
+kCu
 dZC
 dZC
 dZC
 dZC
 dZC
-cFK
+kCu
 dZC
 dZC
 dZC
@@ -50469,18 +50346,18 @@ xZe
 xZe
 aOn
 aOn
-tQr
-aOn
-aOn
+kCu
+kpH
+kpH
 mRu
-aOn
-aOn
-aOn
-aOn
-aOn
+kpH
+kpH
+kpH
+kpH
+kpH
 mRu
-aOn
-aOn
+kpH
+kpH
 kpH
 kpH
 hpY
@@ -51497,14 +51374,14 @@ aOn
 aOn
 aOn
 aOn
-aOn
-aOn
-aOn
+kpH
+kpH
+kpH
 bbv
-aOn
-aOn
-aOn
-aOn
+kpH
+kpH
+kpH
+kpH
 aOn
 aOn
 aOn
@@ -51754,14 +51631,14 @@ aaa
 aaa
 aaa
 aaa
-cFK
+kCu
 dZC
 dZC
 dZC
 dZC
 dZC
 dZC
-hqd
+kpH
 aaa
 aaa
 aaa
@@ -52011,7 +51888,7 @@ aaa
 aaa
 aaa
 aaa
-cFK
+kCu
 dZC
 dZC
 knx
@@ -52268,7 +52145,7 @@ aaa
 aaa
 aaa
 aaa
-cFK
+kCu
 dZC
 dZC
 knx
@@ -52525,7 +52402,7 @@ aaa
 aaa
 aaa
 aaa
-cFK
+kCu
 dZC
 dZC
 knx
@@ -52782,7 +52659,7 @@ aaa
 aaa
 aaa
 aaa
-cFK
+kCu
 dZC
 dZC
 dZC
@@ -53039,11 +52916,11 @@ aaa
 aaa
 aaa
 aaa
-cFK
-pUV
-pUV
-pUV
-pUV
+kCu
+eHz
+eHz
+eHz
+eHz
 kpH
 vCp
 jnC
