@@ -1,6 +1,0 @@
-author: "Absolucy"
-delete-after: True
-changes:
-  - rscadd: "Monster hunters can now pick The Ordinary Rabbit, a bare-handed martial art, instead of a trick weapon."
-  - rscadd: "The Ordinary Rabbit gets heavy strikes, a knockback kick, a throw-mode guard, a touch spell counter, and the Throat Lunge ability."
-  - image: "New worn sprite for the MH rabbit mask, sprited by BucketOKirbys."

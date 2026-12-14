@@ -1,4 +1,0 @@
-author: "Longestarmlonglaw"
-delete-after: True
-changes:
-  - bugfix: "Advanced DNA injectors can be made now\n:cl:\n## Pre-Merge Checklist\n- [x] You tested this on a local server.\n- [x] This code did not runtime during testing.\n- [x] You documented all of your changes."

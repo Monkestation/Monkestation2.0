@@ -386,3 +386,26 @@
   - map: Modifies centcom admin office hallway and adds a new room to it
   Longestarmlonglaw:
   - bugfix: Toggling internals no longer pulls down your welding gas mask.
+2026-12-14:
+  Absolucy:
+  - rscadd: Monster hunters can now pick The Ordinary Rabbit, a bare-handed martial
+      art, instead of a trick weapon.
+  - rscadd: The Ordinary Rabbit gets heavy strikes, a knockback kick, a throw-mode
+      guard, a touch spell counter, and the Throat Lunge ability.
+  - image: New worn sprite for the MH rabbit mask, sprited by BucketOKirbys.
+  EnterTheJake:
+  - rscadd: Thermal pistols can be reloaded by spinning them while wearing a holster.
+  - balance: Thermal pistol rounds deal 20 damage, up from 18.
+  - balance: Thermal pistols have a tighter dual wield spread.
+  Longestarmlonglaw:
+  - bugfix: 'Advanced DNA injectors can be made now
+
+      :cl:
+
+      ## Pre-Merge Checklist
+
+      - [x] You tested this on a local server.
+
+      - [x] This code did not runtime during testing.
+
+      - [x] You documented all of your changes.'
