@@ -170,6 +170,12 @@
 /area/centcom/central_command_areas/hall)
 "aay" = (
 /obj/structure/closet/secure_closet/nanotrasen_consultant,
+/obj/item/clothing/head/hats/centcom_cap,
+/obj/item/clothing/head/hats/warden/drill/centcom_admiral,
+/obj/item/clothing/suit/toggle/centcom_jacket,
+/obj/effect/turf_decal/siding/wood{
+	dir = 10
+	},
 /turf/open/floor/wood/large,
 /area/centcom/central_command_areas/adminroom)
 "aaz" = (
@@ -264,6 +270,9 @@
 "aaL" = (
 /obj/structure/bed,
 /obj/item/bedsheet/nanotrasen,
+/obj/effect/turf_decal/siding/wood{
+	dir = 6
+	},
 /turf/open/floor/wood/large,
 /area/centcom/central_command_areas/adminroom)
 "aaM" = (
@@ -1089,14 +1098,15 @@
 /turf/open/floor/carpet,
 /area/centcom/central_command_areas/adminroom)
 "acN" = (
-/obj/structure/filingcabinet/filingcabinet{
-	pixel_y = 1
-	},
 /obj/structure/filingcabinet/employment{
 	pixel_x = 11
 	},
-/obj/structure/filingcabinet{
+/obj/structure/filingcabinet/security,
+/obj/structure/filingcabinet/medical{
 	pixel_x = -11
+	},
+/obj/effect/turf_decal/siding/wood{
+	dir = 10
 	},
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
@@ -2308,6 +2318,9 @@
 /area/centcom/central_command_areas/evacuation/ship)
 "agf" = (
 /obj/machinery/light/directional/north,
+/obj/effect/turf_decal/siding/wood{
+	dir = 1
+	},
 /turf/open/floor/wood/large,
 /area/centcom/central_command_areas/adminroom)
 "agg" = (
@@ -2396,6 +2409,9 @@
 /obj/item/kirbyplants/random{
 	pixel_y = 10
 	},
+/obj/effect/turf_decal/siding/wood{
+	dir = 5
+	},
 /turf/open/floor/wood/large,
 /area/centcom/central_command_areas/adminroom)
 "agr" = (
@@ -2453,6 +2469,9 @@
 /area/centcom/central_command_areas/botany)
 "agw" = (
 /obj/machinery/photocopier/gratis,
+/obj/effect/turf_decal/siding/wood{
+	dir = 8
+	},
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
 "agx" = (
@@ -2742,6 +2761,9 @@
 /area/centcom/central_command_areas/hall)
 "ahj" = (
 /obj/machinery/light/directional/east,
+/obj/effect/turf_decal/siding/wood{
+	dir = 4
+	},
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
 "ahk" = (
@@ -3688,8 +3710,8 @@
 	pixel_y = 7
 	},
 /obj/item/stamp/centcom{
-	pixel_x = -8;
-	pixel_y = 8
+	pixel_x = 2;
+	pixel_y = 11
 	},
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
@@ -3827,6 +3849,9 @@
 /turf/open/floor/wood/tile,
 /area/centcom/syndicate_mothership/control)
 "ajW" = (
+/obj/effect/turf_decal/siding{
+	dir = 10
+	},
 /turf/open/floor/iron/white/herringbone,
 /area/centcom/central_command_areas/adminroom)
 "ajX" = (
@@ -3926,12 +3951,19 @@
 /area/centcom/syndicate_mothership/control)
 "akn" = (
 /obj/machinery/light/small/directional/south,
+/obj/effect/turf_decal/siding{
+	dir = 2;
+	use_holiday_colors = 0
+	},
 /turf/open/floor/iron/white/herringbone,
 /area/centcom/central_command_areas/adminroom)
 "ako" = (
 /obj/structure/toilet/snappop{
 	dir = 8;
 	icon_state = "toilet10"
+	},
+/obj/effect/turf_decal/siding{
+	dir = 6
 	},
 /turf/open/floor/iron/white/herringbone,
 /area/centcom/central_command_areas/adminroom)
@@ -4478,6 +4510,9 @@
 "alF" = (
 /obj/structure/table/bronze,
 /obj/machinery/fax/messageadmins,
+/obj/effect/turf_decal/siding/wood{
+	dir = 8
+	},
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
 "alG" = (
@@ -4565,6 +4600,9 @@
 /area/centcom/syndicate_mothership/control)
 "alQ" = (
 /obj/structure/table/bronze,
+/obj/item/reagent_containers/cup/maunamug{
+	pixel_x = 11
+	},
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
 "alR" = (
@@ -5102,6 +5140,9 @@
 /obj/structure/sign/poster/contraband/babel_device/directional/east{
 	name = "poster - Linguafacile Babel Device"
 	},
+/obj/effect/turf_decal/siding/wood{
+	dir = 4
+	},
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
 "anf" = (
@@ -5248,6 +5289,9 @@
 /area/misc/cordon)
 "anC" = (
 /obj/structure/sink/directional/south,
+/obj/effect/turf_decal/siding{
+	dir = 9
+	},
 /turf/open/floor/iron/white/herringbone,
 /area/centcom/central_command_areas/adminroom)
 "anD" = (
@@ -5364,6 +5408,12 @@
 	color = "#acd1e9"
 	},
 /obj/structure/drain,
+/obj/effect/turf_decal/siding/white{
+	dir = 10
+	},
+/obj/effect/turf_decal/siding{
+	dir = 5
+	},
 /turf/open/floor/iron/white/herringbone,
 /area/centcom/central_command_areas/adminroom)
 "anV" = (
@@ -5731,6 +5781,9 @@
 "aoU" = (
 /obj/machinery/light/directional/west,
 /obj/item/kirbyplants/random,
+/obj/effect/turf_decal/siding/wood{
+	dir = 8
+	},
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
 "aoV" = (
@@ -5796,6 +5849,12 @@
 "ape" = (
 /obj/structure/closet/crate/bin{
 	name = "treat storage"
+	},
+/obj/effect/turf_decal/siding/wood{
+	dir = 8
+	},
+/obj/effect/turf_decal/siding/wood{
+	dir = 8
 	},
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
@@ -6989,6 +7048,12 @@
 	dir = 4
 	},
 /obj/machinery/light/floor/has_bulb,
+/obj/effect/turf_decal/siding/wood{
+	dir = 8
+	},
+/obj/effect/turf_decal/siding/wood{
+	dir = 8
+	},
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
 "asj" = (
@@ -7019,6 +7084,9 @@
 /area/centcom/central_command_areas/evacuation/ship)
 "asn" = (
 /obj/structure/bookcase/random,
+/obj/effect/turf_decal/siding/wood{
+	dir = 4
+	},
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
 "aso" = (
@@ -7322,6 +7390,9 @@
 /obj/machinery/modular_computer/preset/id/centcom{
 	dir = 4
 	},
+/obj/effect/turf_decal/siding/wood{
+	dir = 8
+	},
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
 "atg" = (
@@ -7498,6 +7569,9 @@
 "atB" = (
 /obj/structure/chair/sofa/corp{
 	dir = 4
+	},
+/obj/effect/turf_decal/siding/wood{
+	dir = 8
 	},
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
@@ -8230,6 +8304,9 @@
 	},
 /obj/machinery/light/floor/has_bulb,
 /obj/machinery/light/directional/north,
+/obj/effect/turf_decal/siding/wood{
+	dir = 9
+	},
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
 "avt" = (
@@ -8257,10 +8334,16 @@
 /obj/structure/sign/poster/contraband/energy_swords/directional/north{
 	name = "poster - Energy Swords"
 	},
+/obj/effect/turf_decal/siding/wood{
+	dir = 1
+	},
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
 "avx" = (
 /obj/structure/chair/sofa/corp,
+/obj/effect/turf_decal/siding/wood{
+	dir = 1
+	},
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
 "avy" = (
@@ -8514,6 +8597,9 @@
 	name = "poster - Borg Fancy v2"
 	},
 /obj/machinery/light/floor/has_bulb,
+/obj/effect/turf_decal/siding/wood{
+	dir = 1
+	},
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
 "awh" = (
@@ -8559,6 +8645,9 @@
 /area/centcom/syndicate_mothership/control)
 "awk" = (
 /obj/item/kirbyplants/random,
+/obj/effect/turf_decal/siding/wood{
+	dir = 5
+	},
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
 "awl" = (
@@ -11908,7 +11997,7 @@
 /area/centcom/syndicate_mothership/control)
 "aFe" = (
 /obj/machinery/door/airlock/centcom{
-	name = "Wakey's Office";
+	name = "Rigel's Office";
 	dir = 8
 	},
 /obj/effect/mapping_helpers/airlock/access/any/admin/captain,
@@ -20854,6 +20943,13 @@
 	},
 /turf/open/floor/wood,
 /area/centcom/central_command_areas/adminroom)
+"cAb" = (
+/obj/machinery/button/door/directional/east{
+	name = "Emergency Assistants Fuck Off Button";
+	req_access = "cent_captain"
+	},
+/turf/open/floor/wood/large,
+/area/centcom/central_command_areas/admin)
 "cAA" = (
 /obj/structure/chair/office/light{
 	dir = 1
@@ -21790,6 +21886,17 @@
 /obj/structure/canister_frame/machine/finished_canister_frame,
 /turf/open/misc/asteroid,
 /area/centcom/syndicate_mothership/firebase_trident)
+"eaH" = (
+/obj/machinery/door/airlock/centcom{
+	name = "Vacent Office";
+	dir = 8
+	},
+/obj/machinery/door/poddoor/shutters/indestructible/preopen{
+	id = "donutstealthisid";
+	dir = 4
+	},
+/turf/open/floor/wood/large,
+/area/centcom/central_command_areas/admin)
 "edh" = (
 /obj/structure/table/reinforced/rglass,
 /obj/item/kirbyplants/organic/plant8{
@@ -22805,6 +22912,9 @@
 /obj/structure/window/reinforced/spawner/directional/south,
 /turf/open/floor/plastic,
 /area/centcom/central_command_areas/admin)
+"fLp" = (
+/turf/open/floor/catwalk_floor/iron_dark,
+/area/space)
 "fOu" = (
 /turf/closed/indestructible/fakedoor{
 	name = "Base Access"
@@ -25494,6 +25604,12 @@
 	},
 /turf/open/floor/carpet/executive,
 /area/centcom/central_command_areas/adminroom)
+"jKM" = (
+/obj/effect/turf_decal/siding/wood{
+	dir = 6
+	},
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
 "jLf" = (
 /obj/effect/turf_decal/syndicateemblem/middle/middle,
 /turf/open/floor/mineral/plastitanium/red,
@@ -25970,6 +26086,12 @@
 /obj/structure/window/reinforced/survival_pod/spawner/directional/north,
 /turf/open/water/arena,
 /area/centcom/central_command_areas/admin)
+"kBL" = (
+/obj/effect/turf_decal/siding/wood{
+	dir = 2
+	},
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
 "kBS" = (
 /obj/effect/turf_decal/siding/dark_green{
 	dir = 10
@@ -27785,6 +27907,9 @@
 /obj/structure/rack,
 /turf/open/floor/iron/dark/herringbone,
 /area/centcom/central_command_areas/adminroom)
+"nSX" = (
+/turf/closed/wall/r_wall,
+/area/centcom/central_command_areas/admin)
 "nUl" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 1
@@ -29062,6 +29187,17 @@
 	},
 /turf/open/floor/mineral/plastitanium/red,
 /area/centcom/syndicate_mothership/firebase_trident)
+"pSA" = (
+/obj/machinery/door/airlock/centcom{
+	name = "Vacent Office";
+	dir = 8
+	},
+/obj/machinery/door/poddoor/shutters/indestructible/preopen{
+	id = "donutstealthisid";
+	dir = 8
+	},
+/turf/open/indestructible/dark,
+/area/centcom/central_command_areas/admin)
 "pUn" = (
 /obj/effect/turf_decal/weather,
 /obj/effect/turf_decal/weather/dirt{
@@ -29132,6 +29268,12 @@
 	dir = 1
 	},
 /turf/open/floor/wood,
+/area/centcom/central_command_areas/adminroom)
+"qao" = (
+/obj/effect/turf_decal/siding/wood{
+	dir = 4
+	},
+/turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
 "qaG" = (
 /obj/effect/turf_decal/siding/thinplating_new/dark{
@@ -30823,6 +30965,12 @@
 /obj/structure/chair/plastic,
 /turf/open/floor/iron/smooth,
 /area/centcom/syndicate_mothership/golden_eye)
+"sUT" = (
+/obj/effect/turf_decal/siding/wood{
+	dir = 2
+	},
+/turf/open/floor/wood/large,
+/area/centcom/central_command_areas/adminroom)
 "sVb" = (
 /obj/item/pickaxe/drill/jackhammer{
 	pixel_x = 15;
@@ -31419,6 +31567,9 @@
 	},
 /turf/open/floor/iron/dark/textured,
 /area/centcom/central_command_areas/admin)
+"tQj" = (
+/turf/closed/indestructible/riveted,
+/area/space)
 "tRW" = (
 /obj/effect/turf_decal/weather/dirt{
 	pixel_y = -1
@@ -32000,6 +32151,18 @@
 /obj/machinery/door/poddoor/shutters/indestructible/preopen,
 /turf/closed/indestructible/fakeglass,
 /area/centcom/central_command_areas/adminroom)
+"uWJ" = (
+/obj/structure/table/bronze,
+/obj/item/boombox{
+	pixel_y = 14;
+	pixel_x = 3
+	},
+/obj/structure/cassette_rack/prefilled{
+	pixel_x = 4;
+	pixel_y = -2
+	},
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
 "uXc" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 9
@@ -32367,6 +32530,9 @@
 	pixel_y = 11
 	},
 /obj/machinery/light/small/directional/north,
+/obj/effect/turf_decal/siding{
+	dir = 1
+	},
 /turf/open/floor/iron/white/herringbone,
 /area/centcom/central_command_areas/adminroom)
 "vDH" = (
@@ -32885,6 +33051,9 @@
 /obj/effect/decal/cleanable/greenglow,
 /turf/open/floor/grass,
 /area/centcom/central_command_areas/admin)
+"wqJ" = (
+/turf/closed/wall/r_wall,
+/area/space)
 "wqY" = (
 /obj/effect/turf_decal/tile/bar/half/contrasted{
 	dir = 4
@@ -33721,6 +33890,9 @@
 	},
 /turf/open/floor/iron/dark,
 /area/centcom/central_command_areas/adminroom)
+"xMM" = (
+/turf/open/indestructible/dark,
+/area/space)
 "xMO" = (
 /obj/structure/table/wood/fancy/red,
 /obj/item/paper/crumpled/bloody,
@@ -33971,6 +34143,9 @@
 /obj/machinery/light/directional/south,
 /turf/open/water/arena,
 /area/centcom/central_command_areas/admin)
+"yhl" = (
+/turf/closed/indestructible/fakeglass,
+/area/space)
 "yhF" = (
 /turf/open/floor/iron/dark/smooth_large,
 /area/centcom/central_command_areas/admin)
@@ -48015,19 +48190,19 @@ aaa
 aaa
 aaa
 aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
+wqJ
+yhl
+yhl
+yhl
+yhl
+yhl
+wqJ
+yhl
+yhl
+yhl
+yhl
+yhl
+wqJ
 aaa
 aaa
 aaa
@@ -48272,19 +48447,19 @@ aaa
 aaa
 aaa
 aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
+wqJ
+xMM
+xMM
+xMM
+xMM
+xMM
+wqJ
+xMM
+xMM
+xMM
+xMM
+xMM
+wqJ
 aaa
 aaa
 aaa
@@ -48529,18 +48704,18 @@ aaa
 aaa
 aaa
 aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
+wqJ
+xMM
+xMM
+fLp
+xMM
+xMM
+wqJ
+xMM
+xMM
+fLp
+xMM
+xMM
 kCu
 eHz
 eHz
@@ -48786,18 +48961,18 @@ aaa
 aaa
 aaa
 aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
+wqJ
+xMM
+xMM
+fLp
+xMM
+xMM
+wqJ
+xMM
+xMM
+fLp
+xMM
+xMM
 kCu
 avs
 atB
@@ -49043,18 +49218,18 @@ aaa
 aaa
 aaa
 aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
+wqJ
+xMM
+xMM
+fLp
+xMM
+xMM
+wqJ
+xMM
+xMM
+fLp
+xMM
+xMM
 kCu
 avw
 auD
@@ -49065,7 +49240,7 @@ apc
 alQ
 aEz
 iug
-iug
+kBL
 eHz
 aaa
 aaa
@@ -49300,18 +49475,18 @@ aaa
 aaa
 aaa
 aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
+wqJ
+xMM
+xMM
+fLp
+xMM
+xMM
+wqJ
+xMM
+xMM
+fLp
+xMM
+xMM
 kCu
 avx
 atS
@@ -49319,10 +49494,10 @@ atX
 iug
 iug
 apc
-alQ
+uWJ
 ajG
 agY
-iug
+kBL
 eHz
 aaa
 aaa
@@ -49557,29 +49732,29 @@ aaa
 aaa
 aaa
 aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
+wqJ
+xMM
+xMM
+fLp
+xMM
+xMM
+wqJ
+xMM
+xMM
+fLp
+xMM
+xMM
 kCu
 awg
 iug
 iug
 iug
 iug
-iug
+qao
 ane
-iug
+qao
 ahj
-iug
+jKM
 eHz
 aaa
 aaa
@@ -49814,22 +49989,22 @@ aaa
 aaa
 aaa
 aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
+wqJ
+xMM
+xMM
+xMM
+xMM
+xMM
+wqJ
+xMM
+xMM
+xMM
+xMM
+xMM
 kCu
 awk
-iug
-iug
+qao
+qao
 asn
 app
 kCu
@@ -50071,16 +50246,16 @@ xZe
 xZe
 aOn
 aOn
+nSX
+aOn
+aOn
+eaH
 aOn
 aOn
 aOn
 aOn
 aOn
-aOn
-aOn
-aOn
-aOn
-aOn
+eaH
 aOn
 aOn
 kpH
@@ -50093,9 +50268,9 @@ kCu
 anC
 ajW
 kCu
-xfe
+oOW
 aay
-eHz
+aua
 aaa
 aaa
 aaa
@@ -50332,13 +50507,13 @@ aZf
 ldC
 aMc
 aMc
+auB
 aMc
 aMc
 aMc
 aMc
 aMc
-aMc
-aMc
+auB
 aMc
 aMc
 aMc
@@ -50351,8 +50526,8 @@ vCI
 akn
 kCu
 agf
-xfe
-eHz
+sUT
+aua
 aaa
 aaa
 aaa
@@ -50609,7 +50784,7 @@ ako
 kCu
 agq
 aaL
-eHz
+aua
 aaa
 aaa
 aaa
@@ -50844,7 +51019,7 @@ aMc
 ldC
 aZf
 ldC
-aMc
+cAb
 aMc
 aMc
 aMc
@@ -51102,7 +51277,7 @@ aOn
 aOn
 aOn
 aOn
-aOn
+pSA
 aOn
 aOn
 aOn
@@ -51356,14 +51531,14 @@ aaa
 aaa
 aaa
 aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
+wqJ
+xMM
+xMM
+xMM
+xMM
+xMM
+xMM
+tQj
 aaa
 aaa
 aaa
@@ -51613,13 +51788,13 @@ aaa
 aaa
 aaa
 aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
+wqJ
+xMM
+xMM
+fLp
+xMM
+xMM
+xMM
 kpH
 kpH
 kpH
@@ -51870,13 +52045,13 @@ aaa
 aaa
 aaa
 aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
+wqJ
+xMM
+xMM
+fLp
+xMM
+xMM
+xMM
 kpH
 aKt
 bAF
@@ -52127,13 +52302,13 @@ aaa
 aaa
 aaa
 aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
-aaa
+wqJ
+xMM
+xMM
+fLp
+xMM
+xMM
+xMM
 kpH
 aKw
 ssg
@@ -52384,11 +52559,11 @@ aaa
 aaa
 aaa
 aaa
-aaa
-aaa
-aaa
-aaa
-aaa
+wqJ
+xMM
+xMM
+xMM
+xMM
 kpH
 kpH
 kpH
@@ -52641,11 +52816,11 @@ aaa
 aaa
 aaa
 aaa
-aaa
-aaa
-aaa
-aaa
-aaa
+wqJ
+yhl
+yhl
+yhl
+yhl
 kpH
 aMd
 aKX
