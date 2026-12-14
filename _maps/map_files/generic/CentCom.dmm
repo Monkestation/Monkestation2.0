@@ -5372,7 +5372,6 @@
 /obj/effect/turf_decal/siding/wood{
 	dir = 4
 	},
-/obj/machinery/light/directional/east,
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
 "aop" = (
@@ -21741,9 +21740,6 @@
 /area/centcom/central_command_areas/evacuation)
 "eWP" = (
 /obj/machinery/light/directional/north,
-/obj/effect/turf_decal/siding/wood{
-	dir = 1
-	},
 /obj/machinery/light/directional/north,
 /turf/open/floor/wood/large,
 /area/centcom/central_command_areas/adminroom)
@@ -27609,7 +27605,6 @@
 /obj/effect/turf_decal/siding/wood{
 	dir = 8
 	},
-/obj/machinery/photocopier/gratis,
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
 "nVa" = (
@@ -28290,7 +28285,6 @@
 /obj/effect/turf_decal/siding/wood{
 	dir = 8
 	},
-/obj/machinery/light/directional/west,
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
 "oSV" = (
@@ -28544,9 +28538,6 @@
 	},
 /obj/effect/turf_decal/siding/wood{
 	dir = 8
-	},
-/obj/machinery/modular_computer/preset/id/centcom{
-	dir = 4
 	},
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
@@ -32288,7 +32279,6 @@
 /obj/effect/turf_decal/siding{
 	dir = 5
 	},
-/obj/machinery/shower/directional/south,
 /turf/open/floor/iron/white/herringbone,
 /area/centcom/central_command_areas/adminroom)
 "vqc" = (
