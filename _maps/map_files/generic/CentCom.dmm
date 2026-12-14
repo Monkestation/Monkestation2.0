@@ -22062,7 +22062,6 @@
 /obj/structure/chair/sofa/corp/corner{
 	dir = 4
 	},
-/obj/machinery/light/floor/has_bulb,
 /obj/machinery/light/directional/north,
 /obj/effect/turf_decal/siding/wood{
 	dir = 9
@@ -23045,6 +23044,10 @@
 /obj/effect/turf_decal/stripes/line,
 /turf/open/floor/sandy_dirt,
 /area/centcom/central_command_areas/adminroom)
+"gQO" = (
+/atom/movable,
+/turf/open/floor/wood/tile,
+/area/centcom/central_command_areas/adminroom)
 "gRd" = (
 /obj/machinery/status_display/evac/directional/west,
 /obj/machinery/light/directional/west,
@@ -23466,10 +23469,6 @@
 	},
 /obj/effect/mapping_helpers/airlock/access/any/admin/captain{
 	name = "Rigel's Office"
-	},
-/obj/machinery/door/poddoor/shutters/indestructible/preopen{
-	id = "donutstealthisid";
-	dir = 4
 	},
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
@@ -24834,10 +24833,10 @@
 /area/centcom/central_command_areas/evacuation)
 "jnv" = (
 /obj/structure/bed,
-/obj/item/bedsheet/nanotrasen,
 /obj/effect/turf_decal/siding/wood{
 	dir = 6
 	},
+/obj/item/bedsheet/nanotrasen,
 /turf/open/floor/wood/large,
 /area/centcom/central_command_areas/adminroom)
 "jnx" = (
@@ -49490,7 +49489,7 @@ kCu
 gCQ
 sEQ
 mNW
-iug
+gQO
 iug
 vsM
 oAl
