@@ -23486,20 +23486,17 @@
 	name = "Rigel's Office";
 	dir = 8
 	},
-/obj/effect/mapping_helpers/airlock/access/any/admin/captain,
 /obj/machinery/door/poddoor/shutters/indestructible/preopen{
 	id = "donutstealthisid";
 	dir = 4
-	},
-/obj/merge_conflict_marker{
-	name = "---Merge Conflict Marker---";
-	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
 	},
 /obj/machinery/door/airlock/centcom{
 	name = "Wakey's Office";
 	dir = 8
 	},
-/obj/effect/mapping_helpers/airlock/access/any/admin/captain,
+/obj/effect/mapping_helpers/airlock/access/any/admin/captain{
+	name = "Rigel's Office"
+	},
 /obj/machinery/door/poddoor/shutters/indestructible/preopen{
 	id = "donutstealthisid";
 	dir = 4
@@ -24092,11 +24089,6 @@
 /obj/effect/turf_decal/siding/wood{
 	dir = 4
 	},
-/obj/merge_conflict_marker{
-	name = "---Merge Conflict Marker---";
-	desc = "A best-effort merge was performed. You must resolve this conflict yourself (manually) and remove this object once complete."
-	},
-/obj/structure/bookcase/random,
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
 "idO" = (
