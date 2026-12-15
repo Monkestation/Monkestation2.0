@@ -411,3 +411,16 @@
       - [x] You documented all of your changes.'
   Mantlecrawler:
   - sound: Mothroaches now share the same scream noise as moths
+2026-12-15:
+  Longestarmlonglaw:
+  - qol: 'Added autocrafting.
+
+      :cl:
+
+      ## Pre-Merge Checklist
+
+      - [x] You tested this on a local server.
+
+      - [x] This code did not runtime during testing.
+
+      - [x] You documented all of your changes.'
