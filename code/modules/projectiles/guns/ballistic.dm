@@ -402,6 +402,12 @@
 		to_chat(user, span_warning("You cannot seem to get [src] out of your hands!"))
 		return FALSE
 
+/obj/item/gun/ballistic/get_shots_ready()
+	. = magazine?.ammo_count(FALSE) || 0
+	// Revolvers and open bolt guns keep the chambered round in the magazine, so don't count it twice.
+	if(chambered?.loaded_projectile && !(chambered in magazine?.stored_ammo))
+		.++
+
 ///Handles all the logic of magazine ejection, if tac_load is set that magazine will be tacloaded in the place of the old eject
 /obj/item/gun/ballistic/proc/eject_magazine(mob/user, display_message = TRUE, obj/item/ammo_box/magazine/tac_load = null)
 	if(bolt_type == BOLT_TYPE_OPEN)
