@@ -53,6 +53,10 @@
 	var/list/linked_traps = list()
 	///rallys the amount of souls effects are based on this
 	var/souls_sucked = 0
+	/// How many living people our terror screech has stunned, for the screech objective
+	var/screech_victims = 0
+	/// How many people our traps have ensnared, for the trap objective
+	var/trapped_victims = 0
 	///our cached brute_mod
 	var/cached_brute_mod = 0
 	/// the mob we are stalking
@@ -417,20 +421,56 @@
 		new_image.loc = source
 	add_client_image(new_image, enterer.client)
 
+/datum/objective/slasher
+	/// How many times the slasher has to do this to complete the objective
+	var/required_count = 1
+
+/datum/objective/slasher/New(text)
+	. = ..()
+	update_explanation_text()
+
+/datum/objective/slasher/check_completion()
+	if(..())
+		return TRUE
+	var/datum/antagonist/slasher/slasher = owner?.has_antag_datum(/datum/antagonist/slasher)
+	return !isnull(slasher) && get_progress(slasher) >= required_count
+
+/// How far along the given slasher is with this objective
+/datum/objective/slasher/proc/get_progress(datum/antagonist/slasher/slasher)
+	return 0
+
 /datum/objective/slasher/harvest_souls
 	name = "Harvest Souls"
-	explanation_text = "Use soulsteal to harvest souls from the dead to increase your power."
-	admin_grantable = TRUE
+	required_count = 6
+	admin_grantable = FALSE
+
+/datum/objective/slasher/harvest_souls/update_explanation_text()
+	explanation_text = "Use soulsteal to harvest at least [required_count] souls from the dead to increase your power."
+
+/datum/objective/slasher/harvest_souls/get_progress(datum/antagonist/slasher/slasher)
+	return slasher.souls_sucked
 
 /datum/objective/slasher/scream
 	name = "Screech"
-	explanation_text = "Use your terror screech to temporarily stun victims."
-	admin_grantable = TRUE
+	required_count = 8
+	admin_grantable = FALSE
+
+/datum/objective/slasher/scream/update_explanation_text()
+	explanation_text = "Use your terror screech to temporarily stun at least [required_count] victims."
+
+/datum/objective/slasher/scream/get_progress(datum/antagonist/slasher/slasher)
+	return slasher.screech_victims
 
 /datum/objective/slasher/trappem
 	name = "Trapping"
-	explanation_text = "Use your traps to slow down your targets."
-	admin_grantable = TRUE
+	required_count = 5
+	admin_grantable = FALSE
+
+/datum/objective/slasher/trappem/update_explanation_text()
+	explanation_text = "Use your traps to slow down your targets at least [required_count] times."
+
+/datum/objective/slasher/trappem/get_progress(datum/antagonist/slasher/slasher)
+	return slasher.trapped_victims
 
 /datum/antagonist/slasher/antag_token(datum/mind/hosts_mind, mob/spender)
 	var/spender_key = spender.key
