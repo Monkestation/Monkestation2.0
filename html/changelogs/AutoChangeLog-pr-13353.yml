@@ -1,0 +1,5 @@
+author: "EnterTheJake"
+delete-after: True
+changes:
+  - bugfix: "Fixed a roundstart runtime when Pun Pun is a crewmember."
+  - admin: "Right-click \"Jump To\" now puts you on the clicked tile instead of inside the clicked object."
