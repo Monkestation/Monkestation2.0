@@ -66,7 +66,6 @@
 		/obj/item/ammo_casing/shotgun/ion,
 		/obj/item/ammo_casing/shotgun/dragonsbreath,
 		/obj/item/ammo_casing/shotgun/meteorslug,
-		/obj/item/ammo_casing/shotgun/dart/bioterror,
 	)
 	/// Casings (and their subtypes) the omnilathe will not print for reasons listed below
 	var/list/blacklisted_casings = list(
@@ -76,12 +75,9 @@
 		/obj/item/ammo_casing/shotgun/hydrakinetic, // These don't fit in regular shotgun rounds so there's no reason to let them be printable
 		/obj/item/ammo_casing/shotgun/kinetic, // see above
 		/obj/item/ammo_casing/shotgun/scatterlaser, // NT energy syndie ballistics
-		/obj/item/ammo_casing/shotgun/dart, // bioterror darts are still printable Dont worry. im removing this because it's redundant. (I COMPILED THE GAME AND BIOTERROR DARTS SHOW)
 	)
 	/// Override a casing's current name with a custom one in the UI.
-	var/list/casing_name_overrides = list(
-		/obj/item/ammo_casing/shotgun/dart/bioterror = "bioterror shotgun dart",
-	)
+	var/list/casing_name_overrides = list()
 	/// Designs only the omnilathe can print, added to its autolathe recipe list by id.
 	var/list/bonus_design_ids = list(
 		"omnilathe_shell_techshell",
