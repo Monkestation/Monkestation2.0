@@ -134,7 +134,7 @@
 	charge_multiplier = 0
 	charge_rate = 0.75 * STANDARD_CELL_RATE
 	for(var/datum/stock_part/capacitor/capacitor in component_parts)
-		charge_multiplier += (capacitor.tier / 4)
+		charge_multiplier += (capacitor.tier / 5)
 	charge_rate *= charge_multiplier
 
 /obj/machinery/cell_charger_multi/emp_act(severity)
@@ -201,7 +201,7 @@
 	name = "Multi-Cell Charger"
 	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
 	build_path = /obj/machinery/cell_charger_multi
-	req_components = list(/datum/stock_part/capacitor = 4)
+	req_components = list(/datum/stock_part/capacitor = 5)
 	needs_anchored = FALSE
 
 
