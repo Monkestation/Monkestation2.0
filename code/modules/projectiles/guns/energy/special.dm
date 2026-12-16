@@ -438,12 +438,23 @@
 		coin_count++
 		COOLDOWN_START(src, coin_regen_cd, coin_regen_rate)
 
-/obj/item/gun/energy/marksman_revolver/try_fire_gun(atom/target, mob/living/user, params)
-	if(!LAZYACCESS(params2list(params), RIGHT_CLICK))
+/obj/item/gun/energy/marksman_revolver/ranged_interact_with_atom_secondary(atom/interacting_with, mob/living/user, list/modifiers)
+	if(is_hold_up_target(interacting_with, user) || !CAN_THEY_SEE(interacting_with, user))
 		return ..()
-	if(!CAN_THEY_SEE(target, user))
-		return ..()
+	return flip_coin(interacting_with, user)
 
+/obj/item/gun/energy/marksman_revolver/interact_with_atom_secondary(atom/interacting_with, mob/living/user, list/modifiers)
+	// keep the gun bash on harm intent, and holding people up takes priority over flipping a coin
+	if((user.istate & ISTATE_HARM) || is_hold_up_target(interacting_with, user) || !CAN_THEY_SEE(interacting_with, user))
+		return ..()
+	return flip_coin(interacting_with, user)
+
+/// Whether a secondary click on this target would hold them up, which we prefer over flipping a coin
+/obj/item/gun/energy/marksman_revolver/proc/is_hold_up_target(atom/target, mob/living/user)
+	return can_hold_up && isliving(target) && IN_GIVEN_RANGE(user, target, GUNPOINT_SHOOTER_STRAY_RANGE)
+
+/// Flips a coin from the revolver towards the target, which the next shot can ricochet off of
+/obj/item/gun/energy/marksman_revolver/proc/flip_coin(atom/target, mob/living/user)
 	if(max_coins && coin_count <= 0)
 		to_chat(user, span_warning("You don't have any coins right now!"))
 		return ITEM_INTERACT_BLOCKING
