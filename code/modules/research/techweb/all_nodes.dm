@@ -43,6 +43,8 @@
 		"conveyor_belt",
 		"conveyor_switch",
 		"custom_vendor_refill",
+		"design_disk",
+		"design_disk_adv",
 		"destructive_analyzer",
 		"destructive_scanner",
 		"desttagger",
