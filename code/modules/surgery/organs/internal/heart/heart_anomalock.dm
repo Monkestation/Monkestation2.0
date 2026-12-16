@@ -113,6 +113,7 @@
 
 	var/obj/item/stock_parts/power_store/cell/cell = pick(batteries)
 	cell.give(cell.maxcharge * 0.1)
+	cell.update_appearance()
 
 ///Does a few things to try to help you live whatever you may be going through
 /obj/item/organ/internal/heart/cybernetic/anomalock/proc/activate_survival(mob/living/carbon/organ_owner)
