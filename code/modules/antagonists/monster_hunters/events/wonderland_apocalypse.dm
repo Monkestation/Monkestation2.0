@@ -104,7 +104,7 @@ GLOBAL_DATUM(wonderland_apocalypse, /datum/wonderland_apocalypse)
 			continue
 		addtimer(CALLBACK(target, TYPE_PROC_REF(/mob/living, apply_status_effect), /datum/status_effect/wonderland_district), rand(5 SECONDS, 10 SECONDS))
 	RegisterSignal(SSdcs, COMSIG_GLOB_MOB_CREATED, PROC_REF(apply_pressure_to_new_mob))
-	SSweather.run_weather(/datum/weather/wonderland)
+	SSweather.run_weather(/datum/weather/particle/wonderland)
 	var/list/white_rabbits = list()
 	for(var/mob/living/basic/wonderland_rabbit/rabbit in GLOB.mob_living_list)
 		white_rabbits += rabbit

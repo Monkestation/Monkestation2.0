@@ -2,9 +2,24 @@
 "aaa" = (
 /turf/closed/mineral/random/stationside/asteroid/porus,
 /area/station/asteroid)
+"aab" = (
+/obj/effect/turf_decal/loading_area,
+/obj/machinery/light/directional/west,
+/obj/effect/turf_decal/tile/neutral/fourcorners,
+/obj/machinery/posialert/directional/west,
+/turf/open/floor/iron/dark,
+/area/station/science/robotics/lab)
 "aac" = (
 /turf/open/misc/asteroid/airless,
 /area/station/asteroid)
+"aad" = (
+/obj/effect/turf_decal/trimline/purple/filled/line{
+	dir = 5
+	},
+/obj/structure/sign/clock/directional/east,
+/obj/machinery/vending/robotics,
+/turf/open/floor/iron,
+/area/station/science/robotics/lab)
 "aag" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/catwalk_floor,
@@ -64638,13 +64653,6 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/iron,
 /area/station/engineering/atmos)
-"sPI" = (
-/obj/effect/turf_decal/trimline/purple/filled/line{
-	dir = 5
-	},
-/obj/structure/sign/clock/directional/east,
-/turf/open/floor/iron,
-/area/station/science/robotics/lab)
 "sPK" = (
 /obj/effect/turf_decal/trimline/purple/filled/corner,
 /obj/structure/disposalpipe/segment{
@@ -70151,12 +70159,6 @@
 /obj/effect/decal/cleanable/cobweb,
 /turf/open/floor/plating,
 /area/station/maintenance/starboard/lesser)
-"uxh" = (
-/obj/effect/turf_decal/loading_area,
-/obj/machinery/light/directional/west,
-/obj/effect/turf_decal/tile/neutral/fourcorners,
-/turf/open/floor/iron/dark,
-/area/station/science/robotics/lab)
 "uxl" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/table,
@@ -189631,7 +189633,7 @@ uaJ
 cIv
 gyP
 dZu
-uxh
+aab
 vme
 dzu
 kcF
@@ -192457,7 +192459,7 @@ mEI
 kmX
 nUy
 ccO
-sPI
+aad
 piv
 nbi
 ccO

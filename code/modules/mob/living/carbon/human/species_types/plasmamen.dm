@@ -67,8 +67,10 @@
 	/// If the bones themselves are burning clothes won't help you much
 	var/internal_fire = FALSE
 
-/datum/species/plasmaman/spec_life(mob/living/carbon/human/H, seconds_per_tick, times_fired)
-	. = ..()
+/datum/species/plasmaman/proc/on_life(mob/living/carbon/human/H, seconds_per_tick, times_fired)
+	SIGNAL_HANDLER
+	if(HAS_TRAIT(H, TRAIT_STASIS))
+		return
 	var/atmos_sealed = TRUE
 	if(HAS_TRAIT(H, TRAIT_NOFIRE))
 		atmos_sealed = FALSE
@@ -126,10 +128,11 @@
 /datum/species/plasmaman/on_species_gain(mob/living/carbon/C, datum/species/old_species, pref_load)
 	. = ..()
 	RegisterSignal(C, COMSIG_HUMAN_BURNING, PROC_REF(handle_fire))
+	RegisterSignal(C, COMSIG_LIVING_LIFE, PROC_REF(on_life))
 
 /datum/species/plasmaman/on_species_loss(mob/living/carbon/C, datum/species/new_species, pref_save)
 	. = ..()
-	UnregisterSignal(C, COMSIG_HUMAN_BURNING)
+	UnregisterSignal(C, list(COMSIG_HUMAN_BURNING, COMSIG_LIVING_LIFE))
 
 /datum/species/plasmaman/pre_equip_species_outfit(datum/job/job, mob/living/carbon/human/equipping, visuals_only = FALSE)
 	if(job?.plasmaman_outfit)

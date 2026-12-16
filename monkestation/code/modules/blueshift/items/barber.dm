@@ -93,7 +93,7 @@
 	return ..()
 
 /obj/item/clothing/head/hair_tie/attack_self(mob/user)
-	var/hair_id = tgui_input_list(user, "How does your hair look when its up?", "Pick!", GLOB.hairstyles_list)
+	var/hair_id = tgui_input_list(user, "How does your hair look when its up?", "Pick!", SSaccessories.hairstyles_list)
 	if(!hair_id || hair_id == "Bald")
 		balloon_alert(user, "error!")
 		return
@@ -229,7 +229,7 @@
 			balloon_alert(user, "they have no hair to cut!")
 			return
 
-		var/hair_id = tgui_input_list(user, "Please select what hairstyle you'd like to sculpt!", "Select masterpiece", GLOB.hairstyles_list)
+		var/hair_id = tgui_input_list(user, "Please select what hairstyle you'd like to sculpt!", "Select masterpiece", SSaccessories.hairstyles_list)
 		if(!hair_id)
 			return
 
@@ -249,7 +249,7 @@
 			balloon_alert(user, "they have no facial hair to cut!")
 			return
 
-		var/facial_hair_id = tgui_input_list(user, "Please select what facial hairstyle you'd like to sculpt!", "Select masterpiece", GLOB.facial_hairstyles_list)
+		var/facial_hair_id = tgui_input_list(user, "Please select what facial hairstyle you'd like to sculpt!", "Select masterpiece", SSaccessories.facial_hairstyles_list)
 		if(!facial_hair_id)
 			return
 
@@ -415,7 +415,7 @@
 
 /obj/item/fur_dyer/proc/dye_marking(mob/living/carbon/human/target_human, mob/living/user)
 
-	var/list/list/current_markings = list(target_human.dna.features["body_markings"])
+	var/list/list/current_markings = list(target_human.dna.features[FEATURE_LIZARD_MARKINGS])
 
 	if(!current_markings.len)
 		to_chat(user, span_danger("[target_human] has no markings!"))
@@ -452,7 +452,7 @@
 	if(do_after(user, 20 SECONDS, target_human))
 		current_markings[selected_marking_area][selected_marking_id] = selected_color
 
-		target_human.dna.features["body_markings"] = current_markings[1]
+		target_human.dna.features[FEATURE_LIZARD_MARKINGS] = current_markings[1]
 
 		target_human.regenerate_icons()
 

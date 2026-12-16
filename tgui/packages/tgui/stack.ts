@@ -1,5 +1,36 @@
+import type { ErrorInfo } from 'react';
 import { configAtom, store } from './events/store';
 import { logger } from './logging';
+import { retraceStack } from './retrace';
+
+/**
+ * Swaps the minified stack on the fatal error screen for the retraced one
+ * once the source map arrives, and logs the retraced copy to the server.
+ */
+async function showRetracedStack(stack: string): Promise<void> {
+  const retraced = await retraceStack(stack);
+  if (retraced === stack) {
+    return;
+  }
+  // helpers.js keeps every fatal stack it showed in onerror.__stack__
+  const onerror = window.onerror as OnErrorEventHandler & {
+    __stack__?: string;
+    errorCount?: number;
+  };
+  if (onerror?.__stack__) {
+    onerror.__stack__ = onerror.__stack__.replace(stack, () => retraced);
+    const errorStack = document.getElementById('FatalError__stack');
+    if (errorStack) {
+      errorStack.textContent = onerror.__stack__;
+    }
+  }
+  if (Byond.strictMode || (onerror?.errorCount ?? 0) <= 1) {
+    Byond.sendMessage({
+      type: 'log',
+      message: `Retraced: ${retraced}`,
+    });
+  }
+}
 
 /**
  * Creates a function, which can be assigned to window.__augmentStack__
@@ -14,7 +45,7 @@ export const createStackAugmentor =
     logger.log('FatalError:', error);
     const config = store.get(configAtom);
 
-    return (
+    const augmented =
       stack +
       '\nUser Agent: ' +
       navigator.userAgent +
@@ -23,6 +54,18 @@ export const createStackAugmentor =
         ckey: config?.client?.ckey,
         interface: config?.interface,
         window: config?.window,
-      })
-    );
+      });
+    showRetracedStack(augmented);
+    return augmented;
   };
+
+/**
+ * `onUncaughtError` for createRoot. Same as React's default (hand the error
+ * to window.onerror), but with the component stack tacked onto the report.
+ */
+export function reportUncaughtError(error: unknown, errorInfo: ErrorInfo) {
+  if (error instanceof Error && errorInfo.componentStack) {
+    error.stack = `${error.stack}\n\nComponent stack:${errorInfo.componentStack}`;
+  }
+  reportError(error);
+}

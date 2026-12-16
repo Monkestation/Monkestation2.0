@@ -1,17 +1,4 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
-"aab" = (
-/obj/machinery/door/poddoor{
-	id = "smexhaust"
-	},
-/turf/open/floor/engine/vacuum,
-/area/station/maintenance/department/engineering/atmos_aux_port)
-"aac" = (
-/obj/machinery/atmospherics/components/unary/outlet_injector/on{
-	dir = 8;
-	volume_rate = 200
-	},
-/turf/open/floor/engine/vacuum,
-/area/station/maintenance/department/engineering/atmos_aux_port)
 "aad" = (
 /obj/structure/table,
 /obj/item/soap,
@@ -25,21 +12,6 @@
 	},
 /turf/open/floor/iron/kitchen,
 /area/station/security/prison/mess)
-"aae" = (
-/obj/machinery/camera/autoname/directional/north,
-/turf/open/floor/engine/vacuum,
-/area/station/maintenance/department/engineering/atmos_aux_port)
-"aaf" = (
-/obj/effect/turf_decal/stripes{
-	dir = 6
-	},
-/obj/structure/sign/directions/ptl/directional/south,
-/obj/machinery/button/door/directional/east{
-	id = "smexhaust";
-	name = "Output Release Control"
-	},
-/turf/open/floor/engine,
-/area/station/engineering/supermatter/room)
 "aal" = (
 /turf/open/floor/iron/stairs{
 	dir = 1
@@ -44872,6 +44844,10 @@
 	initial_gas_mix = "TEMP=2.7"
 	},
 /area/station/science/ordnance/bomb)
+"iDD" = (
+/obj/machinery/camera/autoname/directional/north,
+/turf/open/floor/engine/vacuum,
+/area/station/maintenance/department/engineering/atmos_aux_port)
 "iDM" = (
 /obj/structure/disposalpipe/junction/flip{
 	dir = 4
@@ -78736,6 +78712,17 @@
 /obj/structure/disposalpipe/segment,
 /turf/open/floor/iron,
 /area/station/hallway/primary/aft)
+"pdM" = (
+/obj/effect/turf_decal/stripes{
+	dir = 6
+	},
+/obj/structure/sign/directions/ptl/directional/south,
+/obj/machinery/button/door/directional/east{
+	id = "smexhaust";
+	name = "Output Release Control"
+	},
+/turf/open/floor/engine,
+/area/station/engineering/supermatter/room)
 "pdU" = (
 /turf/closed/wall,
 /area/station/hallway/secondary/service)
@@ -80619,6 +80606,13 @@
 /obj/effect/spawner/random/trash/moisture_trap,
 /turf/open/floor/plating,
 /area/station/maintenance/starboard/fore)
+"pxv" = (
+/obj/machinery/atmospherics/components/unary/outlet_injector/on{
+	dir = 8;
+	volume_rate = 200
+	},
+/turf/open/floor/engine/vacuum,
+/area/station/maintenance/department/engineering/atmos_aux_port)
 "pxz" = (
 /obj/structure/window/reinforced/plasma/spawner/directional/west,
 /obj/machinery/power/shuttle_engine/heater,
@@ -96531,6 +96525,12 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/plating,
 /area/station/maintenance/aft/upper)
+"sBL" = (
+/obj/machinery/door/poddoor{
+	id = "smexhaust"
+	},
+/turf/open/floor/engine/vacuum,
+/area/station/maintenance/department/engineering/atmos_aux_port)
 "sBW" = (
 /obj/machinery/vending/sustenance,
 /turf/open/floor/iron/white,
@@ -160350,7 +160350,7 @@ jzs
 jzs
 vVE
 dLQ
-aaf
+pdM
 jJU
 iKg
 iQY
@@ -161119,8 +161119,8 @@ aar
 jrA
 fZI
 jrA
-aae
-aac
+iDD
+pxv
 aar
 jJU
 jJU
@@ -161633,9 +161633,9 @@ jrA
 jrA
 fZI
 jrA
-aab
-aab
-aab
+sBL
+sBL
+sBL
 jJU
 eFF
 eFF

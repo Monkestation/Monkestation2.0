@@ -134,7 +134,7 @@ export class Uplink extends Component<any, UplinkState> {
     const uplinkSpecies = data.assigned_species;
 
     const uplinkData = await fetchServerData;
-    uplinkData.items = uplinkData.items.sort((a, b) => {
+    const sortedItems = [...uplinkData.items].sort((a, b) => {
       if (a.progression_minimum < b.progression_minimum) {
         return -1;
       }
@@ -145,7 +145,7 @@ export class Uplink extends Component<any, UplinkState> {
     });
 
     const availableCategories: string[] = [];
-    uplinkData.items = uplinkData.items.filter((value) => {
+    const items = sortedItems.filter((value) => {
       if (
         value.restricted_roles.length > 0 &&
         !value.restricted_roles.includes(uplinkRole) &&
@@ -166,19 +166,19 @@ export class Uplink extends Component<any, UplinkState> {
       return false;
     });
 
-    uplinkData.items.forEach((item) => {
+    items.forEach((item) => {
       if (!availableCategories.includes(item.category)) {
         availableCategories.push(item.category);
       }
     });
 
-    uplinkData.categories = uplinkData.categories.filter((value) =>
+    const categories = uplinkData.categories.filter((value) =>
       availableCategories.includes(value),
     );
 
     this.setState({
-      allItems: uplinkData.items,
-      allCategories: uplinkData.categories,
+      allItems: items,
+      allCategories: categories,
     });
   }
 

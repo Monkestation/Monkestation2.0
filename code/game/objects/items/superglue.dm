@@ -1,3 +1,6 @@
+/// Items the glue can't stick to, currently only d-swords
+#define SUPERGLUE_BLACKLIST list(/obj/item/dualsaber)
+
 /obj/item/syndie_glue
 	name = "bottle of super glue"
 	desc = "A black market brand of high strength adhesive, rarely sold to the public. Do not ingest."
@@ -19,7 +22,7 @@
 	if(HAS_TRAIT_FROM(thingy, TRAIT_NODROP, GLUED_ITEM_TRAIT))
 		to_chat(user, "<span class='warning'>[interacting_with] is already sticky!</span>")
 		return ITEM_INTERACT_BLOCKING
-	if (thingy.type in ANTI_DROP_BLACKLIST())
+	if (is_type_in_list(thingy, SUPERGLUE_BLACKLIST))
 		to_chat(user, span_notice("The glue can't seem to stick to the [thingy]."))
 		return ITEM_INTERACT_BLOCKING
 	uses -= 1
@@ -31,3 +34,5 @@
 		name = "empty bottle of super glue"
 		ADD_TRAIT(src, TRAIT_TRASH_ITEM, INNATE_TRAIT)
 	return ITEM_INTERACT_SUCCESS
+
+#undef SUPERGLUE_BLACKLIST

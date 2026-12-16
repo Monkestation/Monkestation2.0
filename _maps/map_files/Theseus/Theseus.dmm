@@ -1,4 +1,30 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"aaa" = (
+/obj/machinery/light{
+	dir = 8;
+	tag = ""
+	},
+/obj/structure/table,
+/obj/item/screwdriver{
+	pixel_y = -1
+	},
+/obj/machinery/cell_charger{
+	pixel_y = 9;
+	pixel_x = 4
+	},
+/obj/item/stock_parts/power_store/cell/high{
+	pixel_y = 8;
+	pixel_x = 4
+	},
+/obj/item/toy/figure/roboticist{
+	pixel_y = 14;
+	pixel_x = -10
+	},
+/obj/machinery/posialert/directional/west,
+/turf/open/floor/iron/dark/side{
+	dir = 4
+	},
+/area/station/science/robotics/lab)
 "aae" = (
 /obj/item/kirbyplants{
 	icon_state = "plant-22"
@@ -44107,31 +44133,6 @@
 /obj/structure/cable,
 /turf/open/floor/iron/stairs/left,
 /area/station/service/chapel)
-"mRP" = (
-/obj/machinery/light{
-	dir = 8;
-	tag = ""
-	},
-/obj/structure/table,
-/obj/item/screwdriver{
-	pixel_y = -1
-	},
-/obj/machinery/cell_charger{
-	pixel_y = 9;
-	pixel_x = 4
-	},
-/obj/item/stock_parts/power_store/cell/high{
-	pixel_y = 8;
-	pixel_x = 4
-	},
-/obj/item/toy/figure/roboticist{
-	pixel_y = 14;
-	pixel_x = -10
-	},
-/turf/open/floor/iron/dark/side{
-	dir = 4
-	},
-/area/station/science/robotics/lab)
 "mRY" = (
 /obj/machinery/door/airlock/external{
 	name = "External Airlock"
@@ -107924,7 +107925,7 @@ tfA
 sNv
 fkf
 gfe
-mRP
+aaa
 xds
 wBH
 lzM

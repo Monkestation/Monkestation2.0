@@ -2,6 +2,9 @@
 	///the underlay we are currently applying to our turf to apply light
 	var/mutable_appearance/current_underlay
 
+	///the underlay we are currently applying to our turf to brighten overly lit tiles
+	var/mutable_appearance/bloom_underlay
+
 	///whether we are already in the SSlighting.objects_queue list
 	var/needs_update = FALSE
 
@@ -9,6 +12,7 @@
 	var/turf/affected_turf
 
 GLOBAL_LIST_EMPTY(default_lighting_underlays_by_z)
+GLOBAL_LIST_EMPTY(default_lighting_bloom_overlays_by_z)
 
 /datum/lighting_object/New(turf/source)
 	if(!isturf(source))
@@ -45,6 +49,7 @@ GLOBAL_LIST_EMPTY(default_lighting_underlays_by_z)
 		affected_turf.lighting_object = null
 		affected_turf.luminosity = 1
 		affected_turf.underlays -= current_underlay
+		affected_turf.underlays -= bloom_underlay
 	affected_turf = null
 	return ..()
 
@@ -105,4 +110,19 @@ GLOBAL_LIST_EMPTY(default_lighting_underlays_by_z)
 		)
 
 	affected_turf.underlays += current_underlay
+
+	affected_turf.underlays -= bloom_underlay
+	if(red_corner.applying_bloom || green_corner.applying_bloom || blue_corner.applying_bloom || alpha_corner.applying_bloom)
+		bloom_underlay ||= new(GLOB.default_lighting_bloom_overlays_by_z[affected_turf.z])
+		bloom_underlay.color = list(
+			red_corner.add_r, red_corner.add_g, red_corner.add_b, 00,
+			green_corner.add_r, green_corner.add_g, green_corner.add_b, 00,
+			blue_corner.add_r, blue_corner.add_g, blue_corner.add_b, 00,
+			alpha_corner.add_r, alpha_corner.add_g, alpha_corner.add_b, 00,
+			00, 00, 00, 01
+		)
+		affected_turf.underlays += bloom_underlay
+	else
+		bloom_underlay = null
+
 	affected_turf.luminosity = set_luminosity

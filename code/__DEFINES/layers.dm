@@ -13,6 +13,9 @@
 #define PLANE_SPACE -21
 #define PLANE_SPACE_PARALLAX -20
 
+#define WEATHER_MASK_PLANE -13
+#define WEATHER_MASK_RENDER_TARGET "*WEATHER_MASK_RENDER_TARGET"
+
 #define DISPLACEMENT_PLANE -12
 #define DISPLACEMENT_RENDER_TARGET "*DISPLACEMENT_RENDER_TARGET"
 
@@ -32,6 +35,7 @@
 
 #define DEFAULT_PLANE 0 //Marks out the default plane, even if we don't use it
 
+#define PARTICLE_WEATHER_PLANE 1
 #define WEATHER_PLANE 2
 #define AREA_PLANE 3
 #define MASSIVE_OBJ_PLANE 4
@@ -65,6 +69,9 @@
 #define RENDER_PLANE_SPECULAR_MASK 17
 #define SPECULAR_MASK_RENDER_TARGET "*RENDER_PLANE_SPECULAR_MASK"
 
+#define RENDER_PLANE_PARTICLE_WEATHER 18
+#define RENDER_PLANE_EMISSIVE_PARTICLE_WEATHER 19
+
 //-------------------- Lighting ---------------------
 
 /// Main game plane to which everything renders, which then is multiplied by light
@@ -84,10 +91,12 @@
 /// So we need to render it directly to RENDER_PLANE_GAME above RENDER_PLANE_LIGHTING
 #define RENDER_PLANE_SPECULAR 24
 
-/// Things that should render ignoring lighting
-#define ABOVE_LIGHTING_PLANE 25
+#define LIGHTING_BLOOM_PLANE 25
 
-#define WEATHER_GLOW_PLANE 26
+/// Things that should render ignoring lighting
+#define ABOVE_LIGHTING_PLANE 26
+
+#define WEATHER_GLOW_PLANE 27
 
 ///---------------- MISC -----------------------
 

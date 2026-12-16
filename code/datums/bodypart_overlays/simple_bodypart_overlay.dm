@@ -14,12 +14,12 @@
 /datum/bodypart_overlay/simple/color_image(image/overlay, obj/item/bodypart/limb, layer_index)
 	overlay.color = draw_color
 
-/datum/bodypart_overlay/simple/generate_icon_cache()
+/datum/bodypart_overlay/simple/icon_render_key(obj/item/bodypart/limb)
 	. = ..()
-
-	. += "[icon_state]"
+	. += icon_state
 
 ///A sixpack drawn on the chest
 /datum/bodypart_overlay/simple/sixpack
 	icon_state = "sixpack"
 	layers = list(EXTERNAL_ADJACENT = BODY_ADJ_LAYER)
+	draw_on_husks = HUSK_OVERLAY_GRAYSCALE
