@@ -209,12 +209,10 @@
 	remove_counter()
 
 /obj/item/organ/internal/cyberimp/arm/ammo_counter/on_limb_attached(mob/living/carbon/source, obj/item/bodypart/limb)
-	SIGNAL_HANDLER
 	. = ..()
 	refresh()
 
 /obj/item/organ/internal/cyberimp/arm/ammo_counter/on_limb_detached(obj/item/bodypart/source)
-	SIGNAL_HANDLER
 	. = ..()
 	refresh()
 
