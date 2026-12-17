@@ -447,7 +447,7 @@
 	for(var/obj/item/stock_parts/power_store/cell/found_cell in eater.get_all_contents())
 		var/newcharge = min(our_seed.potency * 0.01 * found_cell.maxcharge, found_cell.maxcharge)
 		if(found_cell.charge < newcharge)
-			found_cell.charge = newcharge
+			found_cell.give(newcharge - found_cell.charge)
 			if(isobj(found_cell.loc))
 				var/obj/cell_location = found_cell.loc
 				cell_location.update_appearance() //update power meters and such
