@@ -95,8 +95,8 @@
 
 	return preview_job
 
-/datum/preferences/proc/render_new_preview_appearance(mob/living/carbon/human/dummy/mannequin)
-	var/datum/job/preview_job = get_highest_priority_job()
+/datum/preferences/proc/render_new_preview_appearance(mob/living/carbon/human/dummy/mannequin, show_job_clothes = TRUE)
+	var/datum/job/preview_job = show_job_clothes ? get_highest_priority_job() : null
 
 	if(preview_job)
 		// Silicons only need a very basic preview since there is no customization for them.

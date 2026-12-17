@@ -4,9 +4,9 @@ import { fetchRetry } from 'tgui-core/http';
 import { useBackend, useSharedState } from '../../backend';
 import { Box, Button, Section, Stack, Table, Tabs } from '../../components';
 import { logger } from '../../logging';
-import { CharacterPreview } from '../common/CharacterPreview';
 import type { LoadoutData, PreferencesMenuData } from './data';
 import { NameInput } from './names';
+import { PreferencesPreview } from './PreferencesPreview';
 
 const CLOTHING_CELL_SIZE = 64;
 const CLOTHING_SIDEBAR_ROWS = 10;
@@ -110,7 +110,10 @@ export const LoadoutManager = (props) => {
           </Stack.Item>
 
           <Stack.Item grow>
-            <CharacterPreview height="100%" id={data.character_preview_view} />
+            <PreferencesPreview
+              height="100%"
+              id={data.character_preview_view}
+            />
           </Stack.Item>
 
           <Stack.Item position="relative">

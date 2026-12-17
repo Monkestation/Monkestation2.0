@@ -1057,7 +1057,33 @@
 	// Ensures marking overlays are updated accordingly as well
 	for(var/datum/bodypart_overlay/simple/body_marking/marking in bodypart_overlays)
 		marking.set_appearance(human_owner.dna.features[marking.dna_feature_key], species_color, human_owner.dna)
+	update_limb_markings()
 	return TRUE
+
+/// Makes our limb marking overlays match our owner's dna.limb_markings, reusing the ones we already have
+/obj/item/bodypart/proc/update_limb_markings()
+	var/datum/dna/owner_dna = owner?.dna
+	var/list/wanted = owner_dna?.limb_markings?[body_zone]
+	var/list/current = list()
+	for(var/datum/bodypart_overlay/simple/limb_marking/overlay in bodypart_overlays)
+		current += overlay
+
+	var/used = 0
+	for(var/list/entry as anything in wanted)
+		var/datum/limb_marking/marking = SSaccessories.limb_markings[entry["name"]]
+		if(isnull(marking))
+			continue
+		used++
+		var/datum/bodypart_overlay/simple/limb_marking/overlay
+		if(used <= length(current))
+			overlay = current[used]
+		else
+			overlay = new
+			add_bodypart_overlay(overlay)
+		overlay.set_appearance(marking, entry["color"], entry["glow"])
+
+	for(var/index in used + 1 to length(current))
+		remove_bodypart_overlay(current[index])
 
 /// Returns the limb style from style_icons this limb is drawn with right now, or null if it uses its normal icon
 /obj/item/bodypart/proc/get_drawn_limb_style()
@@ -1257,9 +1283,11 @@
 		if(!overlay.can_draw_on_bodypart(src, owner))
 			continue
 		for(var/actual_overlay, actual_overlay_flags in overlay.get_all_overlays(src))
-			if(has_height)
-				owner.apply_height(actual_overlay, overlay.offset_location)
-			.[actual_overlay] = actual_overlay_flags
+			var/list/masked_overlays = (overlay.mask_with_limb && !dropped) ? handle_masking(actual_overlay, image_dir) : null
+			for(var/final_overlay in length(masked_overlays) ? masked_overlays : list(actual_overlay))
+				if(has_height)
+					owner.apply_height(final_overlay, overlay.offset_location)
+				.[final_overlay] = actual_overlay_flags
 
 	if(!is_husked)
 		// Then texture everything at once, including bodypart overlays

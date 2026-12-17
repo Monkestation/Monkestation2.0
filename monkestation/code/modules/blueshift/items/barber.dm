@@ -372,96 +372,124 @@
 	if(!ishuman(M))
 		return ..()
 
-	var/mob/living/carbon/human/target_human = M
-
 	switch(mode)
 		if(COLOR_MODE_SPECIFIC)
-			dye_marking(target_human, user)
+			INVOKE_ASYNC(src, PROC_REF(dye_marking), M, user)
 		if(COLOR_MODE_GENERAL)
-			dye_general(target_human, user)
+			INVOKE_ASYNC(src, PROC_REF(dye_general), M, user)
+
+/// Whether we can carry on dyeing after waiting on the user
+/obj/item/fur_dyer/proc/can_still_dye(mob/living/carbon/human/target_human, mob/living/user)
+	return !QDELETED(src) && !QDELETED(target_human) && !QDELETED(user) && user.is_holding(src) && user.Adjacent(target_human)
+
+/// The generic palette colors something on the target is drawn with, as menu name to palette var
+/obj/item/fur_dyer/proc/dyeable_colors(mob/living/carbon/human/target_human)
+	var/list/keys = list()
+	// the same gates update_limb() and update_draw_color() use before a limb is drawn in its palette color
+	var/limbs_read_palette = HAS_TRAIT(target_human, TRAIT_MUTANT_COLORS) && !HAS_TRAIT(target_human, TRAIT_USES_SKINTONES)
+	for(var/obj/item/bodypart/limb as anything in target_human.bodyparts)
+		if(limbs_read_palette && limb.should_draw_greyscale && !LAZYLEN(limb.color_overrides) && limb.palette == /datum/color_palette/generic_colors)
+			keys |= limb.palette_key
+		for(var/datum/bodypart_overlay/overlay as anything in limb.bodypart_overlays)
+			if(overlay.palette == /datum/color_palette/generic_colors)
+				keys |= overlay.palette_key
+				keys |= overlay.fallback_key
+			var/datum/bodypart_overlay/simple/body_marking/lizard/lizard_marking = overlay
+			if(istype(lizard_marking) && lizard_marking.accessory?.palette == /datum/color_palette/generic_colors)
+				keys |= lizard_marking.accessory.palette_key
+	var/list/offered = list()
+	if(MUTANT_COLOR in keys)
+		offered["Primary"] = MUTANT_COLOR
+	if(MUTANT_COLOR_SECONDARY in keys)
+		offered["Secondary"] = MUTANT_COLOR_SECONDARY
+	return offered
+
+/// Redraws and announces it, once a color has actually changed
+/obj/item/fur_dyer/proc/finish_dye(mob/living/carbon/human/target_human, mob/living/user)
+	target_human.update_body(is_creating = TRUE)
+	visible_message(span_notice("[user] finishes painting [target_human]!"))
+	playsound(src, 'sound/effects/spray2.ogg', 50, TRUE)
 
 /obj/item/fur_dyer/proc/dye_general(mob/living/carbon/human/target_human, mob/living/user)
-	var/selected_mutant_color = tgui_alert(user, "Please select which mutant color you'd like to change", "Select Color", list("One", "Two", "Three"))
-
-	if(!selected_mutant_color)
+	var/list/offered = dyeable_colors(target_human)
+	if(!length(offered))
+		to_chat(user, span_warning("[target_human] has no fur or scales [src] can dye!"))
 		return
 
 	if(!(item_use_power(power_use_amount, user, TRUE) & COMPONENT_POWER_SUCCESS))
 		to_chat(user, span_danger("A red light blinks!"))
 		return
 
-	var/selected_color = tgui_color_picker(
-		user,
-		"Select marking color",
-		default = COLOR_WHITE,
-	)
+	var/choice = (length(offered) == 1) ? offered[1] : tgui_alert(user, "Please select which color you'd like to change", "Select Color", assoc_to_keys(offered))
+	if(!offered[choice] || !can_still_dye(target_human, user))
+		return
+	var/palette_key = offered[choice]
 
-	if(!selected_color)
+	var/datum/color_palette/generic_colors/palette = target_human.dna.color_palettes[/datum/color_palette/generic_colors]
+	var/selected_color = tgui_color_picker(user, "Select [LOWER_TEXT(choice)] color", "Fur dyer", palette?.vars[palette_key] || COLOR_WHITE)
+	if(!selected_color || !can_still_dye(target_human, user))
 		return
 
-	selected_color = sanitize_hexcolor(selected_color)
-
 	visible_message(span_notice("[user] starts to masterfully paint [target_human]!"))
+	if(!do_after(user, 20 SECONDS, target_human))
+		return
 
-	if(do_after(user, 20 SECONDS, target_human))
-
-		target_human.regenerate_icons()
-		item_use_power(power_use_amount, user)
-
-		visible_message(span_notice("[user] finishes painting [target_human]!"))
-
-		playsound(src.loc, 'sound/effects/spray2.ogg', 50, TRUE)
-
+	palette = target_human.dna.color_palettes[/datum/color_palette/generic_colors]
+	if(isnull(palette) || !(item_use_power(power_use_amount, user) & COMPONENT_POWER_SUCCESS))
+		return
+	selected_color = sanitize_hexcolor(selected_color)
+	palette.vars[palette_key] = selected_color
+	if(palette_key == MUTANT_COLOR)
+		target_human.dna.features[FEATURE_MUTANT_COLOR] = selected_color
+	finish_dye(target_human, user)
 
 /obj/item/fur_dyer/proc/dye_marking(mob/living/carbon/human/target_human, mob/living/user)
-
-	var/list/list/current_markings = list(target_human.dna.features[FEATURE_LIZARD_MARKINGS])
-
-	if(!current_markings.len)
-		to_chat(user, span_danger("[target_human] has no markings!"))
+	var/zone = check_zone(user.zone_selected)
+	var/list/entries = target_human.dna.limb_markings[zone]
+	if(!length(entries))
+		to_chat(user, span_warning("[target_human] has no markings there!"))
 		return
 
 	if(!(item_use_power(power_use_amount, user, TRUE) & COMPONENT_POWER_SUCCESS))
 		to_chat(user, span_danger("A red light blinks!"))
 		return
 
-	var/selected_marking_area = user.zone_selected
-
-	if(!current_markings[selected_marking_area])
-		to_chat(user, span_danger("[target_human] has no bodymarkings on this limb!"))
+	var/list/names = list()
+	for(var/list/entry as anything in entries)
+		names += entry["name"]
+	var/marking_name = (length(names) == 1) ? names[1] : tgui_input_list(user, "Please select which marking you'd like to color!", "Select marking", names)
+	if(!marking_name || !can_still_dye(target_human, user))
 		return
 
-	var/selected_marking_id = tgui_input_list(user, "Please select which marking you'd like to color!", "Select marking", current_markings[selected_marking_area])
-
-	if(!selected_marking_id)
+	var/index = marking_index(target_human, zone, marking_name)
+	if(!index)
 		return
-
-	var/selected_color = tgui_color_picker(
-		user,
-		"Select marking color",
-		default = COLOR_WHITE,
-	)
-
-	if(!selected_color)
+	var/selected_color = tgui_color_picker(user, "Select marking color", "Fur dyer", target_human.dna.limb_markings[zone][index]["color"])
+	if(!selected_color || !can_still_dye(target_human, user))
 		return
-
-	selected_color = sanitize_hexcolor(selected_color)
 
 	visible_message(span_notice("[user] starts to masterfully paint [target_human]!"))
+	if(!do_after(user, 20 SECONDS, target_human))
+		return
 
-	if(do_after(user, 20 SECONDS, target_human))
-		current_markings[selected_marking_area][selected_marking_id] = selected_color
+	// the list may have been reordered or swapped out while we waited
+	index = marking_index(target_human, zone, marking_name)
+	if(!index || !(item_use_power(power_use_amount, user) & COMPONENT_POWER_SUCCESS))
+		return
+	var/list/old_entry = target_human.dna.limb_markings[zone][index]
+	target_human.dna.limb_markings[zone][index] = list("name" = marking_name, "color" = sanitize_hexcolor(selected_color), "glow" = old_entry["glow"])
+	finish_dye(target_human, user)
 
-		target_human.dna.features[FEATURE_LIZARD_MARKINGS] = current_markings[1]
+/// Where this marking sits in the target's list for that zone, or 0
+/obj/item/fur_dyer/proc/marking_index(mob/living/carbon/human/target_human, zone, marking_name)
+	var/list/entries = target_human.dna.limb_markings[zone]
+	for(var/index in 1 to length(entries))
+		if(entries[index]["name"] == marking_name)
+			return index
+	return 0
 
-		target_human.regenerate_icons()
-
-		item_use_power(power_use_amount, user)
-
-		visible_message(span_notice("[user] finishes painting [target_human]!"))
-
-		playsound(src.loc, 'sound/effects/spray2.ogg', 50, TRUE)
-
+#undef COLOR_MODE_SPECIFIC
+#undef COLOR_MODE_GENERAL
 
 
 /obj/item/storage/box/lipsticks

@@ -33,6 +33,8 @@
 	var/list/color_keys
 	/// Determines body area of the overlay for height offsets
 	var/offset_location = ENTIRE_BODY
+	/// If TRUE, our images get split by the limb's handle_masking() like the limb's own, so a leg overlay sits behind the other leg in side views
+	var/mask_with_limb = FALSE
 
 /datum/bodypart_overlay/New()
 	. = ..()

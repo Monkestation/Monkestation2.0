@@ -5,6 +5,7 @@ import { CharacterMode, type PreferencesMenuData } from './data';
 import { JobsPage, JobsPageType } from './JobsPage';
 import { LoadoutManager } from './LoadoutPage';
 import { MainPage } from './MainPage';
+import { MarkingsPage } from './MarkingsPage';
 import { PageButton } from './PageButton';
 import { QuirkPersonalityPage } from './QuirksPage';
 import { SpeciesPage } from './SpeciesPage';
@@ -15,6 +16,7 @@ enum Page {
   Jobs,
   Species,
   Quirks,
+  Markings,
 }
 
 const CharacterProfiles = (props: {
@@ -85,6 +87,9 @@ export const CharacterPreferenceWindow = (props) => {
     case Page.Quirks:
       pageContents = <QuirkPersonalityPage />;
       break;
+    case Page.Markings:
+      pageContents = <MarkingsPage />;
+      break;
     default:
       exhaustiveCheck(currentPage);
   }
@@ -123,6 +128,16 @@ export const CharacterPreferenceWindow = (props) => {
               setPage={setCurrentPage}
             >
               Loadout
+            </PageButton>
+          </Stack.Item>
+
+          <Stack.Item grow>
+            <PageButton
+              currentPage={currentPage}
+              page={Page.Markings}
+              setPage={setCurrentPage}
+            >
+              Markings
             </PageButton>
           </Stack.Item>
 

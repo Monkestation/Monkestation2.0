@@ -49,6 +49,9 @@ GLOBAL_LIST_EMPTY(preferences_datums)
 	//Quirk list
 	var/list/all_quirks = list()
 
+	/// Our character's limb markings, in the same shape as /datum/dna/var/limb_markings
+	var/list/limb_markings = list()
+
 	/// Used to change which character the player will join as for this specific round
 	/// not saved
 	var/latejoin_overrride_character = 0
@@ -236,6 +239,7 @@ GLOBAL_LIST_EMPTY(preferences_datums)
 	data["character_preferences"] = compile_character_preferences(user)
 
 	data["active_slot"] = active_slot
+	data["show_job_clothes"] = character_preview_view?.show_job_clothes
 
 	for (var/datum/preference_middleware/preference_middleware as anything in middleware)
 		data += preference_middleware.get_ui_data(user)
@@ -382,6 +386,17 @@ GLOBAL_LIST_EMPTY(preferences_datums)
 		if ("rotate")
 			character_preview_view.dir = turn(character_preview_view.dir, -90)
 
+			return TRUE
+		if ("refresh_preview")
+			// pages make their map control whenever they mount, which can be after the view was already sent, and byond then draws it tiny
+			if(!(WEAKREF(parent) in character_preview_view.viewers_to_huds))
+				return FALSE
+			character_preview_view.hide_from_client(parent)
+			character_preview_view.display_to_client(parent)
+			return FALSE
+		if ("toggle_preview_clothes")
+			character_preview_view.show_job_clothes = !character_preview_view.show_job_clothes
+			character_preview_view.update_body()
 			return TRUE
 		if ("set_preference")
 			var/requested_preference_key = params["preference"]
@@ -539,10 +554,8 @@ GLOBAL_LIST_EMPTY(preferences_datums)
 	var/mob/living/carbon/human/dummy/extra_tall/body
 	/// The preferences this refers to
 	var/datum/preferences/preferences
-/*
-	/// Whether we show current job clothes or nude/loadout only
+	/// Whether we show current job clothes and loadout, or just the body
 	var/show_job_clothes = TRUE
-*/
 
 /atom/movable/screen/map_view/char_preview/Initialize(mapload, datum/preferences/preferences)
 	. = ..()
@@ -564,7 +577,7 @@ GLOBAL_LIST_EMPTY(preferences_datums)
 	else
 		body.wipe_state()
 
-	appearance = preferences.render_new_preview_appearance(body/*, show_job_clothes*/)
+	appearance = preferences.render_new_preview_appearance(body, show_job_clothes)
 
 /atom/movable/screen/map_view/char_preview/proc/create_body()
 	if(QDELETED(src))
@@ -747,6 +760,7 @@ GLOBAL_LIST_EMPTY(preferences_datums)
 		preference.apply_to_human(character, read_preference(preference.type))
 
 	character.dna.real_name = character.real_name
+	character.dna.limb_markings = deep_copy_list(limb_markings)
 
 	if(icon_updates)
 		character.icon_render_keys = list()
