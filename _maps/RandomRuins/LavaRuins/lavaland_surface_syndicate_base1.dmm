@@ -2390,6 +2390,9 @@
 /obj/item/clothing/glasses/pathology,
 /obj/item/storage/box/monkeycubes/mousecubes,
 /obj/item/storage/box/monkeycubes/mousecubes,
+/obj/item/reagent_containers/cup/bottle/tuberculosis,
+/obj/item/reagent_containers/cup/bottle/tuberculosiscure,
+/obj/item/reagent_containers/syringe/antiviral,
 /turf/open/floor/iron/white/side{
 	dir = 6
 	},
@@ -4049,6 +4052,10 @@
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/turf_decal/tile/neutral/fourcorners,
+/obj/item/storage/toolbox/emergency/omnilathe,
+/obj/item/storage/toolbox/emergency/omnilathe,
+/obj/item/card/id/advanced/chameleon,
+/obj/item/card/id/advanced/chameleon,
 /turf/open/floor/iron/dark,
 /area/ruin/syndicate_lava_base/cargo)
 "Se" = (
