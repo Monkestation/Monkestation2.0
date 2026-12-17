@@ -38,6 +38,9 @@
 	. = ..()
 	STOP_PROCESSING(SSobj, src)
 
+/obj/item/gun/chem/get_shots_ready()
+	return syringes_left
+
 /obj/item/gun/chem/can_shoot()
 	return syringes_left
 
@@ -55,3 +58,4 @@
 	if(chambered && !chambered.loaded_projectile)
 		chambered.newshot()
 	last_synth = world.time
+	update_appearance()

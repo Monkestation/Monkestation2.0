@@ -33,11 +33,20 @@
 		qdel(src)
 		return
 	id = ++atomic_id
-	owner = interviewee
+	set_owner(interviewee)
 	owner_ckey = owner.ckey
 	questions = CONFIG_GET(str_list/interview_questions)
 	responses.len = questions.len
 	welcome_message = CONFIG_GET(string/interview_welcome_msg)
+
+/// A closed interview still needs its owner until the reconnect timer fires or they leave.
+/datum/interview/proc/set_owner(client/interviewee)
+	owner = interviewee
+	RegisterSignal(owner, COMSIG_QDELETING, PROC_REF(on_owner_logout))
+
+/datum/interview/proc/on_owner_logout()
+	SIGNAL_HANDLER
+	owner = null
 
 /**
  * Approves the interview, forces reconnect of owner if relevant.
