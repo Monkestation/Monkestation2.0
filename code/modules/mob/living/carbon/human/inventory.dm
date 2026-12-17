@@ -348,7 +348,8 @@
 	// Use mask in absence of tube.
 	if(isclothing(wear_mask) && ((wear_mask.visor_flags & MASKINTERNALS) || (wear_mask.clothing_flags & MASKINTERNALS)))
 		// Adjust dishevelled breathing mask back onto face.
-		if (wear_mask.up)
+		// (only if the visor is what lets it breathe, welding masks breathe fine with the shield up)
+		if (wear_mask.up && (wear_mask.visor_flags & MASKINTERNALS))
 			wear_mask.adjust_visor(src)
 		return toggle_open_internals(tank, is_external)
 	// Use helmet in absence of tube or valid mask.

@@ -48,6 +48,9 @@
 		return
 	chambered.newshot()
 
+/obj/item/gun/syringe/get_shots_ready()
+	return length(syringes)
+
 /obj/item/gun/syringe/can_shoot()
 	return syringes.len
 
@@ -233,6 +236,7 @@
 			balloon_alert(user, "[A.name] loaded")
 			syringes += A
 			recharge_newshot()
+			update_appearance()
 			playsound(loc, load_sound, 40)
 			return TRUE
 		else

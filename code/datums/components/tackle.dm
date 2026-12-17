@@ -126,8 +126,8 @@
 	if(ishuman(user))
 		user.set_staggered_if_lower(STAGGERED_SLOWDOWN_LENGTH)
 
-	user.throw_at(clicked_atom, range, speed, user, FALSE)
 	addtimer(CALLBACK(src, PROC_REF(resetTackle)), base_knockdown, TIMER_STOPPABLE)
+	user.throw_at(clicked_atom, range, speed, user, FALSE)
 	return(COMSIG_MOB_CANCEL_CLICKON)
 
 /**
@@ -189,7 +189,6 @@
 		return COMPONENT_MOVABLE_IMPACT_FLIP_HITPUSH
 
 	if(defending_blade && (roll <= -9 || HAS_TRAIT(user, TRAIT_CLUMSY) || HAS_TRAIT(user, TRAIT_CURSED)) && user.blade_cut_limbs(target, defending_blade, zones = list(BODY_ZONE_HEAD)))
-		tackling = TRUE
 		user.fly_past(target, tackle)
 		return COMPONENT_MOVABLE_IMPACT_FLIP_HITPUSH
 
@@ -197,7 +196,6 @@
 		if(-INFINITY to -5)
 			user.Paralyze(3 SECONDS)
 			if(defending_blade && user.blade_cut_limbs(target, defending_blade))
-				tackling = TRUE
 				user.fly_past(target, tackle)
 				return COMPONENT_MOVABLE_IMPACT_FLIP_HITPUSH
 
@@ -212,7 +210,6 @@
 		if(-4 to -2) // glancing blow at best
 			user.Knockdown(30)
 			if(defending_blade && user.blade_cut_limbs(target, defending_blade, sever = FALSE))
-				tackling = TRUE
 				user.fly_past(target, tackle)
 				return COMPONENT_MOVABLE_IMPACT_FLIP_HITPUSH
 

@@ -1,0 +1,9 @@
+author: "bonnedav"
+delete-after: True
+changes:
+  - balance: "Network Admin now spawns with the monitor decryption key."
+  - balance: "Network Admin and RD can download any NTNET app."
+  - balance: "Network Admin and RD can moderate the Newscaster along with Curator."
+  - balance: "Newscaster PDA app can be downloaded by anyone."
+  - balance: "Tcomms admin access is required to delete telecoms server message logs."
+  - bugfix: "Request Console messages are now logged."

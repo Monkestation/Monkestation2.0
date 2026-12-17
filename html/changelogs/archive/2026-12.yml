@@ -255,3 +255,210 @@
   - balance: The cargo teleporter can now be printed by cargo from roundstart and
       no longer needs to be researched.
   - balance: The cargo teleporter no longer requires uranium or plastic to craft.
+2026-12-10:
+  LettuceGuardian:
+  - rscadd: You can now reskin the SWAT pig mask with alt+click.
+  Longestarmlonglaw:
+  - qol: Ghosts who are about to join as a paradox clone are now told who they will
+      be impersonating
+2026-12-11:
+  Absolucy:
+  - bugfix: soulcatcher souls no longer count as being "alive" for objectives.
+  EnterTheJake:
+  - bugfix: Failing a tackle against an energy blade no longer chains you into tackling
+      them over and over.
+  LettuceGuardian:
+  - image: Cleans up the alt sec MOD mob sprites.
+  MrMelbert, SmArtKar, SyncIt21, grungussuss, Jacquerel:
+  - rscadd: Any normal or bulky sized item can be used as a prosthetic arm, instead
+      of just chainsaws. Secure it with sutures or tape or it might fall off.
+  - rscadd: Chainsaws can cut the head off a corpse if you turn them on, aim for the
+      head and take your time.
+  - bugfix: Chainsaws can now be sharpened.
+  - bugfix: Chainsaws aren't invisible in hand when turned off and the mounted chainsaw
+      has an animated sprite.
+  - bugfix: Chainsaws, boxes, paperwork, flashbangs and reflected smites no longer
+      act like they removed a limb that can't be removed.
+  Needicla:
+  - bugfix: APC cells can no longer be charged into negative charge when their power
+      network has negative power.
+  ashallaryn:
+  - rscadd: 'hairstyle: Recluse'
+  - rscadd: 'hairstyle: Bartender'
+  - rscadd: 'hairstyle: Brigmed'
+  - rscadd: 'hairstyle: Trickster'
+  - rscadd: 'hairstyle: Drunkard'
+  - rscadd: 'hairstyle: Musician'
+  - rscadd: 'loadout clothing: Dress of the Drunkard'
+  - rscadd: 'loadout clothing: Dress of the Musician'
+  - rscadd: 'loadout clothing: Sweater Vest'
+  - image: add sprites for hair_short_bedhead_amaris (Recluse)
+  - image: add sprites for hair_long4_lyze (Bartender)
+  - image: add sprites for hair_feather_lucian (Brigmed)
+  - image: add sprites for hair_hairfre_trista (Trickster)
+  - image: add sprites for hair_long_bedhead_iris (Drunkard)
+  - image: add sprites for hair_long_bedhead_raine (Musician)
+  - image: add sprites for Dress of the Drunkard
+  - image: add sprites for Dress of the Musician
+  - image: add sprites for Sweater Vest
+  - image: 'updated sprites: hair_long4 (long4)'
+  - image: 'updated sprites: hair_feather (feather)'
+  - image: 'updated sprites: hair_hairfre (hairfre)'
+  mqiib:
+  - rscadd: new ling weapon
+2026-12-12:
+  Absolucy, mc-oofert:
+  - code_imp: slightly cleans up dance machine code
+  - bugfix: disco dances are less comparable to having a seizure
+  - qol: disco dances are now synchronized
+  DrDiasyl (DrTuxedo), SmArtKar, QuiteLiterallyAnything, 00-Steven, Hatterhat, SirNightKnight:
+  - refactor: Refactored the folder/biscuit interaction chain. Please report any issues.
+  - bugfix: Picking up paper into a folder/biscuit by clicking on the paper with it
+      is now less prone to inventory jank.
+  - qol: Picking up paper into a folder/biscuit now plays the pickup animation, consistent
+      with inserting it otherwise.
+  - qol: Folders and biscuit cards now have screentips.
+  - sound: Inserting paper into a folder now plays the pickup/drop sounds, consistent
+      with taking it out.
+  - rscadd: added white and black clipboards to the crafting menu.
+  - bugfix: Clipboards should no longer retain pens that got removed via Instant Recall
+  - bugfix: Paper on clipboards uses its own colour rather than that of the clipboard.
+  - image: Penlights got a new cleaner sprite to replace its ancient one
+  - rscadd: Penlights now emit purple light.
+  - image: fixed security pens having a jank sprite when clicked.
+  - bugfix: fixed monkey/banana pens not working correctly.
+  - spellcheck: fixed some spelling with penlight UV interactions with burn wounds.
+  - qol: You can now cut folders apart back into cardboard with wirecutters or a knife.
+  - qol: clipboards can pick up papers similar to folders.
+  - qol: paper renaming takes the initial name of the paper into account.
+  Longestarmlonglaw:
+  - code_imp: Redid the code of cannonballs. they now no longer have a hidden 10 damage
+      penalty
+  - balance: 'As a consequence, cannonball damage has been increased across the board
+      by 10
+
+      :cl:
+
+      ## Pre-Merge Checklist
+
+      - [x] You tested this on a local server.
+
+      - [x] This code did not runtime during testing.
+
+      - [x] You documented all of your changes.'
+  - qol: shotgun boxes now keep loading one shell at a time until the gun is full
+      or the box is empty. Less spamclicking yay!
+  - bugfix: shotgun shell boxes can now load guns that still have spent shells inside,
+      such as double-barreled shotguns.
+  - bugfix: Checking a gun's or magazine's ammo info no longer shuffles its rounds
+      or rotates it's cylinder.
+  - bugfix: Spent shells that fire multiple pellets no longer look unused.
+  - bugfix: 'Abandoned IPCs get mechanical toolboxes so they can actually escape maint
+      if their doorjack is not good enough. (surrounded by walls)
+
+      :cl:
+
+      ## Pre-Merge Checklist
+
+      - [x] You tested this on a local server.
+
+      - [x] This code did not runtime during testing.
+
+      - [x] You documented all of your changes.'
+2026-12-13:
+  EnterTheJake:
+  - bugfix: Traitors and spies can roll steal objectives for station items again,
+      such as the nuke core and SM sliver.
+  - bugfix: Examining someone in an active infiltrator suit (or wearing lock robes)
+      no longer reveals their species.
+  - balance: Lone Operative now requires 30 or more players, and Junior Lone Operative
+      can only spawn between 10 and 29 players.
+  - balance: Neither Lone Operative can spawn below 10 players.
+  - balance: The engineering and atmospherics MODsuits now start with an ion jetpack
+      module installed.
+  - balance: The engineering and atmospherics MODsuits have 1 extra point of max complexity.
+  - balance: Electrolyzers now spawn with a cell.
+  - balance: Mansus grasp no longer applies stamina damage, instead it now applies
+      a static slowdown.
+  - balance: Ash mark detonation now deals 200 stamina damage, and 40 to secondary
+      targets, decreasing with each detonation.
+  Jukeblock:
+  - map: Modifies centcom admin office hallway and adds a new room to it
+  Longestarmlonglaw:
+  - bugfix: Toggling internals no longer pulls down your welding gas mask.
+2026-12-14:
+  Absolucy:
+  - rscadd: Monster hunters can now pick The Ordinary Rabbit, a bare-handed martial
+      art, instead of a trick weapon.
+  - rscadd: The Ordinary Rabbit gets heavy strikes, a knockback kick, a throw-mode
+      guard, a touch spell counter, and the Throat Lunge ability.
+  - image: New worn sprite for the MH rabbit mask, sprited by BucketOKirbys.
+  EnterTheJake:
+  - rscadd: Thermal pistols can be reloaded by spinning them while wearing a holster.
+  - balance: Thermal pistol rounds deal 20 damage, up from 18.
+  - balance: Thermal pistols have a tighter dual wield spread.
+  Longestarmlonglaw:
+  - bugfix: 'Advanced DNA injectors can be made now
+
+      :cl:
+
+      ## Pre-Merge Checklist
+
+      - [x] You tested this on a local server.
+
+      - [x] This code did not runtime during testing.
+
+      - [x] You documented all of your changes.'
+  Mantlecrawler:
+  - sound: Mothroaches now share the same scream noise as moths
+2026-12-15:
+  Longestarmlonglaw:
+  - qol: 'Added autocrafting.
+
+      :cl:
+
+      ## Pre-Merge Checklist
+
+      - [x] You tested this on a local server.
+
+      - [x] This code did not runtime during testing.
+
+      - [x] You documented all of your changes.'
+2026-12-16:
+  EnterTheJake:
+  - rscadd: Joining at the start of the shift now yields 100 extra Monkeecoins.
+  - bugfix: Fixed a roundstart runtime when Pun Pun is a crewmember.
+  - admin: Right-click "Jump To" now puts you on the clicked tile instead of inside
+      the clicked object.
+  Longestarmlonglaw:
+  - rscadd: Added back design disks and the ability to export things to autolathes.
+  - bugfix: fixed a few bugs related to design disks before they got removed
+  - balance: omnilathes and hacked autolathes can print special makarov magazines
+  - balance: 'omnilathes can make some tech shells, anything except frag-12 or pulse
+      slugs
+
+      :cl:
+
+      <!-- Both :cl:''s are required for the changelog to work! You can put your name
+      to the right of the first :cl: if you want to overwrite your GitHub username
+      as author ingame. -->
+
+      <!-- You can use multiple of the same prefix (they''re only used for the icon
+      ingame) and delete the unneeded ones. Despite some of the tags, changelogs should
+      generally represent how a player might be affected by the changes rather than
+      a summary of the PR''s contents. -->
+
+      ## Pre-Merge Checklist
+
+      <!-- Don''t bother filling these in while creating your Pull Request, just click
+      the checkboxes after the Pull Request is opened and you are redirected to the
+      page. -->
+
+      - [x] You tested this on a local server.
+
+      - [x] This code did not runtime during testing.
+
+      - [x] You documented all of your changes.
+
+      <!-- Neither the compiler nor workflow checks are perfect at detecting runtimes
+      and errors. It is important to test your code/feature/fix locally. -->'
