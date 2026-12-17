@@ -220,7 +220,7 @@
 			parts += BP
 	return parts
 
-/// Returns TRUE if at least one of our bodyparts is organic (so fully augmented people are FALSE)
+/// Return true if the mob has at least one organic body part. This is so anyone fully augmented returns FALSE.
 /mob/living/carbon/proc/has_organic_bodypart()
 	for(var/obj/item/bodypart/part as anything in bodyparts)
 		if(part.bodytype & BODYTYPE_ORGANIC)
