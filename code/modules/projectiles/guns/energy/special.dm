@@ -444,7 +444,7 @@
 	return flip_coin(interacting_with, user)
 
 /obj/item/gun/energy/marksman_revolver/interact_with_atom_secondary(atom/interacting_with, mob/living/user, list/modifiers)
-	// keep the gun bash on harm intent, and holding people up takes priority over flipping a coin
+	// We want gun bashing to be able to happen
 	if((user.istate & ISTATE_HARM) || is_hold_up_target(interacting_with, user) || !CAN_THEY_SEE(interacting_with, user))
 		return ..()
 	return flip_coin(interacting_with, user)
