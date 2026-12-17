@@ -194,7 +194,7 @@
 
 /obj/item/organ/internal/cyberimp/arm/ammo_counter/Destroy()
 	unlink_gun()
-	remove_counter()
+	QDEL_NULL(counter)
 	return ..()
 
 /obj/item/organ/internal/cyberimp/arm/ammo_counter/on_insert(mob/living/carbon/arm_owner)
@@ -206,15 +206,7 @@
 	. = ..()
 	UnregisterSignal(arm_owner, list(COMSIG_MOB_EQUIPPED_ITEM, COMSIG_MOB_DROPPED_ITEM))
 	unlink_gun()
-	remove_counter()
-
-/obj/item/organ/internal/cyberimp/arm/ammo_counter/on_limb_attached(mob/living/carbon/source, obj/item/bodypart/limb)
-	. = ..()
-	refresh()
-
-/obj/item/organ/internal/cyberimp/arm/ammo_counter/on_limb_detached(obj/item/bodypart/source)
-	. = ..()
-	refresh()
+	QDEL_NULL(counter)
 
 /obj/item/organ/internal/cyberimp/arm/ammo_counter/proc/refresh(datum/source)
 	SIGNAL_HANDLER
@@ -225,7 +217,7 @@
 	var/shots = istype(gun) ? gun.get_shots_ready() : null
 	if(isnull(shots))
 		unlink_gun()
-		remove_counter()
+		QDEL_NULL(counter)
 		return
 	link_gun(gun)
 	draw_counter(arm.held_index, shots)
@@ -258,19 +250,8 @@
 	if(!hud)
 		return
 	if(QDELETED(counter))
-		counter = new(null, hud)
-		counter.screen_loc = ui_hand_position(held_index, 1, 9)
-		hud.infodisplay += counter
-		owner.client?.screen += counter
+		counter = hud.add_screen_object(/atom/movable/screen/cybernetics/ammo_counter, ui_loc = ui_hand_position(held_index, 1, 9), update_screen = TRUE)
 	counter.maptext = MAPTEXT("<div align='center' valign='middle' style='position:relative; top:0px; left:6px'><font color='white'>[shots]</font></div>")
-
-/obj/item/organ/internal/cyberimp/arm/ammo_counter/proc/remove_counter()
-	if(!counter)
-		return
-	var/datum/hud/hud = counter.hud
-	hud?.infodisplay -= counter
-	hud?.mymob?.client?.screen -= counter
-	QDEL_NULL(counter)
 
 /obj/item/organ/internal/cyberimp/arm/ammo_counter/syndicate
 	organ_flags = parent_type::organ_flags | ORGAN_HIDDEN
