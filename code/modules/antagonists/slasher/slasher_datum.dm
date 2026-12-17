@@ -422,11 +422,13 @@
 	add_client_image(new_image, enterer.client)
 
 /datum/objective/slasher
-	/// How many times the slasher has to do this to complete the objective
+	/// How many times the slasher has to do this to complete the objective, before the random variation
 	var/required_count = 1
 
 /datum/objective/slasher/New(text)
 	. = ..()
+	// randomly varies between -1 to +1 of the amount.
+	required_count = max(1, required_count + pick(-1, 0, 1))
 	update_explanation_text()
 
 /datum/objective/slasher/check_completion()
