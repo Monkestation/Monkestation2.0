@@ -19,6 +19,7 @@
 	fps = 20
 	cache_lifespan = 0
 	map_format = SIDE_MAP
+	movement_mode = TILE_MOVEMENT_MODE
 #ifdef FIND_REF_NO_CHECK_TICK
 	loop_checks = FALSE
 #endif
