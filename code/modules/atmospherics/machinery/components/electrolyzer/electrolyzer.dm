@@ -15,7 +15,7 @@
 	/// We don't use area power, we always use the cell
 	use_power = NO_POWER_USE
 	///used to check if there is a cell in the machine
-	var/obj/item/stock_parts/power_store/cell/cell
+	var/obj/item/stock_parts/power_store/cell/cell = /obj/item/stock_parts/power_store/cell/hyper
 	///check if the machine is on or off
 	var/on = FALSE
 	///check what mode the machine should be (WORKING, STANDBY)
@@ -56,6 +56,10 @@
 	if(cell)
 		QDEL_NULL(cell)
 	return ..()
+
+/obj/machinery/electrolyzer/on_construction(mob/user)
+	. = ..()
+	QDEL_NULL(cell)
 
 /obj/machinery/electrolyzer/on_deconstruction()
 	if(cell)

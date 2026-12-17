@@ -19,6 +19,8 @@
 	var/flags = NONE
 	/// Used when scrambling text for a non-speaker.
 	var/list/syllables
+	/// List of characters that will randomly be inserted between syllables.
+	var/list/special_characters
 
 	// These modify how syllables are combined.
 	/// Likelihood of making a new sentence after each syllable.
@@ -91,6 +93,7 @@
 		NAMEOF(src, between_word_space_chance),
 		NAMEOF(src, sentence_chance),
 		NAMEOF(src, space_chance),
+		NAMEOF(src, special_characters),
 		NAMEOF(src, syllables),
 	)
 	if(var_name in delete_cache)
@@ -279,6 +282,9 @@
 				word += ". "
 			else if(add_space)
 				word += " "
+			// insert special chars if we're not at the start of the word
+			else if(word && prob(1) && length(special_characters))
+				word += pick(special_characters)
 			// generate the next syllable (capitalize if we just added a period)
 			var/next = pick_weight_recursive(syllables)
 			word += add_period ? capitalize(next) : next

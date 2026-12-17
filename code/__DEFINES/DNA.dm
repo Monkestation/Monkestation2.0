@@ -99,6 +99,7 @@
 #define FEATURE_ONI_WINGS "oni_wings"
 #define FEATURE_ONI_HORNS "oni_horns"
 #define FEATURE_FUR "fur"
+#define FEATURE_HEADSHOT "headshot"
 #define FEATURE_ANIME_COLOR "animecolor"
 #define FEATURE_ANIME_HALO_COLOR "animehalocolor"
 #define FEATURE_ORIGINAL_MOTH_WINGS "original_moth_wings"

@@ -3523,6 +3523,10 @@
 /obj/item/storage/box/stockparts/deluxe,
 /obj/item/storage/box/stockparts/deluxe,
 /obj/item/storage/part_replacer/bluespace/tier4,
+/obj/item/storage/toolbox/emergency/omnilathe,
+/obj/item/storage/toolbox/emergency/omnilathe,
+/obj/item/card/id/advanced/chameleon,
+/obj/item/card/id/advanced/chameleon,
 /turf/open/floor/iron,
 /area/ruin/space/has_grav/deepstorage/aux_storage)
 "CY" = (

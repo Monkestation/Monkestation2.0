@@ -171,6 +171,11 @@
 	icon_state = "starsuit"
 	can_adjust = FALSE
 
+/obj/item/clothing/under/suit/sweatervest
+	name = "sweater vest"
+	desc = "The vest is also a sweater! Stylish and comfy."
+	icon_state = "sweatervest"
+	inhand_icon_state = null
 
 /obj/item/clothing/under/suit/tuxedo/Initialize(mapload)
 	. = ..()

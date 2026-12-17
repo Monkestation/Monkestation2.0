@@ -267,7 +267,7 @@
 		fallback.Grant(current)
 
 /datum/mind/proc/take_uplink()
-	qdel(find_syndicate_uplink())
+	qdel(find_syndicate_uplink(preferred_flag = UPLINK_TRAITORS | UPLINK_CONTRACTORS))
 
 /datum/mind/proc/make_changeling()
 	var/datum/antagonist/changeling/C = has_antag_datum(/datum/antagonist/changeling)
