@@ -17,7 +17,7 @@ export RUST_G_VERSION=7.0.0
 export NODE_VERSION_LTS=24.12.0
 
 # bun version
-export BUN_VERSION=1.3.6
+export BUN_VERSION=1.4.5
 
 # SpacemanDMM git tag
 export SPACEMAN_DMM_VERSION=suite-1.12

@@ -3,6 +3,7 @@
 	typepath = /datum/round_event/ghost_role/operative
 	weight = 0 //its weight is relative to how much stationary and neglected the nuke disk is. See nuclearbomb.dm. Shouldn't be dynamic hijackable.
 	max_occurrences = 1
+	min_players = 30
 	category = EVENT_CATEGORY_INVASION
 	description = "A single nuclear operative assaults the station."
 	track = EVENT_TRACK_MAJOR //this is a safe guard and does not trigger normally(technically it can but not really) so no tags
@@ -55,6 +56,7 @@
 	description = "A junior nuclear operative infiltrates the station."
 	weight = 0
 	max_occurrences = 5
+	min_players = 10
 	track = EVENT_TRACK_MAJOR
 	repeated_mode_adjust = TRUE
 

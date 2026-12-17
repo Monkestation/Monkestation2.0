@@ -271,24 +271,26 @@ export const TgFontTarget = new Juke.Target({
 export const TguiTarget = new Juke.Target({
   dependsOn: [BunTarget, BiomeInstallTarget],
   inputs: [
-    'tgui/webpack.config.js',
+    'tgui/rspack.config.ts',
+    'tgui/bun.lock',
     'tgui/**/package.json',
     'tgui/packages/**/*.+(js|cjs|ts|tsx|jsx|scss)',
   ],
   outputs: [
     'tgui/public/tgui.bundle.css',
     'tgui/public/tgui.bundle.js',
+    'tgui/public/tgui.bundle.js.map',
+    'tgui/public/tgui-vendor.bundle.js',
+    'tgui/public/tgui-vendor.bundle.js.map',
+    'tgui/public/tgui-interfaces.bundle.js',
+    'tgui/public/tgui-interfaces.bundle.js.map',
     'tgui/public/tgui-panel.bundle.css',
     'tgui/public/tgui-panel.bundle.js',
+    'tgui/public/tgui-panel.bundle.js.map',
     'tgui/public/tgui-say.bundle.css',
     'tgui/public/tgui-say.bundle.js',
   ],
   executes: () => bun('tgui:build'),
-});
-
-export const TguiSonarTarget = new Juke.Target({
-  dependsOn: [BunTarget],
-  executes: () => bun('tgui:sonar'),
 });
 
 export const TguiTscTarget = new Juke.Target({
@@ -324,11 +326,6 @@ export const TguiDevTarget = new Juke.Target({
 export const TguiAnalyzeTarget = new Juke.Target({
   dependsOn: [BunTarget],
   executes: () => bun('tgui:analyze'),
-});
-
-export const TguiBenchTarget = new Juke.Target({
-  dependsOn: [BunTarget],
-  executes: () => bun('tgui:bench'),
 });
 
 export const TestTarget = new Juke.Target({

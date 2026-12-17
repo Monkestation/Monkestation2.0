@@ -805,6 +805,10 @@
 /obj/item/stock_parts/matter_bin,
 /obj/item/stock_parts/matter_bin,
 /obj/item/stock_parts/manipulator,
+/obj/item/storage/toolbox/emergency/omnilathe,
+/obj/item/storage/toolbox/emergency/omnilathe,
+/obj/item/card/id/advanced/chameleon,
+/obj/item/card/id/advanced/chameleon,
 /turf/open/misc/asteroid,
 /area/ruin/space/has_grav/listeningstation/asteroid)
 "wA" = (

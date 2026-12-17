@@ -483,7 +483,7 @@
 // A collective gift from @Flleeppyy/Chen, @Veth-s/Phatarsh, and Cannibal_Hunter
 /obj/item/toy/plush/admin/shion
 	name = "shion"
-	desc = "It's Shion! She's one of our beloved maintainers and sysadmins!"
+	desc = "It's Shion! She's one of our beloved maintainers!"
 	icon_state = "shion-bald"
 	gender = FEMALE
 	var/mask_on = FALSE
@@ -492,13 +492,13 @@
 	var/static/plushckey = "absolucy"
 
 /datum/loadout_item/plushies/shion
-		name = "Shion Plush"
-		item_path = /obj/item/toy/plush/admin/shion
+	name = "Shion Plush"
+	item_path = /obj/item/toy/plush/admin/shion
 
 /datum/store_item/plushies/shion
-		name = "Shion Plush"
-		item_path = /obj/item/toy/plush/admin/shion
-		item_cost = 7500
+	name = "Shion Plush"
+	item_path = /obj/item/toy/plush/admin/shion
+	item_cost = 7500
 
 /obj/item/toy/plush/admin/shion/Initialize(mapload)
 	. = ..()
