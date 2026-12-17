@@ -33,6 +33,11 @@
 		"*.dmi": "dmiEditor.dmiEditor"
 	},
 	"Lua.diagnostics.enable": false,
+	"luau-lsp.platform.type": "standard",
+	"luau-lsp.types.definitionFiles": {
+		"@dm": "lua/dreamluau.d.luau",
+		"@ss13": "lua/SS13.d.luau"
+	},
 	"git.branchProtection": ["master"],
 	"ss13BuildFlags.baseTask": "Build All",
 	"ss13BuildFlags.configPath": "tools/build/build_flags.jsonc",

@@ -162,6 +162,10 @@
 	_clear_signal_refs()
 	//END: ECS SHIT
 
+#ifndef DISABLE_DREAMLUAU
+	DREAMLUAU_CLEAR_REF_USERDATA(list(vars, src)) // vars ceases existing when src does, so we need to clear any lua refs to it that exist.
+#endif
+
 	return QDEL_HINT_QUEUE
 
 ///Only override this if you know what you're doing. You do not know what you're doing

@@ -132,7 +132,7 @@ export const Log = (props: LogProps) => {
                   vvAct={(path) =>
                     act('vvReturnValue', {
                       entryIndex: i + 1,
-                      tableIndices: path,
+                      indices: path,
                     })
                   }
                 />
@@ -178,25 +178,51 @@ export const Log = (props: LogProps) => {
         output = message;
         break;
       }
+      case 'warn': {
+        const { message } = element;
+        output = message;
+        messageColor = 'orange';
+        break;
+      }
       default:
         logger.warn(`unknown log status ${status}`);
     }
     if (output === undefined) {
       return null;
     }
+    const timing = 'elapsed_ms' in element &&
+      element.elapsed_ms !== undefined && (
+        <Box color="label">
+          {element.elapsed_ms.toFixed(2)} ms
+          {element.steps !== undefined &&
+            ` / ${element.steps.toLocaleString()} steps`}
+        </Box>
+      );
     const { chunk } = element;
     if (chunk) {
       output = (
         <>
           <Box>{output}</Box>
-          <Button
-            onClick={() => {
-              setViewedChunk(chunk);
-              setModal('viewChunk');
-            }}
-          >
-            View Source
-          </Button>
+          <Stack align="center" mt="0.25rem">
+            <Stack.Item>
+              <Button
+                onClick={() => {
+                  setViewedChunk(chunk);
+                  setModal('viewChunk');
+                }}
+              >
+                View Source
+              </Button>
+            </Stack.Item>
+            {timing && <Stack.Item>{timing}</Stack.Item>}
+          </Stack>
+        </>
+      );
+    } else if (timing) {
+      output = (
+        <>
+          <Box>{output}</Box>
+          {timing}
         </>
       );
     }

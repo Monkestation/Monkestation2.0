@@ -53,9 +53,9 @@
 		log.name = "data packet ([md5(identifier)])"
 		log_entries.Add(log)
 
-	// MONKESTATION ADDITION START -- NTSL -- Run the damn NTSL code
-	if(Compiler && autoruncode)
-		Compiler.Run(signal)
+	// MONKESTATION ADDITION START -- NTSL -- Run the comms script
+	if(lua_runner?.ready && autoruncode)
+		lua_runner.run_signal(signal)
 	// MONKESTATION ADDITION END
 
 	var/can_send = relay_information(signal, /obj/machinery/telecomms/hub)

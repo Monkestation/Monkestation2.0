@@ -37,18 +37,19 @@ cd "$original_dir"
 # update dreamluau
 if [ ! -d "dreamluau" ]; then
 	echo "Cloning dreamluau..."
-	git clone https://github.com/tgstation/dreamluau
+	git clone "https://github.com/${DREAMLUAU_REPO}"
 	cd dreamluau
 	~/.cargo/bin/rustup target add i686-unknown-linux-gnu
 else
 	echo "Fetching dreamlaua..."
 	cd dreamluau
-	git fetch
+	git remote set-url origin "https://github.com/${DREAMLUAU_REPO}"
+    git fetch origin
 	~/.cargo/bin/rustup target add i686-unknown-linux-gnu
 fi
 
 echo "Deploying Dreamlaua..."
-git checkout "$DREAMLUAU_VERSION"
+git checkout "${DREAMLUAU_VERSION}"
 env PKG_CONFIG_ALLOW_CROSS=1 ~/.cargo/bin/cargo build --ignore-rust-version --release --target=i686-unknown-linux-gnu
 mv target/i686-unknown-linux-gnu/release/libdreamluau.so "$1/libdreamluau.so"
 cd ..
