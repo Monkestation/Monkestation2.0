@@ -15,7 +15,9 @@
 	/// Number of concurrent batteries that can be charged
 	var/max_batteries = 4
 	/// The base charge rate when spawned
-	var/charge_rate = 1 * STANDARD_CELL_RATE // 4 cells so 4x as much as a normal charger
+	var/charge_rate = 0.75 * STANDARD_CELL_RATE
+	/// How parts effect its total charge.
+	var/charge_multiplier = 1
 
 /obj/machinery/cell_charger_multi/update_overlays()
 	. = ..()
@@ -50,7 +52,7 @@
 		for(var/obj/item/stock_parts/power_store/cell/charging in charging_batteries)
 			. += "There's [charging] cell in the charger, current charge: [round(charging.percent(), 1)]%."
 	if(in_range(user, src) || isobserver(user))
-		. += span_notice("The status display reads: Charging power: <b>[display_power(charge_rate)]</b>.")
+		. += span_notice("The status display reads: Charging power: <b>[display_power(charge_rate, convert = FALSE)]</b>.")
 	. += span_notice("Right click it to remove all the cells at once!")
 
 /obj/machinery/cell_charger_multi/attackby(obj/item/tool, mob/user, params)
@@ -129,9 +131,11 @@
 
 /obj/machinery/cell_charger_multi/RefreshParts()
 	. = ..()
-	charge_rate = STANDARD_CELL_RATE
+	charge_multiplier = 0
+	charge_rate = 0.75 * STANDARD_CELL_RATE
 	for(var/datum/stock_part/capacitor/capacitor in component_parts)
-		charge_rate *= capacitor.tier
+		charge_multiplier += (capacitor.tier / 5)
+	charge_rate *= charge_multiplier
 
 /obj/machinery/cell_charger_multi/emp_act(severity)
 	. = ..()
@@ -197,7 +201,7 @@
 	name = "Multi-Cell Charger"
 	greyscale_colors = CIRCUIT_COLOR_ENGINEERING
 	build_path = /obj/machinery/cell_charger_multi
-	req_components = list(/datum/stock_part/capacitor = 6)
+	req_components = list(/datum/stock_part/capacitor = 5)
 	needs_anchored = FALSE
 
 
