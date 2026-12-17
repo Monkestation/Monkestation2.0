@@ -1755,6 +1755,7 @@
 /obj/effect/mapping_helpers/apc/syndicate_access,
 /obj/effect/mapping_helpers/apc/cell_10k,
 /obj/structure/safe,
+/obj/item/stack/telecrystal/five,
 /obj/effect/mapping_helpers/apc/cut_AI_wire,
 /obj/item/card/id/advanced/chameleon,
 /obj/item/card/id/advanced/chameleon,
@@ -2972,6 +2973,10 @@
 /obj/item/clothing/under/syndicate,
 /obj/item/clothing/under/syndicate,
 /obj/item/clothing/under/syndicate,
+/obj/item/storage/toolbox/emergency/omnilathe,
+/obj/item/storage/toolbox/emergency/omnilathe,
+/obj/item/card/id/advanced/chameleon,
+/obj/item/card/id/advanced/chameleon,
 /turf/open/floor/plating,
 /area/ruin/space/has_grav/syndicate_depot/cargo_bay)
 "ET" = (
