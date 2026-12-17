@@ -449,11 +449,10 @@
 		return ..()
 	return flip_coin(interacting_with, user)
 
-/// Whether a secondary click on this target would hold them up, which we prefer over flipping a coin
+/// We want to hold up people who are in range on right click. This takes priority over flipping coins.
 /obj/item/gun/energy/marksman_revolver/proc/is_hold_up_target(atom/target, mob/living/user)
 	return can_hold_up && isliving(target) && IN_GIVEN_RANGE(user, target, GUNPOINT_SHOOTER_STRAY_RANGE)
 
-/// Flips a coin from the revolver towards the target, which the next shot can ricochet off of
 /obj/item/gun/energy/marksman_revolver/proc/flip_coin(atom/target, mob/living/user)
 	if(max_coins && coin_count <= 0)
 		to_chat(user, span_warning("You don't have any coins right now!"))
