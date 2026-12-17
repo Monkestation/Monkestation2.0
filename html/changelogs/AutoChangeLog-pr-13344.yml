@@ -1,6 +1,0 @@
-author: "EnterTheJake"
-delete-after: True
-changes:
-  - rscadd: "Thermal pistols can be reloaded by spinning them while wearing a holster."
-  - balance: "Thermal pistol rounds deal 20 damage, up from 18."
-  - balance: "Thermal pistols have a tighter dual wield spread."

@@ -146,4 +146,4 @@ ADMIN_VERB_AND_CONTEXT_MENU(get_atom, FALSE, FALSE, "Get", ADMIN_VERB_NO_DESCRIP
 
 ADMIN_VERB_AND_CONTEXT_MENU(jump_to, FALSE, FALSE, "Jump To", ADMIN_VERB_NO_DESCRIPTION, ADMIN_CATEGORY_HIDDEN, /atom)
 	VERB_ARG_TYPED(target, VERB_ARG_TYPE_TURF, VERB_ARG_SOURCE_WORLD, /atom)
-	user.mob.forceMove(target)
+	user.mob.forceMove(get_turf(target))
