@@ -185,131 +185,94 @@
 
 	actions_types = list()
 
-/obj/item/organ/internal/cyberimp/arm/ammo_counter/Insert(mob/living/carbon/M, special, drop_if_replaced)
-	. = ..()
-	var/datum/component/smartlink/smartlink = M.GetComponent(/datum/component/smartlink) || M.AddComponent(/datum/component/smartlink)
-	smartlink?.add_implant(src)
+	/// How much ammo do we have left?
+	var/atom/movable/screen/cybernetics/ammo_counter/counter
+	/// The gun that is being held by the arm that has this implant installed
+	var/obj/item/gun/linked_gun
+	/// The cell that is linked, really only found in energy guns because ballistic guns use magazines.
+	var/obj/item/stock_parts/power_store/cell/linked_cell
 
-/obj/item/organ/internal/cyberimp/arm/ammo_counter/Remove(mob/living/carbon/M, special)
-	var/datum/component/smartlink/smartlink = M.GetComponent(/datum/component/smartlink)
-	smartlink?.remove_implant(src)
+/obj/item/organ/internal/cyberimp/arm/ammo_counter/Destroy()
+	unlink_gun()
+	remove_counter()
 	return ..()
 
-/// Shared by every S.M.A.R.T. implant in a body.
-/datum/component/smartlink
-	dupe_mode = COMPONENT_DUPE_UNIQUE
-	var/list/implants = list()
-	var/list/counters = list()
-	/// Watched guns, mapped to their power cell if they have one.
-	var/list/watched_guns = list()
-
-/datum/component/smartlink/Initialize()
-	if(!iscarbon(parent))
-		return COMPONENT_INCOMPATIBLE
-
-/datum/component/smartlink/RegisterWithParent()
-	RegisterSignals(parent, list(COMSIG_MOB_EQUIPPED_ITEM, COMSIG_MOB_DROPPED_ITEM), PROC_REF(on_changed))
+/obj/item/organ/internal/cyberimp/arm/ammo_counter/on_insert(mob/living/carbon/arm_owner)
+	. = ..()
+	RegisterSignals(arm_owner, list(COMSIG_MOB_EQUIPPED_ITEM, COMSIG_MOB_DROPPED_ITEM), PROC_REF(refresh))
 	refresh()
 
-/datum/component/smartlink/UnregisterFromParent()
-	UnregisterSignal(parent, list(COMSIG_MOB_EQUIPPED_ITEM, COMSIG_MOB_DROPPED_ITEM))
-	for(var/obj/item/gun/gun as anything in watched_guns)
-		unwatch_gun(gun)
-	for(var/hand_index in 1 to length(counters))
-		remove_counter(hand_index)
+/obj/item/organ/internal/cyberimp/arm/ammo_counter/on_remove(mob/living/carbon/arm_owner)
+	. = ..()
+	UnregisterSignal(arm_owner, list(COMSIG_MOB_EQUIPPED_ITEM, COMSIG_MOB_DROPPED_ITEM))
+	unlink_gun()
+	remove_counter()
 
-/datum/component/smartlink/proc/add_implant(obj/item/organ/implant)
-	implants |= implant
+/obj/item/organ/internal/cyberimp/arm/ammo_counter/on_limb_attached(mob/living/carbon/source, obj/item/bodypart/limb)
+	SIGNAL_HANDLER
+	. = ..()
 	refresh()
 
-/datum/component/smartlink/proc/remove_implant(obj/item/organ/implant)
-	implants -= implant
-	if(!length(implants))
-		qdel(src)
+/obj/item/organ/internal/cyberimp/arm/ammo_counter/on_limb_detached(obj/item/bodypart/source)
+	SIGNAL_HANDLER
+	. = ..()
+	refresh()
+
+/obj/item/organ/internal/cyberimp/arm/ammo_counter/proc/refresh(datum/source)
+	SIGNAL_HANDLER
+	var/obj/item/bodypart/arm = hand
+	var/obj/item/gun/gun
+	if(owner && arm && !QDELETED(arm) && arm.held_index)
+		gun = owner.get_item_for_held_index(arm.held_index)
+	var/shots = istype(gun) ? gun.get_shots_ready() : null
+	if(isnull(shots))
+		unlink_gun()
+		remove_counter()
 		return
-	refresh()
+	link_gun(gun)
+	draw_counter(arm.held_index, shots)
 
-/// Whether one of our implants is in the arm that the given hand belongs to.
-/datum/component/smartlink/proc/hand_has_implant(hand_index)
-	var/mob/living/carbon/wearer = parent
-	if(length(wearer.hand_bodyparts) < hand_index)
-		return FALSE
-	var/obj/item/bodypart/hand = wearer.hand_bodyparts[hand_index]
-	if(!hand)
-		return FALSE
-	for(var/obj/item/organ/internal/cyberimp/arm/implant as anything in implants)
-		if(implant.zone == hand.body_zone)
-			return TRUE
-	return FALSE
-
-/datum/component/smartlink/proc/on_changed(datum/source)
-	SIGNAL_HANDLER
-	refresh()
-
-/datum/component/smartlink/proc/refresh()
-	SIGNAL_HANDLER
-	var/mob/living/carbon/wearer = parent
-	var/list/held_guns = list()
-	for(var/hand_index in 1 to max(length(wearer.hand_bodyparts), length(counters)))
-		var/obj/item/gun/gun = wearer.get_item_for_held_index(hand_index)
-		var/shots = (istype(gun) && hand_has_implant(hand_index)) ? gun.get_shots_ready() : null
-		if(isnull(shots))
-			remove_counter(hand_index)
-			continue
-		held_guns += gun
-		watch_gun(gun)
-		draw_counter(hand_index, shots)
-
-	for(var/obj/item/gun/gun as anything in watched_guns - held_guns)
-		unwatch_gun(gun)
-
-/datum/component/smartlink/proc/watch_gun(obj/item/gun/gun)
-	if(!(gun in watched_guns))
+/// Watch the gun (and cell if it has one) for any changes, stop watching if we switch to a new one.
+/obj/item/organ/internal/cyberimp/arm/ammo_counter/proc/link_gun(obj/item/gun/gun)
+	if(linked_gun != gun)
+		unlink_gun()
+		linked_gun = gun
 		RegisterSignals(gun, list(COMSIG_GUN_CHAMBER_PROCESSED, COMSIG_ATOM_UPDATE_APPEARANCE), PROC_REF(refresh))
-		watched_guns[gun] = null
 	var/obj/item/stock_parts/power_store/cell/cell = gun.get_cell()
-	if(watched_guns[gun] == cell)
+	if(cell == linked_cell)
 		return
-	if(watched_guns[gun])
-		UnregisterSignal(watched_guns[gun], COMSIG_CELL_CHANGE_POWER)
-	watched_guns[gun] = cell
+	if(linked_cell)
+		UnregisterSignal(linked_cell, COMSIG_CELL_CHANGE_POWER)
+	linked_cell = cell
 	if(cell)
 		RegisterSignal(cell, COMSIG_CELL_CHANGE_POWER, PROC_REF(refresh))
 
-/datum/component/smartlink/proc/unwatch_gun(obj/item/gun/gun)
-	if(watched_guns[gun])
-		UnregisterSignal(watched_guns[gun], COMSIG_CELL_CHANGE_POWER)
-	UnregisterSignal(gun, list(COMSIG_GUN_CHAMBER_PROCESSED, COMSIG_ATOM_UPDATE_APPEARANCE))
-	watched_guns -= gun
+/obj/item/organ/internal/cyberimp/arm/ammo_counter/proc/unlink_gun()
+	if(linked_cell)
+		UnregisterSignal(linked_cell, COMSIG_CELL_CHANGE_POWER)
+		linked_cell = null
+	if(linked_gun)
+		UnregisterSignal(linked_gun, list(COMSIG_GUN_CHAMBER_PROCESSED, COMSIG_ATOM_UPDATE_APPEARANCE))
+		linked_gun = null
 
-/datum/component/smartlink/proc/draw_counter(hand_index, shots)
-	var/mob/living/carbon/wearer = parent
-	var/datum/hud/hud = wearer.hud_used
+/obj/item/organ/internal/cyberimp/arm/ammo_counter/proc/draw_counter(held_index, shots)
+	var/datum/hud/hud = owner.hud_used
 	if(!hud)
 		return
-	if(length(counters) < hand_index)
-		counters.len = hand_index
-	var/atom/movable/screen/cybernetics/ammo_counter/counter = counters[hand_index]
 	if(QDELETED(counter))
 		counter = new(null, hud)
-		counter.screen_loc = ui_hand_position(hand_index, 1, 9)
-		counters[hand_index] = counter
+		counter.screen_loc = ui_hand_position(held_index, 1, 9)
 		hud.infodisplay += counter
-		if(wearer.client)
-			wearer.client.screen += counter
+		owner.client?.screen += counter
 	counter.maptext = MAPTEXT("<div align='center' valign='middle' style='position:relative; top:0px; left:6px'><font color='white'>[shots]</font></div>")
 
-/datum/component/smartlink/proc/remove_counter(hand_index)
-	if(length(counters) < hand_index || !counters[hand_index])
+/obj/item/organ/internal/cyberimp/arm/ammo_counter/proc/remove_counter()
+	if(!counter)
 		return
-	var/mob/living/carbon/wearer = parent
-	var/atom/movable/screen/cybernetics/ammo_counter/counter = counters[hand_index]
-	counters[hand_index] = null
-	if(wearer.hud_used)
-		wearer.hud_used.infodisplay -= counter
-	if(wearer.client)
-		wearer.client.screen -= counter
-	qdel(counter)
+	var/datum/hud/hud = counter.hud
+	hud?.infodisplay -= counter
+	hud?.mymob?.client?.screen -= counter
+	QDEL_NULL(counter)
 
 /obj/item/organ/internal/cyberimp/arm/ammo_counter/syndicate
 	organ_flags = parent_type::organ_flags | ORGAN_HIDDEN
