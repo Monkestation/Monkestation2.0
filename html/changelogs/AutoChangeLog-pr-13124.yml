@@ -1,0 +1,7 @@
+author: "V2LenKagamine"
+delete-after: True
+changes:
+  - code_imp: "Slime-person cooldowns now use `SECONDS` proc so you don't have to convert deci-seconds."
+  - balance: "Sepia slime-people cooldown for major from 90 seconds to 120."
+  - balance: "Sepia Timestop reaction duration 14 seconds -> 7 seconds."
+  - balance: "Sepia-Chilled extract timestop 30 Seconds -> 9 Seconds"
