@@ -140,7 +140,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 /datum/admin_help_tickets/proc/ClientLogin(client/C)
 	C.current_ticket = CKey2ActiveTicket(C.ckey)
 	if(C.current_ticket)
-		C.current_ticket.initiator = C
+		C.current_ticket.set_initiator(C)
 		C.current_ticket.AddInteraction("Client reconnected.")
 		SSblackbox.LogAhelp(C.current_ticket.id, "Reconnected", "Client reconnected", C.ckey)
 		SSplexora.aticket_connection(C.current_ticket, FALSE)
@@ -152,7 +152,6 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 		T.AddInteraction("Client disconnected.")
 		//Gotta async this cause clients only logout on destroy, and sleeping in destroy is disgusting
 		INVOKE_ASYNC(SSblackbox, TYPE_PROC_REF(/datum/controller/subsystem/blackbox, LogAhelp), T.id, "Disconnected", "Client disconnected", C.ckey)
-		T.initiator = null
 		SSplexora.aticket_connection(C.current_ticket)
 
 //Get a ticket given a ckey
@@ -248,7 +247,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 
 	name = copytext_char(msg, 1, 100)
 
-	initiator = C
+	set_initiator(C)
 	initiator_ckey = initiator.ckey
 	initiator_key_name = key_name(initiator, FALSE, TRUE)
 	if(initiator.current_ticket) //This is a bug
@@ -269,6 +268,16 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 		MessageNoRecipient(msg_raw, urgent)
 		send_message_to_tgs(html_decode(msg), urgent)
 	GLOB.ahelp_tickets.active_tickets += src
+
+/datum/admin_help/proc/set_initiator(client/player)
+	if(initiator)
+		UnregisterSignal(initiator, COMSIG_QDELETING)
+	initiator = player
+	RegisterSignal(player, COMSIG_QDELETING, PROC_REF(on_initiator_logout))
+
+/datum/admin_help/proc/on_initiator_logout()
+	SIGNAL_HANDLER
+	initiator = null
 
 /datum/admin_help/proc/Claim(announce = FALSE)
 	if(!usr.client)
