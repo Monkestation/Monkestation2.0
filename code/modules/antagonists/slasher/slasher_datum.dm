@@ -53,9 +53,9 @@
 	var/list/linked_traps = list()
 	///rallys the amount of souls effects are based on this
 	var/souls_sucked = 0
-	/// How many living people our terror screech has stunned, for the screech objective
+	/// track how many people got stunned by the screech ability for the objective
 	var/screech_victims = 0
-	/// How many people our traps have ensnared, for the trap objective
+	/// track how many people got trapped by the slasher's traps for the objective
 	var/trapped_victims = 0
 	///our cached brute_mod
 	var/cached_brute_mod = 0
@@ -433,7 +433,7 @@
 	var/datum/antagonist/slasher/slasher = owner?.has_antag_datum(/datum/antagonist/slasher)
 	return !isnull(slasher) && get_progress(slasher) >= target_amount
 
-/// How far along the given slasher is with this objective
+/// How much progress the slasher has made towards their objectives (Not like it matters)
 /datum/objective/slasher/proc/get_progress(datum/antagonist/slasher/slasher)
 	return 0
 
