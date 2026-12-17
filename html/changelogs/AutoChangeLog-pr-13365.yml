@@ -1,7 +1,0 @@
-author: "Longestarmlonglaw"
-delete-after: True
-changes:
-  - bugfix: "Fixed the S.M.A.R.T. ammo logistics implant. It no longer causes runtimes, and works with the gun in the hand that has the implant."
-  - bugfix: "The implant's counter is compatible with with microfusion, wands, chem guns , grenade launcher and syringe guns, and makes sure to  count revolver and open-bolt chambered rounds correctly."
-  - bugfix: "Lighting something with an energy or microfusion gun now updates the gun's charge sprite"
-  - bugfix: "The microfusion gun menu can scroll now\n:cl:\n## Pre-Merge Checklist\n- [x] You tested this on a local server.\n- [x] This code did not runtime during testing.\n- [x] You documented all of your changes."

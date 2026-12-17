@@ -1,5 +1,0 @@
-author: "EnterTheJake"
-delete-after: True
-changes:
-  - balance: "The contractor baton holster module works while the MODsuit is off or out of charge, and no longer uses power."
-  - bugfix: "Taking off a MODsuit with the baton out retracts it, and the holster no longer activates without a baton inserted."

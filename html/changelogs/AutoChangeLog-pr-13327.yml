@@ -1,4 +1,0 @@
-author: "LettuceGuardian"
-delete-after: True
-changes:
-  - rscadd: "Lowered the time needed to force a grenade onto someone's inventory, to one second."
