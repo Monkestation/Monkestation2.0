@@ -1,0 +1,5 @@
+author: "EnterTheJake"
+delete-after: True
+changes:
+  - rscadd: "Syndicate ghost ruins and the space hotel  are now unbreachable if they are not staffed."
+  - balance: "Syndicate ghost ruins can no longer have duplicates."
