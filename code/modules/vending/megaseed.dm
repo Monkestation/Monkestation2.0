@@ -99,6 +99,7 @@
 		/obj/item/seeds/starthistle = 2,
 		/obj/item/seeds/cocaleaf = 2,
 		/obj/item/seeds/coconut = 3,
+		/obj/item/seeds/poppy/opium = 2,
 		/obj/item/seeds/random = 2,
 	)
 
