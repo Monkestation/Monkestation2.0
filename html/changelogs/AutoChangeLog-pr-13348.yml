@@ -1,4 +1,0 @@
-author: "EnterTheJake"
-delete-after: True
-changes:
-  - bugfix: "Traitors and spies can roll steal objectives for station items again, such as the nuke core and SM sliver."

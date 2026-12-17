@@ -1,5 +1,0 @@
-author: "EnterTheJake"
-delete-after: True
-changes:
-  - balance: "Lone Operative now requires 30 or more players, and Junior Lone Operative can only spawn between 10 and 29 players."
-  - balance: "Neither Lone Operative can spawn below 10 players."

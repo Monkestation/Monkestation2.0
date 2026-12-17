@@ -1,0 +1,5 @@
+author: "EnterTheJake"
+delete-after: True
+changes:
+  - bugfix: "Headset high volume now works when you have a radio implant."
+  - bugfix: "Department radio (:h) uses your headset's department instead of the radio implant's channel."

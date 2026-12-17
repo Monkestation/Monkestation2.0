@@ -294,6 +294,7 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 	GLOB.ahelp_tickets.ClientLogin(src)
 	GLOB.interviews.client_login(src)
 	GLOB.requests.client_login(src)
+	GLOB.mentor_requests.client_login(src)
 
 	if(src.ckey in GLOB.interviews.cooldown_ckeys)
 		qdel(src)
@@ -645,19 +646,27 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 
 	log_access("Logout: [key_name(src)]")
 	GLOB.ahelp_tickets.ClientLogout(src)
-	GLOB.interviews.client_logout(src)
 	GLOB.requests.client_logout(src)
+	GLOB.mentor_requests.client_logout(src)
 	SSserver_maint.UpdateHubStatus()
 	QDEL_LAZYLIST(credits)
 	if(holder)
 		holder.owner = null
 		GLOB.admins -= src
 		handle_admin_logout()
+	if(mentor_datum)
+		GLOB.mentors -= src
+		if(mentor_datum.owner == src)
+			mentor_datum.owner = null
 
+	QDEL_NULL(client_token_holder)
 	QDEL_LIST_ASSOC_VAL(char_render_holders)
 
 	active_mousedown_item = null
 	SSambience.remove_ambience_client(src)
+	if(SSserver_maint.currentrun)
+		SSserver_maint.currentrun -= src
+	SSstatpanels.currentrun -= src
 	SSmouse_entered.hovers -= src
 	SSping.currentrun -= src
 	SSsound_tokens.clients_needing_update -= src
@@ -671,6 +680,9 @@ GLOBAL_LIST_INIT(blacklisted_builds, list(
 	QDEL_LIST(parallax_instances)
 	eye_parallax = null
 	seen_messages = null
+	clear_tgui_references()
+	if(prefs?.parent == src)
+		prefs.parent = null
 	Master.UpdateTickRate()
 	if(cam_screen)
 		qdel(cam_screen)
