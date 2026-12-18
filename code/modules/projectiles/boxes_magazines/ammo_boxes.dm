@@ -444,38 +444,41 @@
 	ammo_type = /obj/item/ammo_casing/shotgun
 	max_ammo = 16
 	multitype = FALSE // if you enable this and set the box's caliber var to CALIBER_SHOTGUN (at time of writing, "shotgun"), then you can have the fabled any-ammo shellbox
-	var/old_ammo_count
 	//var for how long it takes to reload from this ammo box
 	var/reload_delay = 1 SECONDS
 
-/obj/item/ammo_box/advanced/s12gauge/pre_attack(atom/target, mob/living/user)
+/obj/item/ammo_box/advanced/s12gauge/pre_attack(atom/target, mob/living/user, list/modifiers, list/attack_modifiers)
 	if(DOING_INTERACTION(user, "doafter_reloading"))
 		return COMPONENT_CANCEL_ATTACK_CHAIN
 	// empty ammo boxes can't reload guns but still can be inserted into ammo workbench
-	if(!length(stored_ammo))
-		if(istype(target, /obj/item/gun/ballistic))
-			return COMPONENT_CANCEL_ATTACK_CHAIN
+	if(!istype(target, /obj/item/gun/ballistic))
 		return
-	if(istype(target, /obj/item/gun/ballistic))
-		var/obj/item/gun/ballistic/gun = target
-		if(!(istype(target, /obj/item/gun/ballistic/revolver)))
-			if(length(gun.magazine.stored_ammo) >= gun.magazine.max_ammo)
-				return COMPONENT_CANCEL_ATTACK_CHAIN
-		else
-			var/live_ammo = gun.magazine.ammo_count(FALSE)
-			if(live_ammo >= length(gun.magazine.stored_ammo))
-				return COMPONENT_CANCEL_ATTACK_CHAIN
-		to_chat(user, span_notice("You start unloading a shell from the [src]..."))
-		old_ammo_count = length(stored_ammo)
-		if(!do_after(user, reload_delay, src, timed_action_flags = IGNORE_USER_LOC_CHANGE, interaction_key = "doafter_reloading"))
-			return COMPONENT_CANCEL_ATTACK_CHAIN
-		to_chat(user, span_notice("You load a shell into the [gun]."))
+	var/obj/item/gun/ballistic/gun = target
+	if(!length(stored_ammo) || !has_room(gun))
+		return COMPONENT_CANCEL_ATTACK_CHAIN
 
-/obj/item/ammo_box/advanced/s12gauge/afterattack(atom/target, mob/user, proximity_flag, click_parameters) //why did i do this, i guess it's funny?
-	. = ..()
-	if(istype(target, /obj/item/gun/ballistic))
+	to_chat(user, span_notice("You start unloading shells from the [src]..."))
+	while(length(stored_ammo) && has_room(gun))
+		if(!do_after(user, reload_delay, src, timed_action_flags = IGNORE_USER_LOC_CHANGE, interaction_key = "doafter_reloading"))
+			break
+		if(QDELETED(gun) || !gun.Adjacent(user))
+			break
+		var/old_ammo_count = length(stored_ammo)
+		gun.attackby(src, user, modifiers, attack_modifiers)
 		if(old_ammo_count == length(stored_ammo))
 			to_chat(user, span_notice("You pause for a moment, something isn't right..."))
+			break
+		to_chat(user, span_notice("You load a shell into the [gun]."))
+	// we already did the attackby, don't let the attack chain load another shell
+	return COMPONENT_CANCEL_ATTACK_CHAIN
+
+/obj/item/ammo_box/advanced/s12gauge/proc/has_room(obj/item/gun/ballistic/gun)
+	if(!gun.magazine)
+		return FALSE
+	var/live_ammo = gun.magazine.ammo_count(FALSE)
+	if(istype(gun, /obj/item/gun/ballistic/revolver))
+		return live_ammo < length(gun.magazine.stored_ammo)
+	return live_ammo < gun.magazine.max_ammo
 
 
 /obj/item/ammo_box/advanced/s12gauge/buckshot

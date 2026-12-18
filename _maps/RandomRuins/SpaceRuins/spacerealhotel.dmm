@@ -4502,6 +4502,9 @@
 "RM" = (
 /obj/structure/cable,
 /obj/effect/mob_spawn/ghost_role/human/hotel_staff/security,
+/obj/effect/mapping_helpers/syndicate_base_shield/hotel{
+	protected_areas = list(/area/ruin/space/has_grav/hotel/security, /area/ruin/space/has_grav/hotel/workroom, /area/ruin/space/has_grav/hotel/power, /area/ruin/space/has_grav/hotel/custodial)
+	},
 /turf/open/floor/glass/reinforced,
 /area/ruin/space/has_grav/hotel/security)
 "RO" = (

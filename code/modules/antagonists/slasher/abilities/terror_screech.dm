@@ -32,6 +32,8 @@
 		slasherdatum.increase_fear(human_resolved, fear_amount)
 
 		human_resolved.SetParalyzed((1.5 + (0.5 * stage)) SECONDS)
+		if(human_resolved.stat != DEAD)
+			slasherdatum.screech_victims++
 		human_resolved.Shake(duration = (5 + (2.5 * stage)) SECONDS)
 		human_resolved.stamina.adjust(-30 - (10 * stage))
 		addtimer(CALLBACK(src, PROC_REF(remove_overlay), human_resolved), 5 SECONDS)

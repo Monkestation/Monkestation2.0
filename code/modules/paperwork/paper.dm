@@ -320,7 +320,7 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", "Object")
 	if(isnull(n_name) || n_name == "")
 		return
 	if(((loc == usr || istype(loc, /obj/item/clipboard)) && usr.stat == CONSCIOUS))
-		name = "paper[(n_name ? text("- '[n_name]'") : null)]"
+		name = "[initial(name)][(n_name ? text("- '[n_name]'") : null)]"
 	add_fingerprint(usr)
 	update_static_data()
 

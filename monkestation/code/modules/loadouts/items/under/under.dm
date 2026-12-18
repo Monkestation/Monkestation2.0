@@ -426,6 +426,9 @@ GLOBAL_LIST_INIT(loadout_miscunders, generate_loadout_items(/datum/loadout_item/
 	name = "Red Suit"
 	item_path = /obj/item/clothing/under/suit/red
 
+/datum/loadout_item/under/formal/sweatervest
+	name = "Sweater Vest"
+	item_path = /obj/item/clothing/under/suit/sweatervest
 
 /datum/loadout_item/under/formal/red_lawyer_skirt
 	name = "Red Lawyer Suit"
@@ -498,6 +501,14 @@ GLOBAL_LIST_INIT(loadout_miscunders, generate_loadout_items(/datum/loadout_item/
 /datum/loadout_item/under/formal/devil
 	name = "Lacey Devil Dress"
 	item_path = /obj/item/clothing/under/dress/angel/alt
+
+/datum/loadout_item/under/formal/drunkard
+	name = "Drunkard's Dress"
+	item_path = /obj/item/clothing/under/dress/drunkard
+
+/datum/loadout_item/under/formal/musician
+	name = "Shy Musician's Dress"
+	item_path = /obj/item/clothing/under/dress/musician
 
 /datum/loadout_item/under/formal/flowery
 	name = "Perfumed Light Dress"

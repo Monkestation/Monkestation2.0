@@ -70,7 +70,8 @@
 
 	carbon_hit.adjust_timed_status_effect(4 SECONDS, /datum/status_effect/speech/slurring/heretic)
 	carbon_hit.AdjustKnockdown(5 SECONDS/* , daze_amount = 3 SECONDS */)
-	carbon_hit.stamina?.adjust(-65)
+	carbon_hit.add_movespeed_modifier(/datum/movespeed_modifier/mansus_grasp_slowdown)
+	addtimer(CALLBACK(carbon_hit, TYPE_PROC_REF(/mob, remove_movespeed_modifier), /datum/movespeed_modifier/mansus_grasp_slowdown), 10 SECONDS, TIMER_UNIQUE | TIMER_OVERRIDE)
 
 	caster.do_attack_animation(carbon_hit, used_item = hand)
 	caster.changeNext_move(CLICK_CD_MELEE)
@@ -91,7 +92,7 @@
 /obj/item/melee/touch_attack/mansus_fist
 	name = "Mansus Grasp"
 	desc = "A sinister looking aura that distorts the flow of reality around it. \
-		Causes knockdown, minor bruises, and major stamina damage. \
+		Causes knockdown, minor bruises, and slows the target. \
 		It gains additional beneficial effects as you expand your knowledge of the Mansus."
 	icon_state = "mansus"
 	inhand_icon_state = "mansus"
