@@ -133,9 +133,10 @@
 
 /obj/item/restraints/handcuffs/silver
 	name = "silver handcuffs"
-	desc = "A pair of silver handcuffs. Their brittle construction allows them to be used only once, and normal crew have little trouble breaking out of them, even while being moved. \
+	desc = "A pair of silver handcuffs. Their brittle construction allows them to be used only once, and normal crew have little trouble breaking out of them, even while being moved, and they will shatter if the wearer takes a beating. \
 	But some say they can contain certain creatures of the night..."
-	breakouttime = 45 SECONDS
+	breakouttime = 30 SECONDS
+	w_class = WEIGHT_CLASS_NORMAL
 
 	trashtype = /obj/item/restraints/handcuffs/silver/used
 
@@ -148,21 +149,47 @@
 
 /obj/item/restraints/handcuffs/silver/used
 	item_flags = DROPDEL
+	/// How much more brute and burn the wearer can take before the cuffs shatter
+	var/damage_until_shatter = 30
 
 /obj/item/restraints/handcuffs/silver/used/equipped(mob/user, slot, initial)
 	. = ..()
-	if(!IS_BLOODSUCKER_OR_VASSAL(user))
+	if(slot & ITEM_SLOT_HANDCUFFED)
+		RegisterSignal(user, COMSIG_MOB_AFTER_APPLY_DAMAGE, PROC_REF(on_wearer_damaged))
+	if(!HAS_MIND_TRAIT(user, TRAIT_VAMPIRE_ALIGNED))
 		breakout_while_moving = TRUE
 
 /obj/item/restraints/handcuffs/silver/used/dropped(mob/user)
+	UnregisterSignal(user, COMSIG_MOB_AFTER_APPLY_DAMAGE)
 	user.visible_message(span_danger("\The [src] shatter into a hundred pieces!"))
 
 	return ..()
 
+/obj/item/restraints/handcuffs/silver/used/proc/on_wearer_damaged(mob/living/carbon/source, damage_dealt, damagetype)
+	SIGNAL_HANDLER
+
+	if(damagetype != BRUTE && damagetype != BURN)
+		return
+	var/warn_threshold = initial(damage_until_shatter) / 3
+	var/previous_damage_left = damage_until_shatter
+	damage_until_shatter -= damage_dealt
+	if(damage_until_shatter <= 0)
+		source.dropItemToGround(src, force = TRUE)
+		source.balloon_alert_to_viewers("cuffs shatter from damage!")
+		// ensure they escape from grip
+		source.pulledby?.stop_pulling()
+		source.changeNext_move(0)
+		playsound(source, SFX_SHATTER, vol = 50, vary = TRUE)
+		return
+	if(previous_damage_left > warn_threshold && damage_until_shatter <= warn_threshold)
+		source.visible_message(span_warning("\The [src] around [source]'s wrists start to crack!"))
+		source.balloon_alert_to_viewers("cuffs crack from damage!")
+		playsound(source, 'sound/effects/wounds/crack2.ogg', vol = 40, vary = TRUE)
+
 /obj/item/restraints/handcuffs/silver/apply_cuffs(mob/living/carbon/target, mob/user, dispense = FALSE)
 	. = ..()
 
-	if (target.handcuffed && IS_BLOODSUCKER_OR_VASSAL(target))
+	if (target.handcuffed && HAS_MIND_TRAIT(target, TRAIT_VAMPIRE_ALIGNED))
 		target.apply_status_effect(/datum/status_effect/silver_cuffed)
 
 /**

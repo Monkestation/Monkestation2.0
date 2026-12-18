@@ -74,3 +74,6 @@
 
 /datum/movespeed_modifier/mansus_grasp_slowdown
 	multiplicative_slowdown = 0.85
+
+/datum/movespeed_modifier/status_effect/life_drain
+	multiplicative_slowdown = 1.25

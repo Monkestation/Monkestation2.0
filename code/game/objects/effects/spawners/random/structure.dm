@@ -15,6 +15,7 @@
 		/obj/item/kirbyplants/fern = 20,
 		/obj/structure/closet/crate/decorations = 15,
 		/obj/structure/destructible/cult/pants_altar = 1,
+		/obj/structure/destructible/cult/pants_altar/vampire = 1,
 	)
 
 /obj/effect/spawner/random/structure/crate_abandoned

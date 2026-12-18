@@ -1166,6 +1166,8 @@ GAME_VERB_PROC(/mob/living, toggle_resting, "Rest", "IC")
 			if(puller_art?.can_use(human_puller))
 				altered_grab_state += puller_art.grab_state_modifier
 				escape_chance += puller_art.grab_escape_chance_modifier
+		if(HAS_TRAIT(pulledby, TRAIT_VAMPIRE_GRIP))
+			escape_chance -= 15
 		if(HAS_TRAIT(src, TRAIT_GRABRESISTANCE))
 			altered_grab_state--
 		///Resist chance divided by the value imparted by your grab state. It isn't until you reach neckgrab that you gain a penalty to escaping a grab.
