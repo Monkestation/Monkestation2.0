@@ -9,6 +9,7 @@
 	antag_count_points = 2
 	stinger_sound = 'sound/effects/magic/mutate.ogg'
 	hijack_speed = 0
+	desensitized_modifier = DESENSITIZED_THRESHOLD
 
 	/// The Master Vampire's antag datum.
 	var/datum/antagonist/vampire/master

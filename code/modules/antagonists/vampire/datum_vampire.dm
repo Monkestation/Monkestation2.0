@@ -12,6 +12,7 @@ GLOBAL_LIST_EMPTY(all_vampires)
 	hud_icon = 'icons/mob/huds/vampire.dmi'
 	antag_hud_name = "vampire"
 	preview_outfit = /datum/outfit/vampire_outfit
+	desensitized_modifier = DESENSITIZED_THRESHOLD
 
 	antag_count_points = 6
 
