@@ -74,6 +74,7 @@ GLOBAL_VAR_INIT(running_create_and_destroy, FALSE)
 		if(length(to_del))
 			for(var/atom/to_kill in to_del)
 				qdel(to_kill)
+			to_del.Cut() // we need this, else we might harddel when sleeping below
 
 	GLOB.running_create_and_destroy = FALSE
 
