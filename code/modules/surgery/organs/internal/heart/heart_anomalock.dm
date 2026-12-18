@@ -5,7 +5,7 @@
 
 /obj/item/organ/internal/heart/cybernetic/anomalock
 	name = "Voltaic Combat Cyberheart"
-	desc = "A cutting-edge cyberheart, originally designed for Nanotrasen killsquad usage but later declassified for normal research. Voltaic technology allows the heart to keep the body upright in dire circumstances, alongside redirecting anomalous flux energy to fully shield the user from shocks and electro-magnetic pulses. Requires a refined Flux core as a power source."
+	desc = "A cutting-edge cyberheart, originally designed for Nanotrasen killsquad usage but later declassified for normal research. oltaic technology allows the heart to keep the body upright in dire circumstances alongside redirecting anomalous flux energy to fully shield the user from shocks. Requires a refined Flux core as a power source. Provides EMP immunity when not on cooldown."
 	icon_state = "anomalock_heart"
 
 	COOLDOWN_DECLARE(survival_cooldown)
@@ -64,6 +64,7 @@
 
 /obj/item/organ/internal/heart/cybernetic/anomalock/proc/on_emp_act(severity)
 	SIGNAL_HANDLER
+	activate_survival(owner)
 	add_lightning_overlay(10 SECONDS)
 
 /obj/item/organ/internal/heart/cybernetic/anomalock/proc/add_lightning_overlay(time_to_last = 10 SECONDS)
@@ -128,6 +129,7 @@
 /obj/item/organ/internal/heart/cybernetic/anomalock/proc/notify_cooldown(mob/living/carbon/organ_owner)
 	balloon_alert(organ_owner, "your heart strengthens")
 	playsound(organ_owner, 'sound/items/eshield_recharge.ogg', 40)
+	organ_owner.AddElement(/datum/element/empprotection, EMP_PROTECT_SELF|EMP_PROTECT_CONTENTS)
 
 ///Returns the mob we are implanted in so that the electricity effect doesn't runtime
 /obj/item/organ/internal/heart/cybernetic/anomalock/proc/get_held_mob()
@@ -145,6 +147,7 @@
 	balloon_alert(user, "core installed")
 	playsound(src, 'sound/machines/click.ogg', 30, TRUE)
 	add_organ_trait(TRAIT_SHOCKIMMUNE)
+	AddElement(/datum/element/empprotection, EMP_PROTECT_SELF)
 	update_icon_state()
 	return ITEM_INTERACT_SUCCESS
 
@@ -166,6 +169,7 @@
 		user.put_in_hands(core)
 	core = null
 	remove_organ_trait(TRAIT_SHOCKIMMUNE)
+	RemoveElement(/datum/element/empprotection, EMP_PROTECT_SELF)
 	update_icon_state()
 
 /obj/item/organ/internal/heart/cybernetic/anomalock/update_icon_state()
@@ -176,6 +180,7 @@
 	. = ..()
 	core = new /obj/item/assembly/signaler/anomaly/flux(src)
 	add_organ_trait(TRAIT_SHOCKIMMUNE)
+	AddElement(/datum/element/empprotection, EMP_PROTECT_SELF)
 	update_icon_state()
 
 /datum/status_effect/voltaic_overdrive
@@ -209,6 +214,7 @@
 	owner.remove_filter("emp_shield")
 	owner.balloon_alert(owner, "your heart weakens")
 	owner.remove_traits(list(TRAIT_NOSOFTCRIT, TRAIT_NOHARDCRIT, TRAIT_ANALGESIA), REF(src))
+	owner.RemoveElement(/datum/element/empprotection, EMP_PROTECT_SELF|EMP_PROTECT_CONTENTS)
 
 /atom/movable/screen/alert/status_effect/anomalock_active
 	name = "voltaic overdrive"
