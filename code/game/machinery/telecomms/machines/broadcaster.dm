@@ -25,6 +25,10 @@ GLOBAL_VAR_INIT(message_delay, 0) // To make sure restarting the recentmessages 
 		return
 	if(!signal.data["message"])
 		return
+	if(!is_freq_listening(signal))
+		return
+	if(HAS_TRAIT(SSstation, STATION_TRAIT_NO_COMMON) && MIN_FREQ < signal.frequency && signal.frequency < MAX_FREQ)
+		return
 	var/signal_message = "[signal.frequency]:[signal.data["message"]]:[signal.data["name"]]"
 	if(signal_message in GLOB.recentmessages)
 		return

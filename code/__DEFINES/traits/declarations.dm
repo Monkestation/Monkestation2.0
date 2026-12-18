@@ -46,6 +46,7 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 #define STATION_TRAIT_UNIQUE_AI "station_trait_unique_ai"
 #define STATION_TRAIT_UNNATURAL_ATMOSPHERE "station_trait_unnatural_atmosphere"
 #define STATION_TRAIT_CLOWN_BRIDGE "clown_bridge"
+#define STATION_TRAIT_NO_COMMON "station_trait_common_blackout"
 
 // Client traits
 /// This client has parallax displayed on it on the specified map
