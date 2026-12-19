@@ -54,6 +54,12 @@
 	hitscan = TRUE
 	range = 255
 	damage = 6
+	tracer_type = /obj/effect/projectile/tracer/laser/blue
+	muzzle_type = /obj/effect/projectile/muzzle/laser/blue
+	impact_type = /obj/effect/projectile/impact/laser/blue
+	impact_effect_type = /obj/effect/temp_visual/impact_effect/blue_laser
+	hitscan_light_color_override = LIGHT_COLOR_BLUE
+	impact_light_color_override = LIGHT_COLOR_BLUE
 	var/damage_cap = 75
 
 /obj/projectile/beam/laser/accelerator/reduce_range()
