@@ -32,8 +32,8 @@
 		return
 	add_lightning_overlay(30 SECONDS)
 	playsound(organ_owner, 'sound/items/eshield_recharge.ogg', 40)
-	organ_owner.AddElement(/datum/element/empprotection, EMP_PROTECT_SELF|EMP_PROTECT_CONTENTS)
 	RegisterSignal(organ_owner, SIGNAL_ADDTRAIT(TRAIT_CRITICAL_CONDITION), PROC_REF(activate_survival))
+	RegisterSignal(organ_owner, COMSIG_ATOM_EMP_ACT, PROC_REF(on_pre_emp))
 	RegisterSignal(organ_owner, COMSIG_ATOM_EMP_ACT, PROC_REF(on_emp_act))
 
 /obj/item/organ/internal/heart/cybernetic/anomalock/Remove(mob/living/carbon/organ_owner, special)
@@ -41,7 +41,7 @@
 	if(!core)
 		return
 	UnregisterSignal(organ_owner, SIGNAL_ADDTRAIT(TRAIT_CRITICAL_CONDITION))
-	organ_owner.RemoveElement(/datum/element/empprotection, EMP_PROTECT_SELF|EMP_PROTECT_CONTENTS)
+	UnregisterSignal(organ_owner, COMSIG_ATOM_EMP_ACT)
 	tesla_zap(source = organ_owner, zap_range = 20, power = 2.5e5) // MONKE EDIT: No cutoff
 	qdel(src)
 
@@ -66,6 +66,11 @@
 	SIGNAL_HANDLER
 	activate_survival(owner)
 	add_lightning_overlay(10 SECONDS)
+
+/obj/item/organ/internal/heart/cybernetic/anomalock/proc/on_pre_emp(datum/source, severity)
+	SIGNAL_HANDLER
+	if(COOLDOWN_FINISHED(src, survival_cooldown) || owner.has_status_effect(/datum/status_effect/voltaic_overdrive))
+		return EMP_PROTECT_SELF|EMP_PROTECT_CONTENTS
 
 /obj/item/organ/internal/heart/cybernetic/anomalock/proc/add_lightning_overlay(time_to_last = 10 SECONDS)
 	if(lightning_overlay)
@@ -129,7 +134,6 @@
 /obj/item/organ/internal/heart/cybernetic/anomalock/proc/notify_cooldown(mob/living/carbon/organ_owner)
 	balloon_alert(organ_owner, "your heart strengthens")
 	playsound(organ_owner, 'sound/items/eshield_recharge.ogg', 40)
-	organ_owner.AddElement(/datum/element/empprotection, EMP_PROTECT_SELF|EMP_PROTECT_CONTENTS)
 
 ///Returns the mob we are implanted in so that the electricity effect doesn't runtime
 /obj/item/organ/internal/heart/cybernetic/anomalock/proc/get_held_mob()
@@ -214,7 +218,6 @@
 	owner.remove_filter("emp_shield")
 	owner.balloon_alert(owner, "your heart weakens")
 	owner.remove_traits(list(TRAIT_NOSOFTCRIT, TRAIT_NOHARDCRIT, TRAIT_ANALGESIA), REF(src))
-	owner.RemoveElement(/datum/element/empprotection, EMP_PROTECT_SELF|EMP_PROTECT_CONTENTS)
 
 /atom/movable/screen/alert/status_effect/anomalock_active
 	name = "voltaic overdrive"
