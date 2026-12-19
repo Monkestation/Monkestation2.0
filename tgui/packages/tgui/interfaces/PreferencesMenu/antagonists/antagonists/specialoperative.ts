@@ -8,7 +8,7 @@ export const SPECIAL_OPERATIVE_MECHANICAL_DESCRIPTION = multiline`
 `;
 
 const SpecialOperative: Antagonist = {
-  key: 'specialoperative',
+  key: 'assaultoperative',
   name: 'Special Operative',
   description: [
     multiline`
