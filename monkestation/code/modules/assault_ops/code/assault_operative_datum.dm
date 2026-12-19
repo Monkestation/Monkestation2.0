@@ -27,7 +27,7 @@
 	//If not assigned a team by default ops will try to join existing ones, set this to TRUE to always create new team.
 	var/always_new_team = FALSE
 	var/spawn_text = "Your mission is to assault NTSS13 and get all of the GoldenEye keys that you can from the heads of staff that reside there. \
-	It will appear at the interrogator after it has been extracted from them. \
+	The keycards will appear at the interrogator after they have been extracted. \
 	You must then upload the key to the GoldenEye upload terminal near the interrogator. After you have completed your mission, \
 	The GoldenEye defence network will fall, and we will gain access to Nanotrasen's military systems. Good luck agent."
 	/// A link to our team monitor, used to track keycards.
