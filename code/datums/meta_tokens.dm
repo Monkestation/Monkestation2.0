@@ -61,6 +61,11 @@ GLOBAL_LIST_INIT(patreon_etoken_values, list(
 	convert_list_to_tokens(owners_prefs.saved_tokens)
 	check_for_donator_token()
 
+/datum/meta_token_holder/Destroy(force)
+	owner = null
+	QDEL_NULL(in_queue)
+	return ..()
+
 /datum/meta_token_holder/proc/convert_list_to_tokens(list/saved_tokens)
 	if(!length(saved_tokens))
 		return

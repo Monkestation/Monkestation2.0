@@ -561,18 +561,20 @@
 	icon_state = "monkey_pen"
 	desc = "This pen is shaped like a monkey ."
 	colour = "#000000"
+	can_click = FALSE
 
 /obj/item/pen/banana
 	name = "banana pen"
 	icon_state = "banana_pen"
 	desc = "Its a banana shaped pen!"
 	colour = "#000000"
+	can_click = FALSE
 
 /obj/item/pen/banana/attack_self(mob/living/carbon/user)
 	. = ..()
 	var/chosen_color = "black"
 	switch(colour)
-		if("#FFFF00")
+		if("#000000")
 			colour = "#FFFF00"
 			chosen_color = "yellow"
 		else
