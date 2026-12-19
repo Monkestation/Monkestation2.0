@@ -13,7 +13,7 @@
 
 	id = /obj/item/card/id/advanced/chameleon
 	id_trim = /datum/id_trim/chameleon/operative
-	implants = list(/obj/item/implant/weapons_auth, /obj/item/implant/explosive)
+	implants = list(/obj/item/implant/weapons_auth, /obj/item/implant/explosive, /obj/item/implant/tacmap/nuclear)
 
 	box = /obj/item/storage/box/survival/operative
 
