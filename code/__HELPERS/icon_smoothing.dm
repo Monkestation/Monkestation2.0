@@ -136,8 +136,6 @@ xxx xxx xxx
 	flags_1 |= HTML_USE_INITAL_ICON_1
 	if (!z)
 		CRASH("[type] called smooth_icon() without being on a z-level")
-	if(length(smooth_adapters))
-		update_adapters()
 	if(smoothing_flags & (SMOOTH_BITMASK|SMOOTH_BITMASK_CARDINALS))
 		bitmask_smooth()
 	else
@@ -179,7 +177,7 @@ xxx xxx xxx
 
 	// cache for sanic speed
 	var/canSmoothWith = src.canSmoothWith
-	var/area/home_base = get_area(src)
+	var/area/home_base = isturf(src) ? loc : get_area(src)
 	var/area_limited_icon_smoothing = home_base?.area_limited_icon_smoothing
 
 	var/smooth_border = (smoothing_flags & SMOOTH_BORDER)
@@ -188,7 +186,37 @@ xxx xxx xxx
 	var/smooth_proc_filter = (smoothing_flags & SMOOTH_PROC_FILTER)
 	var/just_set_junction = !(border_object_smoothing || smooth_proc_filter)
 
-	#define SEARCH_ADJ_IN_DIR(direction, direction_flag) \
+	var/turf/north_turf
+	var/turf/south_turf
+	var/turf/east_turf
+	var/turf/west_turf
+
+	#define SEARCH_ADJ_IN_DIR(direction, direction_flag, out_turf) \
+		do {  \
+			set_adj_in_dir: { \
+			var/turf/neighbor = get_step(src, direction); \
+			out_turf = neighbor; \
+			if(neighbor && (!area_limited_icon_smoothing || istype(neighbor.loc, area_limited_icon_smoothing))) { \
+				var/neighbor_smoothing_groups = neighbor.smoothing_groups; \
+				if(neighbor_smoothing_groups) { \
+					SMOOTH_AGAINST(neighbor, direction, direction_flag, neighbor_smoothing_groups); \
+				} \
+				if(smooth_obj) { \
+					for(var/atom/movable/thing as anything in neighbor) { \
+						var/thing_smoothing_groups = thing.smoothing_groups; \
+						if(!thing.anchored || isnull(thing_smoothing_groups)) { \
+							continue; \
+						}; \
+						SMOOTH_AGAINST(thing, direction, direction_flag, thing_smoothing_groups); \
+					} \
+				} \
+			} else if (smooth_border) { \
+				JUNCTION_FOUND(null, direction, direction_flag); \
+			} \
+			} \
+		} while(FALSE)
+
+	#define SEARCH_DIAG_IN_DIR(direction, direction_flag) \
 		do {  \
 			set_adj_in_dir: { \
 			var/turf/neighbor = get_step(src, direction); \
@@ -214,7 +242,7 @@ xxx xxx xxx
 
 	#define SMOOTH_AGAINST(thing, direction, direction_flag, their_groups) \
 		for(var/target in canSmoothWith) { \
-			if(canSmoothWith[target] & their_groups[target] && \
+			if((canSmoothWith[target] & their_groups[target]) && \
 				(!(thing.smoothing_flags & SMOOTH_PROC_FILTER) || thing.smoothing_allowed(src, REVERSE_DIR(direction), reverse_junction(direction_flag)))) { \
 				JUNCTION_FOUND(thing, direction, direction_flag); \
 			} \
@@ -240,44 +268,53 @@ xxx xxx xxx
 
 	// Let's go over all our cardinals
 	if(border_object_smoothing)
-		SEARCH_ADJ_IN_DIR(NORTH, NORTH)
-		SEARCH_ADJ_IN_DIR(SOUTH, SOUTH)
-		SEARCH_ADJ_IN_DIR(EAST, EAST)
-		SEARCH_ADJ_IN_DIR(WEST, WEST)
+		SEARCH_ADJ_IN_DIR(NORTH, NORTH, north_turf)
+		SEARCH_ADJ_IN_DIR(SOUTH, SOUTH, south_turf)
+		SEARCH_ADJ_IN_DIR(EAST, EAST, east_turf)
+		SEARCH_ADJ_IN_DIR(WEST, WEST, west_turf)
 		// We want to check against stuff in our own turf
-		SEARCH_ADJ_IN_DIR(NONE, NONE)
+		SEARCH_DIAG_IN_DIR(NONE, NONE)
+		if(length(smooth_adapters))
+			update_adapters(north_turf, south_turf, east_turf, west_turf)
 		// Border objects don't do diagonals, so GO HOME
-		set_smoothed_icon_state(new_junction)
+		if(new_junction != smoothing_junction)
+			set_smoothed_icon_state(new_junction)
 		return
 
-	SEARCH_ADJ_IN_DIR(NORTH, NORTH)
-	SEARCH_ADJ_IN_DIR(SOUTH, SOUTH)
-	SEARCH_ADJ_IN_DIR(EAST, EAST)
-	SEARCH_ADJ_IN_DIR(WEST, WEST)
+	SEARCH_ADJ_IN_DIR(NORTH, NORTH, north_turf)
+	SEARCH_ADJ_IN_DIR(SOUTH, SOUTH, south_turf)
+	SEARCH_ADJ_IN_DIR(EAST, EAST, east_turf)
+	SEARCH_ADJ_IN_DIR(WEST, WEST, west_turf)
+
+	if(length(smooth_adapters))
+		update_adapters(north_turf, south_turf, east_turf, west_turf)
 
 	// If there's nothing going on already
 	if(smoothing_flags & SMOOTH_BITMASK_CARDINALS || !(new_junction & (NORTH|SOUTH)) || !(new_junction & (EAST|WEST)))
-		set_smoothed_icon_state(new_junction)
+		if(new_junction != smoothing_junction)
+			set_smoothed_icon_state(new_junction)
 		return
 
 	if(new_junction & NORTH_JUNCTION)
 		if(new_junction & WEST_JUNCTION)
-			SEARCH_ADJ_IN_DIR(NORTHWEST, NORTHWEST_JUNCTION)
+			SEARCH_DIAG_IN_DIR(NORTHWEST, NORTHWEST_JUNCTION)
 
 		if(new_junction & EAST_JUNCTION)
-			SEARCH_ADJ_IN_DIR(NORTHEAST, NORTHEAST_JUNCTION)
+			SEARCH_DIAG_IN_DIR(NORTHEAST, NORTHEAST_JUNCTION)
 
 	if(new_junction & SOUTH_JUNCTION)
 		if(new_junction & WEST_JUNCTION)
-			SEARCH_ADJ_IN_DIR(SOUTHWEST, SOUTHWEST_JUNCTION)
+			SEARCH_DIAG_IN_DIR(SOUTHWEST, SOUTHWEST_JUNCTION)
 
 		if(new_junction & EAST_JUNCTION)
-			SEARCH_ADJ_IN_DIR(SOUTHEAST, SOUTHEAST_JUNCTION)
+			SEARCH_DIAG_IN_DIR(SOUTHEAST, SOUTHEAST_JUNCTION)
 
-	set_smoothed_icon_state(new_junction)
+	if(new_junction != smoothing_junction)
+		set_smoothed_icon_state(new_junction)
 
 	#undef JUNCTION_FOUND
 	#undef SMOOTH_AGAINST
+	#undef SEARCH_DIAG_IN_DIR
 	#undef SEARCH_ADJ_IN_DIR
 
 #define DEFAULT_UNDERLAY_ICON 'icons/turf/floors.dmi'
@@ -479,52 +516,75 @@ xxx xxx xxx
 // adds special transition overlays depending on the `smooth_adapters`
 /atom/var/list/overlays_adapters
 /atom/var/list/smooth_adapters = null // list of adapters we need to request from neighbors, list(/type/ = "state")
-/atom/proc/update_adapters()
-	if(!length(smooth_adapters))
+/atom/proc/update_adapters(turf/north_turf, turf/south_turf, turf/east_turf, turf/west_turf)
+	var/adapter_count = length(smooth_adapters)
+	if(!adapter_count)
 		return
 
 	if(length(overlays_adapters))
 		cut_overlay(overlays_adapters)
+		overlays_adapters = null
 
-	overlays_adapters = list()
+	var/static/list/adapter_cache = list()
+	var/is_wall = iswallturf(src)
+	var/wall_trim_color
+	if(is_wall)
+		var/turf/closed/wall/wall_atom = src
+		wall_trim_color = wall_atom.trim_color
+	var/adapter_layer = layer + 0.03
+	var/list/adapters = smooth_adapters
 
-	for(var/direction in GLOB.cardinals) // yeah, this is another get_step_around for smoothing system. Maybe need to merge it with `calculate_adjacencies` somehow. Anyway, it's not soo bad.
-		var/turf/T = get_step(src, direction)
+	#define ADD_ADAPTER(state_name, dir_val) \
+		do { \
+			var/cache_key = "[state_name]-[dir_val]-[adapter_layer]-[wall_trim_color]"; \
+			var/cached_appearance = adapter_cache[cache_key]; \
+			if(!cached_appearance) { \
+				var/mutable_appearance/adapter = mutable_appearance(SMOOTH_ADAPTERS_ICON, state_name, adapter_layer); \
+				adapter.dir = dir_val; \
+				if(wall_trim_color) { \
+					adapter.color = wall_trim_color; \
+				} \
+				cached_appearance = adapter_cache[cache_key] = adapter.appearance; \
+			} \
+			LAZYADD(overlays_adapters, cached_appearance); \
+		} while(FALSE)
 
-		if(!T)
-			continue
+	#define CHECK_ADAPTER_DIR(T, direction) \
+		if(T) { \
+			var/skip_content_loop = FALSE; \
+			for(var/i in 1 to adapter_count) { \
+				var/adapter_type = adapters[i]; \
+				if(ispath(adapter_type, /turf) && istype(T, adapter_type)) { \
+					if(is_wall && iswallturf(T)) { \
+						var/turf/closed/wall/turf_atom = T; \
+						if(turf_atom.trim_color != wall_trim_color) { \
+							ADD_ADAPTER(adapters[adapter_type], direction); \
+						} \
+					} else { \
+						ADD_ADAPTER(adapters[adapter_type], direction); \
+					} \
+					skip_content_loop = TRUE; \
+					break; \
+				} \
+			} \
+			if(!skip_content_loop) { \
+				for(var/i in 1 to adapter_count) { \
+					var/adapter_type = adapters[i]; \
+					if(!ispath(adapter_type, /turf) && (locate(adapter_type) in T)) { \
+						ADD_ADAPTER(adapters[adapter_type], direction); \
+						break; \
+					} \
+				} \
+			} \
+		}
 
-		var/skip_content_loop = FALSE
-		for(var/type in smooth_adapters)
-			if(istype(T, type))
-				if(iswallturf(T) && iswallturf(src))
-					var/turf/closed/wall/wall_atom = src
-					var/turf/closed/wall/turf_atom = T
-					if(turf_atom.trim_color != wall_atom.trim_color)
-						var/image/adapater = image("icon" = SMOOTH_ADAPTERS_ICON, "icon_state" = smooth_adapters[type], "layer" = src.layer + 0.03, dir = get_dir(src, T))
-						adapater.color = wall_atom.trim_color
-						overlays_adapters += adapater
+	CHECK_ADAPTER_DIR(north_turf, NORTH)
+	CHECK_ADAPTER_DIR(south_turf, SOUTH)
+	CHECK_ADAPTER_DIR(east_turf, EAST)
+	CHECK_ADAPTER_DIR(west_turf, WEST)
 
-				else
-					var/image/adapater = image("icon" = SMOOTH_ADAPTERS_ICON, "icon_state" = smooth_adapters[type], "layer" = src.layer + 0.03, dir = get_dir(src, T))
-					if(iswallturf(src))
-						var/turf/closed/wall/wall_atom = src
-						adapater.color = wall_atom.trim_color
-					overlays_adapters += adapater
-					skip_content_loop = TRUE
-
-		if(skip_content_loop) // remove it in case if we need more that one adapter per dir
-			continue
-
-		for(var/atom/A in T)
-			for(var/type in smooth_adapters)
-				if(istype(A, type))
-					var/image/adapater = image("icon" = SMOOTH_ADAPTERS_ICON, "icon_state" = smooth_adapters[type], "layer" = src.layer + 0.03, dir = get_dir(src, A))
-					if(iswallturf(src))
-						var/turf/closed/wall/wall_atom = src
-						adapater.color = wall_atom.trim_color
-					overlays_adapters += adapater
-					break
+	#undef CHECK_ADAPTER_DIR
+	#undef ADD_ADAPTER
 
 	if(length(overlays_adapters))
 		add_overlay(overlays_adapters)
