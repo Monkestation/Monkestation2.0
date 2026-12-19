@@ -31,10 +31,7 @@
 /datum/map_generator/cave_generator/icemoon/surface
 	weighted_open_turf_types = list(/turf/open/misc/asteroid/snow/icemoon = 1)
 	flora_spawn_chance = 60
-	initial_closed_chance = 53
-	birth_limit = 5
-	death_limit = 4
-	smoothing_iterations = 10
+	noise_percent = 65
 
 	feature_spawn_chance = 0.15
 
@@ -57,7 +54,7 @@
 
 /// Surface snow generator variant for forested station trait, WITH FORESTSSSS
 /datum/map_generator/cave_generator/icemoon/surface/forested
-	initial_closed_chance = 10
+	noise_percent = 90
 
 	flora_spawn_chance = 80
 	weighted_flora_spawn_list = list(
@@ -75,11 +72,11 @@
 	weighted_mob_spawn_list = list(/mob/living/basic/deer/ice = 99, /mob/living/basic/tree = 1)
 
 /datum/map_generator/cave_generator/icemoon/surface/rocky
+	noise_percent = 51
 
 /// Open plains for the wilderness levels around the station, with the odd rock here and there
 /datum/map_generator/cave_generator/icemoon/surface/wilderness
-	// the smoothing pass eats most of the noise, so 45 comes out as ~7% rock and 53 as ~29%
-	initial_closed_chance = 45
+	noise_percent = 80
 
 /datum/map_generator/cave_generator/icemoon/surface/noruins //use this for when you don't want ruins to spawn in a certain area
 

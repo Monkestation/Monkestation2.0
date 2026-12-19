@@ -17,6 +17,7 @@
 	id = "lust"
 	description = "Not exactly what you expected."
 	suffix = "icemoon_surface_lust.dmm"
+	enclosed_for_terrain = TRUE
 
 /datum/map_template/ruin/icemoon/asteroid
 	name = "Asteroid Site"
@@ -70,6 +71,7 @@
 	suffix = "icemoon_surface_mining_site.dmm"
 	always_place = TRUE
 	always_spawn_with = list(/datum/map_template/ruin/icemoon/underground/mining_site_below = PLACE_BELOW)
+	enclosed_for_terrain = TRUE
 
 /datum/map_template/ruin/icemoon/underground/mining_site_below
 	name = "Mining Site Underground"
@@ -78,6 +80,7 @@
 	suffix = "icemoon_underground_mining_site.dmm"
 	has_ceiling = FALSE
 	unpickable = TRUE
+	enclosed_for_terrain = TRUE
 
 // below ground only
 
@@ -91,18 +94,21 @@
 	id = "abandonedvillage"
 	description = "Who knows what lies within?"
 	suffix = "icemoon_underground_abandoned_village.dmm"
+	enclosed_for_terrain = TRUE
 
 /datum/map_template/ruin/icemoon/underground/library
 	name = "Buried Library"
 	id = "buriedlibrary"
 	description = "A once grand library, now lost to the confines of the Ice Moon."
 	suffix = "icemoon_underground_library.dmm"
+	enclosed_for_terrain = TRUE
 
 /datum/map_template/ruin/icemoon/underground/wrath
 	name = "Ruin of Wrath"
 	id = "wrath"
 	description = "You'll fight and fight and just keep fighting."
 	suffix = "icemoon_underground_wrath.dmm"
+	enclosed_for_terrain = TRUE
 
 /datum/map_template/ruin/icemoon/underground/hermit
 	name = "Frozen Shack"
@@ -115,6 +121,7 @@
 	id = "lavalandsite"
 	description = "I guess we never really left you huh?"
 	suffix = "icemoon_underground_lavaland.dmm"
+	enclosed_for_terrain = TRUE
 
 /datum/map_template/ruin/icemoon/underground/puzzle
 	name = "Ancient Puzzle"
@@ -147,6 +154,7 @@
 	id = "mailroom"
 	description = "This is where all of your paychecks went. Signed, the management."
 	suffix = "icemoon_underground_mailroom.dmm"
+	enclosed_for_terrain = TRUE
 
 /datum/map_template/ruin/icemoon/underground/frozen_comms
 	name = "Frozen Communicatons Outpost"

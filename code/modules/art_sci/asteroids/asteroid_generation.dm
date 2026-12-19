@@ -5,15 +5,16 @@
 /// Breaks down to an asteroid floor that breaks down to space
 /turf/closed/mineral/random/asteroid/tospace
 	baseturfs = /turf/open/misc/asteroid/airless/tospace
+	mineral_chance = 13
 
 /turf/closed/mineral/random/asteroid/tospace/highchance
-	mineralChance = 40
+	mineral_chance = 40
 
 /turf/closed/mineral/random/asteroid/tospace/mediumchance
-	mineralChance = 25
+	mineral_chance = 25
 
 /turf/closed/mineral/random/asteroid/tospace/lowchance
-	mineralChance = 15
+	mineral_chance = 15
 
 /turf/closed/mineral/random/asteroid/tospace/mineral_chances()
 	return list(
@@ -35,39 +36,43 @@
 	name = "rock"
 	icon = MAP_SWITCH('icons/turf/smoothrocks.dmi', 'icons/turf/mining.dmi')
 	icon_state = "rock"
+	layer = EDGED_TURF_LAYER
+	transform = MAP_SWITCH(TRANSLATE_MATRIX(-4, -4), matrix())
+	smoothing_groups = SMOOTH_GROUP_CLOSED_TURFS + SMOOTH_GROUP_MINERAL_WALLS
+	canSmoothWith = SMOOTH_GROUP_MINERAL_WALLS
 
 /turf/closed/mineral/asteroid/tospace/uranium
-	mineralType = /obj/item/stack/ore/uranium
+	mineral_type = /obj/item/stack/ore/uranium
 	scan_state = "rock_uranium"
 
 /turf/closed/mineral/asteroid/tospace/diamond
-	mineralType = /obj/item/stack/ore/diamond
+	mineral_type = /obj/item/stack/ore/diamond
 	scan_state = "rock_diamond"
 
 /turf/closed/mineral/asteroid/tospace/gold
-	mineralType = /obj/item/stack/ore/gold
+	mineral_type = /obj/item/stack/ore/gold
 	scan_state = "rock_gold"
 
 /turf/closed/mineral/asteroid/tospace/silver
-	mineralType = /obj/item/stack/ore/silver
+	mineral_type = /obj/item/stack/ore/silver
 	scan_state = "rock_silver"
 
 /turf/closed/mineral/asteroid/tospace/titanium
-	mineralType = /obj/item/stack/ore/titanium
+	mineral_type = /obj/item/stack/ore/titanium
 	scan_state = "rock_titanium"
 
 /turf/closed/mineral/asteroid/tospace/plasma
-	mineralType = /obj/item/stack/ore/plasma
+	mineral_type = /obj/item/stack/ore/plasma
 	scan_state = "rock_plasma"
 
 /turf/closed/mineral/asteroid/tospace/bananium
-	mineralType = /obj/item/stack/ore/bananium
-	mineralAmt = 3
+	mineral_type = /obj/item/stack/ore/bananium
+	mineral_amt = 3
 	scan_state = "rock_bananium"
 
 /turf/closed/mineral/asteroid/tospace/bscrystal
-	mineralType = /obj/item/stack/ore/bluespace_crystal
-	mineralAmt = 1
+	mineral_type = /obj/item/stack/ore/bluespace_crystal
+	mineral_amt = 1
 	scan_state = "rock_bscrystal"
 
 /obj/effect/forcefield/asteroid_magnet

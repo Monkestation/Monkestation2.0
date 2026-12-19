@@ -236,6 +236,11 @@
 									forced_ruins[linked] = SSmapping.get_isolated_ruin_z()
 			placed_ruins[current_pick.id] = target_z
 
+			var/bottom_left_x = placed_turf.x - round(current_pick.width/2)
+			var/bottom_left_y = placed_turf.y - round(current_pick.height/2)
+			///Keep track of the active ruins so we can take it in account for map generation. Using bottom lef turf as key
+			SSmapping.active_ruins[locate(bottom_left_x, bottom_left_y, placed_turf.z)] = current_pick
+
 			if(immediate_load)
 				SSmapping.load_ruin_now(current_pick, placed_turf, clear_below)
 			else

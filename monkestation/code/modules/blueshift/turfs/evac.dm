@@ -352,12 +352,15 @@
 
 /turf/closed/mineral/random/stationside/moon
 	baseturfs = /turf/open/misc/asteroid/moon/airless
+	mineral_chance = 4
 
 /turf/closed/mineral/random/high_chance/moon
 	baseturfs = /turf/open/misc/asteroid/moon/airless
+	mineral_chance = 25
 
 /turf/closed/mineral/random/labormineral/moon
 	baseturfs = /turf/open/misc/asteroid/moon/airless
+	mineral_chance = 13
 
 /turf/open/misc/asteroid/moon
 	name = "lunar surface"

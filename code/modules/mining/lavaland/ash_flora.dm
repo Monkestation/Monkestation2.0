@@ -140,9 +140,51 @@
 	harvest_message_low = "You pluck a single, suitable flower."
 	harvest_message_med = "You pluck a number of flowers, leaving a few unsuitable ones."
 	harvest_message_high = "You pluck quite a lot of suitable flowers."
-	regrowth_time_low = 2500
-	regrowth_time_high = 4000
+	regrowth_time_low = 4 MINUTES
+	regrowth_time_high = 7 MINUTES
 	number_of_variants = 2
+
+/obj/structure/flora/ash/glowgrowth
+	name = "glowgrowth colony"
+	desc = "A colony of bioluminescent fungi growing on a hot air vent, feeding off mineral particulate blowing through it."
+	icon_state = "glowgrowth1"
+	base_icon_state = "glowgrowth"
+	product_types = list(/obj/item/food/grown/ash_flora/glowgrowth = 1)
+	density = TRUE // Large rock formations with plants ontop
+	light_outer_range = 1.7
+	light_power = 1.2
+	light_color = "#67b6a5"
+	harvested_name = "hot air vent"
+	harvested_desc = "A ridged porous rock formation exuming hot air from the depths of the planet."
+	harvest_amount_high = 4
+	harvest_verb = "scrape"
+	harvest_message_low = "You scrape off a thin layer of glowing fungi."
+	harvest_message_med = "You pick a sizeable patch of glowing fungi."
+	harvest_message_high = "You grab a large fistful of glowing fungi."
+	regrowth_time_low = 8 MINUTES
+	regrowth_time_high = 16 MINUTES
+	number_of_variants = 3
+
+/obj/structure/flora/ash/glowgrowth/Initialize(mapload)
+	. = ..()
+	update_appearance()
+
+/obj/structure/flora/ash/glowgrowth/after_harvest()
+	set_light_on(FALSE)
+	update_light()
+	update_appearance()
+	return ..()
+
+/obj/structure/flora/ash/glowgrowth/regrow()
+	set_light_on(TRUE)
+	update_light()
+	update_appearance()
+	return ..()
+
+/obj/structure/flora/ash/glowgrowth/update_overlays()
+	. = ..()
+	if (!harvested)
+		. += emissive_appearance(icon, "[icon_state]e", src, alpha = 120)
 
 ///Snow flora to exist on icebox.
 /obj/structure/flora/ash/chilly
@@ -226,6 +268,13 @@
 	slot_flags = ITEM_SLOT_HEAD
 	seed = /obj/item/seeds/lavaland/fireblossom
 	wine_power = 40
+
+/obj/item/food/grown/ash_flora/glowgrowth
+	name = "glowgrowth sheet"
+	desc = "A thick sheet of glowing fungi."
+	icon_state = "glowgrowth"
+	seed = /obj/item/seeds/lavaland/glowgrowth // Cannot be grown in hydroponics as it feeds off mineral air
+	wine_power = 50
 
 //SEEDS
 
@@ -353,6 +402,17 @@
 	genes = list(/datum/plant_gene/trait/fire_resistance, /datum/plant_gene/trait/glow/yellow)
 	growing_icon = 'icons/obj/service/hydroponics/growing_flowers.dmi'
 	reagents_add = list(/datum/reagent/consumable/tinlux = 0.04, /datum/reagent/consumable/nutriment = 0.03, /datum/reagent/carbon = 0.05)
+
+/obj/item/seeds/lavaland/glowgrowth
+	name = "glowgrowth mycelium pack"
+	desc = "This mycelium grows into glowgrowth fungi."
+	plantname = "Glowgrowth Fungi"
+	icon_state = "mycelium-glowgrowth"
+	species = "glowgrowth"
+	product = /obj/item/food/grown/ash_flora/glowgrowth
+	genes = list(/datum/plant_gene/trait/plant_type/fungal_metabolism, /datum/plant_gene/trait/fire_resistance, /datum/plant_gene/trait/glow/blue) // Fungal metab doesn't do anything (cause it can't be planted) but it shows up in analyzers
+	reagents_add = list(/datum/reagent/consumable/tinlux = 0.06, /datum/reagent/consumable/nutriment = 0.01, /datum/reagent/silicon = 0.03)
+	seed_flags = parent_type::seed_flags | NO_PLANTING
 
 //CRAFTING
 

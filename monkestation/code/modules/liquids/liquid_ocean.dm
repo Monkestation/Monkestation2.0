@@ -429,21 +429,25 @@ GLOBAL_LIST_EMPTY(the_lever)
 	baseturfs = /turf/open/floor/plating/ocean/dark/rock/heavy
 	turf_type = /turf/open/floor/plating/ocean/dark/rock/heavy
 	color = "#58606b"
+	mineral_chance = 13
 
 /turf/closed/mineral/random/high_chance/ocean
 	baseturfs = /turf/open/floor/plating/ocean/dark/rock/heavy
 	turf_type = /turf/open/floor/plating/ocean/dark/rock/heavy
 	color = "#58606b"
+	mineral_chance = 25
 
 /turf/closed/mineral/random/low_chance/ocean
 	baseturfs = /turf/open/floor/plating/ocean/dark/rock/heavy
 	turf_type = /turf/open/floor/plating/ocean/dark/rock/heavy
 	color = "#58606b"
+	mineral_chance = 6
 
 /turf/closed/mineral/random/stationside/ocean
 	baseturfs = /turf/open/floor/plating/ocean/dark/rock/heavy
 	turf_type = /turf/open/floor/plating/ocean/dark/rock/heavy
 	color = "#58606b"
+	mineral_chance = 4
 
 
 
@@ -715,6 +719,7 @@ GLOBAL_VAR_INIT(lavaland_points_generated, 0)
 /turf/closed/mineral/random/regrowth
 	turf_transforms = FALSE
 	color = "#58606b"
+	mineral_chance = 13
 
 	turf_type = /turf/open/misc/asteroid/basalt/lava_land_surface
 	baseturfs = /turf/open/misc/asteroid/basalt/lava_land_surface
@@ -733,7 +738,7 @@ GLOBAL_VAR_INIT(lavaland_points_generated, 0)
 /turf/closed/mineral/random/regrowth/Initialize(mapload)
 	if(GLOB.lavaland_points_generated > LAVALAND_POINTS_CHANCE_THRESHOLD)
 		var/mineral_increase = (GLOB.lavaland_points_generated - LAVALAND_POINTS_CHANCE_THRESHOLD) / LAVALAND_POINTS_PER_CHANCE
-		mineralChance = clamp(mineralChance + mineral_increase, 0, 100)
+		mineral_chance = clamp(mineral_chance + mineral_increase, 0, 100)
 	return ..()
 
 /turf/closed/mineral/random/regrowth/Destroy(force)

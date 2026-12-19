@@ -450,7 +450,7 @@
 		for(var/T in RANGE_TURFS(1, target_turf) - target_turf)
 			if(ismineralturf(T))
 				var/turf/closed/mineral/M = T
-				M.gets_drilled(K.firer, TRUE)
+				M.drill_aoe(K.firer, TRUE)
 	if(modifier)
 		for(var/mob/living/L in range(1, target_turf) - K.firer - target)
 			if(is_type_in_typecache(L, KA.ignored_mob_types))
@@ -494,7 +494,7 @@
 		for(var/T in RANGE_TURFS(2, target_turf) - target_turf)
 			if(ismineralturf(T))
 				var/turf/closed/mineral/M = T
-				M.gets_drilled(K.firer, TRUE)
+				M.drill_aoe(K.firer, TRUE)
 	if(modifier)
 		for(var/mob/living/L in range(2, target_turf) - K.firer - target)
 			if(is_type_in_typecache(L, KA.ignored_mob_types))

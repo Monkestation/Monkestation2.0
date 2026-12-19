@@ -4,10 +4,7 @@
 	weighted_open_turf_types = list(/turf/open/misc/asteroid/forest = 1)
 	weighted_closed_turf_types = list(/turf/closed/mineral/random/forest = 1)
 	flora_spawn_chance = 35
-	initial_closed_chance = 53
-	birth_limit = 5
-	death_limit = 4
-	smoothing_iterations = 10
+	noise_percent = 65
 
 	weighted_mob_spawn_list = list(
 		/mob/living/basic/deer/mining = 50,

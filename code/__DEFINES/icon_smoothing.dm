@@ -150,8 +150,12 @@ DEFINE_BITFIELD(smoothing_junction, list(
 #define SMOOTH_GROUP_CARPET_GRIMEY S_TURF(66) ///turf/open/floor/carpet/grimey
 #define SMOOTH_GROUP_HIEROPHANT S_TURF(67) ///turf/open/indestructible/hierophant
 #define SMOOTH_GROUP_PLASTINUM_WALLS S_TURF(68) //![turf/closed/indestructible/riveted/plastinum]
+#define SMOOTH_GROUP_RED_ROCK_WALLS S_TURF(69) ///turf/closed/mineral/asteroid, /turf/closed/mineral/random/stationside/asteroid
+#define SMOOTH_GROUP_SHALE_WALLS S_TURF(70) ///turf/closed/mineral/random/volcanic/shale
+#define SMOOTH_GROUP_FLOOR_SIDERITE S_TURF(71) ///turf/open/misc/asteroid/basalt/smooth/siderite
+#define SMOOTH_GROUP_FLOOR_SHALE S_TURF(72) ///turf/open/misc/asteroid/basalt/smooth/shale
 
-#define MAX_S_TURF 68 //Always match this value with the one above it.
+#define MAX_S_TURF 72 //Always match this value with the one above it.
 
 #define S_OBJ(num) ("-" + #num + ",")
 /* /obj included */

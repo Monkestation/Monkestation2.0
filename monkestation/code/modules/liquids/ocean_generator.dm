@@ -87,6 +87,10 @@
 	name = "Trench Generator"
 	closed_turf_types =  list(/turf/closed/mineral/random/ocean = 1)
 	weighted_closed_turf_types = list(/turf/closed/mineral/random/ocean = 1)
+	var/initial_closed_chance = 45
+	var/smoothing_iterations = 20
+	birth_limit = 4
+	var/death_limit = 3
 
 	feature_spawn_list = null
 	weighted_mob_spawn_list = list(
