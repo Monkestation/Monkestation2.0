@@ -129,7 +129,7 @@
 	box = /obj/item/storage/box/survival/syndie
 
 /obj/effect/mob_spawn/ghost_role/human/syndicate/battlecruiser/assault
-	name = "Syndicate Battlecruiser Special Operative"
+	name = "Syndicate Battlecruiser Assault Operative"
 	you_are_text = "You are an assault operative aboard the syndicate flagship: the SBC Starfury."
 	flavour_text = "Your job is to follow your captain's orders, keep intruders out of the ship, and assault Space Station 13. There is an armory, multiple assault ships, and beam cannons to attack the station with."
 	important_text = "Work as a team with your fellow operatives and work out a plan of attack. If you are overwhelmed, escape back to your ship!"
@@ -138,7 +138,7 @@
 	uses = 8
 
 /datum/outfit/syndicate_empty/battlecruiser/assault
-	name = "Syndicate Battlecruiser Special Operative"
+	name = "Syndicate Battlecruiser Assault Operative"
 	uniform = /obj/item/clothing/under/syndicate/combat
 	suit = /obj/item/clothing/suit/armor/vest
 	suit_store = /obj/item/gun/ballistic/automatic/pistol/clandestine
