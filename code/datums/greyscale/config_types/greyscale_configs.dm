@@ -28,6 +28,11 @@
 	icon_file = 'icons/obj/atmospherics/stationary_canisters.dmi'
 	json_config = 'code/datums/greyscale/json_configs/smooth_canister_stationary.json'
 
+/datum/greyscale_config/stationary_canister_overlays
+	name = "Stationary Canister"
+	icon_file = 'icons/obj/atmospherics/stationary_canisters_misc.dmi'
+	json_config = 'code/datums/greyscale/json_configs/smooth_canister_stationary_overlays.json'
+
 /datum/greyscale_config/carp
 	name = "Space Carp"
 	icon_file = 'icons/mob/simple/carp.dmi'

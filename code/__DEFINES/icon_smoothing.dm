@@ -1,8 +1,8 @@
 /* smoothing_flags */
-/// Smoothing system in where adjacencies are calculated and used to build an image by mounting each corner at runtime.
-#define SMOOTH_CORNERS (1<<0)
 /// Smoothing system in where adjacencies are calculated and used to select a pre-baked icon_state, encoded by bitmasking.
-#define SMOOTH_BITMASK (1<<1)
+#define SMOOTH_BITMASK (1<<0)
+/// Limits SMOOTH_BITMASK to only cardinal directions, for use with cardinal smoothing
+#define SMOOTH_BITMASK_CARDINALS (1<<1)
 /// Atom has diagonal corners, with underlays under them.
 #define SMOOTH_DIAGONAL_CORNERS (1<<2)
 /// Atom will smooth with the borders of the map.
@@ -14,23 +14,52 @@
 /// Uses directional object smoothing, so we care not only about something being on the right turf, but also its direction
 /// Changes the meaning of smoothing_junction, instead of representing the directions we are smoothing in
 /// it represents the sides of our directional border object that have a neighbor
-/// Is incompatible with SMOOTH_CORNERS because border objects don't have corners
+/// Is incompatible with SMOOTH_DIAGONAL_CORNERS because border objects don't have corners
 #define SMOOTH_BORDER_OBJECT (1<<6)
+/// Atom overrides smoothing_allowed() to on a more granular level filter out connections
+#define SMOOTH_PROC_FILTER (1<<7)
+
+#define USES_SMOOTHING (SMOOTH_BITMASK|SMOOTH_BITMASK_CARDINALS)
 
 DEFINE_BITFIELD(smoothing_flags, list(
-	"SMOOTH_CORNERS" = SMOOTH_CORNERS,
 	"SMOOTH_BITMASK" = SMOOTH_BITMASK,
+	"SMOOTH_BITMASK_CARDINALS" = SMOOTH_BITMASK_CARDINALS,
 	"SMOOTH_DIAGONAL_CORNERS" = SMOOTH_DIAGONAL_CORNERS,
 	"SMOOTH_BORDER" = SMOOTH_BORDER,
 	"SMOOTH_QUEUED" = SMOOTH_QUEUED,
 	"SMOOTH_OBJ" = SMOOTH_OBJ,
 	"SMOOTH_BORDER_OBJECT" = SMOOTH_BORDER_OBJECT,
+	"SMOOTH_PROC_FILTER" = SMOOTH_PROC_FILTER,
 ))
 
+/// Components of a smoothing junction
+/// Redefinitions of the diagonal directions so they can be stored in one var without conflicts
+#define NORTH_JUNCTION NORTH //(1<<0)
+#define SOUTH_JUNCTION SOUTH //(1<<1)
+#define EAST_JUNCTION EAST  //(1<<2)
+#define WEST_JUNCTION WEST  //(1<<3)
+#define NORTHEAST_JUNCTION (1<<4)
+#define SOUTHEAST_JUNCTION (1<<5)
+#define SOUTHWEST_JUNCTION (1<<6)
+#define NORTHWEST_JUNCTION (1<<7)
+
+#define CARDINAL_SMOOTHING_JUNCTIONS (NORTH_JUNCTION|SOUTH_JUNCTION|EAST_JUNCTION|WEST_JUNCTION)
+#define ALL_SMOOTHING_JUNCTIONS (NORTH_JUNCTION|SOUTH_JUNCTION|EAST_JUNCTION|WEST_JUNCTION|NORTHEAST_JUNCTION|SOUTHEAST_JUNCTION|SOUTHWEST_JUNCTION|NORTHWEST_JUNCTION)
+
+DEFINE_BITFIELD(smoothing_junction, list(
+	"NORTH_JUNCTION" = NORTH_JUNCTION,
+	"SOUTH_JUNCTION" = SOUTH_JUNCTION,
+	"EAST_JUNCTION" = EAST_JUNCTION,
+	"WEST_JUNCTION" = WEST_JUNCTION,
+	"NORTHEAST_JUNCTION" = NORTHEAST_JUNCTION,
+	"SOUTHEAST_JUNCTION" = SOUTHEAST_JUNCTION,
+	"SOUTHWEST_JUNCTION" = SOUTHWEST_JUNCTION,
+	"NORTHWEST_JUNCTION" = NORTHWEST_JUNCTION,
+))
 
 /*smoothing macros*/
 
-#define QUEUE_SMOOTH(thing_to_queue) if(thing_to_queue.smoothing_flags & (SMOOTH_CORNERS|SMOOTH_BITMASK)) {SSicon_smooth.add_to_queue(thing_to_queue)}
+#define QUEUE_SMOOTH(thing_to_queue) if(thing_to_queue.smoothing_flags & USES_SMOOTHING) {SSicon_smooth.add_to_queue(thing_to_queue)}
 
 #define QUEUE_SMOOTH_NEIGHBORS(thing_to_queue) for(var/atom/atom_neighbor as anything in orange(1, thing_to_queue)) {QUEUE_SMOOTH(atom_neighbor)}
 
@@ -119,8 +148,10 @@ DEFINE_BITFIELD(smoothing_flags, list(
 
 #define SMOOTH_GROUP_MUSHROOM S_TURF(65)
 #define SMOOTH_GROUP_CARPET_GRIMEY S_TURF(66) ///turf/open/floor/carpet/grimey
+#define SMOOTH_GROUP_HIEROPHANT S_TURF(67) ///turf/open/indestructible/hierophant
+#define SMOOTH_GROUP_PLASTINUM_WALLS S_TURF(68) //![turf/closed/indestructible/riveted/plastinum]
 
-#define MAX_S_TURF 66 //Always match this value with the one above it.
+#define MAX_S_TURF 68 //Always match this value with the one above it.
 
 #define S_OBJ(num) ("-" + #num + ",")
 /* /obj included */
@@ -140,8 +171,7 @@ DEFINE_BITFIELD(smoothing_flags, list(
 #define SMOOTH_GROUP_PLASTITANIUM_WALLS S_OBJ(14) ///turf/closed/wall/mineral/plastitanium, /obj/structure/falsewall/plastitanium
 #define SMOOTH_GROUP_SURVIVAL_TITANIUM_POD S_OBJ(15) ///turf/closed/wall/mineral/titanium/survival/pod, /obj/machinery/door/airlock/survival_pod, /obj/structure/window/reinforced/shuttle/survival_pod
 #define SMOOTH_GROUP_HIERO_WALL S_OBJ(16) ///obj/effect/temp_visual/elite_tumor_wall, /obj/effect/temp_visual/hierophant/wall
-#define SMOOTH_GROUP_BAMBOO_WALLS S_TURF(17) //![/turf/closed/wall/mineral/bamboo, /obj/structure/falsewall/bamboo]
-#define SMOOTH_GROUP_PLASTINUM_WALLS S_TURF(18) //![turf/closed/indestructible/riveted/plastinum]
+#define SMOOTH_GROUP_BAMBOO_WALLS S_OBJ(17) //![/turf/closed/wall/mineral/bamboo, /obj/structure/falsewall/bamboo]
 
 #define SMOOTH_GROUP_SHIPWALLS S_OBJ(19) ///turf/closed/wall/mineral/titanium/spaceship
 #define SMOOTH_GROUP_STONE_WALLS S_OBJ(20) ///turf/closed/wall/mineral/stone, /obj/structure/falsewall/stone
@@ -199,6 +229,8 @@ DEFINE_BITFIELD(smoothing_flags, list(
 
 #define SMOOTH_GROUP_SILK_WALLS S_OBJ(77)
 
+#define SMOOTH_GROUP_TEST_WALL S_OBJ(78)
+
 #define SMOOTH_GROUP_PLATFORMS S_OBJ(80) ///obj/structure/platform & rusty
 #define SMOOTH_GROUP_PLATFORMS_SHUTTLE S_OBJ(81) ///obj/structure/platform/titanium & plastitanium
 #define SMOOTH_GROUP_PLATFORMS_MATERIAL S_OBJ(82) ///obj/structure/platform/material & iron & silver & gold & uranium & bronze
@@ -211,22 +243,27 @@ DEFINE_BITFIELD(smoothing_flags, list(
 /// An inlined function used in both turf/Initialize and atom/Initialize.
 #define SETUP_SMOOTHING(...) \
 	if (smoothing_groups) { \
-		if (PERFORM_ALL_TESTS(focus_only/sorted_smoothing_groups)) { \
-			ASSERT_SORTED_SMOOTHING_GROUPS(smoothing_groups); \
-		} \
-		SET_SMOOTHING_GROUPS(smoothing_groups); \
+		PARSE_SMOOTHING_GROUPS(smoothing_groups, smoothing_groups); \
 	} \
-\
 	if (canSmoothWith) { \
-		if (PERFORM_ALL_TESTS(focus_only/sorted_smoothing_groups)) { \
-			ASSERT_SORTED_SMOOTHING_GROUPS(canSmoothWith); \
-		} \
-		/* S_OBJ is always negative, and we are guaranteed to be sorted. */ \
-		if (canSmoothWith[1] == "-") { \
-			smoothing_flags |= SMOOTH_OBJ; \
-		} \
-		SET_SMOOTHING_GROUPS(canSmoothWith); \
+		PARSE_CAN_SMOOTH_WITH(canSmoothWith, canSmoothWith, smoothing_flags); \
 	}
+
+#define PARSE_SMOOTHING_GROUPS(parse_from, set_into) \
+	if (PERFORM_ALL_TESTS(focus_only/sorted_smoothing_groups)) { \
+		ASSERT_SORTED_SMOOTHING_GROUPS(smoothing_groups); \
+	} \
+	SET_SMOOTHING_GROUPS(parse_from, set_into);
+
+#define PARSE_CAN_SMOOTH_WITH(parse_from, set_into, set_flags_into) \
+	if (PERFORM_ALL_TESTS(focus_only/sorted_smoothing_groups)) { \
+		ASSERT_SORTED_SMOOTHING_GROUPS(canSmoothWith); \
+	} \
+	/* S_OBJ is always negative, and we are guaranteed to be sorted. */ \
+	if (canSmoothWith[1] == "-") { \
+		set_flags_into |= SMOOTH_OBJ; \
+	} \
+	SET_SMOOTHING_GROUPS(parse_from, set_into);
 
 /// Given a smoothing groups variable, will set out to the actual numbers inside it
 #define UNWRAP_SMOOTHING_GROUPS(smoothing_groups, out) \

@@ -39,3 +39,9 @@ export NAVMAP_PATHFINDER_REPO="CabinetOnFire/navmap-pathfinder"
 
 #navmap-pathfinder release, must match NAVMAP_PATHFINDER_VERSION in code/__DEFINES/navmap_pathfinder.dm
 export NAVMAP_PATHFINDER_VERSION=1.0.14
+
+#hypnagogic repo
+export CUTTER_REPO=spacestation13/hypnagogic
+
+#hypnagogic git tag
+export CUTTER_VERSION=v5.0.1

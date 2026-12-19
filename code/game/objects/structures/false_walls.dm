@@ -86,7 +86,6 @@
 
 	if(opening)
 		smoothing_flags = NONE
-		clear_smooth_overlays()
 	else
 		smoothing_flags = SMOOTH_BITMASK | SMOOTH_OBJ
 		QUEUE_SMOOTH(src)

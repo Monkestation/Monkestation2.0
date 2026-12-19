@@ -288,7 +288,7 @@
 //Also make sure you properly var-edit everything hnngh
 
 /turf/closed/wall/mineral/titanium/spaceship
-	icon = 'monkestation/code/modules/blueshift/icons/unique/spaceships/shipwalls.dmi'
+	icon = 'icons/turf/walls/shipwalls.dmi'
 	icon_state = "ship_walls-0"
 	base_icon_state = "ship_walls"
 	//sheet_type = /obj/item/stack/sheet/spaceship
@@ -296,11 +296,13 @@
 	canSmoothWith = SMOOTH_GROUP_SHUTTLE_PARTS + SMOOTH_GROUP_AIRLOCK + SMOOTH_GROUP_SHIPWALLS + SMOOTH_GROUP_SURVIVAL_TITANIUM_POD
 
 /turf/closed/wall/mineral/titanium/spaceship/nodiagonal
-	icon_state = "map-shuttle_nd"
+	icon = MAP_SWITCH('icons/turf/walls/shipwalls.dmi', 'icons/turf/walls/misc_wall.dmi')
+	icon_state = MAP_SWITCH("ship_walls-0", "shuttle_nd")
 	smoothing_flags = SMOOTH_BITMASK
 
 /turf/closed/wall/mineral/titanium/spaceship/overspace
-	icon_state = "map-overspace"
+	icon = MAP_SWITCH('icons/turf/walls/shipwalls.dmi', 'icons/turf/walls/misc_wall.dmi')
+	icon_state = MAP_SWITCH("ship_walls-0", "shuttle_overspace")
 	smoothing_flags = SMOOTH_BITMASK | SMOOTH_DIAGONAL_CORNERS
 	fixed_underlay = list("space" = TRUE)
 
