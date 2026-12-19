@@ -20419,7 +20419,7 @@
 /area/centcom/central_command_areas/admin)
 "cKy" = (
 /obj/effect/turf_decal/delivery/white,
-/obj/machinery/door/puzzle/keycard/assault_ops_chemistry,
+/obj/machinery/door/puzzle/keycard/syndicate_chem,
 /turf/open/floor/iron/dark/textured_large,
 /area/centcom/syndicate_mothership/golden_eye)
 "cLJ" = (
@@ -26430,13 +26430,6 @@
 "lNv" = (
 /obj/machinery/chem_dispenser/fullupgrade,
 /turf/open/floor/iron/dark/textured_large,
-/area/centcom/syndicate_mothership/golden_eye)
-"lNO" = (
-/obj/structure/signboard{
-	locked = 1;
-	sign_text = "Your armament points is effectively your uplink, use it in-hand!"
-	},
-/turf/open/floor/iron/smooth_large,
 /area/centcom/syndicate_mothership/golden_eye)
 "lOv" = (
 /obj/effect/turf_decal/siding/wood{
@@ -90492,7 +90485,7 @@ axV
 vJI
 xPB
 sAG
-lNO
+rXO
 lWT
 xPB
 vJI

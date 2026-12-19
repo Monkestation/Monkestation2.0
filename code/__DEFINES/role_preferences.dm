@@ -20,7 +20,7 @@
 #define ROLE_CLOCK_CULTIST "Clock Cultist"
 #define ROLE_BLOODLING "Bloodling"
 #define ROLE_OPFOR_CANDIDATE "OPFOR Candidate"
-#define ROLE_ASSAULT_OPERATIVE "Assault Operative"
+#define ROLE_ASSAULT_OPERATIVE "Special Operative"
 #define ROLE_DARKSPAWN "Darkspawn"
 ///darkspawns class paths are different jobs technically
 #define ROLE_DARKSPAWN_CLASSLESS "Deprived"

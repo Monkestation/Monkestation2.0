@@ -53,7 +53,7 @@
 
 /obj/effect/landmark/start/assaultop
 	name = "assaultop"
-	icon_state = "Assault Operatives"
+	icon_state = "Special Operatives"
 	delete_after_roundstart = FALSE
 
 /obj/effect/landmark/start/assaultop/Initialize(mapload)

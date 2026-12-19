@@ -1,5 +1,5 @@
 /datum/outfit/assaultops
-	name = "Assault Ops - Default"
+	name = "Stealth Ops - Default"
 
 	uniform = /obj/item/clothing/under/syndicate/sniper
 	shoes = /obj/item/clothing/shoes/jackboots
@@ -10,15 +10,17 @@
 	mask = /obj/item/clothing/mask/gas/sechailer/syndicate
 
 	l_pocket = /obj/item/switchblade
-	r_pocket = /obj/item/armament_points_card/assaultops
 
 	id = /obj/item/card/id/advanced/chameleon
 	id_trim = /datum/id_trim/chameleon/operative
-	implants = list(/obj/item/implant/weapons_auth)
+	implants = list(/obj/item/implant/weapons_auth, /obj/item/implant/explosive)
 
 	box = /obj/item/storage/box/survival/operative
 
 /datum/outfit/assaultops/post_equip(mob/living/carbon/human/equipping_human)
+	var/obj/item/uplink/nuclear/uplink = new(equipping_human, equipping_human.key, 25)
+	equipping_human.equip_to_slot_or_del(uplink, ITEM_SLOT_RPOCKET)
+
 	var/obj/item/radio/radio = equipping_human.ears
 	radio.set_frequency(FREQ_SYNDICATE)
 	radio.freqlock = TRUE
@@ -27,6 +29,9 @@
 	var/obj/item/implant/weapons_auth/weapons_authorisation = new/obj/item/implant/weapons_auth(equipping_human)
 	weapons_authorisation.implant(equipping_human)
 
+	var/obj/item/implant/explosive/explosive_implant = new/obj/item/implant/explosive(equipping_human)
+	explosive_implant.implant(equipping_human)
+
 	equipping_human.faction |= ROLE_SYNDICATE
 
 	equipping_human.update_icons()
@@ -34,12 +39,12 @@
 // ICONS FOR PREVIEW USE ONLY
 
 /datum/outfit/assaultops_preview
-	name = "Assault Ops - Preview ONLY"
+	name = "Stealth Ops - Preview ONLY"
 
 	back = /obj/item/mod/control/pre_equipped/empty/covert
 
 /datum/outfit/assaultops_preview_background
-	name = "Assault Ops - Background Dudes - Preview ONLY"
+	name = "Stealth Ops - Background Dudes - Preview ONLY"
 
 	uniform = /obj/item/clothing/under/syndicate/sniper
 	shoes = /obj/item/clothing/shoes/jackboots

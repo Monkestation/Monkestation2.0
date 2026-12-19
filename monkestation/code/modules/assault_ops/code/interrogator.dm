@@ -13,7 +13,7 @@
  * 3. Must be alive
  * 4. Must not be a duplicate key
  *
- * After a key has been extracted, it will send a pod somewhere into maintenance, and the syndicates will know about it straight away.
+ * After a key has been extracted, it will be deposited at the interrogator, and the victim will be returned to a safe location on the station.
  */
 /obj/machinery/interrogator
 	name = "In-TERROR-gator"
@@ -149,7 +149,7 @@
 /obj/machinery/interrogator/proc/handle_victim_suicide(mob/living/carbon/human/victim)
 	if(!HAS_TRAIT(victim, TRAIT_SUICIDED))
 		return FALSE
-	say("Extraction completed instantly due to target's mental state. A key is being sent aboard! Crew will shortly detect the keycard!")
+	say("Extraction completed instantly due to target's mental state! Outputting GoldenEye keycard!")
 	send_keycard()
 	addtimer(CALLBACK(src, PROC_REF(announce_creation)), ALERT_CREW_TIME)
 	return TRUE
@@ -170,7 +170,6 @@
 	to_chat(human_occupant, span_danger("As [src] whirrs to life you feel some cold metal restraints deploy around you, you can't move!"))
 	playsound(loc, 'sound/items/tools/rped.ogg', 60)
 	say("Stage one complete!")
-	minor_announce("SECURITY BREACH DETECTED, NETWORK COMPROMISED! LOCATION UNTRACEABLE.", "GoldenEye Defence Network")
 	timer_id = addtimer(CALLBACK(src, PROC_REF(stage_two)), rand(STAGE_PROCESS_TIME_LOWER, STAGE_PROCESS_TIME_UPPER), TIMER_STOPPABLE|TIMER_UNIQUE)
 
 /obj/machinery/interrogator/proc/stage_two()
@@ -198,17 +197,17 @@
 	human_occupant.Unconscious(1 MINUTES)
 	playsound(src, 'sound/effects/dismember.ogg', 100)
 	playsound(src, 'sound/machines/ping.ogg', 100)
-	say("Process complete! A key is being sent aboard! Crew will shortly detect the keycard!")
+	say("Process complete! Outputting GoldenEye keycard!")
 	send_keycard()
 	processing = FALSE
 	locked = FALSE
 	update_appearance()
 	human_occupant.gain_trauma_type(BRAIN_TRAUMA_SEVERE, TRAUMA_RESILIENCE_LOBOTOMY) //A treat before being released back into the wild
 	return_victim()
-	addtimer(CALLBACK(src, PROC_REF(announce_creation)), ALERT_CREW_TIME)
+	announce_creation() //we instantly announce it, no waiting around here
 
 /obj/machinery/interrogator/proc/announce_creation()
-	priority_announce("CRITICAL SECURITY BREACH DETECTED! A GoldenEye authentication keycard has been illegally extracted and is being sent in somewhere on the station!", "GoldenEye Defence Network")
+	priority_announce("CRITICAL SECURITY BREACH DETECTED! A GoldenEye authentication keycard has been illegally extracted!", "GoldenEye Defence Network")
 	for(var/obj/item/pinpointer/nuke/disk_pinpointers in GLOB.pinpointer_list)
 		disk_pinpointers.switch_mode_to(TRACK_GOLDENEYE) //Pinpointer will track the newly created goldeneye key.
 
@@ -221,39 +220,15 @@
 			SSshuttle.block_recall(surplus)
 
 /obj/machinery/interrogator/proc/send_keycard()
-	var/turf/landingzone = find_drop_turf()
-	var/obj/item/goldeneye_key/new_key
-	if(!landingzone)
-		new_key = new(src)
-	else
-		new_key = new
+	var/obj/item/goldeneye_key/new_key = new(get_turf(src))
 	new_key.extract_name = human_occupant.real_name
 	// Add them to the goldeneye extracted list. This list is capable of having nulls.
 	GLOB.goldeneye.extract_mind(human_occupant.mind)
-	var/obj/structure/closet/supplypod/pod = new
-	new /obj/effect/pod_landingzone(landingzone, pod, new_key)
 
-	notify_ghosts("GoldenEye key launched!",
+	notify_ghosts("GoldenEye key deposited!",
 		source = new_key,
 		header = "Something's Interesting!",
 	)
-
-/obj/machinery/interrogator/proc/find_drop_turf()
-	var/list/possible_turfs = list()
-
-	var/obj/structure/test_structure = new() // This is apparently the most intuative way to check if a turf is able to support entering.
-
-	for(var/area/station/maintenance/maint_area in GLOB.areas)
-		for(var/turf/area_turf in maint_area)
-			if(!is_station_level(area_turf.z))
-				continue
-			if(area_turf.Enter(test_structure))
-				possible_turfs += area_turf
-	qdel(test_structure)
-
-	//Pick a turf to spawn at if we can
-	if(length(possible_turfs))
-		return pick(possible_turfs)
 
 ///This proc attempts to return the head of staff back to the station after the interrogator finishes
 /obj/machinery/interrogator/proc/return_victim()
