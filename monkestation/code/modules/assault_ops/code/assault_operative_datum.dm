@@ -62,7 +62,7 @@
 
 /datum/antagonist/assault_operative/greet()
 	owner.current.playsound_local(get_turf(owner.current), 'monkestation/code/modules/assault_ops/sound/assault_operatives_greet.ogg', 30, 0, use_reverb = FALSE)
-	to_chat(owner, span_big("You are a Special Operative!"))
+	to_chat(owner, span_big("You are a special operative!"))
 	to_chat(owner, span_red(spawn_text))
 	owner.announce_objectives()
 
