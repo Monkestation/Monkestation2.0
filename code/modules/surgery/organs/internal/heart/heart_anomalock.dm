@@ -5,7 +5,7 @@
 
 /obj/item/organ/internal/heart/cybernetic/anomalock
 	name = "Voltaic Combat Cyberheart"
-	desc = "A cutting-edge cyberheart, originally designed for Nanotrasen killsquad usage but later declassified for normal research. oltaic technology allows the heart to keep the body upright in dire circumstances alongside redirecting anomalous flux energy to fully shield the user from shocks. Requires a refined Flux core as a power source. Provides EMP immunity when not on cooldown."
+	desc = "A cutting-edge cyberheart, originally designed for Nanotrasen killsquad usage but later declassified for normal research. Voltaic technology allows the heart to keep the body upright in dire circumstances alongside redirecting anomalous flux energy to fully shield the user from shocks. Requires a refined Flux core as a power source. Provides EMP immunity when not on cooldown."
 	icon_state = "anomalock_heart"
 
 	COOLDOWN_DECLARE(survival_cooldown)
