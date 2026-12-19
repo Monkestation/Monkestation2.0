@@ -224,6 +224,14 @@
 	if(pre_coverage != obscured_slots)
 		item_coverage_changed(obscured_slots & ~pre_coverage, pre_coverage & ~obscured_slots)
 
+	if(istype(item, /obj/item/clothing))
+		var/obj/item/clothing/worn_clothing = item
+		if(worn_clothing.clothing_flags & STOPSPRESSUREDAMAGE)
+			if(worn_clothing.body_parts_covered & CHEST)
+				pressure_protected_bodyparts |= PRESSURE_CHEST_PROTECTED_BY_EQUIPMENT
+			if(worn_clothing.body_parts_covered & HEAD)
+				pressure_protected_bodyparts |= PRESSURE_HEAD_PROTECTED_BY_EQUIPMENT
+
 /// Removes the passed item's coverage from the mob's coverage related flags
 /mob/living/carbon/proc/remove_item_coverage(obj/item/item)
 	refresh_obscured() // No way to remove a single item's coverage without recalculating everything
@@ -233,9 +241,17 @@
 
 	obscured_slots = NONE
 	covered_slots = NONE
+	pressure_protected_bodyparts &= ~PRESSURE_EQUIPMENT_FLAGS
 	for(var/obj/item/other_equipped_item as anything in get_equipped_items())
 		obscured_slots |= other_equipped_item.flags_inv
 		covered_slots |= other_equipped_item.flags_inv | other_equipped_item.transparent_protection
+		if(istype(other_equipped_item, /obj/item/clothing))
+			var/obj/item/clothing/worn_clothing = other_equipped_item
+			if(worn_clothing.clothing_flags & STOPSPRESSUREDAMAGE)
+				if(worn_clothing.body_parts_covered & CHEST)
+					pressure_protected_bodyparts |= PRESSURE_CHEST_PROTECTED_BY_EQUIPMENT
+				if(worn_clothing.body_parts_covered & HEAD)
+					pressure_protected_bodyparts |= PRESSURE_HEAD_PROTECTED_BY_EQUIPMENT
 
 	if(HAS_TRAIT(src, TRAIT_HUSK) || HAS_TRAIT(src, TRAIT_INVISIBLE_MAN))
 		obscured_slots |= HIDEHAIR|HIDEFACIALHAIR

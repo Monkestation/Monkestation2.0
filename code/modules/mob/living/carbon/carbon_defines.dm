@@ -137,5 +137,7 @@
 
 	/// Obscured hide flags (hideflags that can't be seen AND can't be interacted with)
 	var/obscured_slots = NONE
+	/// Pressure protection flags that indicate which bodyparts are protected from pressure damage
+	var/pressure_protected_bodyparts = NONE
 	/// Covered hide flags (hideflags that can be seen, BUT can't be interacted with)
 	var/covered_slots = NONE
