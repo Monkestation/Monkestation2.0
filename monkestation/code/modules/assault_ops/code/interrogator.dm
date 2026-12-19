@@ -225,7 +225,7 @@
 	// Add them to the goldeneye extracted list. This list is capable of having nulls.
 	GLOB.goldeneye.extract_mind(human_occupant.mind)
 
-	notify_ghosts("GoldenEye key deposited!",
+	notify_ghosts("GoldenEye key created!",
 		source = new_key,
 		header = "Something's Interesting!",
 	)

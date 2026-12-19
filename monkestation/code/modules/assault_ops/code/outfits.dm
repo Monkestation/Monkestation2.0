@@ -1,5 +1,5 @@
 /datum/outfit/assaultops
-	name = "Stealth Ops - Default"
+	name = "Special Ops - Default"
 
 	uniform = /obj/item/clothing/under/syndicate/sniper
 	shoes = /obj/item/clothing/shoes/jackboots
@@ -39,12 +39,12 @@
 // ICONS FOR PREVIEW USE ONLY
 
 /datum/outfit/assaultops_preview
-	name = "Stealth Ops - Preview ONLY"
+	name = "Special Ops - Preview ONLY"
 
 	back = /obj/item/mod/control/pre_equipped/empty/covert
 
 /datum/outfit/assaultops_preview_background
-	name = "Stealth Ops - Background Dudes - Preview ONLY"
+	name = "Special Ops - Background Dudes - Preview ONLY"
 
 	uniform = /obj/item/clothing/under/syndicate/sniper
 	shoes = /obj/item/clothing/shoes/jackboots

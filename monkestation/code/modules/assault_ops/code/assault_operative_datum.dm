@@ -1,5 +1,5 @@
 /**
- * STEALTH OPERATIVE ANTAG DATUM
+ * SPECIAL OPERATIVE ANTAG DATUM
  */
 
 /datum/antagonist/assault_operative
@@ -27,8 +27,8 @@
 	//If not assigned a team by default ops will try to join existing ones, set this to TRUE to always create new team.
 	var/always_new_team = FALSE
 	var/spawn_text = "Your mission is to assault NTSS13 and get all of the GoldenEye keys that you can from the heads of staff that reside there. \
-	It will appear at the interrogator after it has been extracted from the head of staff. \
-	You must then upload the key to the GoldenEye upload terminal on this GoldenEye station. After you have completed your mission, \
+	It will appear at the interrogator after it has been extracted from them. \
+	You must then upload the key to the GoldenEye upload terminal near the interrogator. After you have completed your mission, \
 	The GoldenEye defence network will fall, and we will gain access to Nanotrasen's military systems. Good luck agent."
 	/// A link to our team monitor, used to track keycards.
 	var/datum/component/team_monitor/monitor
@@ -62,7 +62,7 @@
 
 /datum/antagonist/assault_operative/greet()
 	owner.current.playsound_local(get_turf(owner.current), 'monkestation/code/modules/assault_ops/sound/assault_operatives_greet.ogg', 30, 0, use_reverb = FALSE)
-	to_chat(owner, span_big("You are a stealth operative!"))
+	to_chat(owner, span_big("You are a Special Operative!"))
 	to_chat(owner, span_red(spawn_text))
 	owner.announce_objectives()
 
@@ -224,7 +224,7 @@
 	return finish_preview_icon(final_icon)
 
 /**
- * STEALTH OPERATIVE TEAM DATUM
+ * SPECIAL OPERATIVE TEAM DATUM
  */
 
 /datum/team/assault_operatives
@@ -300,7 +300,7 @@
 		return ASSAULT_RESULT_STALEMATE
 
 /**
- * STEALTH OPERATIVE JOB TYPE
+ * SPECIAL OPERATIVE JOB TYPE
  */
 /datum/job/assault_operative
 	title = ROLE_ASSAULT_OPERATIVE
