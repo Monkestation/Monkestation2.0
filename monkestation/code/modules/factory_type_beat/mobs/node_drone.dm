@@ -45,23 +45,19 @@
 	var/obj/structure/ore_vent/attached_vent = null
 	/// Set when the drone is begining to leave lavaland after the vent is secured.
 	var/escaping = FALSE
-	/// Timer to force the drone to return if it leaves the vent.
-	var/unbuckled_timer = null
 
 /mob/living/basic/node_drone/Initialize(mapload)
 	. = ..()
 	AddElement(/datum/element/ai_retaliate/enemies)
-	ADD_TRAIT(src, TRAIT_TENTACLE_IMMUNE, INNATE_TRAIT)
+	add_traits(list(TRAIT_TENTACLE_IMMUNE, TRAIT_ASHSTORM_IMMUNE, TRAIT_SNOWSTORM_IMMUNE, TRAIT_MINING_AOE_IMMUNE), INNATE_TRAIT)
 
 /mob/living/basic/node_drone/death(gibbed)
 	. = ..()
 	explosion(origin = src, light_impact_range = 1, smoke = 1)
 
 /mob/living/basic/node_drone/Destroy()
-	if(!isnull(attached_vent))
-		UnregisterSignal(attached_vent, COMSIG_MOVABLE_BUCKLE)
-		UnregisterSignal(attached_vent, COMSIG_MOVABLE_UNBUCKLE)
-		attached_vent?.node = null //clean our reference to the vent both ways.
+	if(attached_vent)
+		attached_vent.node = null
 		attached_vent = null
 	return ..()
 
@@ -81,36 +77,7 @@
 	if(flying_state == FLY_IN_STATE || flying_state == FLY_OUT_STATE)
 		icon_state = "mining_node_flying"
 
-/mob/living/basic/node_drone/Life()
-	. = ..()
-
-	if(!isnull(attached_vent))
-		update_appearance(UPDATE_ICON_STATE | UPDATE_OVERLAYS)
-		attached_vent.update_progress_bar()
-
-/mob/living/basic/node_drone/update_overlays()
-	. = ..()
-
-	if(attached_vent)
-		var/time_remaining = attached_vent?.wave_time_remaining()
-		var/wave_timers = attached_vent?.wave_timer
-		if(isnull(time_remaining) || isnull(wave_timers) || wave_timers == 0)
-			return
-		var/remaining_fraction = (time_remaining != 0) ? (time_remaining / wave_timers) : 0
-		if(remaining_fraction <= 0.3)
-			. += "node_progress_4"
-			return
-		if(remaining_fraction <= 0.55)
-			. += "node_progress_3"
-			return
-		if(remaining_fraction <= 0.80)
-			. += "node_progress_2"
-			return
-		. += "node_progress_1"
-		return
-
 /mob/living/basic/node_drone/proc/arrive(obj/structure/ore_vent/parent_vent)
-	src.ai_controller?.set_ai_status(AI_STATUS_OFF) // Turns off Ai if it has one.
 	attached_vent = parent_vent
 	maxHealth = 300 + ((attached_vent.boulder_size/BOULDER_SIZE_SMALL) * 100)
 	health = maxHealth
@@ -118,8 +85,6 @@
 	update_appearance(UPDATE_ICON_STATE)
 	pixel_z = 400
 	animate(src, pixel_z = 0, time = 2 SECONDS, easing = QUAD_EASING|EASE_OUT, flags = ANIMATION_PARALLEL)
-	RegisterSignal(attached_vent, COMSIG_MOVABLE_BUCKLE, PROC_REF(did_buckle))
-	RegisterSignal(attached_vent, COMSIG_MOVABLE_UNBUCKLE, PROC_REF(did_buckle))
 
 /**
  * Called when wave defense is completed. Visually flicks the escape sprite and then deletes the mob.
@@ -135,7 +100,6 @@
 		visible_message(span_notice("The drone flies away to safety as the vent is secured."))
 	else
 		visible_message(span_notice("The drone flies away to safety in fear. Next time DEFEND THE DRONE!"))
-	attached_vent?.pause_resume_wave(FALSE)
 	animate(src, pixel_z = 400, time = 2 SECONDS, easing = QUAD_EASING|EASE_IN, flags = ANIMATION_PARALLEL)
 	sleep(2 SECONDS)
 	if(funny_ending)
@@ -143,32 +107,15 @@
 		visible_message(span_notice("...or maybe not."))
 	qdel(src)
 
-/mob/living/basic/node_drone/proc/pre_escape(success)
-	var/time_out = FALSE
-	if(attached_vent)
-		if(!isnull(attached_vent?.wave_time_remaining()))
-			time_out = TRUE
-		attached_vent = null
-		update_appearance(UPDATE_ICON_STATE | UPDATE_OVERLAYS)
+/mob/living/basic/node_drone/proc/pre_escape(success = TRUE)
 	src.ai_controller?.set_ai_status(AI_STATUS_OFF) // Turns off Ai if it has one.
 	buckled?.unbuckle_mob(src) // Unbuckle us from whatever it is. Prevents runtimes.
 	pull_force = MOVE_FORCE_VERY_STRONG // You can no longer pull it. Time to go.
 	if(!escaping)
 		escaping = TRUE
 		flick("mining_node_escape", src)
-		addtimer(CALLBACK(src, PROC_REF(escape), time_out), 1.9 SECONDS)
+		addtimer(CALLBACK(src, PROC_REF(escape), !success), 1.9 SECONDS)
 		return
-
-/mob/living/basic/node_drone/proc/did_buckle(source, mob, was_buckled)
-	SIGNAL_HANDLER
-	if(mob == src)
-		attached_vent?.pause_resume_wave(was_buckled)
-		update_appearance(UPDATE_ICON_STATE | UPDATE_OVERLAYS)
-		if(was_buckled)
-			deltimer(unbuckled_timer)
-			unbuckled_timer = null
-		else if(isnull(unbuckled_timer))
-			unbuckled_timer = addtimer(CALLBACK(src, PROC_REF(pre_escape)), 12 SECONDS, TIMER_STOPPABLE)
 
 /// The node drone AI controller
 //	Generally, this is a very simple AI that will try to find a vent and latch onto it, unless attacked by a lavaland mob, who it will try to flee from.

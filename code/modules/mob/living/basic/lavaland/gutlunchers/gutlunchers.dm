@@ -36,7 +36,6 @@
 	RegisterSignal(src, COMSIG_HOSTILE_PRE_ATTACKINGTARGET, PROC_REF(pre_attack))
 	if(greyscale_config)
 		set_greyscale(colors = list(pick(possible_colors)))
-	AddElement(/datum/element/ai_retaliate)
 	if(!can_breed)
 		return
 	AddComponent(\

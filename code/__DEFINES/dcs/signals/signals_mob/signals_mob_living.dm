@@ -295,3 +295,20 @@
 #define COMSIG_LIVING_TABLE_LIMB_SLAMMING "living_table_limb_slamming"
 /// From /mob/living/update_offsets(animate) : (new_x, new_y, new_w, new_z, animate)
 #define COMSIG_LIVING_UPDATE_OFFSETS "living_update_offsets"
+
+/// From /datum/status_effect/proc/on_creation() : (datum/status_effect/effect)
+#define COMSIG_LIVING_STATUS_APPLIED "living_status_applied"
+
+/// From /datum/status_effect/proc/Destroy() : (datum/status_effect/effect)
+#define COMSIG_LIVING_STATUS_REMOVED "living_status_removed"
+
+/// From /datum/element/death_drops/on_death(mob/living/target, gibbed) : (list/loot, gibbed)
+#define COMSIG_LIVING_DROP_LOOT "living_drop_loot"
+	/// Prevent loot from being dropped
+	#define COMPONENT_NO_LOOT_DROP (1<<0)
+
+/// From /obj/item/crusher_trophy/on_mark_detonation(mob/living/target, mob/living/user) : (obj/item/crusher_trophy/used_trophy, mob/living/user)
+#define COMSIG_MOB_TROPHY_ACTIVATED(trophy_type) "mob_trophy_activated_[trophy_type]"
+
+/// From /obj/structure/ore_vent/proc/initiate_wave_win() : (obj/structure/ore_vent/vent)
+#define COMSIG_LIVING_ON_VENT_WIN "living_on_vent_win"

@@ -18,6 +18,8 @@ GLOBAL_LIST_EMPTY(total_extraction_beacons)
 	var/safe_for_living_creatures = TRUE
 	/// Maximum force that can be used to extract
 	var/max_force_fulton = MOVE_FORCE_STRONG
+	/// Duration for which extracted mobs are paralyzed
+	var/paralyze_duration = 32 SECONDS
 
 /obj/item/extraction_pack/examine()
 	. = ..()
@@ -62,10 +64,8 @@ GLOBAL_LIST_EMPTY(total_extraction_beacons)
 	if(thing.anchored)
 		return NONE
 
-	var/obj/structure/extraction_point/beacon = beacon_ref?.resolve()
+	var/atom/beacon = get_beacon(user)
 	if(isnull(beacon))
-		balloon_alert(user, "not linked!")
-		beacon_ref = null
 		return ITEM_INTERACT_BLOCKING
 	var/area/area = get_area(thing)
 	if(!can_use_indoors)
@@ -106,7 +106,7 @@ GLOBAL_LIST_EMPTY(total_extraction_beacons)
 
 	if(isliving(thing))
 		var/mob/living/creature = thing
-		creature.Paralyze(32 SECONDS) // Keep them from moving during the duration of the extraction
+		creature.Paralyze(paralyze_duration) // Keep them from moving during the duration of the extraction
 		ADD_TRAIT(creature, TRAIT_FORCED_STANDING, FULTON_PACK_TRAIT) // Prevents animation jank from happening
 		if(creature.buckled)
 			creature.buckled.unbuckle_mob(creature, TRUE) // Unbuckle them to prevent anchoring problems
@@ -120,10 +120,18 @@ GLOBAL_LIST_EMPTY(total_extraction_beacons)
 	var/mutable_appearance/balloon2 = mutable_appearance('icons/effects/fulton_balloon.dmi', "fulton_expand", layer = VEHICLE_LAYER, appearance_flags = RESET_COLOR | RESET_ALPHA | RESET_TRANSFORM | KEEP_APART)
 	balloon2.pixel_z = 10
 	holder_obj.add_overlay(balloon2)
-	addtimer(CALLBACK(src, PROC_REF(create_balloon), thing, user, holder_obj, balloon2), 0.4 SECONDS)
+	addtimer(CALLBACK(src, PROC_REF(create_balloon), thing, user, holder_obj, balloon2, get_turf(beacon)), 0.4 SECONDS)
 	return ITEM_INTERACT_SUCCESS
 
-/obj/item/extraction_pack/proc/create_balloon(atom/movable/thing, mob/living/user, obj/effect/extraction_holder/holder_obj, mutable_appearance/balloon2)
+/obj/item/extraction_pack/proc/get_beacon(mob/living/user)
+	var/obj/structure/extraction_point/beacon = beacon_ref?.resolve()
+	if(isnull(beacon))
+		balloon_alert(user, "not linked!")
+		beacon_ref = null
+		return null
+	return beacon
+
+/obj/item/extraction_pack/proc/create_balloon(atom/movable/thing, mob/living/user, obj/effect/extraction_holder/holder_obj, mutable_appearance/balloon2, turf/beacon_turf)
 	var/mutable_appearance/balloon = mutable_appearance('icons/effects/fulton_balloon.dmi', "fulton_balloon", layer = VEHICLE_LAYER, appearance_flags = RESET_COLOR | RESET_ALPHA | RESET_TRANSFORM | KEEP_APART)
 	balloon.pixel_z = 10
 	holder_obj.cut_overlay(balloon2)
@@ -150,7 +158,7 @@ GLOBAL_LIST_EMPTY(total_extraction_beacons)
 	sleep(3 SECONDS)
 
 	var/turf/flooring_near_beacon = list()
-	var/turf/beacon_turf = get_turf(beacon_ref.resolve())
+	beacon_turf = get_turf(beacon_ref?.resolve()) || beacon_turf
 	for(var/turf/floor as anything in RANGE_TURFS(1, beacon_turf))
 		if(!floor.is_blocked_turf())
 			flooring_near_beacon += floor
@@ -185,11 +193,83 @@ GLOBAL_LIST_EMPTY(total_extraction_beacons)
 	if(uses_left <= 0)
 		qdel(src)
 
+/obj/item/extraction_pack/networked
+	name = "networked fulton extraction pack"
+	desc = "A balloon that can be used to extract equipment or personnel to any fulton beacon or tapped ore vent within nearby \"Candela\" mining navigation networks. Anything not bolted down can be moved."
+	icon_state = "extraction_pack_networked"
+	paralyze_duration = 18 SECONDS
+
+/obj/item/extraction_pack/networked/choose_beacon(mob/user)
+	. = FALSE
+	var/list/possible_beacons = list()
+	for(var/obj/structure/extraction_point/extraction_point as anything in GLOB.total_extraction_beacons)
+		if(extraction_point.beacon_network in beacon_networks)
+			possible_beacons += extraction_point
+
+	for (var/datum/mining_beacon_network/network as anything in GLOB.mining_beacon_networks)
+		var/list/fulton_points = list()
+		var/node_located = FALSE
+		for (var/datum/component/candela_node/node as anything in network.linked_nodes)
+			if (node.fulton_point)
+				fulton_points += node.parent
+
+			if (node_located)
+				continue
+
+			if (get_dist(node.parent, user) <= MINING_BEACON_MAX_REACH && (user in viewers(MINING_BEACON_MAX_REACH, node.parent)))
+				node_located = TRUE
+
+		if (node_located)
+			possible_beacons |= fulton_points
+
+	if(!length(possible_beacons))
+		balloon_alert(user, "no beacons")
+		return
+
+	var/chosen_beacon = tgui_input_list(user, "Beacon to connect to", "Balloon Extraction Pack", sort_names(possible_beacons))
+	if(isnull(chosen_beacon))
+		return
+
+	beacon_ref = WEAKREF(chosen_beacon)
+	balloon_alert(user, "linked!")
+	return TRUE
+
+/obj/item/extraction_pack/networked/get_beacon(mob/living/user)
+	var/atom/beacon = beacon_ref?.resolve()
+	if (isnull(beacon))
+		balloon_alert(user, "not linked!")
+		beacon_ref = null
+		return null
+
+	// Anything that isn't an extraction point must've came from a Candela network, go through all of its nodes check if we can access it
+	if (istype(beacon, /obj/structure/extraction_point))
+		return beacon
+
+	for (var/datum/mining_beacon_network/network as anything in GLOB.mining_beacon_networks)
+		// Check if its even our target's network to begin with
+		var/target_net = FALSE
+		for (var/datum/component/candela_node/node as anything in network.linked_nodes)
+			if (node.parent == beacon)
+				target_net = TRUE
+				break
+
+		if (!target_net)
+			continue
+
+		for (var/datum/component/candela_node/node as anything in network.linked_nodes)
+			if (get_dist(node.parent, user) <= MINING_BEACON_MAX_REACH && (user in viewers(MINING_BEACON_MAX_REACH, node.parent)))
+				return beacon
+
+	balloon_alert(user, "out of network reach!")
+	return null
+
 /obj/item/fulton_core
 	name = "extraction beacon assembly kit"
 	desc = "When built, emits a signal which fulton recovery devices can lock onto. Activate in hand to unfold into a beacon."
 	icon = 'icons/obj/fulton.dmi'
 	icon_state = "folded_extraction"
+	/// Structure to spawn
+	var/point_type = /obj/structure/extraction_point
 
 /obj/item/fulton_core/attack_self(mob/user)
 	if(istype(get_area(user), /area/misc/hilbertshotel))
@@ -197,9 +277,14 @@ GLOBAL_LIST_EMPTY(total_extraction_beacons)
 		return
 
 	if(do_after(user,15,target = user) && !QDELETED(src))
-		new /obj/structure/extraction_point(get_turf(user))
+		new point_type(get_turf(user))
 		playsound(src, 'sound/items/deconstruct.ogg', vol = 50, vary = TRUE, extrarange = MEDIUM_RANGE_SOUND_EXTRARANGE)
 		qdel(src)
+
+/obj/item/fulton_core/networked
+	name = "networked extraction beacon assembly kit"
+	desc = "When built, emits a signal which fulton recovery devices within the same \"Candela\" navigation network can lock onto. Activate in hand to unfold into a beacon."
+	point_type = /obj/structure/extraction_point/networked
 
 /obj/structure/extraction_point
 	name = "fulton recovery beacon"
@@ -209,6 +294,8 @@ GLOBAL_LIST_EMPTY(total_extraction_beacons)
 	anchored = TRUE
 	density = FALSE
 	var/beacon_network = "station"
+	/// What type of core do we drop when picked up
+	var/core_type = /obj/item/fulton_core
 
 /obj/structure/extraction_point/Initialize(mapload)
 	. = ..()
@@ -223,6 +310,16 @@ GLOBAL_LIST_EMPTY(total_extraction_beacons)
 /obj/structure/extraction_point/update_overlays()
 	. = ..()
 	. += emissive_appearance(icon, "[icon_state]_light", src, alpha = src.alpha)
+
+/obj/structure/extraction_point/networked
+	name = "networked fulton recovery beacon"
+	desc = "A beacon for the fulton recovery system, capable of broadcasting its location through \"Candela\" navigation networks."
+	icon_state = "extraction_point_networked"
+	core_type = /obj/item/fulton_core/networked
+
+/obj/structure/extraction_point/networked/Initialize(mapload)
+	. = ..()
+	AddComponent(/datum/component/candela_node, new /datum/mining_beacon_network(), null, connection_pixel_x = base_pixel_w, connection_pixel_y = base_pixel_z - 2)
 
 /obj/effect/extraction_holder
 	name = "extraction holder"

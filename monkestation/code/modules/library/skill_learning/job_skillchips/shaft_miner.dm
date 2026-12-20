@@ -56,7 +56,7 @@
 	/mob/living/basic/mining/watcher/  = list("Watcher!","Watcher spotted!", "Watcher! I hate these things!", "Break the watcher!", "Dodge the ice!"),
 	/mob/living/basic/mining/brimdemon/ = list("Brimdemon!", "Brimdemon, watch the beams!", "Spotted a brimdemon!", "Keep your distance!"),
 	/mob/living/basic/mining/bileworm/ = list("Bileworm!", "Take out that bileworm!", "Kill the bileworm before it melts us all!", "Acid spreader!"),
-	/obj/structure/spawner/lavaland/ = list("Tendril!", "Don't let it take you with it!", "We got a tendril!", "Watch for beasties coming out!"),
+	/mob/living/basic/mining/tendril/ = list("Tendril!", "Don't let it take you with it!", "We got a tendril!", "Watch for beasties coming out!"),
 
 	//Mobs: Megafauna
 	/mob/living/basic/boss/blood_drunk_miner/ = list("BLOOD-DRUNK MINER! WATCH YOURSELVES!!", "THAT MINER WENT BLOOD-DRUNK!!", "WATCH THE BLOOD-DRUNK MINER!!", "BLOOD-DRUNK MINER! THAT'S WHAT HAPPENS WHEN YOU DRINK LEAFLOVERS!!"),

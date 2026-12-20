@@ -84,10 +84,11 @@
 /datum/bt_node/ai_behavior/maintain_distance/proc/retreat(datum/ai_controller/controller, atom/target, minimum_distance)
 	controller.change_ai_movement_type(/datum/ai_movement/basic_avoidance/backstep)
 	var/mob/pawn = controller.pawn
+	var/datum/component/leash/leash = pawn.GetComponent(/datum/component/leash)
 	if(face_target)
 		pawn.face_atom(target)
 	var/turf/next_step = get_step_away(pawn, target)
-	if(!isnull(next_step) && !next_step.is_blocked_turf(exclude_mobs = TRUE))
+	if(!isnull(next_step) && !next_step.is_blocked_turf(exclude_mobs = TRUE) && (!leash || get_dist(next_step, leash.owner) <= leash.distance))
 		controller.ai_movement.start_moving_towards(controller, next_step, 0, controller.movement_delay * 2)
 		return TRUE
 	var/list/all_dirs = GLOB.alldirs.Copy()
@@ -96,7 +97,7 @@
 	shuffle_inplace(all_dirs)
 	for(var/dir in all_dirs)
 		next_step = get_step(pawn, dir)
-		if(!isnull(next_step) && !next_step.is_blocked_turf(exclude_mobs = TRUE))
+		if(!isnull(next_step) && !next_step.is_blocked_turf(exclude_mobs = TRUE) && (!leash || get_dist(next_step, leash.owner) <= leash.distance))
 			controller.ai_movement.start_moving_towards(controller, next_step, 0, controller.movement_delay * 2)
 			return TRUE
 	return FALSE
@@ -106,11 +107,14 @@
 
 /datum/bt_node/ai_behavior/maintain_distance/cover_minimum_distance/retreat(datum/ai_controller/controller, atom/target, minimum_distance)
 	var/atom/movable/pawn = controller.pawn
+	var/datum/component/leash/leash = pawn.GetComponent(/datum/component/leash)
 	var/required_distance = minimum_distance - get_dist(pawn, target)
 	var/best_distance = 0
 	var/turf/chosen_turf
 	for(var/turf/open/potential_turf in oview(required_distance, pawn))
 		if(potential_turf.is_blocked_turf())
+			continue
+		if(leash && get_dist(potential_turf, leash.owner) > leash.distance)
 			continue
 		var/new_distance = get_dist(potential_turf, target)
 		if(new_distance > best_distance)

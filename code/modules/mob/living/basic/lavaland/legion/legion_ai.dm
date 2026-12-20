@@ -3,9 +3,11 @@
 	behavior_tree_json = "code/modules/mob/living/basic/lavaland/legion/legion.bt.json"
 	blackboard = list(
 		BB_TARGETING_STRATEGY = /datum/targeting_strategy/basic/legion,
+		BB_TARGET_PRIORITY_STRATEGY = /datum/target_priority_strategy/mining,
 		BB_TARGET_MINIMUM_STAT = HARD_CRIT,
 		BB_AGGRO_RANGE = 5, // Unobservant
-		BB_BASIC_MOB_FLEE_DISTANCE = 6,
+		BB_RANGED_SKIRMISH_MIN_DISTANCE = 4,
+		BB_RANGED_SKIRMISH_MAX_DISTANCE = 6,
 	)
 	ai_movement = /datum/ai_movement/basic_avoidance
 
@@ -14,6 +16,7 @@
 	behavior_tree_json = "code/modules/mob/living/basic/lavaland/legion/legion_brood.bt.json"
 	blackboard = list(
 		BB_TARGETING_STRATEGY = /datum/targeting_strategy/basic/legion,
+		BB_TARGET_PRIORITY_STRATEGY = /datum/target_priority_strategy/mining/low_node_priority,
 		BB_TARGET_MINIMUM_STAT = HARD_CRIT,
 	)
 	ai_movement = /datum/ai_movement/basic_avoidance

@@ -38,45 +38,22 @@
 		var/obj/item/crusher_trophy/T = t
 		. += span_notice("It has \a [T] attached, which causes [T.effect_desc()].")
 
-/obj/item/kinetic_crusher/sickle/afterattack(atom/target, mob/living/user, proximity_flag, clickparams)
-	if(proximity_flag && isliving(target))
-		var/mob/living/L = target
-		var/datum/status_effect/crusher_mark/CM = L.has_status_effect(/datum/status_effect/crusher_mark)
-		if(!CM || !L.remove_status_effect(/datum/status_effect/crusher_mark))
-			return
-		var/datum/status_effect/crusher_damage/C = L.has_status_effect(/datum/status_effect/crusher_damage)
-		if(!C)
-			C = L.apply_status_effect(/datum/status_effect/crusher_damage)
-		var/target_health = L.health
-		var/datum/status_effect/stacking/saw_bleed/sickle/existing_bleed = L.has_status_effect(/datum/status_effect/stacking/saw_bleed/sickle)
-		if(existing_bleed)
-			existing_bleed.add_stacks(4)
-		else
-			L.apply_status_effect(/datum/status_effect/stacking/saw_bleed/sickle, 4)
-		for(var/t in trophies)
-			var/obj/item/crusher_trophy/T = t
-			T.on_mark_detonation(target, user)
-		if(!QDELETED(L))
-			if(!QDELETED(C))
-				C.total_damage += target_health - L.health //we did some damage, but let's not assume how much we did
-			new /obj/effect/temp_visual/kinetic_blast(get_turf(L))
-			var/backstabbed = FALSE
-			var/combined_damage = detonation_damage
-			var/backstab_dir = get_dir(user, L)
-			var/def_check = L.getarmor(type = BOMB)
-			if((user.dir & backstab_dir) && (L.dir & backstab_dir))
-				backstabbed = TRUE
-				combined_damage += backstab_bonus
-				existing_bleed = L.has_status_effect(/datum/status_effect/stacking/saw_bleed/sickle) //updates the var to check for existing bleed again (which should absolutely exist)
-				if(existing_bleed)
-					existing_bleed.add_stacks(2)
-				else
-					L.apply_status_effect(/datum/status_effect/stacking/saw_bleed/sickle, 2)
-				playsound(user, 'sound/items/weapons/kinetic_accel.ogg', 100, TRUE) //Seriously who spelled it wrong
-
-			if(!QDELETED(C))
-				C.total_damage += combined_damage
-
-
-			SEND_SIGNAL(user, COMSIG_LIVING_CRUSHER_DETONATE, L, src, backstabbed)
-			L.apply_damage(combined_damage, BRUTE, blocked = def_check)
+/obj/item/kinetic_crusher/sickle/afterattack(mob/living/target, mob/living/user, clickparams)
+	if(!isliving(target))
+		return
+	for(var/obj/item/crusher_trophy/crusher_trophy as anything in trophies)
+		crusher_trophy.on_melee_hit(target, user)
+	if(QDELETED(target))
+		return
+	var/datum/status_effect/crusher_mark/mark = target.has_status_effect(/datum/status_effect/crusher_mark)
+	if(!mark)
+		return
+	var/backstabbed = mark.detonate(src, user)
+	if(QDELETED(target))
+		return
+	var/bleed_stacks = backstabbed ? 6 : 4
+	var/datum/status_effect/stacking/saw_bleed/sickle/existing_bleed = target.has_status_effect(/datum/status_effect/stacking/saw_bleed/sickle)
+	if(existing_bleed)
+		existing_bleed.add_stacks(bleed_stacks)
+	else
+		target.apply_status_effect(/datum/status_effect/stacking/saw_bleed/sickle, bleed_stacks)

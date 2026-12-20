@@ -2,7 +2,7 @@
 /// but teleporting if necessary.
 /datum/component/leash
 	/// The owner of the leash. If this is qdeleted, the leash is as well.
-	var/atom/movable/owner
+	var/atom/owner
 
 	/// The maximum distance you can move from your owner
 	var/distance
@@ -12,6 +12,11 @@
 
 	/// The object type to create on the new turf when forcibly teleporting out
 	var/force_teleport_in_effect
+
+	/// Avoid sending out "too far" bubbles
+	var/silent = FALSE
+	/// Should we snap instead of teleporting back?
+	var/snap_on_teleport = FALSE
 
 	var/beam_icon_state
 	var/beam_icon
@@ -27,7 +32,7 @@
 		performing_path_move = FALSE
 
 /datum/component/leash/Initialize(
-	atom/movable/owner,
+	atom/owner,
 	distance = 3,
 	force_teleport_out_effect,
 	force_teleport_in_effect,
@@ -35,6 +40,8 @@
 	beam_icon,
 	force_teleports = TRUE,
 	break_callback,
+	silent = FALSE,
+	snap_on_teleport = FALSE,
 )
 	. = ..()
 
@@ -42,8 +49,8 @@
 		stack_trace("Parent must be a movable")
 		return COMPONENT_INCOMPATIBLE
 
-	if (!ismovable(owner))
-		stack_trace("[owner] (owner) is not a movable")
+	if (!isatom(owner))
+		stack_trace("[owner] (owner) is not an atom")
 		return COMPONENT_INCOMPATIBLE
 
 	if (!isnum(distance))
@@ -66,8 +73,16 @@
 	src.beam_icon = beam_icon
 	src.force_teleports = force_teleports
 	src.break_callback = break_callback
+	src.silent = silent
+	src.snap_on_teleport = snap_on_teleport
 
 	RegisterSignal(owner, COMSIG_QDELETING, PROC_REF(on_owner_qdel))
+
+	RegisterSignal(parent, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(on_parent_pre_move))
+	check_distance()
+
+	if (!ismovable(owner))
+		return
 
 	var/static/list/container_connections = list(
 		COMSIG_MOVABLE_MOVED = PROC_REF(on_owner_moved),
@@ -75,9 +90,6 @@
 
 	AddComponent(/datum/component/connect_containers, owner, container_connections)
 	RegisterSignal(owner, COMSIG_MOVABLE_MOVED, PROC_REF(on_owner_moved))
-	RegisterSignal(parent, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(on_parent_pre_move))
-
-	check_distance()
 
 /datum/component/leash/Destroy()
 	owner = null
@@ -115,7 +127,7 @@
 	if (get_dist(new_location_turf, owner) <= distance)
 		return NONE
 
-	if (ismob(source))
+	if (ismob(source) && !silent)
 		source.balloon_alert(source, "too far!")
 
 	return COMPONENT_MOVABLE_BLOCK_PRE_MOVE
@@ -171,10 +183,15 @@
 /datum/component/leash/proc/force_teleport_back(reason)
 	PRIVATE_PROC(TRUE)
 
+	if (snap_on_teleport)
+		qdel(src)
+		return
+
 	if(!force_teleports)
 		if(break_callback)
 			break_callback.Invoke()
 		qdel(src)
+		return
 
 	var/atom/movable/movable_parent = parent
 
@@ -189,7 +206,8 @@
 		new force_teleport_in_effect(movable_parent.loc)
 
 	if (ismob(movable_parent))
-		movable_parent.balloon_alert(movable_parent, "moved out of range!")
+		if(!silent)
+			movable_parent.balloon_alert(movable_parent, "moved out of range!")
 
 	SEND_SIGNAL(parent, COMSIG_LEASH_FORCE_TELEPORT)
 

@@ -71,10 +71,10 @@
 /obj/item/crusher_trophy/bear_paw/effect_desc()
 	return "mark detonation to attack twice if you are below half your life"
 
-/obj/item/crusher_trophy/bear_paw/on_mark_detonation(mob/living/target, mob/living/user)
+/obj/item/crusher_trophy/bear_paw/on_mark_detonation(mob/living/target, mob/living/user, obj/item/kinetic_crusher/pkc)
+	. = ..()
 	if(user.health / user.maxHealth > 0.5)
 		return
-	var/obj/item/I = user.get_active_held_item()
-	if(!I)
-		return
-	I.melee_attack_chain(user, target, null)
+	var/obj/item/weapon = user.get_active_held_item()
+	if(weapon)
+		addtimer(CALLBACK(weapon, TYPE_PROC_REF(/obj/item, melee_attack_chain), user, target), 0.1 SECONDS)

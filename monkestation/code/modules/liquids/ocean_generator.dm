@@ -102,10 +102,10 @@
 		/mob/living/basic/mining/lobstrosity/lava = 20,
 		/mob/living/basic/mining/brimdemon = 20,
 		/mob/living/basic/mining/goldgrub = 10,
-		/obj/structure/spawner/lavaland/ocean = 2,
-		/obj/structure/spawner/lavaland/ocean/goliath = 3,
-		/obj/structure/spawner/lavaland/ocean/legion = 3,
-		/obj/structure/spawner/lavaland/ocean/fish = 1, // a rare fish challenger approaches!
+		/obj/structure/spawner/ocean = 2,
+		/obj/structure/spawner/ocean/goliath = 3,
+		/obj/structure/spawner/ocean/legion = 3,
+		/obj/structure/spawner/ocean/fish = 1, // a rare fish challenger approaches!
 	)
 
 	flora_spawn_list = null
@@ -228,8 +228,8 @@
 			var/can_spawn = TRUE
 
 			// prevents tendrils spawning in each other's collapse range
-			if(ispath(picked_mob, /obj/structure/spawner/lavaland))
-				for(var/obj/structure/spawner/lavaland/spawn_blocker in range(2, gen_turf))
+			if(ispath(picked_mob, /obj/structure/spawner/ocean))
+				for(var/obj/structure/spawner/ocean/spawn_blocker in range(2, gen_turf))
 					can_spawn = FALSE
 					break
 			// if the random is not a tendril (hopefully meaning it is a mob), avoid spawning if there's another one within 12 tiles

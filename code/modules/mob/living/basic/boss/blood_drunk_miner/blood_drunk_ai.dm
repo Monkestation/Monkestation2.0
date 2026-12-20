@@ -12,11 +12,11 @@
 		BB_AGGRO_RANGE = 18, // oh fuck oh shit
 	)
 
-	movement_delay = 0.3 SECONDS
+	movement_delay = 0.25 SECONDS
 	ai_movement = /datum/ai_movement/basic_avoidance
 
 /datum/ai_controller/blood_drunk_miner/doom
-	movement_delay = 0.8 SECONDS
+	movement_delay = 0.5 SECONDS
 
 /datum/bt_node/subtree/blood_drunk_miner_combat
 	behavior_tree_json = "code/modules/mob/living/basic/boss/blood_drunk_miner/blood_drunk_miner_combat.bt.json"

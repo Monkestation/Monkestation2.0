@@ -296,7 +296,7 @@
 	icon_state = "crusher"
 	granted_item = list(
 		/obj/item/crusher_trophy/watcher_wing,
-		/obj/item/crusher_trophy/blaster_tubes/magma_wing,
+		/obj/item/crusher_trophy/magma_wing,
 		/obj/item/crusher_trophy/legion_skull,
 		/obj/item/crusher_trophy/wolf_ear,
 	)
@@ -305,7 +305,7 @@
 	name = "bitrunning gear: premium proto-kinetic crusher mods"
 	icon_state = "crusher+"
 	granted_item = list(
-		/obj/item/crusher_trophy/watcher_wing/ice_wing,
+		/obj/item/crusher_trophy/ice_wing,
 		/obj/item/crusher_trophy/blaster_tubes,
 		/obj/item/crusher_trophy/miner_eye,
 		/obj/item/crusher_trophy/tail_spike,

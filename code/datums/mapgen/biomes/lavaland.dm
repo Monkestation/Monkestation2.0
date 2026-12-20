@@ -1,6 +1,7 @@
 /datum/biome/lavaland
 	open_turf_type = /turf/open/misc/asteroid/basalt/lava_land_surface
 	closed_turf_type = /turf/closed/mineral/volcanic
+	mob_exclusion_radius = 9
 
 /datum/biome/lavaland/basalt
 	closed_turf_type = /turf/closed/mineral/random/volcanic
@@ -18,9 +19,7 @@
 		/mob/living/basic/mining/bileworm = 10,
 		/mob/living/basic/mining/lobstrosity/lava = 20,
 		/mob/living/basic/mining/goldgrub = 15,
-		/obj/structure/spawner/lavaland = 1,
-		/obj/structure/spawner/lavaland/goliath = 3,
-		/obj/structure/spawner/lavaland/legion = 3,
+		/mob/living/basic/mining/tendril = 7,
 	)
 
 	flora_types = list(
@@ -56,9 +55,7 @@
 		/mob/living/basic/mining/brimdemon = 40,
 		/mob/living/basic/mining/lobstrosity/lava = 40,
 		/mob/living/basic/mining/goldgrub = 35,
-		/obj/structure/spawner/lavaland = 2,
-		/obj/structure/spawner/lavaland/goliath = 3,
-		/obj/structure/spawner/lavaland/legion = 3,
+		/mob/living/basic/mining/tendril = 8,
 	)
 
 	flora_types = list(
@@ -93,9 +90,7 @@
 		/mob/living/basic/mining/brimdemon = 15,
 		/mob/living/basic/mining/lobstrosity/lava = 25,
 		/mob/living/basic/mining/goldgrub = 15,
-		/obj/structure/spawner/lavaland = 2,
-		/obj/structure/spawner/lavaland/goliath = 1,
-		/obj/structure/spawner/lavaland/legion = 3,
+		/mob/living/basic/mining/tendril = 6,
 	)
 
 	flora_types = list(

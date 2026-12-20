@@ -57,9 +57,10 @@
 	if(!smoothing_flags)
 		update_appearance()
 	RegisterSignal(src, COMSIG_ATOM_AFTER_SUCCESSFUL_INITIALIZED_ON, PROC_REF(on_atom_inited))
+	RegisterSignal(src, SIGNAL_REMOVETRAIT(TRAIT_LAVA_STOPPED), PROC_REF(drop_contents_into_lava))
 
 /turf/open/lava/Destroy()
-	UnregisterSignal(src, COMSIG_ATOM_AFTER_SUCCESSFUL_INITIALIZED_ON)
+	UnregisterSignal(src, list(COMSIG_ATOM_AFTER_SUCCESSFUL_INITIALIZED_ON, SIGNAL_REMOVETRAIT(TRAIT_LAVA_STOPPED)))
 	for(var/mob/living/leaving_mob in contents)
 		leaving_mob.RemoveElement(/datum/element/perma_fire_overlay)
 		REMOVE_TRAIT(leaving_mob, TRAIT_NO_EXTINGUISH, TURF_TRAIT)
@@ -253,6 +254,19 @@
 	if(HAS_TRAIT(src, TRAIT_LAVA_STOPPED))
 		return TRUE
 	return FALSE
+
+/**
+ * Called when a lava stopper (Catwalks/boulder platforms) is removed and it's contents need to be subjected to the lava underneath.
+ */
+/turf/open/lava/proc/drop_contents_into_lava()
+	SIGNAL_HANDLER
+	balloon_alert_to_viewers("[pick("splash","pshhhh","hiss","blorble")]!")
+	playsound(src, 'sound/items/match_strike.ogg', 15, TRUE)
+	for(var/atom/movable/each_content as anything in contents)
+		on_atom_inited(src, each_content)
+	if(burn_stuff())
+		START_PROCESSING(SSobj, src)
+	return TRUE
 
 ///Generic return value of the can_burn_stuff() proc. Does nothing.
 #define LAVA_BE_IGNORING 0

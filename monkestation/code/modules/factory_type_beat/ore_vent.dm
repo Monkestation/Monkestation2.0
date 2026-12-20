@@ -1,13 +1,15 @@
-#define MAX_ARTIFACT_ROLL_CHANCE 10
+#define ARTIFACT_ROLL_CHANCE 7
 #define MINERAL_TYPE_OPTIONS_RANDOM 4
 #define MINERALS_PER_BOULDER 3
 #define MAX_MINERAL_PICK_ATTEMPTS 10
+#define ORE_VENT_MOB_LEASH_RANGE 7
 
 /obj/structure/ore_vent
 	name = "ore vent"
 	desc = "An ore vent, brimming with underground ore. Scan with an advanced mining scanner to start extracting ore from it."
 	icon = 'monkestation/code/modules/factory_type_beat/icons/terrain.dmi'
 	icon_state = "ore_vent"
+	base_icon_state = "ore_vent"
 	move_resist = MOVE_FORCE_EXTREMELY_STRONG
 	resistance_flags = INDESTRUCTIBLE | LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF //This thing will take a beating.
 	anchored = TRUE
@@ -20,8 +22,8 @@
 	var/discovered = FALSE
 	/// Is this type of vent exempt from the map's vent budget/limit? Think the free iron/glass vent or boss vents. This also causes it to not roll for random mineral breakdown.
 	var/unique_vent = FALSE
-	/// What icon_state do we use when the ore vent has been tapped?
-	var/icon_state_tapped = "ore_vent_active"
+	/// Does this vent spawn a node drone when tapped? Currently unique to boss vents so try not to VV it.
+	var/spawn_drone_on_tap = TRUE
 	/// A weighted list of what minerals are contained in this vent, with weight determining how likely each mineral is to be picked in produced boulders.
 	var/list/mineral_breakdown = list()
 	/// What size boulders does this vent produce?
@@ -36,15 +38,11 @@
 		MEDIUM_VENT_TYPE = 5,
 		SMALL_VENT_TYPE = 7,
 	)
+	/// The number of waves a vent will spawn to protect itself. See the spawner component for more details.
 	var/wave_timer = WAVE_DURATION_SMALL
-
-	/// Visual indicator for progress.
-	var/obj/effect/world_progressbar/progress_bar
 
 	/// What string do we use to warn the player about the excavation event?
 	var/excavation_warning = "Are you ready to excavate this ore vent?"
-	///Are we currently spawning mobs?
-	var/spawning_mobs = FALSE
 		/// A list of mobs that can be spawned by this vent during a wave defense event.
 	var/list/defending_mobs = list(
 		/mob/living/basic/mining/goliath,
@@ -60,16 +58,26 @@
 		/obj/item/mining_scanner,
 	)
 
+	/// Turf above us that we're currently tracking, stored in case of movement jank
+	var/turf/tracked_turf = null
+	/// Visual overlay for our vent tap
+	var/obj/effect/abstract/vent_visual = null
+	/// Underlay visual for when we turn transparent
+	var/obj/effect/abstract/top_bit = null
+	/// Are we currently hiding our top half because someone is above us?
+	var/trimmed = FALSE
+	/// Power flags we provide for our network
+	var/network_power_flags = CANDELA_NETWORK_POWERED
+	/// Is this vent being boosted by a Candela network?
+	var/boosted = FALSE
+
 	/// What base icon_state do we use for this vent's boulders?
 	var/boulder_icon_state = "boulder"
 	/// Percent chance that this vent will produce an artifact boulder.
-	var/artifact_chance = 0
-	/**
-	 * Timer id or time left to prevent the wave defense from being started multiple times.
-	 * vent_timer will be null, a timer id, "tr=<time remaining>" or "starting" if that somehow happens.
-	 * "inf" for infinite duration, for boss fights or special vent tapping requirements.
-	 */
-	var/vent_timer = null
+	var/artifact_chance = ARTIFACT_ROLL_CHANCE
+	/// We use a cooldown to prevent the wave defense from being started multiple times.
+	COOLDOWN_DECLARE(wave_cooldown)
+	/// We use a cooldown to prevent players from tapping boulders rapidly from vents.
 	COOLDOWN_DECLARE(manual_vent_cooldown)
 
 /obj/structure/ore_vent/Initialize(mapload)
@@ -85,34 +93,25 @@
 	)
 	if(tapped)
 		SSore_generation.processed_vents += src
-		icon_state = icon_state_tapped
-		update_appearance(UPDATE_ICON_STATE)
-		add_overlay(mutable_appearance('monkestation/code/modules/factory_type_beat/icons/terrain.dmi', "well", ABOVE_MOB_LAYER, src, GAME_PLANE))
+		become_tapped()
 
 	RegisterSignal(src, COMSIG_SPAWNER_SPAWNED_DEFAULT, PROC_REF(anti_cheese))
 	RegisterSignal(src, COMSIG_SPAWNER_SPAWNED, PROC_REF(log_mob_spawned))
 	AddElement(/datum/element/give_turf_traits, string_list(list(TRAIT_NO_TERRAFORM)))
+	set_turf_tracking()
 	return ..()
 
 /obj/structure/ore_vent/Destroy()
-	QDEL_NULL(progress_bar)
-	if(!isnull(vent_timer))
-		deltimer(vent_timer) // Will return false on an invalid id and not have issues with the prefix.
+	QDEL_NULL(vent_visual)
+	QDEL_NULL(top_bit)
+	if(tracked_turf)
+		UnregisterSignal(tracked_turf, list(COMSIG_ATOM_ENTERED, COMSIG_ATOM_EXITED))
+		tracked_turf = null
 	SSore_generation.possible_vents -= src
 	node = null
 	if(tapped)
 		SSore_generation.processed_vents -= src
 	return ..()
-
-/obj/structure/ore_vent/proc/update_progress_bar()
-	var/time_remaining = wave_time_remaining()
-	var/wave_timers = wave_timer
-	if(tapped || isnull(time_remaining) || isnull(wave_timers) || wave_timers == 0)
-		QDEL_NULL(progress_bar)
-		return
-	if(QDELETED(progress_bar))
-		progress_bar = new(null, src, 1, src, "border", null, "prog_bar", FALSE, "#6699FF", "#FFEE8C", "#FF0033", null, TRUE, -1)
-	progress_bar.update((time_remaining != 0) ? 1 - (time_remaining / wave_timers) : 0)
 
 /obj/structure/ore_vent/attackby(obj/item/attacking_item, mob/user, list/modifiers, list/attack_modifiers)
 	. = ..()
@@ -181,6 +180,8 @@
 				. += span_notice("This vent produces [span_bold("large")] boulders containing [ore_string]")
 	else
 		. += span_notice("This vent can be scanned with a [span_bold("Mining Scanner")].")
+	if(artifact_chance)
+		. += span_notice("This vent has a low chance to produce an [span_bold("artifact boulder.")] These may contain rare minerals or strange artifacts.")
 
 /obj/structure/ore_vent/add_context(atom/source, list/context, obj/item/held_item, mob/living/user)
 	if(is_type_in_list(held_item, scanning_equipment))
@@ -242,8 +243,60 @@
  * This also means a large boulder can highroll a boulder with a full stack of 50 sheets of material.
  * @params ore_floor The number of minerals already rolled. Used to scale the logarithmic function.
  */
-/obj/structure/ore_vent/proc/ore_quantity_function(ore_floor)
-	return SHEET_MATERIAL_AMOUNT * max(round(boulder_size * (log(rand(1 + ore_floor, 4 + ore_floor)) ** -1)), 1)
+/obj/structure/ore_vent/proc/ore_quantity_function(ore_floor, ore_per_size = SHEET_MATERIAL_AMOUNT)
+	return ore_per_size * max(round(boulder_size * (log(rand(1 + ore_floor, 4 + ore_floor)) ** -1)), 1)
+
+/**
+ * This confirms that the user wants to start the wave defense event, and that they can start it.
+ */
+/obj/structure/ore_vent/proc/pre_wave_defense(mob/user, spawn_drone = TRUE, mech_scan = FALSE)
+	if(tgui_alert(user, excavation_warning, "Begin defending ore vent?", list("Yes", "No")) != "Yes")
+		return FALSE
+	if(!COOLDOWN_FINISHED(src, wave_cooldown) || QDELETED(src))
+		return FALSE
+	COOLDOWN_START(src, wave_cooldown, INFINITY)
+	//This is where we start spitting out mobs.
+	Shake(duration = 3 SECONDS)
+	if(QDELETED(src))
+		return FALSE
+	if(spawn_drone)
+		node = new /mob/living/basic/node_drone(loc)
+		node.arrive(src)
+		RegisterSignals(node, list(COMSIG_QDELETING, COMSIG_LIVING_DEATH, COMSIG_MOVABLE_MOVED), PROC_REF(handle_wave_conclusion))
+
+	add_shared_particles(/particles/smoke/ash)
+	for(var/i in 1 to 5) // Clears the surroundings of the ore vent before starting wave defense.
+		if(QDELETED(src))
+			return FALSE
+		for(var/turf/rock in oview(i, src))
+			if(istype(rock, /turf/closed/mineral)) //Solid wall checks: Mine out the wall, but start skipping more as we move farther away.
+				if(prob((i * 15) - 25))
+					continue
+				var/turf/closed/mineral/drillable = rock
+				drillable.gets_drilled(user, FALSE)
+				if(prob(15))
+					new /obj/effect/decal/cleanable/rubble(rock) // Only throw rubble when we actually mine something, and not all the time.
+				continue //skip the rest of the checks
+
+			if(istype(rock, /turf/open/misc/asteroid) && prob(10)) // Open rock floors: make rubble decals occasionally.
+				new /obj/effect/decal/cleanable/rubble(rock)
+				continue
+
+			if(istype(rock, /turf/open/lava)) // Lava turfs, skip as we get farther away, otherwise produce a boulder and make it a platform, lasting the whole wave.
+				if(prob((i * 15) - 35)) // We want to skip these less than the mining walls, since lava is more common to deal with.
+					continue
+
+				var/obj/item/boulder/produced = produce_boulder(FALSE)
+				var/obj/structure/lattice/catwalk/boulder/platform = produced.create_platform(rock, null, (wave_timer / 5) * 75 SECONDS) // We have to finangle the number a bit to turn it into a timer again.
+
+				if(!platform || !QDELETED(produced))
+					qdel(produced)
+					continue
+				platform.alpha = 0
+				platform.pixel_z = -16
+				animate(platform, alpha = 255, time = 2 SECONDS, pixel_z = 0, easing = QUAD_EASING|EASE_OUT)
+		sleep(0.6 SECONDS)
+	return TRUE
 
 /**
  * Starts the wave defense event, which will spawn a number of lavaland mobs based on the size of the ore vent.
@@ -254,20 +307,24 @@
 	AddComponent(\
 		/datum/component/spawner, \
 		spawn_types = defending_mobs, \
-		spawn_time = (10 SECONDS + (5 SECONDS * (boulder_size/5))), \
+		spawn_time = 7.5 SECONDS, \
 		max_spawned = 10, \
-		max_spawn_per_attempt = (1 + (boulder_size/5)), \
+		max_spawn_per_attempt = round(boulder_size/5), \
+		max_spawn_types_per_attempt = 2, \
 		spawn_text = "emerges to assault", \
 		spawn_distance = 4, \
 		spawn_distance_exclude = 3, \
+		initial_spawn_delay = 6 SECONDS, \
+		spawner_logic = SPAWN_BY_WAVE_BEHAVIOR, \
+		max_waves = wave_timer, \
+		effect = /obj/effect/temp_visual/dust_cloud, \
+		sound_effect = 'sound/effects/node_drilling.ogg', \
+		spawn_windup = 0.9 SECONDS, \
+		linked_mob = node, \
 	)
-
-	vent_timer = "tl=" + "[wave_timer]"
-	node.ai_controller?.reset_ai_status()
-	spawning_mobs = TRUE
-	icon_state = icon_state_tapped
+	COOLDOWN_START(src, wave_cooldown, INFINITY)
+	RegisterSignal(src, COMSIG_VENT_WAVE_CONCLUDED, PROC_REF(handle_wave_conclusion))
 	update_appearance(UPDATE_ICON_STATE)
-	update_progress_bar()
 
 /**
  * Called when the wave defense event ends, after a variable amount of time in start_wave_defense.
@@ -277,76 +334,162 @@
  *
  * Also gives xp and mining points to all nearby miners in equal measure.
  */
-/obj/structure/ore_vent/proc/handle_wave_conclusion()
+/obj/structure/ore_vent/proc/handle_wave_conclusion(datum/source)
 	SIGNAL_HANDLER
 
-	QDEL_NULL(progress_bar)
-	SEND_SIGNAL(src, COMSIG_SPAWNER_STOP_SPAWNING)
-	var/remaining_time = null // Support for time out failure later
-	if(!isnull(vent_timer))
-		remaining_time = src.wave_time_remaining()
-		deltimer(vent_timer)
-		vent_timer = null // Needed if the wave ends early.
 	remove_shared_particles(/particles/smoke/ash)
-	if((!QDELETED(node) || istype(src, /obj/structure/ore_vent/boss)) && isnull(remaining_time)) ///The Node Drone has survived the wave defense long enough, and the ore vent is tapped.
-		tapped = TRUE
-		SSore_generation.processed_vents += src
+	UnregisterSignal(src, COMSIG_VENT_WAVE_CONCLUDED)
+	//happens in COMSIG_QDELETING
+	if(QDELETED(node) || node.stat == DEAD)
+		initiate_wave_loss(loss_message = "\the [src] creaks and groans as the mining attempt fails, and the vent closes back up.")
+		return
+
+	//happens in COMSIG_MOVABLE_MOVED
+	if(get_turf(node) != get_turf(src))
+		initiate_wave_loss(loss_message = "The [node] detaches from the [src], and the vent closes back up!")
+		return //Start over!
+
+	initiate_wave_win()
+
+/**
+ * Handles reseting our ore vent to its original state so we can start over
+ */
+/obj/structure/ore_vent/proc/initiate_wave_loss(loss_message)
+	visible_message(span_danger(loss_message))
+	playsound(src, 'sound/effects/rock/rock_break.ogg', 50)
+	update_appearance(UPDATE_ICON_STATE)
+	reset_drone(success = FALSE)
+	COOLDOWN_RESET(src, wave_cooldown)
+
+/**
+ * Handles winning the event, gives everyone a payout and start boulder production
+ */
+/obj/structure/ore_vent/proc/initiate_wave_win(forced = FALSE)
+	become_tapped() //The Node Drone has survived the wave defense, and the ore vent is tapped.
+	SSore_generation.processed_vents += src
+	if(!forced)
 		log_game("Ore vent [key_name_and_tag(src)] was tapped")
 		SSblackbox.record_feedback("tally", "ore_vent_completed", 1, type)
 		balloon_alert_to_viewers("vent tapped!")
-		icon_state = icon_state_tapped
-		update_appearance(UPDATE_ICON_STATE)
-		UnregisterSignal(node, COMSIG_QDELETING)
-		qdel(GetComponent(/datum/component/gps))
-	else
-		visible_message(span_danger("\the [src] creaks and groans as the mining attempt fails, and the vent closes back up."))
-		icon_state = initial(icon_state)
-		update_appearance(UPDATE_ICON_STATE)
-		node = null
-		return //Bad end, try again.
+	playsound(node, 'sound/effects/node_victory.ogg', 40, TRUE)
+	qdel(GetComponent(/datum/component/gps))
+	reset_drone(success = TRUE)
+
+	if(forced)
+		return
 
 	for(var/mob/living/miner in range(7, src)) //Give the miners who are near the vent points and xp.
+		SEND_SIGNAL(miner, COMSIG_LIVING_ON_VENT_WIN, src)
 		var/obj/item/card/id/user_id_card = miner.get_idcard(TRUE)
 		if(miner.stat <= SOFT_CRIT)
 			miner.mind?.adjust_experience(/datum/skill/mining, MINING_SKILL_BOULDER_SIZE_XP * boulder_size)
 		if(!user_id_card)
 			continue
 		var/point_reward_val = (MINER_POINT_MULTIPLIER * boulder_size) - MINER_POINT_MULTIPLIER // We remove the base value of discovering the vent
-		user_id_card.registered_account.mining_points += point_reward_val
-		user_id_card.registered_account.bank_card_talk("You have been awarded [point_reward_val] mining points for your efforts.")
-		GLOB.lavaland_points_generated += point_reward_val
-	node.pre_escape() //Visually show the drone is done and flies away.
+		if(user_id_card.registered_account)
+			user_id_card.registered_account.mining_points += point_reward_val
+			user_id_card.registered_account.bank_card_talk("You have been awarded [point_reward_val] mining points for your efforts.")
+			GLOB.lavaland_points_generated += point_reward_val
+
+/**
+ * Sends our node back to base and cleans up after the reference
+ */
+/obj/structure/ore_vent/proc/reset_drone(success = TRUE)
+	if(isnull(node))
+		return
+	UnregisterSignal(node, list(COMSIG_QDELETING, COMSIG_LIVING_DEATH, COMSIG_MOVABLE_MOVED))
+	if(success)
+		node.pre_escape(success = TRUE)
 	node = null
-	add_overlay(mutable_appearance('monkestation/code/modules/factory_type_beat/icons/terrain.dmi', "well", ABOVE_MOB_LAYER, src, GAME_PLANE))
 
-/**
- * Called when the vent needs to pause or resume the wave progress. Usually called by the node drone.
- */
-/obj/structure/ore_vent/proc/pause_resume_wave(start)
-	var/timeleft = wave_time_remaining()
-	if(!isnull(timeleft))
-		if(start && findtext(vent_timer, "tl=", 1, 4))
-			vent_timer = addtimer(CALLBACK(src, PROC_REF(handle_wave_conclusion)), timeleft, TIMER_STOPPABLE)
+/obj/structure/ore_vent/proc/add_tapped_visual()
+	if (vent_visual)
+		vis_contents |= vent_visual
+		return
 
-		if(!start && timeleft(vent_timer))
-			deltimer(vent_timer)
-			vent_timer = "tl=" + "[timeleft]"
+	vent_visual = new(src)
+	vent_visual.icon = 'monkestation/code/modules/factory_type_beat/icons/terrain.dmi'
+	vent_visual.icon_state = "well"
+	vent_visual.layer = ABOVE_MOB_LAYER
+	vent_visual.vis_flags = VIS_INHERIT_PLANE | VIS_INHERIT_ID
+	vent_visual.overlays += emissive_appearance('monkestation/code/modules/factory_type_beat/icons/terrain.dmi', "well_e", src, alpha = 192)
+	vis_contents += vent_visual
 
-		update_progress_bar()
+/obj/structure/ore_vent/update_icon_state()
+	if (tapped)
+		icon_state = "[base_icon_state]_active"
+	else
+		icon_state = base_icon_state
+	if (trimmed)
+		icon_state = "[icon_state]_trimmed"
+	return ..()
 
-/**
- * Returns time remaining of the current wave defense.
- * Will return the current active timer or a saved recorded time from a previous timer using the tl= prefix.
- */
-/obj/structure/ore_vent/proc/wave_time_remaining()
-	var/timeleft = null
-	if(!isnull(vent_timer) && !findtext(vent_timer, "inf"))
-		if(findtext(vent_timer, "tl=", 1, 4))
-			timeleft = text2num(copytext(vent_timer, 4))
-		else
-			timeleft = timeleft(vent_timer)
+/obj/structure/ore_vent/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change)
+	. = ..()
+	set_turf_tracking()
 
-	return timeleft
+/// Update the turf which we track for mobs entering/exiting
+/obj/structure/ore_vent/proc/set_turf_tracking()
+	if (tracked_turf)
+		UnregisterSignal(tracked_turf, list(COMSIG_ATOM_ENTERED, COMSIG_ATOM_EXITED))
+
+	tracked_turf = locate(x, y + 1, z)
+	if (!isnull(tracked_turf))
+		RegisterSignal(tracked_turf, COMSIG_ATOM_ENTERED, PROC_REF(on_entered))
+		RegisterSignal(tracked_turf, COMSIG_ATOM_EXITED, PROC_REF(on_exited))
+
+/obj/structure/ore_vent/proc/on_entered(atom/source, atom/movable/entered)
+	SIGNAL_HANDLER
+
+	if (!isliving(entered))
+		return
+
+	if (!trimmed)
+		trim_vent()
+
+/obj/structure/ore_vent/proc/on_exited(atom/source, atom/movable/exited, direction)
+	SIGNAL_HANDLER
+
+	if (!isliving(exited) || !isnull(locate(/mob/living) in tracked_turf))
+		return
+
+	if (trimmed)
+		untrim_vent()
+
+/// Turn the top part of the vent transparent and clickthrough
+/obj/structure/ore_vent/proc/trim_vent()
+	trimmed = TRUE
+	update_appearance(UPDATE_ICON_STATE)
+
+	if (vent_visual)
+		vent_visual.vis_flags &= ~VIS_INHERIT_ID
+		vent_visual.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+
+	if (!top_bit)
+		top_bit = new(src)
+		top_bit.icon = 'monkestation/code/modules/factory_type_beat/icons/terrain.dmi'
+		// Because its transparent we can't just underlay the full thing
+		top_bit.icon_state = "[base_icon_state][tapped ? "_active" : ""]_trimmed_top"
+		top_bit.layer = ABOVE_MOB_LAYER
+		top_bit.vis_flags = VIS_INHERIT_PLANE | VIS_INHERIT_LAYER | VIS_UNDERLAY
+		top_bit.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+
+	vis_contents |= top_bit
+	animate(src, 0.5 SECONDS, alpha = 128)
+
+/// Revert the transparency of the top half of the vent
+/obj/structure/ore_vent/proc/untrim_vent()
+	trimmed = FALSE
+	update_appearance(UPDATE_ICON_STATE)
+
+	if (vent_visual)
+		vent_visual.mouse_opacity = MOUSE_OPACITY_ICON
+		vent_visual.vis_flags |= VIS_INHERIT_ID
+
+	if (top_bit)
+		vis_contents -= top_bit
+
+	animate(src, 0.5 SECONDS, alpha = 255)
 
 /**
  * Called when the ore vent is tapped by a scanning device.
@@ -359,7 +502,7 @@
 	if(tapped)
 		balloon_alert_to_viewers("vent already tapped!")
 		return
-	if(!isnull(vent_timer))
+	if(!COOLDOWN_FINISHED(src, wave_cooldown))
 		balloon_alert_to_viewers("protect the node drone!")
 		return
 	if(!discovered)
@@ -384,36 +527,8 @@
 
 	if(scan_only) //Placed here to allow rewards
 		return
-	if(tgui_alert(user, excavation_warning, "Begin defending ore vent?", list("Yes", "No")) != "Yes")
+	if(!pre_wave_defense(user, spawn_drone = spawn_drone_on_tap))
 		return
-	if(!isnull(vent_timer) || QDELETED(src))
-		return
-	vent_timer = "starting" // Early variable setting to prevent multiple calls with tgui-stacking open windows.
-	//This is where we start spitting out mobs.
-	Shake(duration = 3 SECONDS)
-	if(QDELETED(src))
-		return
-	node = new /mob/living/basic/node_drone(loc)
-	node.arrive(src)
-	sleep(2 SECONDS) // Let the drone actually show up.
-	RegisterSignal(node, COMSIG_QDELETING, PROC_REF(handle_wave_conclusion))
-	add_shared_particles(/particles/smoke/ash)
-
-	for(var/i in 1 to 5) // Clears the surroundings of the ore vent before starting wave defense.
-		if(QDELETED(src))
-			return
-		for(var/turf/rock in oview(i, src))
-			if(istype(rock, /turf/open/misc/asteroid) && prob(35)) // so it's too common
-				new /obj/effect/decal/cleanable/rubble(rock)
-			if(!ismineralturf(rock))
-				continue
-			if(prob(100 - (i * 15)))
-				var/turf/closed/mineral/drillable = rock
-				drillable.gets_drilled(user, FALSE)
-				if(prob(50))
-					new /obj/effect/decal/cleanable/rubble(rock)
-		sleep(0.6 SECONDS)
-
 	start_wave_defense()
 
 /**
@@ -435,12 +550,17 @@
  */
 /obj/structure/ore_vent/proc/add_mineral_overlays()
 	if(length(mineral_breakdown) && !discovered)
-		var/obj/effect/temp_visual/mining_overlay/vent/new_mat = new /obj/effect/temp_visual/mining_overlay/vent(drop_location())
-		new_mat.icon_state = "unknown"
+		var/atom/movable/flick_visual/visual = flick_overlay_view(mutable_appearance('monkestation/code/modules/factory_type_beat/icons/vent_overlays.dmi', "unknown"), 4.5 SECONDS)
+		animate(visual, alpha = 0, time = 4.5 SECONDS, easing = CIRCULAR_EASING|EASE_IN)
 		return
+
 	for(var/datum/material/selected_mat as anything in mineral_breakdown)
-		var/obj/effect/temp_visual/mining_overlay/vent/new_mat = new /obj/effect/temp_visual/mining_overlay/vent(drop_location())
-		new_mat.icon_state = selected_mat.name
+		var/atom/movable/flick_visual/visual = flick_overlay_view(mutable_appearance('monkestation/code/modules/factory_type_beat/icons/vent_overlays.dmi', selected_mat.name), 4.5 SECONDS)
+		animate(visual, alpha = 0, time = 4.5 SECONDS, easing = CIRCULAR_EASING|EASE_IN)
+
+	if(artifact_chance)
+		var/atom/movable/flick_visual/rare = flick_overlay_view(mutable_appearance('monkestation/code/modules/factory_type_beat/icons/vent_overlays.dmi', "rare_ore"), 4.5 SECONDS)
+		animate(rare, alpha = 0, time = 4.5 SECONDS, easing = CIRCULAR_EASING|EASE_IN)
 
 /**
  * Here is where we handle producing a new boulder, based on the qualities of this ore vent.
@@ -457,22 +577,32 @@
 	//produce the boulder
 	var/obj/item/boulder/new_rock
 	if(prob(artifact_chance))
-		new_rock = new /obj/item/boulder/artifact(loc)
+		var/picked_artifact = pick(typesof(/obj/item/boulder/artifact))
+		new_rock = new picked_artifact(loc)
 	else
 		new_rock = new /obj/item/boulder(loc)
 	Shake(duration = 1.5 SECONDS)
 
 	//decorate the boulder with materials
-	var/list/mats_list = list()
+	var/list/mats_list = new_rock.custom_materials?.Copy() || list()
 	for(var/iteration in 1 to MINERALS_PER_BOULDER)
 		var/datum/material/material = pick_weight(mineral_breakdown)
-		mats_list[material] += ore_quantity_function(iteration)
+		mats_list[material] += ore_quantity_function(iteration, SHEET_MATERIAL_AMOUNT * (boosted ? BOULDER_MAT_MULT_BOOSTED : 1))
 	new_rock.set_custom_materials(mats_list)
 
 	//set size & durability
 	new_rock.boulder_size = boulder_size
 	new_rock.durability = rand(2, boulder_size) //randomize durability a bit for some flavor.
 	new_rock.boulder_string = boulder_icon_state
+
+	switch(boulder_size)
+		if(BOULDER_SIZE_SMALL)
+			new_rock.platform_lifespan = PLATFORM_LIFE_SMALL
+		if(BOULDER_SIZE_MEDIUM)
+			new_rock.platform_lifespan = PLATFORM_LIFE_MEDIUM
+		if(BOULDER_SIZE_LARGE)
+			new_rock.platform_lifespan = PLATFORM_LIFE_LARGE
+
 	new_rock.update_appearance(UPDATE_ICON_STATE)
 
 	//start the cooldown & return the boulder
@@ -494,13 +624,15 @@
 	SIGNAL_HANDLER
 	log_game("Ore vent [key_name_and_tag(src)] spawned the following mob: [key_name_and_tag(created)]")
 	SSblackbox.record_feedback("tally", "ore_vent_mobs_spawned", 1, created.type)
+	created.AddComponent(/datum/component/leash, owner = src, distance = ORE_VENT_MOB_LEASH_RANGE, silent = TRUE)
 	RegisterSignal(created, COMSIG_LIVING_DEATH, PROC_REF(log_mob_killed))
 
 /**
  * Handle logging for mobs killed
  */
-/obj/structure/ore_vent/proc/log_mob_killed(datum/source, mob/living/killed)
+/obj/structure/ore_vent/proc/log_mob_killed(mob/living/killed, gibbed)
 	SIGNAL_HANDLER
+	qdel(killed.GetComponent(/datum/component/leash))
 	log_game("Vent-spawned mob [key_name_and_tag(killed)] was killed")
 	SSblackbox.record_feedback("tally", "ore_vent_mobs_killed", 1, killed.type)
 /**
@@ -539,6 +671,27 @@
 			wave_timer = WAVE_DURATION_SMALL
 			name = initial(name)
 
+/obj/structure/ore_vent/proc/become_tapped()
+	tapped = TRUE
+	RegisterSignal(src, COMSIG_CANDELA_NODE_NETWORK_CHANGED, PROC_REF(on_network_changed))
+	AddComponent(/datum/component/candela_node, new /datum/mining_beacon_network(), connection_pixel_x = base_pixel_w, connection_pixel_y = base_pixel_z + 36, power_flags = network_power_flags, fulton_point = TRUE)
+	update_appearance(UPDATE_ICON_STATE)
+	add_tapped_visual()
+
+/obj/structure/ore_vent/proc/on_network_changed(datum/source, datum/mining_beacon_network/old_network, datum/mining_beacon_network/new_network)
+	SIGNAL_HANDLER
+
+	if (old_network)
+		UnregisterSignal(old_network, COMSIG_CANDELA_NETWORK_POWER_CHANGED)
+	on_power_changed(old_state = old_network?.powered, new_state = new_network?.powered)
+	if (new_network)
+		RegisterSignal(new_network, COMSIG_CANDELA_NETWORK_POWER_CHANGED, PROC_REF(on_power_changed))
+
+/obj/structure/ore_vent/proc/on_power_changed(datum/source, old_state, new_state)
+	SIGNAL_HANDLER
+
+	boosted = !!(new_state & CANDELA_NETWORK_BOOSTED)
+
 //comes with the station, and is already tapped.
 /obj/structure/ore_vent/starter_resources
 	name = "active ore vent"
@@ -551,13 +704,17 @@
 		/datum/material/iron = 1,
 		/datum/material/glass = 1,
 	)
+	network_power_flags = CANDELA_NETWORK_POWERED | CANDELA_NETWORK_BOOSTED
+
+/obj/structure/ore_vent/starter_resources/Initialize(mapload)
+	. = ..()
+	generate_description()
 
 /obj/structure/ore_vent/random
 	// Todo: determine if we need a boulder_size default thats unique from the override performed in vent_size_setup.
 
 /obj/structure/ore_vent/random/Initialize(mapload)
 	. = ..()
-	artifact_chance = rand(0, MAX_ARTIFACT_ROLL_CHANCE)
 	if(mapload && !SSore_generation.vent_distribution_complete)
 		return
 	if(!unique_vent)
@@ -567,7 +724,7 @@
 
 /obj/structure/ore_vent/random/icebox //The one that shows up on the top level of icebox
 	icon_state = "ore_vent_ice"
-	icon_state_tapped = "ore_vent_ice_active"
+	base_icon_state = "ore_vent_ice"
 	defending_mobs = list(
 		/mob/living/basic/mining/lobstrosity,
 		/mob/living/basic/mining/legion/snow/spawner_made,
@@ -597,6 +754,7 @@
 	name = "menacing ore vent"
 	desc = "An ore vent, brimming with underground ore. This one has an evil aura about it. Better be careful."
 	unique_vent = TRUE
+	spawn_drone_on_tap = FALSE
 	boulder_size = BOULDER_SIZE_LARGE
 	mineral_breakdown = list( // All the riches of the world, eeny meeny boulder room.
 		/datum/material/iron = 1,
@@ -605,9 +763,9 @@
 		/datum/material/titanium = 1,
 		/datum/material/silver = 1,
 		/datum/material/gold = 1,
-		/datum/material/diamond = 1,
+		/datum/material/diamond = 0.1,
 		/datum/material/uranium = 1,
-		/datum/material/bluespace = 1,
+		/datum/material/bluespace = 0.1,
 		/datum/material/plastic = 1,
 	)
 	defending_mobs = list(
@@ -647,18 +805,16 @@
 		noportal.make_portal = FALSE
 	RegisterSignal(boss, COMSIG_LIVING_DEATH, PROC_REF(handle_wave_conclusion))
 	SSblackbox.record_feedback("tally", "ore_vent_mobs_spawned", 1, summoned_boss)
-	vent_timer = "inf" //Basically forever
-	//boss.say(boss.summon_line, language = /datum/language/common, forced = "summon line") //Pull their specific summon line to say. Default is meme text so make sure that they have theirs set already.
 
 /obj/structure/ore_vent/boss/handle_wave_conclusion()
 	node = new /mob/living/basic/node_drone(loc) //We're spawning the vent after the boss dies, so the player can just focus on the boss.
 	SSblackbox.record_feedback("tally", "ore_vent_mobs_killed", 1, summoned_boss)
-	//COOLDOWN_RESET(src, wave_cooldown)
+	COOLDOWN_RESET(src, wave_cooldown)
 	return ..()
 
 /obj/structure/ore_vent/boss/icebox
 	icon_state = "ore_vent_ice"
-	icon_state_tapped = "ore_vent_ice_active"
+	base_icon_state = "ore_vent_ice"
 	defending_mobs = list(
 		/mob/living/simple_animal/hostile/megafauna/demonic_frost_miner,
 		/mob/living/simple_animal/hostile/megafauna/wendigo/noportal,
@@ -679,7 +835,8 @@
 	GLOB.mining_center += loc
 	return INITIALIZE_HINT_QDEL
 
-#undef MAX_ARTIFACT_ROLL_CHANCE
+#undef ARTIFACT_ROLL_CHANCE
 #undef MINERAL_TYPE_OPTIONS_RANDOM
 #undef MINERALS_PER_BOULDER
 #undef MAX_MINERAL_PICK_ATTEMPTS
+#undef ORE_VENT_MOB_LEASH_RANGE

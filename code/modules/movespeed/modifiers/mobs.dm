@@ -165,7 +165,7 @@
 	variable = TRUE
 
 /datum/movespeed_modifier/goliath_mount
-	multiplicative_slowdown = -26
+	multiplicative_slowdown = -9.5
 
 /datum/movespeed_modifier/basilisk_overheat
 	multiplicative_slowdown = -18

@@ -237,6 +237,22 @@ GLOBAL_LIST_INIT(leather_recipes, list ( \
 	novariants = TRUE
 	merge_type = /obj/item/stack/sheet/sinew
 
+/obj/item/stack/sheet/sinew/icewing
+	name = "icewing watcher sinew"
+	desc = "Ice-cold filaments which presumably came from an icewing watcher's wings."
+	singular_name = "icewing watcher sinew"
+	icon_state = "sinew_icewing"
+	novariants = TRUE
+	merge_type = /obj/item/stack/sheet/sinew/icewing
+
+/obj/item/stack/sheet/sinew/magmawing
+	name = "magmawing watcher sinew"
+	desc = "Fiery filaments which presumably came from a magmawing watcher's wings."
+	singular_name = "magmawing watcher sinew"
+	icon_state = "sinew_magmawing"
+	novariants = TRUE
+	merge_type = /obj/item/stack/sheet/sinew/magmawing
+
 /obj/item/stack/sheet/sinew/wolf
 	name = "wolf sinew"
 	desc = "Long stringy filaments which came from the insides of a wolf."

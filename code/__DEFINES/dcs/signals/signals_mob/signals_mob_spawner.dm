@@ -10,3 +10,11 @@
 
 #define COMSIG_SPAWNER_STOP_SPAWNING "stop_spawner_spawn"
 #define COMSIG_SPAWNER_START_SPAWNING "start_spawner_spawn"
+
+/// Sent from /datum/component/spawner/proc/stop_spawning when wave defense concludes
+#define COMSIG_VENT_WAVE_CONCLUDED "mining_waves_stop"
+
+/// From /datum/component/candela_node/set_network() : (old_network, new_network)
+#define COMSIG_CANDELA_NODE_NETWORK_CHANGED "candela_node_network_changed"
+/// From /datum/mining_beacon_network/set_power_state() : (old_state, new_state)
+#define COMSIG_CANDELA_NETWORK_POWER_CHANGED "candela_network_power_changed"

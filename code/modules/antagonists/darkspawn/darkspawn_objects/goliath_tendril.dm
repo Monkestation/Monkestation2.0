@@ -43,3 +43,54 @@
 		return
 	deltimer(action_timer)
 	action_timer = addtimer(CALLBACK(src, PROC_REF(retract)), grapple_time, TIMER_STOPPABLE)
+
+/obj/effect/goliath_tentacle/darkspawn/retract()
+	unbuckle_all_mobs(force = TRUE)
+	return ..()
+
+/// Goliath tentacle stun with special removal conditions
+/datum/status_effect/incapacitating/stun/goliath_tentacled
+	id = "goliath_tentacled"
+	duration = 10 SECONDS
+	/// The tentacle that is tenderly holding us close
+	var/obj/effect/goliath_tentacle/tentacle
+
+/datum/status_effect/incapacitating/stun/goliath_tentacled/on_creation(mob/living/new_owner, set_duration, obj/effect/goliath_tentacle/tentacle)
+	. = ..()
+	if (!.)
+		return
+	src.tentacle = tentacle
+
+/datum/status_effect/incapacitating/stun/goliath_tentacled/on_apply()
+	. = ..()
+	RegisterSignal(owner, COMSIG_CARBON_PRE_MISC_HELP, PROC_REF(on_helped))
+	RegisterSignals(owner, list(SIGNAL_ADDTRAIT(TRAIT_TENTACLE_IMMUNE), COMSIG_BRIMDUST_EXPLOSION), PROC_REF(release))
+	RegisterSignals(tentacle, list(COMSIG_QDELETING, COMSIG_GOLIATH_TENTACLE_RETRACTING), PROC_REF(on_tentacle_left))
+
+/datum/status_effect/incapacitating/stun/goliath_tentacled/on_remove()
+	. = ..()
+	UnregisterSignal(owner, list(COMSIG_CARBON_PRE_MISC_HELP, SIGNAL_ADDTRAIT(TRAIT_TENTACLE_IMMUNE), COMSIG_BRIMDUST_EXPLOSION))
+	if (isnull(tentacle))
+		return
+	UnregisterSignal(tentacle, list(COMSIG_QDELETING, COMSIG_GOLIATH_TENTACLE_RETRACTING))
+	tentacle.retract()
+	tentacle = null
+
+/// Some kind soul has rescued us
+/datum/status_effect/incapacitating/stun/goliath_tentacled/proc/on_helped(mob/source, mob/helping)
+	SIGNAL_HANDLER
+	release()
+	source.visible_message(span_notice("[helping] rips [source] from the tentacle's grasp!"))
+	return COMPONENT_BLOCK_MISC_HELP
+
+/// Something happened to make the tentacle let go
+/datum/status_effect/incapacitating/stun/goliath_tentacled/proc/release()
+	SIGNAL_HANDLER
+	owner.remove_status_effect(/datum/status_effect/incapacitating/stun/goliath_tentacled)
+
+/// Something happened to our associated tentacle
+/datum/status_effect/incapacitating/stun/goliath_tentacled/proc/on_tentacle_left()
+	SIGNAL_HANDLER
+	UnregisterSignal(tentacle, list(COMSIG_QDELETING, COMSIG_GOLIATH_TENTACLE_RETRACTING)) // No endless loops for us please
+	tentacle = null
+	release()

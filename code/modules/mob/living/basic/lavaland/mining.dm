@@ -37,6 +37,11 @@
 			drop_mod = crusher_drop_chance,\
 			drop_immediately = basic_mob_flags & DEL_ON_DEATH,\
 		)
+	RegisterSignal(src, COMSIG_ATOM_WAS_ATTACKED, PROC_REF(on_attacked))
+	// We add this to ensure that mobs will actually receive the above signal, as some will lack AI
+	// handling for retaliation and attack special cases
+	AddElement(/datum/element/relay_attackers)
+	AddElement(/datum/element/ai_retaliate) //Used by priority behaviors
 
 /// Adds the ranged armour element, which makes projectiles (bar the listed ones) weaker against us
 /mob/living/basic/mining/proc/add_ranged_armour(list/vulnerable_projectiles)
@@ -48,3 +53,7 @@
 		minimum_thrown_force = 20,\
 		throw_blocked_message = throw_blocked_message,\
 	)
+
+/mob/living/basic/mining/proc/on_attacked(datum/source, atom/attacker, attack_flags)
+	SIGNAL_HANDLER
+	return

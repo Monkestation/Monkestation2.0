@@ -9,6 +9,8 @@
 #define MAX_BOULDERS_PER_VENT 10
 /// Time multiplier
 #define INATE_BOULDER_SPEED_MULTIPLIER 3
+/// Multiplier for mineral amt in boulders when a vent is boosted by the Candela network
+#define BOULDER_MAT_MULT_BOOSTED 1.33
 // Vent type
 /// Large vents, giving large boulders.
 #define LARGE_VENT_TYPE "large"
@@ -18,12 +20,20 @@
 #define SMALL_VENT_TYPE "small"
 
 // Timers for the ore vents to perform wave defense.
-/// Duration for wave defense for a small vent.
-#define WAVE_DURATION_SMALL 60 SECONDS
-/// Duration for wave defense for a medium vent.
-#define WAVE_DURATION_MEDIUM 90 SECONDS
-/// Duration for wave defense for a large vent.
-#define WAVE_DURATION_LARGE 150 SECONDS
+/// Number of waves players will need to defeat for a small vent.
+#define WAVE_DURATION_SMALL 5
+/// Number of waves players will need to defeat for a medium vent.
+#define WAVE_DURATION_MEDIUM 10
+/// Number of waves players will need to defeat for a large vent.
+#define WAVE_DURATION_LARGE 15
+
+/// Lifetime of a boulder platform in seconds when spawned in lava/plasma.
+#define PLATFORM_LIFE_DEFAULT 10 SECONDS
+
+#define PLATFORM_LIFE_GULAG 1 SECONDS
+#define PLATFORM_LIFE_SMALL 20 SECONDS
+#define PLATFORM_LIFE_MEDIUM 45 SECONDS
+#define PLATFORM_LIFE_LARGE 90 SECONDS
 
 /// The number of points a miner gets for discovering a vent, multiplied by BOULDER_SIZE when completing a wave defense minus the discovery bonus.
 #define MINER_POINT_MULTIPLIER 100
@@ -34,6 +44,11 @@
 #define OREGEN_PRESET_LAVALAND "lavaland"
 #define OREGEN_PRESET_TRIPLE_Z "triple_z"
 #define OREGEN_PRESET_OSHAN "oshan"
+
+/// When assigned, spawners will continue to spawn a mob repeatedly until reaching max_spawned. New mobs will be spawned regardless of how many exist under that cap.
+#define SPAWN_CONTINUOUS_BEHAVIOR "continuous"
+/// When assigned, spawners will spawn a group of mobs as defined by max_spawn_per_attempt, and will only spawn a new wave after
+#define SPAWN_BY_WAVE_BEHAVIOR "complete_wave"
 
 // Ore vein types
 /// Round ore cluster
@@ -47,3 +62,11 @@
 
 /// Maximum precision for ore spawn probabilities
 #define ORE_CHANCE_PRECISION 5
+
+/// Maximum distance between Candela beacons
+#define MINING_BEACON_MAX_REACH 9
+// Different Candela network power states
+/// Connected to a regular ore vent
+#define CANDELA_NETWORK_POWERED (1<<0)
+/// Connected to a roundstart ore vent, boosting boulder rates
+#define CANDELA_NETWORK_BOOSTED (1<<1)

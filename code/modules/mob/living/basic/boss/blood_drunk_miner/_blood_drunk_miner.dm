@@ -20,8 +20,8 @@ Difficulty: Medium
 /mob/living/basic/boss/blood_drunk_miner
 	name = "blood-drunk miner"
 	desc = "A miner destined to wander forever, engaged in an endless hunt."
-	health = 900
-	maxHealth = 900
+	health = 1300
+	maxHealth = 1300
 	icon_state = "miner"
 	icon_living = "miner"
 	base_icon_state = "miner"
@@ -30,7 +30,7 @@ Difficulty: Medium
 	mob_biotypes = MOB_ORGANIC|MOB_HUMANOID|MOB_SPECIAL|MOB_MINING
 	light_color = COLOR_LIGHT_GRAYISH_RED
 	speak_emote = list("roars")
-	speed = 3
+	speed = 2.5
 	pixel_x = -16
 	base_pixel_x = -16
 	basic_mob_flags = DEL_ON_DEATH
@@ -97,9 +97,9 @@ Difficulty: Medium
 
 /// Returns a list of innate actions for the blood-drunk miner.
 /mob/living/basic/boss/blood_drunk_miner/proc/get_innate_actions()
-	var/static/list/innate_abilities = list(
-		/datum/action/cooldown/mob_cooldown/dash = BB_BDM_DASH_ABILITY,
-		/datum/action/cooldown/mob_cooldown/projectile_attack/kinetic_accelerator = BB_BDM_KINETIC_ACCELERATOR_ABILITY,
+	var/list/innate_abilities = list(
+		/datum/action/cooldown/mob_cooldown/charge/basic_charge/blood_drunk_miner = BB_BDM_DASH_ABILITY,
+		/datum/action/cooldown/mob_cooldown/projectile_attack/rapid_fire/kinetic_accelerator = BB_BDM_KINETIC_ACCELERATOR_ABILITY,
 		/datum/action/cooldown/mob_cooldown/dash_attack = BB_BDM_DASH_ATTACK_ABILITY,
 		/datum/action/cooldown/mob_cooldown/transform_weapon = BB_BDM_TRANSFORM_WEAPON_ABILITY,
 	)
@@ -190,6 +190,8 @@ Difficulty: Medium
 		span_danger("[src] slashes at [victim] with [p_their()] cleaving saw!"),
 		span_userdanger("You are slashed at by [src]'s cleaving saw!"),
 	)
+	var/delay = HAS_TRAIT(miner_saw, TRAIT_TRANSFORM_ACTIVE) ? 0.5 SECONDS : 0.3 SECONDS
+	apply_status_effect(/datum/status_effect/saw_slashes_slowdown, delay)
 	INVOKE_ASYNC(miner_saw, TYPE_PROC_REF(/obj/item, melee_attack_chain), src, victim, modifiers)
 	if(heal_per_hit)
 		adjust_health(-heal_per_hit)
@@ -198,8 +200,27 @@ Difficulty: Medium
 		post_attack_effects(victim, modifiers)
 		return
 
-	// the whole combo takes two seconds no matter how many hits it has
-	addtimer(CALLBACK(src, PROC_REF(do_chain_attack), victim, modifiers, sequence_hit + 1), 2 SECONDS / rapid_melee_hits)
+	addtimer(CALLBACK(src, PROC_REF(do_chain_attack), victim, modifiers, sequence_hit + 1), delay)
+
+/datum/status_effect/saw_slashes_slowdown
+	id = "saw_slashes_slowdown"
+	alert_type = null
+	status_type = STATUS_EFFECT_REFRESH
+
+/datum/status_effect/saw_slashes_slowdown/on_creation(mob/living/new_owner, new_duration)
+	duration = new_duration
+	return ..()
+
+/datum/status_effect/saw_slashes_slowdown/refresh(effect, new_duration)
+	duration = new_duration
+
+/datum/status_effect/saw_slashes_slowdown/on_apply()
+	. = ..()
+	owner.add_movespeed_modifier(/datum/movespeed_modifier/status_effect/saw_slashes_slowdown)
+
+/datum/status_effect/saw_slashes_slowdown/on_remove()
+	. = ..()
+	owner.remove_movespeed_modifier(/datum/movespeed_modifier/status_effect/saw_slashes_slowdown)
 
 /// Hook for potential additional behaviors after attacking
 /mob/living/basic/boss/blood_drunk_miner/proc/post_attack_effects(mob/living/victim, list/modifiers)

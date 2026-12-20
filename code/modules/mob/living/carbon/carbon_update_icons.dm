@@ -431,12 +431,16 @@
 /mob/living/carbon/update_worn_legcuffs()
 	remove_overlay(LEGCUFF_LAYER)
 	clear_alert("legcuffed")
-	if(legcuffed)
-		var/mutable_appearance/legcuff_overlay = mutable_appearance('icons/mob/simple/mob.dmi', "legcuff1", -LEGCUFF_LAYER)
-		apply_height(legcuff_overlay, ENTIRE_BODY)
-		overlays_standing[LEGCUFF_LAYER] = legcuff_overlay
-		apply_overlay(LEGCUFF_LAYER)
-		throw_alert("legcuffed", /atom/movable/screen/alert/restrained/legcuffed, new_master = src.legcuffed)
+	if(!legcuffed)
+		return
+	if(istype(legcuffed, /obj/item/restraints/legcuffs))
+		var/obj/item/restraints/legcuffs/cuffs = legcuffed
+		if(cuffs.legcuff_state)
+			var/mutable_appearance/legcuff_overlay = mutable_appearance('icons/mob/simple/mob.dmi', cuffs.legcuff_state, -LEGCUFF_LAYER)
+			apply_height(legcuff_overlay, ENTIRE_BODY)
+			overlays_standing[LEGCUFF_LAYER] = legcuff_overlay
+	apply_overlay(LEGCUFF_LAYER)
+	throw_alert("legcuffed", /atom/movable/screen/alert/restrained/legcuffed, new_master = src.legcuffed)
 
 /mob/living/carbon/update_worn_head()
 	remove_overlay(HEAD_LAYER)

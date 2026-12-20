@@ -46,6 +46,8 @@
 	var/detonation_damage = 50
 	/// Damage that the mark additionally does when hit by the crusher via backstab
 	var/backstab_bonus = 30
+	/// Sound played when backstabbing with a crusher
+	var/backstab_sound = 'sound/items/weapons/kinetic_accel.ogg'
 	///do we override the main init?
 	var/overrides_main = FALSE
 	///Do we have the fumble on one handed attack attempt?
@@ -177,32 +179,8 @@
 	if(QDELETED(target))
 		return
 	var/datum/status_effect/crusher_mark/mark = target.has_status_effect(/datum/status_effect/crusher_mark)
-	var/boosted_mark = mark?.boosted
-	if(!target.remove_status_effect(mark))
-		return
-	// Detonation effect
-	var/datum/status_effect/crusher_damage/crusher_damage_effect = target.has_status_effect(/datum/status_effect/crusher_damage) || target.apply_status_effect(/datum/status_effect/crusher_damage)
-	var/target_health = target.health
-	for(var/obj/item/crusher_trophy/crusher_trophy as anything in trophies)
-		crusher_trophy.on_mark_detonation(target, user)
-	if(QDELETED(target))
-		return
-	if(!QDELETED(crusher_damage_effect))
-		crusher_damage_effect.total_damage += target_health - target.health //we did some damage, but let's not assume how much we did
-	new /obj/effect/temp_visual/kinetic_blast(get_turf(target))
-	var/backstabbed = FALSE
-	var/combined_damage = detonation_damage
-	var/backstab_dir = get_dir(user, target)
-	var/def_check = target.getarmor(type = BOMB)
-	// Backstab bonus
-	if((user.dir & backstab_dir) && (target.dir & backstab_dir) || boosted_mark)
-		backstabbed = TRUE
-		combined_damage += backstab_bonus
-		playsound(user, 'sound/items/weapons/kinetic_accel.ogg', 100, TRUE) //Seriously who spelled it wrong
-	if(!QDELETED(crusher_damage_effect))
-		crusher_damage_effect.total_damage += combined_damage
-	SEND_SIGNAL(user, COMSIG_LIVING_CRUSHER_DETONATE, target, src, backstabbed)
-	target.apply_damage(combined_damage, BRUTE, blocked = def_check)
+	if(mark)
+		mark.detonate(src, user)
 
 /obj/item/kinetic_crusher/interact_with_atom_secondary(atom/interacting_with, mob/living/user, list/modifiers)
 	if(!overrides_twohandrequired && !HAS_TRAIT(src, TRAIT_WIELDED))
@@ -225,6 +203,7 @@
 	if(!isturf(proj_turf))
 		return
 	var/obj/projectile/destabilizer/destabilizer = new crusher_destabilizer(proj_turf)
+	destabilizer.detonation_damage = detonation_damage
 	for(var/obj/item/crusher_trophy/attached_trophy as anything in trophies)
 		attached_trophy.on_projectile_fire(destabilizer, user)
 	destabilizer.aim_projectile(target, user, modifiers)
@@ -292,6 +271,10 @@
 	log_override = TRUE
 	/// Has this projectile been boosted
 	var/boosted = FALSE
+	/// Should this projectile go through allied mobs?
+	var/ignore_allies = FALSE
+	/// Mark detonation damage
+	var/detonation_damage = 50
 
 /obj/projectile/destabilizer/Initialize(mapload)
 	. = ..()
@@ -301,12 +284,23 @@
 	fired_from = null
 	return ..()
 
+/obj/projectile/destabilizer/is_hostile_projectile()
+	return TRUE
+
 /obj/projectile/destabilizer/proc/on_parry(mob/user)
 	SIGNAL_HANDLER
 	boosted = TRUE
 	// Get a bit of a damage/range boost after being parried
 	damage = 10
 	range = 9
+
+/obj/projectile/destabilizer/prehit_pierce(atom/target)
+	if(!isliving(target) || !firer || !ignore_allies)
+		return ..()
+	var/mob/living/victim = target
+	if(firer.faction_check_atom(victim))
+		return PROJECTILE_PIERCE_PHASE
+	return ..()
 
 /obj/projectile/destabilizer/on_hit(atom/target, blocked = 0, pierce_hit)
 	var/obj/item/kinetic_crusher/used_crusher
@@ -319,7 +313,12 @@
 		if(QDELETED(target))
 			return ..()
 		var/mob/living/living_target = target
-		living_target.apply_status_effect(/datum/status_effect/crusher_mark, boosted)
+		var/datum/status_effect/crusher_mark/crusher_mark = living_target.apply_status_effect(/datum/status_effect/crusher_mark, boosted, used_crusher)
+		if (!crusher_mark)
+			return ..()
+		crusher_mark.detonation_damage = detonation_damage
+		for(var/obj/item/crusher_trophy/crusher_trophy as anything in used_crusher?.trophies)
+			crusher_trophy.on_mark_applied(target, firer, crusher_mark)
 		return ..()
 
 	var/target_turf = get_turf(target)

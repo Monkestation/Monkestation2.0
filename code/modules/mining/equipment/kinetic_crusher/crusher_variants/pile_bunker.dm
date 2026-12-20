@@ -68,38 +68,17 @@
 		)
 		return COMPONENT_CANCEL_ATTACK_CHAIN
 
-/obj/item/kinetic_crusher/pilebunker/afterattack(atom/target, mob/living/user, proximity_flag, clickparams)
-	if(proximity_flag && isliving(target))
-		var/mob/living/L = target
-		var/datum/status_effect/crusher_mark/CM = L.has_status_effect(/datum/status_effect/crusher_mark)
-		if(!CM || !L.remove_status_effect(/datum/status_effect/crusher_mark))
-			return
-		var/datum/status_effect/crusher_damage/C = L.has_status_effect(/datum/status_effect/crusher_damage)
-		if(!C)
-			C = L.apply_status_effect(/datum/status_effect/crusher_damage)
-		var/target_health = L.health
-		for(var/t in trophies)
-			var/obj/item/crusher_trophy/T = t
-			T.on_mark_detonation(target, user)
-		if(!QDELETED(L))
-			if(!QDELETED(C))
-				C.total_damage += target_health - L.health
-				playsound(user, 'sound/items/weapons/blastcannon.ogg', 100, TRUE)
-				shake_camera(user, 10, 3)
-				var/atom/throw_target = get_edge_target_turf(user, get_dir(target, user))
-				user.throw_at(throw_target, 3, 5, gentle = FALSE)
-			new /obj/effect/temp_visual/explosion/fast(get_turf(L))
-			var/backstabbed = FALSE
-			var/combined_damage = detonation_damage
-			var/backstab_dir = get_dir(user, L)
-			var/def_check = L.getarmor(type = BOMB)
-			if((user.dir & backstab_dir) && (L.dir & backstab_dir))
-				backstabbed = TRUE
-				combined_damage += backstab_bonus
-			if(!QDELETED(C))
-				C.total_damage += combined_damage
-			SEND_SIGNAL(user, COMSIG_LIVING_CRUSHER_DETONATE, L, src, backstabbed)
-			L.apply_damage(combined_damage, BRUTE, blocked = def_check)
+/obj/item/kinetic_crusher/pilebunker/afterattack(mob/living/target, mob/living/user, clickparams)
+	if(!isliving(target))
+		return
+	var/datum/status_effect/crusher_mark/mark = target.has_status_effect(/datum/status_effect/crusher_mark)
+	if(!mark)
+		return
+	playsound(user, 'sound/items/weapons/blastcannon.ogg', 100, TRUE)
+	shake_camera(user, 10, 3)
+	var/atom/throw_target = get_edge_target_turf(user, get_dir(target, user))
+	user.throw_at(throw_target, 3, 5, gentle = FALSE)
+	mark.detonate(src, user, blast_type = /obj/effect/temp_visual/explosion/fast)
 
 /obj/item/kinetic_crusher/pilebunker/interact_with_atom_secondary(atom/interacting_with, mob/living/user, list/modifiers)
 	if(!armed)
@@ -195,37 +174,16 @@
 	if(!QDELETED(C) && !QDELETED(target))
 		C.total_damage += target_health - target.health //we did some damage, but let's not assume how much we did
 
-/obj/item/kinetic_crusher/adminpilebunker/afterattack(atom/target, mob/living/user, proximity_flag, clickparams)
-	if(proximity_flag && isliving(target))
-		var/mob/living/L = target
-		var/datum/status_effect/crusher_mark/admin/CM = L.has_status_effect(/datum/status_effect/crusher_mark/admin)
-		if(!CM || L.remove_status_effect(/datum/status_effect/crusher_mark/admin))
-			return
-		var/datum/status_effect/crusher_damage/C = L.has_status_effect(/datum/status_effect/crusher_damage)
-		if(!C)
-			C = L.apply_status_effect(/datum/status_effect/crusher_damage)
-		var/target_health = L.health
-		for(var/t in trophies)
-			var/obj/item/crusher_trophy/T = t
-			T.on_mark_detonation(target, user)
-		if(!QDELETED(L))
-			if(!QDELETED(C))
-				C.total_damage += target_health - L.health
-				playsound(user, 'sound/items/weapons/blastcannon.ogg', 100, TRUE)
-				var/atom/throw_target = get_edge_target_turf(user, get_dir(target, user))
-				user.throw_at(throw_target, 100, 1000, gentle = FALSE)
-			new /obj/effect/temp_visual/explosion/fast(get_turf(L))
-			var/backstabbed = FALSE
-			var/combined_damage = detonation_damage
-			var/backstab_dir = get_dir(user, L)
-			var/def_check = L.getarmor(type = BOMB)
-			if((user.dir & backstab_dir) && (L.dir & backstab_dir))
-				backstabbed = TRUE
-				combined_damage += backstab_bonus
-			if(!QDELETED(C))
-				C.total_damage += combined_damage
-			SEND_SIGNAL(user, COMSIG_LIVING_CRUSHER_DETONATE, L, src, backstabbed)
-			L.apply_damage(combined_damage, BRUTE, blocked = def_check)
+/obj/item/kinetic_crusher/adminpilebunker/afterattack(mob/living/target, mob/living/user, clickparams)
+	if(!isliving(target))
+		return
+	var/datum/status_effect/crusher_mark/admin/mark = target.has_status_effect(/datum/status_effect/crusher_mark/admin)
+	if(!mark)
+		return
+	playsound(user, 'sound/items/weapons/blastcannon.ogg', 100, TRUE)
+	var/atom/throw_target = get_edge_target_turf(user, get_dir(target, user))
+	user.throw_at(throw_target, 100, 1000, gentle = FALSE)
+	mark.detonate(src, user, blast_type = /obj/effect/temp_visual/explosion/fast)
 
 /obj/item/kinetic_crusher/adminpilebunker/interact_with_atom_secondary(atom/interacting_with, mob/living/user, list/modifiers)
 	if(!armed)

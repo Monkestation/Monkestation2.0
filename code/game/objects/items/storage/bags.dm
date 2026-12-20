@@ -116,12 +116,15 @@
 	icon = 'icons/obj/mining.dmi'
 	icon_state = "satchel"
 	worn_icon_state = "satchel"
-	///If this is TRUE, the holder won't receive any messages when they fail to pick up ore through crossing it
+	/// If this is TRUE, the holder won't receive any messages when they fail to pick up ore through crossing it
 	var/spam_protection = FALSE
-	var/mob/listeningTo
-	var/datum/component/connect_loc_behalf/connector
-	var/static/list/loc_connections = list(COMSIG_ATOM_ENTERED = PROC_REF(on_listener_turf_entered))
-	///Cooldown on balloon alerts when picking ore
+	/// Mob we're currently tracking
+	var/mob/listening_to = null
+	/// Turf whose ore entry and initialization signals we are currently listening to
+	var/turf/listening_turf = null
+	/// Are we currently dropping off ores? Used to prevent the bag from instantly picking up ores after dropping them
+	var/dropping_ores = FALSE
+	/// Cooldown on balloon alerts when picking ore
 	COOLDOWN_DECLARE(ore_bag_balloon_cooldown)
 
 /obj/item/storage/bag/ore/Initialize(mapload)
@@ -134,13 +137,13 @@
 	atom_storage.set_holdable(list(/obj/item/stack/ore))
 	atom_storage.silent_for_user = TRUE
 
-/obj/item/storage/bag/ore/Destroy()
-	. = ..()
+/obj/item/storage/bag/ore/Destroy(force)
 	stop_listening()
+	return ..()
 
 /obj/item/storage/bag/ore/equipped(mob/user)
 	. = ..()
-	if(listeningTo == user)
+	if (listening_to == user)
 		return
 	stop_listening()
 	start_listening_to(user)
@@ -153,83 +156,130 @@
 	// Restores functionality where mining cyborgs don't need to actively equip the satchel to pick up ores.
 	start_listening_to(user)
 
+// Ensure we don't suck up ores that we've just dropped off
+/obj/item/storage/bag/ore/attack_self(mob/user, modifiers)
+	dropping_ores = TRUE
+	. = ..()
+	dropping_ores = FALSE
+
 /obj/item/storage/bag/ore/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
 	if(istype(tool, /obj/item/boulder))
 		to_chat(user, span_warning("You can't fit [tool] into [src]. \
 			Perhaps you should break it down first, or find an ore box."))
 		return ITEM_INTERACT_BLOCKING
-
 	return NONE
 
-/obj/item/storage/bag/ore/proc/pickup_ores(mob/living/user)
+/obj/item/storage/bag/ore/proc/stop_listening()
+	if(!listening_to)
+		return
+	UnregisterSignal(listening_to, COMSIG_MOVABLE_MOVED)
+	if (listening_turf)
+		UnregisterSignal(listening_turf, list(COMSIG_ATOM_ENTERED, COMSIG_ATOM_AFTER_SUCCESSFUL_INITIALIZED_ON))
+	listening_to = null
+	listening_turf = null
+
+/obj/item/storage/bag/ore/proc/start_listening_to(mob/user)
+	if(listening_to || QDELETED(src))
+		return
+	RegisterSignal(user, COMSIG_MOVABLE_MOVED, PROC_REF(on_user_moved))
+	if (isturf(user.loc))
+		RegisterSignal(user.loc, COMSIG_ATOM_ENTERED, PROC_REF(on_obj_entered))
+		RegisterSignal(user.loc, COMSIG_ATOM_AFTER_SUCCESSFUL_INITIALIZED_ON, PROC_REF(on_atom_initialized_on))
+		listening_turf = user.loc
+	listening_to = user
+
+/obj/item/storage/bag/ore/proc/on_user_moved(mob/living/user, atom/old_loc, dir, forced)
 	SIGNAL_HANDLER
 
-	var/show_message = FALSE
-	var/obj/structure/ore_box/box
-	var/turf/tile = get_turf(user)
+	if(listening_turf)
+		UnregisterSignal(listening_turf, list(COMSIG_ATOM_ENTERED, COMSIG_ATOM_AFTER_SUCCESSFUL_INITIALIZED_ON))
+	listening_turf = null
 
+	var/turf/tile = get_turf(user)
 	if(!isturf(tile))
 		return
 
+	RegisterSignal(tile, COMSIG_ATOM_ENTERED, PROC_REF(on_obj_entered))
+	RegisterSignal(tile, COMSIG_ATOM_AFTER_SUCCESSFUL_INITIALIZED_ON, PROC_REF(on_atom_initialized_on))
+	listening_turf = tile
+	INVOKE_ASYNC(src, PROC_REF(handle_move), user)
+
+/obj/item/storage/bag/ore/proc/handle_move(mob/living/user)
+	if(user.stat != CONSCIOUS)
+		return
+	var/turf/tile = get_turf(user)
+	if(!isturf(tile))
+		return
+	var/obj/structure/ore_box/box = null
 	if(istype(user.pulling, /obj/structure/ore_box))
 		box = user.pulling
 
-	if(atom_storage)
-		for(var/thing in tile)
-			if(!is_type_in_typecache(thing, atom_storage.can_hold))
-				continue
-			if(box)
-				user.transferItemToLoc(thing, box)
-				show_message = TRUE
-			else if(atom_storage.attempt_insert(thing, user))
-				show_message = TRUE
-			else
-				if(!spam_protection)
-					balloon_alert(user, "bag full!")
-					spam_protection = TRUE
-					continue
-	if(show_message)
-		playsound(user, SFX_RUSTLE, 50, TRUE)
-		if(!COOLDOWN_FINISHED(src, ore_bag_balloon_cooldown))
-			return
+	var/show_message = FALSE
+	for(var/atom/thing as anything in tile)
+		if(!is_type_in_typecache(thing, atom_storage.can_hold))
+			continue
+		if(pickup_ore(thing, user, box))
+			show_message = TRUE
 
-		COOLDOWN_START(src, ore_bag_balloon_cooldown, ORE_BAG_BALOON_COOLDOWN)
-		if (box)
-			balloon_alert(user, "scoops ore into box")
-			user.visible_message(
-				span_notice("[user] offloads the ores beneath [user.p_them()] into [box]."),
-				ignored_mobs = user
-			)
-		else
-			balloon_alert(user, "scoops ore into bag")
-			user.visible_message(
-				span_notice("[user] scoops up the ores beneath [user.p_them()]."),
-				ignored_mobs = user
-			)
+	if (!show_message)
+		spam_protection = FALSE
+		return
+
+	playsound(user, SFX_RUSTLE, 50, TRUE)
+	if(!COOLDOWN_FINISHED(src, ore_bag_balloon_cooldown))
+		return
 
 	spam_protection = FALSE
+	COOLDOWN_START(src, ore_bag_balloon_cooldown, ORE_BAG_BALOON_COOLDOWN)
 
-/// Stops listening to the user. Will begin automatically picking up ores.
-/obj/item/storage/bag/ore/proc/stop_listening()
-	if(!listeningTo)
+	if (box)
+		balloon_alert(user, "scoops ore into box")
+		user.visible_message(
+			span_notice("[user] offloads the ores beneath [user.p_them()] into [box]."),
+			ignored_mobs = user
+		)
 		return
-	UnregisterSignal(listeningTo, COMSIG_MOVABLE_MOVED)
-	QDEL_NULL(connector)
-	listeningTo = null
 
-/// Begins listening to the user. Will stop automatically picking up ores.
-/obj/item/storage/bag/ore/proc/start_listening_to(mob/user)
-	if(listeningTo || QDELETED(src))
-		return
-	RegisterSignal(user, COMSIG_MOVABLE_MOVED, PROC_REF(pickup_ores))
-	connector = AddComponent(/datum/component/connect_loc_behalf, user, loc_connections)
-	listeningTo = user
+	balloon_alert(user, "scoops ore into bag")
+	user.visible_message(
+		span_notice("[user] scoops up the ores beneath [user.p_them()]."),
+		ignored_mobs = user
+	)
 
-/obj/item/storage/bag/ore/proc/on_listener_turf_entered(datum/source, atom/movable/thing, atom/old_loc, list/atom/old_locs)
+/obj/item/storage/bag/ore/proc/pickup_ore(obj/item/ore, mob/user, obj/structure/ore_box/box)
+	if (!box && istype(user.pulling, /obj/structure/ore_box))
+		box = user.pulling
+
+	if (box)
+		user.transferItemToLoc(ore, box, animated = FALSE)
+		return TRUE
+
+	if (istype(ore, /obj/item/stack/ore))
+		var/obj/item/stack/ore/real_ore = ore
+		for(var/obj/item/stack/ore/stored_ore as anything in src)
+			if(!real_ore.can_merge(stored_ore))
+				continue
+			real_ore.merge(stored_ore)
+			if(QDELETED(real_ore))
+				return TRUE
+
+	if (atom_storage.attempt_insert(ore, user))
+		return TRUE
+
+	if (!spam_protection)
+		balloon_alert(user, "bag full!")
+		spam_protection = TRUE
+	return FALSE
+
+/obj/item/storage/bag/ore/proc/on_obj_entered(atom/new_loc, atom/movable/arrived, atom/old_loc)
 	SIGNAL_HANDLER
-	// isturf(old_loc) check is important, else we just immediately scoop anything we deposit on the floor right back up
-	if(listeningTo && isturf(old_loc) && is_type_in_typecache(thing, atom_storage.can_hold))
-		pickup_ores(listeningTo)
+	if(is_type_in_typecache(arrived, atom_storage.can_hold) && !dropping_ores && old_loc != loc)
+		INVOKE_ASYNC(src, PROC_REF(pickup_ore), arrived, listening_to)
+
+/obj/item/storage/bag/ore/proc/on_atom_initialized_on(atom/loc, atom/new_atom)
+	SIGNAL_HANDLER
+	if(is_type_in_typecache(new_atom, atom_storage.can_hold))
+		INVOKE_ASYNC(src, PROC_REF(pickup_ore), new_atom, listening_to)
 
 /obj/item/storage/bag/ore/cyborg
 	name = "cyborg mining satchel"

@@ -344,7 +344,7 @@
 			is_megafauna = TRUE
 
 		var/can_spawn = TRUE
-		if(ispath(picked_mob, /obj/structure/spawner/lavaland))
+		if(ispath(picked_mob, /mob/living/basic/mining/tendril))
 			// Prevents tendrils spawning in each other's collapse range
 			for(var/turf/spawn_turf as anything in spawn_data[CAVE_SPAWN_TENDRIL])
 				if (get_dist(spawn_turf, target_turf) <= 2)
@@ -371,7 +371,7 @@
 		if (!can_spawn)
 			continue
 
-		if (ispath(picked_mob, /obj/structure/spawner/lavaland))
+		if (ispath(picked_mob, /mob/living/basic/mining/tendril))
 			spawn_data[CAVE_SPAWN_TENDRIL] += target_turf
 		else
 			if (is_megafauna)
@@ -402,6 +402,7 @@
 	var/flora_allowed = (generate_in.area_flags_mapping & FLORA_ALLOWED)
 	var/features_allowed = (generate_in.area_flags_mapping & FLORA_ALLOWED)
 	var/fauna_allowed = (generate_in.area_flags_mapping & MOB_SPAWN_ALLOWED)
+	var/megas_allowed = (generate_in.area_flags_mapping & MEGAFAUNA_SPAWN_ALLOWED)
 
 	SStitle.add_init_text("[type]fill", "> [name]: Population", "<font color='yellow'>LOADING</font>")
 	var/start_time = REALTIMEOFDAY
@@ -414,17 +415,60 @@
 		log_world(message)
 		return
 
+	var/list/spawned_megafauna = list()
 	for(var/biome in generated_turfs_per_area_biome)
 		var/datum/biome/generating_biome = SSmapping.biomes[biome]
 		var/list/areas_list = generated_turfs_per_area_biome[biome]
-		generating_biome.populate_turfs(areas_list[generate_in], flora_allowed, features_allowed, fauna_allowed)
+		generating_biome.populate_turfs(areas_list[generate_in], flora_allowed, features_allowed, fauna_allowed, megas_allowed, spawned_megafauna)
 
 		CHECK_TICK
+
+	if(fauna_allowed && megas_allowed && length(weighted_megafauna_spawn_list))
+		ensure_all_megafauna_spawned(generate_in, spawned_megafauna)
 
 	SStitle.add_init_text("[type]fill", "> [name]: Population", "<font color='green'>DONE</font>", (REALTIMEOFDAY - start_time) / (1 SECONDS))
 	var/message = "[name] terrain population finished in [(REALTIMEOFDAY - start_time)/10]s!"
 	to_chat(world, span_boldannounce("[message]"))
 	log_world(message)
+
+/// Guarantees at least one of each spawnable megafauna exists in a megafauna-allowed area.
+/datum/map_generator/cave_generator/proc/ensure_all_megafauna_spawned(area/generate_in, list/spawned_megafauna)
+	var/list/missing_megafauna = list()
+	for(var/mega_type in weighted_megafauna_spawn_list)
+		if(!spawned_megafauna[mega_type])
+			missing_megafauna += mega_type
+	if(!length(missing_megafauna))
+		return
+
+	var/list/turf/candidate_turfs = list()
+	var/list/turf/existing_mega_turfs = list()
+	for(var/biome in generated_turfs_per_area_biome)
+		var/datum/biome/generating_biome = SSmapping.biomes[biome]
+		var/list/turf/biome_turfs = generated_turfs_per_area_biome[biome][generate_in]
+		for(var/turf/target_turf as anything in biome_turfs)
+			if(!istype(target_turf, generating_biome.open_turf_type))
+				continue
+			if(locate(/mob/living/simple_animal/hostile/megafauna) in target_turf)
+				existing_mega_turfs += target_turf
+				continue
+			if(target_turf.is_blocked_turf(exclude_mobs = TRUE))
+				continue
+			candidate_turfs += target_turf
+
+	shuffle_inplace(candidate_turfs)
+	for(var/mega_type in missing_megafauna)
+		for(var/turf/target_turf as anything in candidate_turfs)
+			var/too_close = FALSE
+			for(var/turf/mega_turf as anything in existing_mega_turfs)
+				if(get_dist(mega_turf, target_turf) <= megafauna_exclusion_radius)
+					too_close = TRUE
+					break
+			if(too_close)
+				continue
+			new mega_type(target_turf)
+			existing_mega_turfs += target_turf
+			candidate_turfs -= target_turf
+			break
 
 ///Generates the cave shape using Rust-G
 /datum/map_generator/cave_generator/proc/generate_cave(area/generate_in)

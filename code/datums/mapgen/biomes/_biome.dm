@@ -33,6 +33,8 @@
 	var/mob_exclusion_radius = 12
 	/// Radius around megafauna within which we avoid spawning tendrils
 	var/megafauna_exclusion_radius = 7
+	/// Minimum distance between tendril spawns
+	var/tendril_exclusion_radius = 12
 
 /datum/biome/New()
 	. = ..()
@@ -46,7 +48,7 @@
 		feature_types = expand_weights(feature_types)
 
 	if(isnull(megafauna_types))
-		megafauna_types = GLOB.megafauna_spawn_list
+		megafauna_types = GLOB.megafauna_spawn_list.Copy()
 
 ///This proc handles the creation of a turf of a specific biome type
 /datum/biome/proc/generate_turf(turf/gen_turf, closed = FALSE)
@@ -114,7 +116,7 @@
  * `FALSE`, or if there's no flora, feature or fauna types for the matching
  * allowed type. Aka, we return early if the proc wouldn't do anything anyway.
  */
-/datum/biome/proc/populate_turfs(list/turf/target_turfs, flora_allowed, features_allowed, fauna_allowed)
+/datum/biome/proc/populate_turfs(list/turf/target_turfs, flora_allowed, features_allowed, fauna_allowed, megas_allowed = TRUE, list/spawned_megafauna = null)
 	var/has_flora = flora_allowed && length(flora_types)
 	var/has_features = features_allowed && length(feature_types)
 	var/has_fauna = fauna_allowed && length(fauna_types)
@@ -132,6 +134,10 @@
 			CAVE_SPAWN_MOB = list(),
 			CAVE_SPAWN_MEGAFAUNA = list(),
 		)
+
+	var/list/local_megafauna_types = megafauna_types.Copy()
+	if (spawned_megafauna && (/mob/living/simple_animal/hostile/megafauna/bubblegum in spawned_megafauna))
+		local_megafauna_types.Remove(/mob/living/simple_animal/hostile/megafauna/bubblegum)
 
 	for(var/turf/target_turf as anything in target_turfs)
 		// Only put stuff on open turfs we generated, so closed walls and rivers and stuff are skipped
@@ -163,17 +169,24 @@
 
 		var/picked_mob = pick(fauna_types)
 		var/is_megafauna = FALSE
+		var/is_tendril = FALSE
 		if (picked_mob == SPAWN_MEGAFAUNA)
-			picked_mob = pick_weight(megafauna_types)
+			if (!megas_allowed || !length(local_megafauna_types))
+				continue
+			picked_mob = pick_weight(local_megafauna_types)
 			is_megafauna = TRUE
+		else
+			is_tendril = ispath(picked_mob, /mob/living/basic/mining/tendril)
 
 		var/can_spawn = TRUE
-		if(ispath(picked_mob, /obj/structure/spawner/lavaland))
-			// Prevents tendrils spawning in each other's collapse range
+		if(is_tendril)
 			for(var/turf/spawn_turf as anything in spawn_data[CAVE_SPAWN_TENDRIL])
-				if (get_dist(spawn_turf, target_turf) <= 2)
+				if (get_dist(spawn_turf, target_turf) <= tendril_exclusion_radius)
 					can_spawn = FALSE
 					break
+
+			if (!can_spawn)
+				continue
 
 			// Also avoid spawning them next to megafauna
 			for(var/turf/spawn_turf as anything in spawn_data[CAVE_SPAWN_MEGAFAUNA])
@@ -195,18 +208,24 @@
 		if (!can_spawn)
 			continue
 
-		if (ispath(picked_mob, /obj/structure/spawner/lavaland))
+		if (is_tendril)
 			spawn_data[CAVE_SPAWN_TENDRIL] += target_turf
-		else
-			if (is_megafauna)
-				spawn_data[CAVE_SPAWN_MEGAFAUNA] += target_turf
-			spawn_data[CAVE_SPAWN_MOB] += target_turf
+		else if (is_megafauna)
+			spawn_data[CAVE_SPAWN_MEGAFAUNA] += target_turf
+		spawn_data[CAVE_SPAWN_MOB] += target_turf
 
-		new picked_mob(target_turf)
+		var/mob/living/created = new picked_mob(target_turf)
+
+		if (!is_tendril && !is_megafauna)
+			var/obj/effect/mining_mob_respawner/respawner = new(target_turf)
+			respawner.setup(fauna_types, created)
+
+		if (is_megafauna && spawned_megafauna)
+			spawned_megafauna[picked_mob] += 1
 
 		// There can be only one Bubblegum, so don't waste spawns on it
 		if(ispath(picked_mob, /mob/living/simple_animal/hostile/megafauna/bubblegum))
-			megafauna_types.Remove(picked_mob)
+			local_megafauna_types.Remove(picked_mob)
 
 #undef CAVE_SPAWN_MOB
 #undef CAVE_SPAWN_FEATURE
