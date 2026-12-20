@@ -33,8 +33,7 @@
 	add_lightning_overlay(30 SECONDS)
 	playsound(organ_owner, 'sound/items/eshield_recharge.ogg', 40)
 	RegisterSignal(organ_owner, SIGNAL_ADDTRAIT(TRAIT_CRITICAL_CONDITION), PROC_REF(activate_survival))
-	RegisterSignal(organ_owner, COMSIG_ATOM_EMP_ACT, PROC_REF(on_pre_emp))
-	RegisterSignal(organ_owner, COMSIG_ATOM_EMP_ACT, PROC_REF(on_emp_act))
+	RegisterSignal(organ_owner, COMSIG_ATOM_PRE_EMP_ACT, PROC_REF(pre_emp_act))
 
 /obj/item/organ/internal/heart/cybernetic/anomalock/Remove(mob/living/carbon/organ_owner, special)
 	. = ..()
@@ -61,15 +60,14 @@
 	user.emote("scream")
 	return TRUE
 
-/obj/item/organ/internal/heart/cybernetic/anomalock/proc/on_emp_act(severity)
+/obj/item/organ/internal/heart/cybernetic/anomalock/proc/pre_emp_act(severity)
 	SIGNAL_HANDLER
 	activate_survival(owner)
-	add_lightning_overlay(10 SECONDS)
-
-/obj/item/organ/internal/heart/cybernetic/anomalock/proc/on_pre_emp(datum/source, severity)
-	SIGNAL_HANDLER
-	if(COOLDOWN_FINISHED(src, survival_cooldown) || owner.has_status_effect(/datum/status_effect/voltaic_overdrive))
-		return EMP_PROTECT_SELF|EMP_PROTECT_CONTENTS
+	if(owner.has_status_effect(/datum/status_effect/voltaic_overdrive))
+		return EMP_PROTECT_SELF | EMP_PROTECT_CONTENTS
+	else
+		add_lightning_overlay(10 SECONDS) //so they don't stack but we still see the heart is there. I suppose that was the vision originally?
+		return
 
 /obj/item/organ/internal/heart/cybernetic/anomalock/proc/add_lightning_overlay(time_to_last = 10 SECONDS)
 	if(lightning_overlay)
