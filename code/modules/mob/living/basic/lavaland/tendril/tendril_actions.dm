@@ -101,7 +101,7 @@
 	holder.pixel_x = (firer_turf.x - our_turf.x) * ICON_SIZE_X + pixel_x
 	holder.pixel_y = (firer_turf.y - our_turf.y) * ICON_SIZE_Y + pixel_y
 	holder.Beam(firer, "goliath_tentacle", emissive = NONE)
-	var/anim_time = sqrt((holder.pixel_x / ICON_SIZE_X) ** 2 + (holder.pixel_y / ICON_SIZE_Y) ** 2) / (speed * SSprojectiles.wait * retract_speed)
+	var/anim_time = sqrt((holder.pixel_x / ICON_SIZE_X) ** 2 + (holder.pixel_y / ICON_SIZE_Y) ** 2) / (speed * world.tick_lag * retract_speed)
 	animate(holder, pixel_x = 0, pixel_y = 0, time = anim_time)
 	QDEL_IN_CLIENT_TIME(holder, anim_time)
 	return ..()
