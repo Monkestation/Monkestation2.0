@@ -175,33 +175,39 @@
 		var/mob/living/head_mob = head.current
 		if(isnull(head_mob) || head_mob.stat == DEAD)
 			continue
+		var/icon_state = get_head_of_staff_minimap_icon_state(head.assigned_role.title)
+		var/datum/universal_icon/job_icon
+		if(icon_state != SECHUD_UNKNOWN)
+			job_icon = uni_icon('icons/mob/huds/hud.dmi', icon_state)
+			job_icon.crop(1, 17, 8, 24)
 		add_minimap_blip(
 			head_mob,
 			MINIMAP_HEAD_OF_STAFF_BLIP,
-			get_head_of_staff_minimap_icon_state(head.assigned_role.title),
+			icon_state == SECHUD_UNKNOWN ? "locator" : icon_state,
+			job_icon?.to_icon(),
 		)
 
 /proc/get_head_of_staff_minimap_icon_state(job_title)
 	switch(job_title)
 		if(JOB_CAPTAIN)
-			return "captain"
+			return SECHUD_CAPTAIN
 		if(JOB_CHIEF_MEDICAL_OFFICER)
-			return "chief_medical_officer"
+			return SECHUD_CHIEF_MEDICAL_OFFICER
 		if(JOB_CHIEF_ENGINEER)
-			return "chief_engineer"
+			return SECHUD_CHIEF_ENGINEER
 		if(JOB_RESEARCH_DIRECTOR)
-			return "research_director"
+			return SECHUD_RESEARCH_DIRECTOR
 		if(JOB_HEAD_OF_SECURITY)
-			return "head_of_security"
+			return SECHUD_HEAD_OF_SECURITY
 		if(JOB_QUARTERMASTER)
-			return "quartermaster"
+			return SECHUD_QUARTERMASTER
 		if(JOB_HEAD_OF_PERSONNEL)
-			return "head_of_personnel"
+			return SECHUD_HEAD_OF_PERSONNEL
 		if(JOB_BLUESHIELD)
-			return "blueshield"
+			return SECHUD_BLUESHIELD
 		if(JOB_NANOTRASEN_REPRESENTATIVE)
-			return "nanotrasen_representative"
-	return "locator"
+			return SECHUD_CENTCOM
+	return SECHUD_UNKNOWN
 
 /obj/item/implanter/tacmap/heads_of_staff
 	name = "implanter (heads of staff minimap)"
