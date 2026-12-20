@@ -39,12 +39,12 @@
 // ICONS FOR PREVIEW USE ONLY
 
 /datum/outfit/assaultops_preview
-	name = "Special Ops - Preview ONLY"
+	name = "Assault Ops - Preview ONLY"
 
 	back = /obj/item/mod/control/pre_equipped/empty/covert
 
 /datum/outfit/assaultops_preview_background
-	name = "Special Ops - Background Dudes - Preview ONLY"
+	name = "Assault Ops - Background Dudes - Preview ONLY"
 
 	uniform = /obj/item/clothing/under/syndicate/sniper
 	shoes = /obj/item/clothing/shoes/jackboots
