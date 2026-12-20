@@ -372,7 +372,7 @@
 	var/list/datum/component/candela_node/candidates = list()
 	var/list/current_linked_nodes = network.linked_nodes[current_node] // sorry, prevents an inaccurate dreamchecker error
 	for(var/datum/component/candela_node/neighbor as anything in current_linked_nodes)
-		if(neighbor == came_from || QDELETED(neighbor))
+		if(neighbor == came_from || QDELETED(neighbor) || !current_node.has_beam_to(neighbor))
 			continue
 		var/turf/neighbor_turf = get_turf(neighbor.parent)
 		if(!neighbor_turf || neighbor_turf.z != cur_turf.z)
@@ -444,26 +444,6 @@
 	w_class = WEIGHT_CLASS_BULKY
 
 /particles/candela_zipline
-	icon = 'icons/effects/particles/generic_particles.dmi'
-	icon_state = "spark"
-	width = 192
-	height = 192
-	count = 160
-	spawning = 6
-	lifespan = 1.6 SECONDS
-	fade = 0.6 SECONDS
-	color = 0
-	color_change = 0.15
-	gradient = list("#FFFFFF", LIGHT_COLOR_MINING, "#1C5FA8")
-	position = generator(GEN_BOX, list(-3, 14, 0), list(3, 20, 0), UNIFORM_RAND)
-	velocity = generator(GEN_VECTOR, list(-6, -2), list(6, 5), UNIFORM_RAND)
-	gravity = list(0, -1.8)
-	friction = 0.05
-	spin = generator(GEN_NUM, -25, 25, NORMAL_RAND)
-	scale = generator(GEN_VECTOR, list(0.5, 0.5), list(1.0, 1.0), NORMAL_RAND)
-
-/particles/candela_zipline/New()
-	. = ..()
 	icon = 'icons/effects/particles/generic_particles.dmi'
 	icon_state = "spark"
 	width = 192

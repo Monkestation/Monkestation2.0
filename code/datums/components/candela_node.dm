@@ -88,7 +88,7 @@
 	var/list/datum/component/candela_node/candidates = list()
 	var/list/our_linked_nodes = network.linked_nodes[src] // sorry, prevents an inaccurate dreamchecker error
 	for(var/datum/component/candela_node/neighbor as anything in our_linked_nodes)
-		if(QDELETED(neighbor))
+		if(QDELETED(neighbor) || !has_beam_to(neighbor))
 			continue
 		var/turf/neighbor_turf = get_turf(neighbor.parent)
 		if(!neighbor_turf || neighbor_turf.z != our_turf.z)
@@ -172,6 +172,10 @@
 	if (update)
 		update_connections()
 		update_blockers()
+
+/// Returns TRUE if there is a visible beam drawn between src and other
+/datum/component/candela_node/proc/has_beam_to(datum/component/candela_node/other)
+	return !!(beam_visuals[other] || other.beam_visuals[src])
 
 /// Refresh visual connections of our node
 /// - keep_links: Forces a redraw of all beams rather than a full recalculation of all links
