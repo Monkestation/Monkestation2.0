@@ -207,10 +207,47 @@
 	var/turf/next_turf = segment_turfs[segment_index]
 	segment_index++
 
-	if(!next_turf || next_turf.density)
+	if(!next_turf)
 		rider.balloon_alert(rider, "path blocked!")
 		qdel(src)
 		return MOVELOOP_FAILURE
+
+	var/turf/leader_old_turf = get_turf(rider)
+	var/start_wx = from_x * ICON_SIZE_X + (from_node.connection_pixel_x || 0)
+	var/start_wy = from_y * ICON_SIZE_Y + (from_node.connection_pixel_y || 0)
+	var/end_wx = to_x * ICON_SIZE_X + (to_node.connection_pixel_x || 0)
+	var/end_wy = to_y * ICON_SIZE_Y + (to_node.connection_pixel_y || 0)
+	var/wdx = end_wx - start_wx
+	var/wdy = end_wy - start_wy
+	var/wlen_sq = max(wdx * wdx + wdy * wdy, 1)
+
+	if(next_turf.density)
+		// get_line can graze a wall corner that the beam itself clears, so sidestep onto an open cardinal neighbor
+		var/turf/upcoming_turf = (segment_index <= length(segment_turfs)) ? segment_turfs[segment_index] : null
+		var/turf/sidestep_turf
+		var/best_dist_sq = INFINITY
+		for(var/dir in GLOB.cardinals)
+			var/turf/candidate = get_step(next_turf, dir)
+			if(!candidate || candidate.density || candidate == leader_old_turf)
+				continue
+			if(get_dist(leader_old_turf, candidate) > 1)
+				continue
+			if(upcoming_turf && get_dist(candidate, upcoming_turf) > 1)
+				continue
+			var/cand_wx = candidate.x * ICON_SIZE_X
+			var/cand_wy = candidate.y * ICON_SIZE_Y
+			var/cand_proj = CLAMP01(((cand_wx - start_wx) * wdx + (cand_wy - start_wy) * wdy) / wlen_sq)
+			var/ddx = cand_wx - (start_wx + cand_proj * wdx)
+			var/ddy = cand_wy - (start_wy + cand_proj * wdy)
+			var/dist_sq = ddx * ddx + ddy * ddy
+			if(dist_sq < best_dist_sq)
+				best_dist_sq = dist_sq
+				sidestep_turf = candidate
+		if(!sidestep_turf)
+			rider.balloon_alert(rider, "path blocked!")
+			qdel(src)
+			return MOVELOOP_FAILURE
+		next_turf = sidestep_turf
 
 	var/step_dir = get_dir(rider.loc, next_turf)
 	var/is_diag = NSCOMPONENT(step_dir) && EWCOMPONENT(step_dir)
@@ -219,21 +256,12 @@
 	loop.set_delay(step_delay)
 
 	var/visual_delay = loop.controller ? max(loop.controller.visual_delay, 1) : 1
-	var/turf/leader_old_turf = get_turf(rider)
 	var/leader_old_px = last_perp_x[rider] || 0
 	var/leader_old_py = last_perp_y[rider] || 0
 
 	// Capture the live pull/conga chain before moving, since Moved() breaks pulls at dist > 1
 	var/list/atom/movable/pull_chain = collect_pull_chain(rider, leader_old_turf.z)
 
-	// Interpolate along the exact world-pixel beam between from_node and to_node (including connection_pixel_x/y height!)
-	var/start_wx = from_x * ICON_SIZE_X + (from_node.connection_pixel_x || 0)
-	var/start_wy = from_y * ICON_SIZE_Y + (from_node.connection_pixel_y || 0)
-	var/end_wx = to_x * ICON_SIZE_X + (to_node.connection_pixel_x || 0)
-	var/end_wy = to_y * ICON_SIZE_Y + (to_node.connection_pixel_y || 0)
-	var/wdx = end_wx - start_wx
-	var/wdy = end_wy - start_wy
-	var/wlen_sq = max(wdx * wdx + wdy * wdy, 1)
 	var/tile_wx = next_turf.x * ICON_SIZE_X
 	var/tile_wy = next_turf.y * ICON_SIZE_Y
 	var/proj = CLAMP01(((tile_wx - start_wx) * wdx + (tile_wy - start_wy) * wdy) / wlen_sq)
@@ -279,8 +307,6 @@
 
 		var/follow_dir = get_dir(follower.loc, target_turf)
 		move_with_buckled(follower, target_turf, follow_dir, target_px, target_py, step_delay, visual_delay)
-		if(holder.pulling != follower)
-			holder.start_pulling(follower, supress_message = TRUE)
 		last_perp_x[follower] = target_px
 		last_perp_y[follower] = target_py
 
@@ -333,7 +359,13 @@
 			animate(passenger, pixel_w = passenger.base_pixel_w + perp_px, pixel_z = passenger.base_pixel_z + perp_py, time = step_delay * visual_delay)
 		return
 
-	mover.forceMove(dest)
+	// /mob/living/forceMove() calls stop_pulling(), and doMove() breaks pulledby unless it's cleared during the move
+	var/atom/movable/saved_pulledby = (mover in conga_followers) ? mover.pulledby : null
+	if(saved_pulledby)
+		mover.pulledby = null
+	mover.doMove(dest)
+	if(saved_pulledby && !QDELETED(mover) && !QDELETED(saved_pulledby) && saved_pulledby.pulling == mover)
+		mover.pulledby = saved_pulledby
 	animate(mover, pixel_w = mover.base_pixel_w + perp_px, pixel_z = mover.base_pixel_z + perp_py, time = step_delay * visual_delay)
 
 /datum/component/candela_zipline_rider/proc/attach_follower(atom/movable/follower)
@@ -437,11 +469,11 @@
 /obj/item/candela_zipline_grip
 	name = "candela beam grip"
 	desc = "You are holding onto a powered Candela navigation beam. Drop this to let go."
-	icon = 'icons/obj/mining.dmi'
-	icon_state = "candela_beacon"
-	item_flags = ABSTRACT | DROPDEL
-	resistance_flags = INDESTRUCTIBLE
-	w_class = WEIGHT_CLASS_BULKY
+	icon = 'icons/obj/weapons/hand.dmi'
+	icon_state = "offhand"
+	w_class = WEIGHT_CLASS_HUGE
+	item_flags = ABSTRACT | DROPDEL | NOBLUDGEON
+	resistance_flags = INDESTRUCTIBLE | LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF
 
 /particles/candela_zipline
 	icon = 'icons/effects/particles/generic_particles.dmi'
