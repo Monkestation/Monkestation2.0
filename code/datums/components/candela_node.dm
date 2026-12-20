@@ -35,6 +35,9 @@
 
 /datum/component/candela_node/RegisterWithParent()
 	RegisterSignal(parent, COMSIG_ATOM_ITEM_INTERACTION, PROC_REF(on_item_interaction))
+	RegisterSignal(parent, COMSIG_ATOM_ATTACK_HAND_SECONDARY, PROC_REF(on_attack_hand_secondary))
+	RegisterSignal(parent, COMSIG_ATOM_ATTACK_BASIC_MOB, PROC_REF(on_attack_basic_mob))
+	RegisterSignal(parent, COMSIG_ATOM_REQUESTING_CONTEXT_FROM_ITEM, PROC_REF(on_requesting_context))
 	RegisterSignal(parent, COMSIG_MOVABLE_MOVED, PROC_REF(on_moved))
 	RegisterSignal(parent, COMSIG_ATOM_EXAMINE, PROC_REF(on_examine))
 	RegisterSignal(parent, COMSIG_ATOM_MOD_MODULE_USED, PROC_REF(on_module_used))
@@ -49,6 +52,80 @@
 		examine_list += span_notice("[source.p_They()] additionally act[source.p_s()] as a power source for the network, keeping all connected beacons and equipment active.")
 	else
 		examine_list += span_notice("The network is currently [(network.powered & CANDELA_NETWORK_POWERED) ? "fully operational[(network.powered & CANDELA_NETWORK_BOOSTED) ? " and overclocked" : ""]" : "missing a power source"].")
+	if (network?.powered & CANDELA_NETWORK_POWERED)
+		examine_list += span_notice("[EXAMINE_HINT("Right-click")] with an empty hand to ride the Candela zipline.")
+
+/datum/component/candela_node/proc/on_requesting_context(atom/source, list/context, obj/item/held_item, mob/living/user)
+	SIGNAL_HANDLER
+	if(held_item || !(network?.powered & CANDELA_NETWORK_POWERED) || !length(network.linked_nodes[src]))
+		return NONE
+	context[SCREENTIP_CONTEXT_RMB] = "Ride zipline"
+	return CONTEXTUAL_SCREENTIP_SET
+
+/datum/component/candela_node/proc/on_attack_hand_secondary(atom/source, mob/living/user, list/modifiers)
+	SIGNAL_HANDLER
+	return try_start_zipline(user)
+
+/datum/component/candela_node/proc/on_attack_basic_mob(atom/source, mob/living/user, list/modifiers)
+	SIGNAL_HANDLER
+	if(LAZYACCESS(modifiers, RIGHT_CLICK))
+		return try_start_zipline(user)
+	return NONE
+
+/datum/component/candela_node/proc/try_start_zipline(mob/living/user)
+	if(!isliving(user) || user.incapacitated())
+		return NONE
+	if(!network || !(network.powered & CANDELA_NETWORK_POWERED))
+		user.balloon_alert(user, "network unpowered!")
+		return COMPONENT_SECONDARY_CANCEL_ATTACK_CHAIN
+	if(iscarbon(user))
+		var/mob/living/carbon/carbon_user = user
+		if(!length(carbon_user.get_empty_held_indexes()))
+			user.balloon_alert(user, "need a free hand!")
+			return COMPONENT_SECONDARY_CANCEL_ATTACK_CHAIN
+
+	var/turf/our_turf = get_turf(parent)
+	var/list/datum/component/candela_node/candidates = list()
+	var/list/our_linked_nodes = network.linked_nodes[src] // sorry, prevents an inaccurate dreamchecker error
+	for(var/datum/component/candela_node/neighbor as anything in our_linked_nodes)
+		if(QDELETED(neighbor))
+			continue
+		var/turf/neighbor_turf = get_turf(neighbor.parent)
+		if(!neighbor_turf || neighbor_turf.z != our_turf.z)
+			continue
+		candidates += neighbor
+
+	if(!length(candidates))
+		user.balloon_alert(user, "no connected nodes!")
+		return COMPONENT_SECONDARY_CANCEL_ATTACK_CHAIN
+
+	var/datum/component/candela_node/target_node = candidates[1]
+	if(length(candidates) > 1)
+		var/pref_dx = 0
+		var/pref_dy = 0
+		if(user.dir & EAST)
+			pref_dx = 1
+		else if(user.dir & WEST)
+			pref_dx = -1
+		if(user.dir & NORTH)
+			pref_dy = 1
+		else if(user.dir & SOUTH)
+			pref_dy = -1
+		var/best_score = -2
+		for(var/datum/component/candela_node/candidate as anything in candidates)
+			var/turf/cand_turf = get_turf(candidate.parent)
+			var/cdx = cand_turf.x - our_turf.x
+			var/cdy = cand_turf.y - our_turf.y
+			var/clen = sqrt(cdx * cdx + cdy * cdy)
+			if(clen <= 0)
+				continue
+			var/score = (cdx / clen) * pref_dx + (cdy / clen) * pref_dy
+			if(score > best_score)
+				best_score = score
+				target_node = candidate
+
+	user.AddComponent(/datum/component/candela_zipline_rider, src, target_node)
+	return COMPONENT_SECONDARY_CANCEL_ATTACK_CHAIN
 
 /datum/component/candela_node/proc/on_item_interaction(atom/movable/source, mob/living/user, obj/item/tool, list/modifiers)
 	SIGNAL_HANDLER
@@ -265,7 +342,7 @@ GLOBAL_LIST_EMPTY(mining_beacon_networks)
 
 	var/list/merged_networks = list()
 	var/list/need_updates = list(new_node)
-	for (var/atom/movable/thing in view(MINING_BEACON_MAX_REACH, new_node.parent))
+	for (var/atom/movable/thing in range(MINING_BEACON_MAX_REACH, new_node.parent))
 		var/datum/component/candela_node/actual_node = atoms_to_nodes[thing]
 		if (!actual_node || actual_node == new_node)
 			continue

@@ -251,7 +251,7 @@
 		box = user.pulling
 
 	if (box)
-		user.transferItemToLoc(ore, box, animated = FALSE)
+		user.transferItemToLoc(ore, box)
 		return TRUE
 
 	if (istype(ore, /obj/item/stack/ore))

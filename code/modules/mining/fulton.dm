@@ -319,6 +319,7 @@ GLOBAL_LIST_EMPTY(total_extraction_beacons)
 
 /obj/structure/extraction_point/networked/Initialize(mapload)
 	. = ..()
+	register_context()
 	AddComponent(/datum/component/candela_node, new /datum/mining_beacon_network(), null, connection_pixel_x = base_pixel_w, connection_pixel_y = base_pixel_z - 2)
 
 /obj/effect/extraction_holder

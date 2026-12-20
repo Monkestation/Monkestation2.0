@@ -383,3 +383,6 @@
 
 /// From grabbing someone
 #define GRABBING_TRAIT "grabbing"
+
+/// From riding a Candela zipline beam
+#define CANDELA_ZIPLINE_TRAIT "candela_zipline"

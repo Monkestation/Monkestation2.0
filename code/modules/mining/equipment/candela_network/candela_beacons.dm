@@ -122,6 +122,7 @@
 
 /obj/structure/candela_beacon/Initialize(mapload, datum/mining_beacon_network/new_network, datum/candela_item_handler/deployer)
 	. = ..()
+	register_context()
 	if (isnull(new_network))
 		new_network = new()
 	RegisterSignal(src, COMSIG_CANDELA_NODE_NETWORK_CHANGED, PROC_REF(on_network_changed))
