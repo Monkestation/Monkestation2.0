@@ -26,6 +26,7 @@
 		/obj/structure/geyser/protozine = 10,
 		/obj/structure/geyser/random = 2,
 		/obj/structure/geyser/wittel = 10,
+		/obj/structure/ore_vent/boss/icebox = 1,
 	)
 
 /datum/map_generator/cave_generator/icemoon/surface
@@ -34,6 +35,14 @@
 	noise_percent = 65
 
 	feature_spawn_chance = 0.15
+	// Keep boss vents underground so the surface stays quiet.
+	weighted_feature_spawn_list = list(
+		/obj/structure/geyser/hollowwater = 10,
+		/obj/structure/geyser/plasma_oxide = 10,
+		/obj/structure/geyser/protozine = 10,
+		/obj/structure/geyser/random = 2,
+		/obj/structure/geyser/wittel = 10,
+	)
 
 	weighted_flora_spawn_list = list(
 		/obj/structure/flora/ash/chilly = 2,

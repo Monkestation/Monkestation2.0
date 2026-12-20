@@ -34,6 +34,7 @@ Warning the icebox version is being overridden in monkestation/code/modules/mob/
 	pixel_x = -16
 	base_pixel_x = -16
 	gps_name = "Berserk Signal"
+	summon_line = "GwaHOOOOOOOOOOOOOOOOOOOOO"
 	loot = list()
 	butcher_results = list()
 	guaranteed_butcher_results = list(/obj/item/wendigo_blood = 1, /obj/item/wendigo_skull = 1)

@@ -20,12 +20,12 @@
 #define SMALL_VENT_TYPE "small"
 
 // Timers for the ore vents to perform wave defense.
-/// Number of waves players will need to defeat for a small vent.
-#define WAVE_DURATION_SMALL 5
-/// Number of waves players will need to defeat for a medium vent.
-#define WAVE_DURATION_MEDIUM 10
-/// Number of waves players will need to defeat for a large vent.
-#define WAVE_DURATION_LARGE 15
+/// Duration for wave defense for a small vent.
+#define WAVE_DURATION_SMALL 60 SECONDS
+/// Duration for wave defense for a medium vent.
+#define WAVE_DURATION_MEDIUM 90 SECONDS
+/// Duration for wave defense for a large vent.
+#define WAVE_DURATION_LARGE 150 SECONDS
 
 /// Lifetime of a boulder platform in seconds when spawned in lava/plasma.
 #define PLATFORM_LIFE_DEFAULT 10 SECONDS

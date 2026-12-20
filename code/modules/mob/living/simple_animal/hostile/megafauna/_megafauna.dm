@@ -48,6 +48,8 @@
 	var/anger_modifier = 0
 	/// Name for the GPS signal of the megafauna
 	var/gps_name = null
+	/// Line spoken when summoned from a boss ore vent
+	var/summon_line = "I'll kick your ass!"
 	/// Next time the megafauna can use a melee attack
 	var/recovery_time = 0
 	/// If this is a megafauna that is real (has achievements, gps signal)

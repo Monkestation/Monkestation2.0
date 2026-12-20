@@ -39,6 +39,10 @@
 	var/completed_waves = 0
 	/// Reference a mob that should it die, we'll stop the spawner component from functioning.
 	var/mob/linked_mob
+	/// Optional shorter delay used when all currently spawned mobs are cleared before the normal spawn cooldown finishes.
+	var/clear_spawn_time
+	/// Number of delayed windup spawns currently in flight so we don't treat the arena as clear mid-wave.
+	var/pending_spawns = 0
 
 	COOLDOWN_DECLARE(spawn_delay)
 
@@ -60,6 +64,7 @@
 	sound_effect = null,
 	spawn_windup = 0.5 SECONDS,
 	linked_mob = null,
+	clear_spawn_time = null,
 )
 	if(!isatom(parent))
 		return COMPONENT_INCOMPATIBLE
@@ -78,6 +83,7 @@
 	src.spawn_distance = spawn_distance
 	src.spawn_distance_exclude = spawn_distance_exclude
 	src.linked_mob = linked_mob
+	src.clear_spawn_time = clear_spawn_time
 	// If set, doesn't instantly spawn a creature when the spawner component is applied.
 	if(initial_spawn_delay)
 		COOLDOWN_START(src, spawn_delay, initial_spawn_delay)
@@ -185,6 +191,7 @@
 				created = new chosen_mob_type(picked_spot)
 			else
 				new effect(picked_spot)
+				pending_spawns++
 				addtimer(CALLBACK(src, PROC_REF(delayed_mob_spawn), picked_spot, chosen_mob_type, spawner), spawn_windup)
 
 			if(created)
@@ -226,6 +233,7 @@
  * @param: atom/spawner: type definition of parent, passed for further setup on setup_spawned_mob.
  */
 /datum/component/spawner/proc/delayed_mob_spawn(turf/picked_spot, mob/chosen_mob_type, atom/spawner)
+	pending_spawns = max(0, pending_spawns - 1)
 	if(!picked_spot)
 		CRASH("Incorrect parameters for delayed mob spawn - no picked spot to spawn!")
 
@@ -272,10 +280,18 @@
 			continue
 		spawned_things -= weak_thing
 
+/// Shortens the next spawn delay when every active mob from the current spawn is gone.
+/datum/component/spawner/proc/check_clear_expedite()
+	if(isnull(clear_spawn_time) || pending_spawns > 0 || length(spawned_things))
+		return
+	if(COOLDOWN_TIMELEFT(src, spawn_delay) > clear_spawn_time)
+		COOLDOWN_START(src, spawn_delay, clear_spawn_time)
+
 /// Called when an atom we spawned is deleted, remove it from the list
 /datum/component/spawner/proc/on_deleted(atom/source)
 	SIGNAL_HANDLER
 	spawned_things -= WEAKREF(source)
+	check_clear_expedite()
 
 /// Called when a mob we spawned dies, remove it from the list and unregister signals
 /datum/component/spawner/proc/mob_death(mob/living/source)
@@ -283,6 +299,7 @@
 	spawned_things -= WEAKREF(source)
 	source.remove_status_effect(/datum/status_effect/heads_up)
 	UnregisterSignal(source, list(COMSIG_QDELETING, COMSIG_LIVING_DEATH))
+	check_clear_expedite()
 
 /datum/component/spawner/proc/after_mob_spawn(mob/living/basic/created)
 	return

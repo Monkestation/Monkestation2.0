@@ -63,6 +63,7 @@ Difficulty: Hard
 	replace_crusher_drop = TRUE
 	blood_volume = BLOOD_VOLUME_MAXIMUM //BLEED FOR ME
 	gps_name = "Bloody Signal"
+	summon_line = "GRAAAAAAAHHHHHHHHH!"
 	achievement_type = /datum/award/achievement/boss/bubblegum_kill
 	crusher_achievement_type = /datum/award/achievement/boss/bubblegum_crusher
 	score_achievement_type = /datum/award/score/bubblegum_score

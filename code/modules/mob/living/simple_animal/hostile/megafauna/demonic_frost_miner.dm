@@ -31,6 +31,7 @@ Difficulty: Extremely Hard
 	speed = 20
 	move_to_delay = 20
 	gps_name = "Bloodchilling Signal"
+	summon_line = "I'M WIDE AWAKE! AND YOU'RE WIIIIIIIDE OPEN!"
 	ranged = TRUE
 	crusher_loot = /obj/item/crusher_trophy/ice_block_talisman
 	loot = list(/obj/effect/decal/remains/plasma, /obj/item/ice_energy_crystal)

@@ -48,6 +48,7 @@
 	maptext_width = 96
 	del_on_death = TRUE
 	gps_name = "Angelic Signal"
+	summon_line = "Your trial begins now."
 	achievement_type = /datum/award/achievement/boss/colossus_kill
 	crusher_achievement_type = /datum/award/achievement/boss/colossus_crusher
 	score_achievement_type = /datum/award/score/colussus_score
