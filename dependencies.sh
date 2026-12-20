@@ -23,7 +23,7 @@ export BUN_VERSION=1.4.5
 export SPACEMAN_DMM_VERSION=suite-1.12
 
 # Python version for mapmerge and other tools
-export PYTHON_VERSION=3.10.0
+export PYTHON_VERSION=3.11.0
 
 #dreamluau repo
 export DREAMLUAU_REPO="tgstation/dreamluau"
