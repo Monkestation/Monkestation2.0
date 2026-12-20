@@ -134,6 +134,8 @@
 
 	if (old_network)
 		UnregisterSignal(old_network, COMSIG_CANDELA_NETWORK_POWER_CHANGED)
+	if (QDELETED(src))
+		return
 	on_power_changed(old_state = old_network?.powered, new_state = new_network?.powered)
 	if (new_network)
 		RegisterSignal(new_network, COMSIG_CANDELA_NETWORK_POWER_CHANGED, PROC_REF(on_power_changed))
@@ -141,6 +143,8 @@
 /obj/structure/candela_beacon/proc/on_power_changed(datum/source, old_state, new_state)
 	SIGNAL_HANDLER
 
+	if (QDELETED(src))
+		return
 	var/powered = (new_state & CANDELA_NETWORK_POWERED)
 	set_light(l_outer_range = powered ? 2 : MINIMUM_USEFUL_LIGHT_RANGE, l_power = powered ? 1.7 : 1.3)
 

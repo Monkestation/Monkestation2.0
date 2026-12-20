@@ -1,7 +1,7 @@
 /// Respawns a mob if it's died and there's a storm
 /obj/effect/mining_mob_respawner
 	icon = 'icons/turf/overlays.dmi'
-	icon_state = "explodable"
+	icon_state = "redOverlay"
 	invisibility = INVISIBILITY_ABSTRACT
 	/// Do we check the outdoorsness of our spawn tile?
 	var/outdoor_only = TRUE
