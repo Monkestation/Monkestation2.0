@@ -40,6 +40,7 @@
 	if(!core)
 		return
 	UnregisterSignal(organ_owner, SIGNAL_ADDTRAIT(TRAIT_CRITICAL_CONDITION))
+	UnregisterSignal(organ_owner, COMSIG_ATOM_PRE_EMP_ACT))
 	tesla_zap(source = organ_owner, zap_range = 20, power = 2.5e5) // MONKE EDIT: No cutoff
 	qdel(src)
 
