@@ -130,7 +130,7 @@
 	name = "heads of staff tactical map implant"
 	desc = "A tactical map implant that tracks heads of staff."
 	minimap_fixed_z_trait = ZTRAIT_STATION
-	can_draw_on_personal_minimap = FALSE
+	can_draw_on_personal_minimap = TRUE //let them coordinate!
 	wearer_icon_state = "syndicate"
 	minimap_blip_tags = list(MINIMAP_NUKEOP_BLIP, MINIMAP_HEAD_OF_STAFF_BLIP)
 
