@@ -85,6 +85,8 @@
 	var/mob_exclusion_radius = 12
 	/// Radius around megafauna within which we avoid spawning tendrils
 	var/megafauna_exclusion_radius = 7
+	/// Minimum distance between megafauna spawns
+	var/megafauna_spacing_radius = 30
 	/// Minimum distance in tiles to keep megafauna and tendrils away from /area/mine areas on the same z-level
 	var/base_exclusion_radius = 0
 
@@ -361,7 +363,7 @@
 		else if (is_megafauna)
 			// Megafauna can spawn wherever it wants as long as its not next to another mega
 			for(var/turf/spawn_turf as anything in spawn_data[CAVE_SPAWN_MEGAFAUNA])
-				if (get_dist(spawn_turf, target_turf) <= megafauna_exclusion_radius)
+				if (get_dist(spawn_turf, target_turf) <= megafauna_spacing_radius)
 					can_spawn = FALSE
 					break
 		else
@@ -501,7 +503,7 @@
 		for(var/turf/target_turf as anything in candidate_turfs)
 			var/too_close = FALSE
 			for(var/turf/mega_turf as anything in existing_mega_turfs)
-				if(get_dist(mega_turf, target_turf) <= megafauna_exclusion_radius)
+				if(get_dist(mega_turf, target_turf) <= megafauna_spacing_radius)
 					too_close = TRUE
 					break
 			if(too_close)
