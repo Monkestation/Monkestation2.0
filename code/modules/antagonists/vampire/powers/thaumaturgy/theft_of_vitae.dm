@@ -52,7 +52,7 @@
 /obj/projectile/magic/theft_of_vitae/fire(angle, atom/direct_target)
 	if(!firer)
 		CRASH("Projectile [src] fired with no firer") //We don't even want any of the rest of this to play out if we don't have a firer
-	drain_beam = firer.Beam(src, icon = 'icons/effects/beam.dmi', icon_state = "theft_of_vitae", time = 10 SECONDS, maxdistance = 7, beam_color = COLOR_RED)
+	drain_beam = firer.Beam(src, icon = 'icons/effects/vampire_beam.dmi', icon_state = "theft_of_vitae", time = 10 SECONDS, maxdistance = 7, beam_color = COLOR_RED)
 	return ..()
 
 /obj/projectile/magic/theft_of_vitae/on_hit(mob/living/target, blocked, pierce_hit)
@@ -92,7 +92,7 @@
 	vampire = firer
 	spell = fired_from
 	spell.active_effect = src
-	drain_beam = vampire.Beam(new_owner, icon = 'icons/effects/beam.dmi', icon_state = "theft_of_vitae", time = 22 SECONDS, maxdistance = 7, beam_color = COLOR_RED)
+	drain_beam = vampire.Beam(new_owner, icon = 'icons/effects/vampire_beam.dmi', icon_state = "theft_of_vitae", time = 22 SECONDS, maxdistance = 7, beam_color = COLOR_RED)
 	RegisterSignal(drain_beam, COMSIG_QDELETING, PROC_REF(end_drain))
 	new_owner.visible_message(
 		span_boldwarning("A crimson thread latches onto [new_owner] as [vampire] siphons [new_owner.p_their()] vitality!"),
