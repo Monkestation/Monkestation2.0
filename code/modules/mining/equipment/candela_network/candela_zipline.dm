@@ -208,8 +208,7 @@
 	segment_index++
 
 	if(!next_turf)
-		rider.balloon_alert(rider, "path blocked!")
-		qdel(src)
+		dismount_blocked(rider)
 		return MOVELOOP_FAILURE
 
 	var/turf/leader_old_turf = get_turf(rider)
@@ -222,7 +221,10 @@
 	var/wlen_sq = max(wdx * wdx + wdy * wdy, 1)
 
 	if(next_turf.density)
-		// get_line can graze a wall corner that the beam itself clears, so sidestep onto an open cardinal neighbor
+		// Never sidestep around normal walls; stay lenient with mineral rocks that get_line can graze
+		if(isclosedturf(next_turf) && !ismineralturf(next_turf))
+			dismount_blocked(rider)
+			return MOVELOOP_FAILURE
 		var/turf/upcoming_turf = (segment_index <= length(segment_turfs)) ? segment_turfs[segment_index] : null
 		var/turf/sidestep_turf
 		var/best_dist_sq = INFINITY
@@ -244,10 +246,21 @@
 				best_dist_sq = dist_sq
 				sidestep_turf = candidate
 		if(!sidestep_turf)
-			rider.balloon_alert(rider, "path blocked!")
-			qdel(src)
+			dismount_blocked(rider)
 			return MOVELOOP_FAILURE
 		next_turf = sidestep_turf
+
+	// Prevent diagonal squeezes through normal wall corners (lenient with mineral rock corners)
+	var/step_dx = next_turf.x - leader_old_turf.x
+	var/step_dy = next_turf.y - leader_old_turf.y
+	if(step_dx && step_dy)
+		var/turf/corner_a = locate(leader_old_turf.x + step_dx, leader_old_turf.y, leader_old_turf.z)
+		var/turf/corner_b = locate(leader_old_turf.x, leader_old_turf.y + step_dy, leader_old_turf.z)
+		var/a_closed = corner_a && isclosedturf(corner_a)
+		var/b_closed = corner_b && isclosedturf(corner_b)
+		if(a_closed && b_closed && (!ismineralturf(corner_a) || !ismineralturf(corner_b)))
+			dismount_blocked(rider)
+			return MOVELOOP_FAILURE
 
 	var/step_dir = get_dir(rider.loc, next_turf)
 	var/is_diag = NSCOMPONENT(step_dir) && EWCOMPONENT(step_dir)
@@ -285,6 +298,22 @@
 	return MOVELOOP_SUCCESS
 
 /datum/component/candela_zipline_rider/proc/finish_arrival()
+	qdel(src)
+
+/// Dismount due to a blocked path, shifting the rider to a nearby safe turf if they would otherwise drop onto a hazard like lava
+/datum/component/candela_zipline_rider/proc/dismount_blocked(mob/living/rider)
+	// Strip our flying trait first so can_cross_safely checks real ground safety (while keeping any genuine immunity)
+	REMOVE_TRAIT(rider, TRAIT_MOVE_FLYING, REF(src))
+	var/turf/cur_turf = get_turf(rider)
+	if(cur_turf && !cur_turf.can_cross_safely(rider))
+		for(var/turf/candidate in spiral_range_turfs(3, cur_turf, orange = TRUE))
+			if(!candidate || candidate.density || candidate.is_blocked_turf(exclude_mobs = TRUE))
+				continue
+			if(!candidate.can_cross_safely(rider) || !candela_line_clear(cur_turf, candidate))
+				continue
+			move_with_buckled(rider, candidate, get_dir(cur_turf, candidate), 0, 0, get_base_step_delay(), SSmovement.visual_delay)
+			break
+	rider.balloon_alert(rider, "path blocked!")
 	qdel(src)
 
 /// Move any pulled movables (including multi-hop conga lines) into the exact turf and beam offset vacated ahead of them

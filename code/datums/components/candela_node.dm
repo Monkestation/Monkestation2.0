@@ -1,3 +1,43 @@
+/// Checks whether a single Bresenham line between two turfs is clear for Candela beams.
+/// Blocks on opaque or closed intermediate turfs, and diagonal squeezes touching a non-mineral wall.
+/proc/candela_line_clear(turf/start_turf, turf/target_turf)
+	if(!start_turf || !target_turf || start_turf.z != target_turf.z)
+		return FALSE
+	if(start_turf == target_turf)
+		return TRUE
+
+	var/list/turf/line = get_line(start_turf, target_turf)
+	if(!length(line))
+		return FALSE
+
+	var/turf/prev_turf = start_turf
+	for(var/i in 2 to length(line))
+		var/turf/cur_turf = line[i]
+		var/dx = cur_turf.x - prev_turf.x
+		var/dy = cur_turf.y - prev_turf.y
+		if(dx && dy)
+			var/turf/corner_a = locate(prev_turf.x + dx, prev_turf.y, prev_turf.z)
+			var/turf/corner_b = locate(prev_turf.x, prev_turf.y + dy, prev_turf.z)
+			var/a_closed = corner_a && isclosedturf(corner_a)
+			var/b_closed = corner_b && isclosedturf(corner_b)
+			if(a_closed && b_closed && (!ismineralturf(corner_a) || !ismineralturf(corner_b)))
+				return FALSE
+		if(cur_turf != target_turf && (IS_OPAQUE_TURF(cur_turf) || isclosedturf(cur_turf)))
+			return FALSE
+		prev_turf = cur_turf
+	return TRUE
+
+/// Returns TRUE if two atoms can form a Candela link within max_reach without clipping through walls.
+/// Lenient with diagonal mineral rock corners, strict with normal walls.
+/proc/candela_can_connect(atom/source, atom/target, max_reach = MINING_BEACON_MAX_REACH)
+	var/turf/start_turf = get_turf(source)
+	var/turf/target_turf = get_turf(target)
+	if(!start_turf || !target_turf || start_turf.z != target_turf.z)
+		return FALSE
+	if(get_dist(start_turf, target_turf) > max_reach)
+		return FALSE
+	return candela_line_clear(start_turf, target_turf) && candela_line_clear(target_turf, start_turf)
+
 /// Component that handles stationary node behavior for the Candela mining navigation network
 /datum/component/candela_node
 	/// Network we're connected to
@@ -256,10 +296,10 @@
 		for (var/datum/component/candela_node/node as anything in network.linked_nodes)
 			atoms_to_nodes[node.parent] = node
 
-	// We use can_see rather than view() because view() is not a raycast and can end up putting beams through walls, as it sees around corners in a weird fasion
+	// Check real line-of-sight so beams cannot clip through walls or corners
 	var/list/our_links = network.linked_nodes[src]
 	for (var/datum/component/candela_node/other_node as anything in our_links)
-		if (can_see(parent, other_node.parent, MINING_BEACON_MAX_REACH) || can_see(other_node.parent, parent, MINING_BEACON_MAX_REACH))
+		if (candela_can_connect(parent, other_node.parent, MINING_BEACON_MAX_REACH))
 			located_nodes |= other_node
 
 	if (length(located_nodes))
@@ -272,7 +312,7 @@
 		set_network(old_network)
 		return
 
-	// Otherwise, go through all (nearby, can_see checks get_dist) nodes looking for matches
+	// Otherwise, go through all nearby nodes looking for matches
 	var/min_dist = MINING_BEACON_MAX_REACH + 1
 	var/datum/component/candela_node/secondary_node = null
 	for (var/atom/movable/thing as anything in atoms_to_nodes)
@@ -280,7 +320,7 @@
 		if (node_dist >= min_dist)
 			continue
 
-		if (!can_see(parent, thing, MINING_BEACON_MAX_REACH) && !can_see(thing, parent, MINING_BEACON_MAX_REACH))
+		if (!candela_can_connect(parent, thing, MINING_BEACON_MAX_REACH))
 			continue
 
 		min_dist = node_dist
@@ -351,8 +391,8 @@ GLOBAL_LIST_EMPTY(mining_beacon_networks)
 		if (!actual_node || actual_node == new_node)
 			continue
 
-		// Need a can_see check to avoid beams going through walls
-		if (!can_see(thing, new_node.parent, MINING_BEACON_MAX_REACH) && !can_see(new_node.parent, thing, MINING_BEACON_MAX_REACH))
+		// Check line-of-sight to avoid beams going through walls
+		if (!candela_can_connect(thing, new_node.parent, MINING_BEACON_MAX_REACH))
 			continue
 
 		if (linked_nodes[actual_node])
@@ -532,7 +572,7 @@ GLOBAL_LIST_EMPTY(mining_beacon_networks)
 	var/datum/component/candela_node/current_closest = null
 	var/datum/candela_item_handler/master = all_handlers[1]
 	var/datum/component/candela_node/closest_node = master.closest_node
-	if (closest_node && (can_see(source, closest_node.parent, MINING_BEACON_MAX_REACH) || can_see(closest_node.parent, source, MINING_BEACON_MAX_REACH)))
+	if (closest_node && candela_can_connect(source, closest_node.parent, MINING_BEACON_MAX_REACH))
 		current_closest = closest_node
 
 	for (var/datum/component/candela_node/network_node as anything in linked_nodes)
@@ -542,8 +582,8 @@ GLOBAL_LIST_EMPTY(mining_beacon_networks)
 		if (current_closest && get_dist_euclidean(new_loc, get_turf(network_node.parent)) >= get_dist_euclidean(new_loc, get_turf(current_closest.parent)))
 			continue
 
-		// Need a can_see rather than viewers() to avoid beams going through walls
-		if (can_see(source, network_node.parent, MINING_BEACON_MAX_REACH) || can_see(network_node.parent, source, MINING_BEACON_MAX_REACH))
+		// Check line-of-sight to avoid beams going through walls
+		if (candela_can_connect(source, network_node.parent, MINING_BEACON_MAX_REACH))
 			current_closest = network_node
 
 	if (current_closest)
