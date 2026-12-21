@@ -54,7 +54,7 @@
 	if(!start_turf)
 		return COMPONENT_INCOMPATIBLE
 
-	rider.add_traits(list(TRAIT_MOVE_FLYING, TRAIT_NO_FLOATING_ANIM), CANDELA_ZIPLINE_TRAIT)
+	rider.add_traits(list(TRAIT_MOVE_FLYING, TRAIT_NO_FLOATING_ANIM), REF(src))
 	rider.add_shared_particles(/particles/candela_zipline)
 	var/start_off_x = clamp(round(start_node.connection_pixel_x || 0, 1), -24, 24)
 	var/start_off_y = clamp(round((start_node.connection_pixel_y || 0) - 6, 1), -24, 36)
@@ -115,7 +115,7 @@
 	if(isliving(parent))
 		var/mob/living/rider = parent
 		rider.remove_shared_particles(/particles/candela_zipline)
-		rider.remove_traits(list(TRAIT_MOVE_FLYING, TRAIT_NO_FLOATING_ANIM), CANDELA_ZIPLINE_TRAIT)
+		rider.remove_traits(list(TRAIT_MOVE_FLYING, TRAIT_NO_FLOATING_ANIM), REF(src))
 		animate(rider, pixel_w = rider.base_pixel_w, pixel_z = rider.base_pixel_z, time = 0.15 SECONDS, easing = SINE_EASING|EASE_IN)
 		rider.set_glide_size(initial(rider.glide_size))
 	from_node = null
@@ -370,7 +370,7 @@
 
 /datum/component/candela_zipline_rider/proc/attach_follower(atom/movable/follower)
 	conga_followers[follower] = TRUE
-	follower.add_traits(list(TRAIT_MOVE_FLYING, TRAIT_NO_FLOATING_ANIM), CANDELA_ZIPLINE_TRAIT)
+	follower.add_traits(list(TRAIT_MOVE_FLYING, TRAIT_NO_FLOATING_ANIM), REF(src))
 	follower.add_shared_particles(/particles/candela_zipline)
 	RegisterSignal(follower, COMSIG_QDELETING, PROC_REF(on_follower_deleted))
 
@@ -382,7 +382,7 @@
 		return
 	UnregisterSignal(follower, COMSIG_QDELETING)
 	follower.remove_shared_particles(/particles/candela_zipline)
-	follower.remove_traits(list(TRAIT_MOVE_FLYING, TRAIT_NO_FLOATING_ANIM), CANDELA_ZIPLINE_TRAIT)
+	follower.remove_traits(list(TRAIT_MOVE_FLYING, TRAIT_NO_FLOATING_ANIM), REF(src))
 	animate(follower, pixel_w = follower.base_pixel_w, pixel_z = follower.base_pixel_z, time = 0.15 SECONDS, easing = SINE_EASING|EASE_IN, flags = ANIMATION_PARALLEL)
 	follower.set_glide_size(initial(follower.glide_size))
 
