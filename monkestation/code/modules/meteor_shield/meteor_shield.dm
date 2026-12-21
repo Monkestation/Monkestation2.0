@@ -13,25 +13,25 @@ GLOBAL_VAR_INIT(total_meteors_zapped, 0)
 	var/datum/proximity_monitor/advanced/meteor_shield/monitor
 	/// A counter for how many meteors this specific satellite has zapped.
 	var/meteors_zapped = 0
-	/// A list of "proxy" objects used for multi-z coverage.
-	var/list/obj/effect/abstract/meteor_shield_proxy/proxies = list()
+	/// An alist of "proxy" objects used for multi-z coverage: [z] = proxy.
+	var/alist/proxies = alist()
 
 /obj/machinery/satellite/meteor_shield/Initialize(mapload)
 	. = ..()
 	AddElement(/datum/element/repackable, /obj/item/flatpacked_machine/generic, 2 SECONDS, TRUE, TRUE)
 
-	RegisterSignal(src, COMSIG_MOVABLE_SPACEMOVE, PROC_REF(on_space_move)) // so these fuckers don't drift off into space when you're trying to position them
+	RegisterSignal(src, COMSIG_MOVABLE_SPACEMOVE, PROC_REF(on_space_move)) // so these don't drift off into space when you're trying to position them
 	setup_proximity()
-	setup_proxies()
 	register_context()
 
 /obj/machinery/satellite/meteor_shield/Destroy()
 	QDEL_NULL(monitor)
-	proxies = null
+	QDEL_LIST_ASSOC_VAL(proxies)
 	return ..()
 
 /obj/machinery/satellite/meteor_shield/examine(mob/user)
 	. = ..()
+	. += span_notice("<b>Right-click</b> the satellite with a multitool to toggle a preview of its coverage.")
 	. += span_info("It has stopped <b>[meteors_zapped]</b> meteors so far.")
 	. += span_info("Overall, all meteor defense satellites have stopped a combined <b>[GLOB.total_meteors_zapped]</b> meteors this shift.")
 
@@ -51,64 +51,95 @@ GLOBAL_VAR_INIT(total_meteors_zapped, 0)
 
 /obj/machinery/satellite/meteor_shield/vv_edit_var(vname, vval)
 	. = ..()
-	if(.)
-		switch(vname)
-			if(NAMEOF(src, kill_range))
-				monitor?.set_range(kill_range)
-				for(var/proxy_z in proxies)
-					var/obj/effect/abstract/meteor_shield_proxy/proxy = proxies[proxy_z]
-					proxy.monitor.set_range(kill_range)
-			if(NAMEOF(src, active))
-				set_anchored(active)
-				setup_proximity()
+	if(!.)
+		return
+	switch(vname)
+		if(NAMEOF(src, kill_range))
+			monitor?.set_range(kill_range)
+			for(var/proxy_z, proxy in proxies)
+				var/obj/effect/abstract/meteor_shield_proxy/proxy_object = proxy
+				proxy_object.monitor?.set_range(kill_range)
+		if(NAMEOF(src, active))
+			set_anchored(active)
+			setup_proximity()
 
 /obj/machinery/satellite/meteor_shield/add_context(atom/source, list/context, obj/item/held_item, mob/user)
 	context[SCREENTIP_CONTEXT_LMB] = active ? "Deactivate" : "Activate"
+	if(held_item?.tool_behaviour == TOOL_MULTITOOL)
+		context[SCREENTIP_CONTEXT_RMB] = "Toggle coverage preview"
 	return CONTEXTUAL_SCREENTIP_SET
 
 /obj/machinery/satellite/meteor_shield/toggle(mob/user)
 	. = ..()
-	if(.)
+	if(. && user)
 		user.log_message("[active ? "" : "de"]activated [src] at [AREACOORD(src)]", LOG_GAME)
 	setup_proximity()
 
+/obj/machinery/satellite/meteor_shield/multitool_act_secondary(mob/living/user, obj/item/tool)
+	toggle_meteor_sat_preview_for(user, src)
+	return ITEM_INTERACT_SUCCESS
+
 /obj/machinery/satellite/meteor_shield/emag_act(mob/user, obj/item/card/emag/emag_card)
 	. = ..()
-	user.log_message("emagged [src] at [AREACOORD(src)]", LOG_GAME)
+	if(!.)
+		return
+	user?.log_message("emagged [src] at [AREACOORD(src)]", LOG_GAME)
 	setup_proximity()
 	update_appearance()
 
 /obj/machinery/satellite/meteor_shield/on_changed_z_level(turf/old_turf, turf/new_turf, same_z_layer, notify_contents)
 	. = ..()
-	setup_proxies()
+	setup_proximity()
 
 /obj/machinery/satellite/meteor_shield/proc/setup_proximity()
 	if(QDELETED(src))
 		return
 	if((obj_flags & EMAGGED) || !active)
 		QDEL_NULL(monitor)
-	else
-		if(QDELETED(monitor))
-			monitor = new(src, kill_range)
+		QDEL_LIST_ASSOC_VAL(proxies)
+		return
+	if(QDELETED(monitor))
+		monitor = new(src, kill_range)
+	setup_proxies()
 
 /obj/machinery/satellite/meteor_shield/proc/setup_proxies()
-	if(QDELETED(src))
-		return
-	for(var/stacked_z in SSmapping.get_connected_levels(get_turf(src)))
-		setup_proxy_for_z(stacked_z)
-
-/obj/machinery/satellite/meteor_shield/proc/setup_proxy_for_z(target_z)
-	if(target_z == z)
-		return
-	// don't setup a proxy if there already is one.
-	if(!QDELETED(proxies["[target_z]"]))
-		return
 	var/turf/our_loc = get_turf(src)
-	var/turf/target_loc = locate(our_loc.x, our_loc.y, target_z)
-	if(QDELETED(target_loc))
+	if(!our_loc)
 		return
-	var/obj/effect/abstract/meteor_shield_proxy/new_proxy = new(target_loc, src)
-	proxies["[target_z]"] = new_proxy
+	for(var/stacked_z in SSmapping.get_connected_levels(our_loc))
+		if(stacked_z == our_loc.z || !QDELETED(proxies[stacked_z]))
+			continue
+		var/turf/target_loc = locate(our_loc.x, our_loc.y, stacked_z)
+		if(!target_loc)
+			continue
+		proxies[stacked_z] = new /obj/effect/abstract/meteor_shield_proxy(target_loc, src)
+
+/// Returns every turf covered by this satellite on target_z (or all covered z-levels if target_z is null).
+/obj/machinery/satellite/meteor_shield/proc/get_covered_turfs(target_z)
+	. = list()
+	var/turf/our_turf = get_turf(src)
+	if(!our_turf)
+		return
+	if(isnull(target_z) || target_z == our_turf.z)
+		var/list/nearby_turfs = RANGE_TURFS(kill_range, our_turf)
+		for(var/idx = 1 to length(nearby_turfs))
+			var/turf/turf = nearby_turfs[idx]
+			if(check_los(our_turf, turf))
+				. += turf
+	if(target_z == our_turf.z)
+		return
+	for(var/proxy_z, proxy_val in proxies)
+		if(!isnull(target_z) && proxy_z != target_z)
+			continue
+		var/obj/effect/abstract/meteor_shield_proxy/proxy = proxy_val
+		var/turf/proxy_turf = get_turf(proxy)
+		if(!proxy_turf)
+			continue
+		var/list/nearby_turfs = RANGE_TURFS(kill_range, proxy_turf)
+		for(var/idx = 1 to length(nearby_turfs))
+			var/turf/turf = nearby_turfs[idx]
+			if(check_los(proxy_turf, turf))
+				. += turf
 
 /obj/machinery/satellite/meteor_shield/piercing
 	check_sight = FALSE

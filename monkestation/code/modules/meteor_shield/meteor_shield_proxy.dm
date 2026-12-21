@@ -1,6 +1,6 @@
 /obj/effect/abstract/meteor_shield_proxy
 	invisibility = INVISIBILITY_ABSTRACT
-	/// The meteor shield sat this is proxying - it will received all our meteor_acts
+	/// The meteor shield sat this is proxying - it will receive all our meteor_acts.
 	var/obj/machinery/satellite/meteor_shield/parent
 	/// Our proximity monitor.
 	var/datum/proximity_monitor/advanced/meteor_shield/monitor
@@ -18,8 +18,8 @@
 /obj/effect/abstract/meteor_shield_proxy/Destroy(force)
 	QDEL_NULL(monitor)
 	if(!QDELETED(parent))
-		if(parent.proxies["[z]"] == src)
-			parent.proxies -= "[z]"
+		if(parent.proxies[z] == src)
+			parent.proxies -= z
 		UnregisterSignal(parent, list(COMSIG_MOVABLE_MOVED, COMSIG_MOVABLE_Z_CHANGED, COMSIG_QDELETING))
 	parent = null
 	return ..()
@@ -27,8 +27,11 @@
 /obj/effect/abstract/meteor_shield_proxy/proc/on_parent_moved()
 	SIGNAL_HANDLER
 	var/turf/parent_loc = get_turf(parent)
+	if(!parent_loc)
+		return
 	var/turf/new_loc = locate(parent_loc.x, parent_loc.y, z)
-	forceMove(new_loc)
+	if(new_loc)
+		forceMove(new_loc)
 
 /obj/effect/abstract/meteor_shield_proxy/proc/on_parent_z_changed()
 	SIGNAL_HANDLER
