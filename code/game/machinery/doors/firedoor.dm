@@ -561,7 +561,7 @@
 	being_held_open = TRUE
 	user.balloon_alert_to_viewers("holding [src] open", "holding [src] open")
 	COOLDOWN_START(src, activation_cooldown, REACTIVATION_DELAY)
-	open()
+	open(opener = user)
 
 	if(QDELETED(user))
 		being_held_open = FALSE
@@ -583,7 +583,7 @@
 	if(!density)
 		return
 
-	open()
+	open(opener = user)
 	if(active)
 		addtimer(CALLBACK(src, PROC_REF(correct_state)), 2 SECONDS, TIMER_UNIQUE)
 
@@ -620,7 +620,7 @@
 	if(welded || operating || machine_stat & NOPOWER)
 		return TRUE
 	if(density)
-		open()
+		open(opener = user)
 		if(active)
 			addtimer(CALLBACK(src, PROC_REF(correct_state)), 2 SECONDS, TIMER_UNIQUE)
 	else
@@ -635,7 +635,7 @@
 	if(welded)
 		to_chat(user, span_warning("[src] refuses to budge!"))
 		return
-	open()
+	open(opener = user)
 	if(active)
 		addtimer(CALLBACK(src, PROC_REF(correct_state)), 2 SECONDS, TIMER_UNIQUE)
 
@@ -683,7 +683,7 @@
 		INVOKE_ASYNC(src, PROC_REF(open))
 		return
 
-/obj/machinery/door/firedoor/open(forced = DEFAULT_DOOR_CHECKS)
+/obj/machinery/door/firedoor/open(forced = DEFAULT_DOOR_CHECKS, mob/living/opener)
 	if(welded)
 		return
 	var/old_activity = active

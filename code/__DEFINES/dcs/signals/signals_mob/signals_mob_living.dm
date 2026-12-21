@@ -295,7 +295,6 @@
 #define COMSIG_LIVING_TABLE_LIMB_SLAMMING "living_table_limb_slamming"
 /// From /mob/living/update_offsets(animate) : (new_x, new_y, new_w, new_z, animate)
 #define COMSIG_LIVING_UPDATE_OFFSETS "living_update_offsets"
-
 /// From /datum/status_effect/proc/on_creation() : (datum/status_effect/effect)
 #define COMSIG_LIVING_STATUS_APPLIED "living_status_applied"
 
@@ -312,3 +311,6 @@
 
 /// From /obj/structure/ore_vent/proc/initiate_wave_win() : (obj/structure/ore_vent/vent)
 #define COMSIG_LIVING_ON_VENT_WIN "living_on_vent_win"
+
+/// From /mob/living/proc/mob_pickup() : (mob/living/user, obj/item/clothing/head/mob_holder/holder)
+#define COMSIG_LIVING_SCOOPED_UP "living_scooped_up"

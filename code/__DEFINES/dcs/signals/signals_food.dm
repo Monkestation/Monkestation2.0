@@ -73,3 +73,6 @@
 
 ///from base of obj/item/reagent_containers/cup/attack(): (mob/M, mob/user)
 #define COMSIG_GLASS_DRANK "glass_drank"
+
+/// From /datum/element/basic_eating/finish_eating() : (mob/living/eater, mob/living/feeder)
+#define COMSIG_ITEM_EATEN_BY_BASIC_MOB "item_eaten_by_basic_mob"

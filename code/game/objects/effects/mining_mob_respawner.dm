@@ -22,6 +22,7 @@
 	/// List of things we want to remove from our spawner list before using it
 	var/list/invalid_mobs = list(
 		SPAWN_MEGAFAUNA,
+		/obj/effect/spawner/random/lavaland_mob/raptor,
 	)
 	/// Types of storm that respawn mobs, we might as well make it static because it's only used on init so there's no point in it supporting VV edits
 	var/static/list/valid_weather = list(

@@ -63,6 +63,7 @@ GLOBAL_LIST_INIT(phobia_mobs, list(
 		/mob/living/basic/chicken,
 		/mob/living/basic/parrot,
 		/mob/living/basic/pet/penguin,
+		/mob/living/basic/raptor,
 	)),
 	"conspiracies" = typecacheof(list(
 		/mob/living/basic/drone,

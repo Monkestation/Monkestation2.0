@@ -93813,7 +93813,7 @@
 "sbw" = (
 /obj/effect/turf_decal/siding/thinplating/dark,
 /obj/structure/window/spawner/directional/south,
-/obj/structure/ore_container/gutlunch_trough{
+/obj/structure/ore_container/food_trough/gutlunch_trough{
 	name = "feeding trough"
 	},
 /turf/open/floor/grass,

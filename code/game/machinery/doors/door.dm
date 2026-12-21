@@ -296,9 +296,9 @@
 			return
 
 	if(elevator_mode && elevator_status == LIFT_PLATFORM_UNLOCKED)
-		open()
+		open(opener = user)
 	else if(requiresID() && allowed(user))
-		open()
+		open(opener = user)
 	else
 		do_animate("deny")
 
@@ -326,7 +326,7 @@
 	if(access_bypass || (requiresID() && allowed(user)))
 		. = TRUE //monkestation edit
 		if(density)
-			open()
+			open(opener = user)
 		else
 			close()
 		return . //monkestation edit
@@ -456,11 +456,13 @@
 
 /// Public proc that simply handles opening the door. Returns TRUE if the door was opened, FALSE otherwise.
 /// Use argument "forced" in conjunction with try_to_force_door_open if you want/need additional checks depending on how sorely you need the door opened.
-/obj/machinery/door/proc/open(forced = DEFAULT_DOOR_CHECKS)
+/obj/machinery/door/proc/open(forced = DEFAULT_DOOR_CHECKS, mob/living/opener)
 	if(!density)
 		return TRUE
 	if(operating)
 		return FALSE
+	if(opener)
+		SEND_SIGNAL(opener, COMSIG_MOB_OPENED_DOOR, forced)
 	operating = TRUE
 	use_energy(active_power_usage)
 	do_animate("opening")

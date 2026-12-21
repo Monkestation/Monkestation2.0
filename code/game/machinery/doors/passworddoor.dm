@@ -37,7 +37,7 @@
 	if(!density || !voice_activated || radio_freq)
 		return
 	if(findtext(html_decode(raw_message), password))
-		open()
+		open(opener = speaker)
 
 /obj/machinery/door/password/Bumped(atom/movable/AM)
 	return !density && ..()
@@ -48,7 +48,7 @@
 		return
 	if(density)
 		if(access_bypass || ask_for_pass(user))
-			open()
+			open(opener = user)
 		else
 			do_animate("deny")
 

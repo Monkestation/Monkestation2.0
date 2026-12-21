@@ -116,11 +116,14 @@
 	var/mob/living/parent = weak_parent.resolve()
 	if(!pet_able_to_respond())
 		return FALSE
+	if (parent.ai_controller.blackboard[BB_ACTIVE_PET_COMMAND] != src) // We're not listening right now
+		return FALSE
 	if (parent.ai_controller.blackboard[BB_CURRENT_PET_TARGET] == potential_target) // That's already our target
 		return FALSE
 	if (!can_see(parent, potential_target, sense_radius))
 		return FALSE
 
+	parent.ai_controller.cancel_current_plan()
 	set_command_target(parent, potential_target)
 	return TRUE
 
@@ -196,7 +199,6 @@
 	if (!parent)
 		return FALSE
 
-	parent.ai_controller.cancel_current_plan()
 	if(!look_for_target(friend, potential_target) || !set_command_target(parent, potential_target))
 		return FALSE
 	parent.visible_message(span_warning("[parent] follows [friend]'s gesture towards [potential_target] [pointed_reaction]!"))

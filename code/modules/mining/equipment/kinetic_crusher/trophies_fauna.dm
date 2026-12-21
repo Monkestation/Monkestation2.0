@@ -340,3 +340,17 @@
 /obj/item/crusher_trophy/wolf_ear/on_mark_detonation(mob/living/target, mob/living/user, obj/item/kinetic_crusher/pkc)
 	. = ..()
 	user.apply_status_effect(/datum/status_effect/speed_boost, 1 SECONDS)
+
+// Raptor - Your shots now go through your allied mobs. You monster.
+/obj/item/crusher_trophy/raptor_feather
+	name = "raptor feather"
+	desc = "A feather of an innocent raptor. You'd go to hell for this one, if you weren't already mining in it."
+	icon_state = "raptor_feather"
+	denied_type = /obj/item/crusher_trophy/raptor_feather
+	trophy_id = TROPHY_RAPTOR_FEATHER
+
+/obj/item/crusher_trophy/raptor_feather/effect_desc()
+	return "your shots to go through your allies"
+
+/obj/item/crusher_trophy/raptor_feather/on_projectile_fire(obj/projectile/destabilizer/marker, mob/living/user)
+	marker.ignore_allies = TRUE

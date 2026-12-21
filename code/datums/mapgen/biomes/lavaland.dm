@@ -18,6 +18,7 @@
 		/obj/effect/spawner/random/lavaland_mob/watcher = 20,
 		/mob/living/basic/mining/bileworm = 10,
 		/mob/living/basic/mining/lobstrosity/lava = 20,
+		/obj/effect/spawner/random/lavaland_mob/raptor = 15,
 		/mob/living/basic/mining/goldgrub = 15,
 		/mob/living/basic/mining/tendril = 7,
 	)
@@ -54,6 +55,7 @@
 		/obj/effect/spawner/random/lavaland_mob/watcher = 30,
 		/mob/living/basic/mining/brimdemon = 40,
 		/mob/living/basic/mining/lobstrosity/lava = 40,
+		/obj/effect/spawner/random/lavaland_mob/raptor = 15,
 		/mob/living/basic/mining/goldgrub = 35,
 		/mob/living/basic/mining/tendril = 8,
 	)
@@ -89,6 +91,7 @@
 		/mob/living/basic/mining/bileworm = 35,
 		/mob/living/basic/mining/brimdemon = 15,
 		/mob/living/basic/mining/lobstrosity/lava = 25,
+		/obj/effect/spawner/random/lavaland_mob/raptor = 20,
 		/mob/living/basic/mining/goldgrub = 15,
 		/mob/living/basic/mining/tendril = 6,
 	)

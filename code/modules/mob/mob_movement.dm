@@ -291,6 +291,9 @@ GAME_VERB_HIDDEN(/client, drop_item, "drop item")
 	if(buckled)
 		return TRUE
 
+	if (HAS_TRAIT(src, TRAIT_NOGRAV_ALWAYS_DRIFT))
+		return FALSE
+
 	var/atom/movable/backup = get_spacemove_backup(movement_dir, continuous_move)
 	if(!backup)
 		return FALSE

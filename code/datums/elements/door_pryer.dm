@@ -49,11 +49,11 @@
 /datum/element/door_pryer/proc/open_door(mob/living/basic/attacker, obj/machinery/door/airlock/airlock_target)
 	if (!airlock_target.hasPower())
 		attacker.visible_message(span_warning("[attacker] forces the [airlock_target] to open."))
-		airlock_target.open(FORCING_DOOR_CHECKS)
+		airlock_target.open(FORCING_DOOR_CHECKS, attacker)
 		return
 
 	if (airlock_target.allowed(attacker))
-		airlock_target.open(DEFAULT_DOOR_CHECKS)
+		airlock_target.open(DEFAULT_DOOR_CHECKS, attacker)
 		return
 
 	attacker.visible_message(\
@@ -68,4 +68,4 @@
 	if(airlock_target.locked)
 		return
 	attacker.visible_message(span_warning("[attacker] forces the [airlock_target] to open."))
-	airlock_target.open(BYPASS_DOOR_CHECKS)
+	airlock_target.open(BYPASS_DOOR_CHECKS, attacker)

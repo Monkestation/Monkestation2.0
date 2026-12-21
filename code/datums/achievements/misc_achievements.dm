@@ -237,3 +237,9 @@
 		Perhaps one day you'll find peace. But not today."
 	database_id = MEDAL_DESENSITIZED
 	icon_state = "desensitized"
+
+/datum/award/achievement/misc/clever_girl
+	name = "Clever Girl"
+	desc = "Life finds a way."
+	database_id = MEDAL_CLEVER_GIRL
+	icon_state = "clever_girl"
