@@ -44,6 +44,8 @@
 	var/hand_mine_speed = 15 SECONDS
 	/// Distance to the nearest open turf
 	var/open_turf_distance = DEFAULT_BORDER_DISTANCE
+	/// Accumulated AoE drill progress compared against tool_mine_speed
+	var/aoe_drill_progress = 0
 	/// Wall plane overlay icon state
 	var/wall_icon_state = "rock"
 
@@ -321,12 +323,11 @@
 		mined.update_visuals()
 
 /// When the turf gets drilled from an AOE explosion
-/// Has a chance of not being drilled based on own hardness
+/// Harder rocks take multiple AOE hits to break
 /turf/closed/mineral/proc/drill_aoe(mob/user, give_exp = FALSE)
-	var/speed_change = /turf/closed/mineral::tool_mine_speed / tool_mine_speed
-	// Probability scaling isn't linear to still mine somewhat reliably in dense rocks
+	aoe_drill_progress += /turf/closed/mineral::tool_mine_speed
 	// Rocks with ores always get broken by AOE
-	if (speed_change >= 1 || mineral_type || prob(100 * (1 - (1 - sqrt(speed_change)) * 1.5)))
+	if(mineral_type || aoe_drill_progress >= tool_mine_speed)
 		return gets_drilled(user, give_exp)
 
 /turf/closed/mineral/attack_alien(mob/living/carbon/alien/user, list/modifiers)
