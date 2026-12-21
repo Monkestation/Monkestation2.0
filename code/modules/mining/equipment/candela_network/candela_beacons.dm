@@ -111,6 +111,7 @@
 	light_color = LIGHT_COLOR_MINING
 	armor_type = /datum/armor/structure_candela_beacon
 	max_integrity = 90
+	resistance_flags = LAVA_PROOF | FIRE_PROOF
 
 /datum/armor/structure_candela_beacon
 	melee = 25
@@ -151,6 +152,11 @@
 /obj/structure/candela_beacon/update_overlays()
 	. = ..()
 	. += emissive_appearance(icon, "[icon_state]_e", src, alpha = 192)
+
+/obj/structure/candela_beacon/attack_animal(mob/living/simple_animal/user, list/modifiers)
+	if(ismegafauna(user))
+		return FALSE
+	return ..()
 
 /obj/structure/candela_beacon/attack_hand(mob/living/user, list/modifiers)
 	. = ..()

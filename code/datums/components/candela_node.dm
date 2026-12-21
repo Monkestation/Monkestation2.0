@@ -507,7 +507,7 @@ GLOBAL_LIST_EMPTY(mining_beacon_networks)
 /datum/mining_beacon_network/proc/link_mob(datum/candela_item_handler/handler, mob/living/new_user)
 	if (!linked_mobs[new_user])
 		linked_mobs[new_user] = list()
-		RegisterSignal(new_user, COMSIG_MOB_CLIENT_MOVED, PROC_REF(on_user_moved))
+		RegisterSignal(new_user, COMSIG_MOVABLE_MOVED, PROC_REF(on_user_moved))
 	linked_mobs[new_user] |= handler
 
 /datum/mining_beacon_network/proc/unlink_mob(datum/candela_item_handler/handler, mob/living/user)
@@ -515,16 +515,16 @@ GLOBAL_LIST_EMPTY(mining_beacon_networks)
 	if (length(linked_mobs[user]))
 		return
 	linked_mobs -= user
-	UnregisterSignal(user, COMSIG_MOB_CLIENT_MOVED)
+	UnregisterSignal(user, COMSIG_MOVABLE_MOVED)
 
 /// A mob linked to the network moved, check if they still can connect to us and if not, check if any handlers object and then cut the connection
-/datum/mining_beacon_network/proc/on_user_moved(mob/living/source, direction, old_dir, atom/old_loc)
+/datum/mining_beacon_network/proc/on_user_moved(mob/living/source, atom/old_loc, movement_dir, forced, list/old_locs, momentum_change)
 	SIGNAL_HANDLER
 
 	var/turf/new_loc = source.loc
 	var/list/all_handlers = linked_mobs[source]
-	// Check if this was a valid step with no teleportation involved
-	if (!isturf(new_loc) || !isturf(old_loc) || get_step(old_loc, direction) != new_loc)
+	// Check if this was a valid step with no teleportation involved (doMove passes NONE for movement_dir)
+	if (!isturf(new_loc) || !isturf(old_loc) || old_loc.z != new_loc.z || get_dist(old_loc, new_loc) > 1)
 		for (var/datum/candela_item_handler/handler as anything in all_handlers)
 			handler.set_network(null)
 		return
@@ -555,7 +555,7 @@ GLOBAL_LIST_EMPTY(mining_beacon_networks)
 
 	var/interrupt = FALSE
 	for (var/datum/candela_item_handler/handler as anything in all_handlers)
-		if (handler.on_network_cut_callback?.Invoke(old_loc, old_dir, interrupt))
+		if (handler.on_network_cut_callback?.Invoke(old_loc, movement_dir, interrupt))
 			interrupt = TRUE
 
 	if (interrupt)

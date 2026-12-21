@@ -204,7 +204,7 @@ Difficulty: Extremely Hard
 
 /obj/projectile/colossus/frost_orb/on_hit(atom/target, blocked = 0, pierce_hit)
 	. = ..()
-	if(isturf(target) || isobj(target))
+	if((isturf(target) || isobj(target)) && !istype(target, /obj/structure/candela_beacon))
 		EX_ACT(target, EXPLODE_HEAVY)
 
 /obj/projectile/colossus/snowball
@@ -228,7 +228,7 @@ Difficulty: Extremely Hard
 
 /obj/projectile/colossus/ice_blast/on_hit(atom/target, blocked = 0, pierce_hit)
 	. = ..()
-	if(isturf(target) || isobj(target))
+	if((isturf(target) || isobj(target)) && !istype(target, /obj/structure/candela_beacon))
 		EX_ACT(target, EXPLODE_HEAVY)
 
 /obj/item/resurrection_crystal

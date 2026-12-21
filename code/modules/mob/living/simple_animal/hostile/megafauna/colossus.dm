@@ -249,7 +249,7 @@
 			dust_mob.investigate_log("has been dusted by a death bolt (colossus).", INVESTIGATE_DEATHS)
 			dust_mob.dust(drop_items = TRUE)
 		return
-	if(!explode_hit_objects || istype(target, /obj/vehicle/sealed))
+	if(!explode_hit_objects || istype(target, /obj/vehicle/sealed) || istype(target, /obj/structure/candela_beacon))
 		return
 	if(isturf(target) || isobj(target))
 		if(isobj(target))
