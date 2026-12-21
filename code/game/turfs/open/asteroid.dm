@@ -120,9 +120,6 @@
 /turf/open/misc/asteroid/proc/refill_dug()
 	dug = FALSE
 	broken = FALSE
-	icon_state = base_icon_state
-	if(has_floor_variance && prob(floor_variance))
-		icon_state = "[base_icon_state][rand(0,12)]"
 	update_appearance()
 
 /turf/open/floor/plating/lavaland_baseturf
