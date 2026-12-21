@@ -64,6 +64,7 @@ GLOBAL_VAR(restart_counter)
 
 	// monkestation edit: some tracy refactoring
 	if(!tracy_initialized)
+		byond_speedups_init()
 		Tracy = new
 #ifdef USE_BYOND_TRACY
 		if(Tracy.enable("USE_BYOND_TRACY defined"))
@@ -397,9 +398,12 @@ GLOBAL_VAR(restart_counter)
 		if(GLOB.native_refscanner)
 			do_hard_reboot = TRUE
 #endif
+		if(byond_speedups_loaded)
+			do_hard_reboot = TRUE
 
 		if(do_hard_reboot)
 			log_world("World hard rebooted at [time_stamp()]")
+			byond_speedups_log_stats("at reboot")
 			shutdown_logging() // See comment below.
 			QDEL_NULL(Tracy)
 			QDEL_NULL(Debugger)
@@ -407,6 +411,7 @@ GLOBAL_VAR(restart_counter)
 			TgsEndProcess()
 			return ..()
 
+	byond_speedups_log_stats("at reboot")
 	SSplexora.notify_shutdown()
 	log_world("World rebooted at [time_stamp()]")
 
