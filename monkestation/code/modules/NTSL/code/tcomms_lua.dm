@@ -566,7 +566,7 @@ end
 			freq *= 10
 		signal.frequency = sanitize_frequency(freq, free = TRUE)
 
-	var/set_source = clean_field(ret["source"], orig_source, orig_source_enc, "source", MAX_NAME_LEN)
+	var/set_source = clean_field(ret["source"], orig_source, orig_source_enc, "source", TCOMMS_LUA_MAX_SOURCE_LEN)
 	if(set_source != orig_source_enc)
 		signal.data["realname"] = orig_source_enc
 		signal.virt.name = set_source
@@ -651,7 +651,7 @@ end
 	var/message = tcomms_clean_broadcast_text(sig["content"], "*beep*", "content", MAX_BROADCAST_LEN, runner, allow_num = TRUE)
 	if(isnull(message))
 		return 0
-	var/source = tcomms_clean_broadcast_text(sig["source"], sanitize(uppertext(server.id)), "source", MAX_NAME_LEN, runner)
+	var/source = tcomms_clean_broadcast_text(sig["source"], sanitize(uppertext(server.id)), "source", TCOMMS_LUA_MAX_SOURCE_LEN, runner)
 	if(isnull(source))
 		return 0
 	var/job = tcomms_clean_broadcast_text(sig["job"], "Unknown", "job", MAX_NAME_LEN, runner)
