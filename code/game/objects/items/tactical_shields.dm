@@ -27,7 +27,6 @@
 	start_empty = TRUE
 	spriteshift = FALSE
 	var/tutel_break_leftover = /obj/item/broken_shield
-	var/old_ammo_count
 
 /obj/item/ammo_box/tacshield/tutel/examine(mob/user)
 	. = ..()
@@ -45,34 +44,41 @@
 	explosion(owner, 0, 0, 0, 0) //Shield breaking should be extremely obvious, and a little silly
 	new tutel_break_leftover(get_turf(src))
 
-/obj/item/ammo_box/tacshield/tutel/pre_attack(atom/target, mob/living/user)
+/obj/item/ammo_box/tacshield/tutel/pre_attack(atom/target, mob/living/user, list/modifiers, list/attack_modifiers)
 	if(DOING_INTERACTION(user, "doafter_reloading"))
 		return COMPONENT_CANCEL_ATTACK_CHAIN
 	if(length(stored_ammo) == 0 && !istype(target, /obj/item/ammo_casing))
 		return COMPONENT_CANCEL_ATTACK_CHAIN
-	if(istype(target, /obj/item/gun/ballistic))
-		var/obj/item/gun/ballistic/gun = target
-		if(!(istype(target, /obj/item/gun/ballistic/revolver)))
-			if(length(gun.magazine.stored_ammo) >= gun.magazine.max_ammo)
-				return COMPONENT_CANCEL_ATTACK_CHAIN
-		else
-			var/live_ammo = gun.magazine.ammo_count(FALSE)
-			if(live_ammo >= length(gun.magazine.stored_ammo))
-				return COMPONENT_CANCEL_ATTACK_CHAIN
-		var/reload_delay = 1 SECONDS
-		if(istype(gun, /obj/item/gun/ballistic/revolver/shotgun_revolver))
-			reload_delay = 0.1 SECONDS
-		to_chat(user, span_notice("You start unloading a shell from the [src]..."))
-		old_ammo_count = length(stored_ammo)
-		if(!do_after(user, reload_delay, src, timed_action_flags = IGNORE_USER_LOC_CHANGE, interaction_key = "doafter_reloading"))
-			return COMPONENT_CANCEL_ATTACK_CHAIN
-		to_chat(user, span_notice("You load a shell into the [gun]."))
+	if(!istype(target, /obj/item/gun/ballistic))
+		return
+	var/obj/item/gun/ballistic/gun = target
+	if(!has_room(gun))
+		return COMPONENT_CANCEL_ATTACK_CHAIN
 
-/obj/item/ammo_box/tacshield/tutel/afterattack(atom/target, mob/user, proximity_flag, click_parameters) //why did i do this, i guess it's funny?
-	. = ..()
-	if(istype(target, /obj/item/gun/ballistic))
+	var/reload_delay = 1 SECONDS
+	if(istype(gun, /obj/item/gun/ballistic/revolver/shotgun_revolver))
+		reload_delay = 0.1 SECONDS
+	to_chat(user, span_notice("You start unloading shells from the [src]..."))
+	while(length(stored_ammo) && has_room(gun))
+		if(!do_after(user, reload_delay, src, timed_action_flags = IGNORE_USER_LOC_CHANGE, interaction_key = "doafter_reloading"))
+			break
+		if(QDELETED(gun) || !gun.Adjacent(user))
+			break
+		var/old_ammo_count = length(stored_ammo)
+		gun.attackby(src, user, modifiers, attack_modifiers)
 		if(old_ammo_count == length(stored_ammo))
 			to_chat(user, span_notice("You pause for a moment, something isn't right..."))
+			break
+		to_chat(user, span_notice("You load a shell into the [gun]."))
+	return COMPONENT_CANCEL_ATTACK_CHAIN
+
+/obj/item/ammo_box/tacshield/tutel/proc/has_room(obj/item/gun/ballistic/gun)
+	if(!gun.magazine)
+		return FALSE
+	var/live_ammo = gun.magazine.ammo_count(FALSE)
+	if(istype(gun, /obj/item/gun/ballistic/revolver))
+		return live_ammo < length(gun.magazine.stored_ammo)
+	return live_ammo < gun.magazine.max_ammo
 
 /obj/item/ammo_box/tacshield/tutel/hit_reaction(mob/living/carbon/human/owner, atom/movable/hitby, attack_text = "the attack", final_block_chance = 0, damage = 0, attack_type = MELEE_ATTACK)
 	. = ..()
