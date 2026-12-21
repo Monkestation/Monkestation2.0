@@ -21,8 +21,8 @@
 /atom/movable/screen/meteor_sat_turf_preview/Initialize(mapload, datum/hud/hud_owner, atom/source, view_range)
 	. = ..()
 	if(!isatom(source) || QDELING(source))
+		. = INITIALIZE_HINT_QDEL
 		CRASH("Tried to create [type] with an invalid source!")
-		return INITIALIZE_HINT_QDEL
 	center = get_turf(source)
 	if(!center)
 		return INITIALIZE_HINT_QDEL

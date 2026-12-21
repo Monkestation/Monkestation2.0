@@ -107,7 +107,7 @@ GLOBAL_VAR_INIT(total_meteors_zapped, 0)
 	if(!our_loc)
 		return
 	for(var/stacked_z in SSmapping.get_connected_levels(our_loc))
-		if(stacked_z == our_loc.z || !QDELETED(proxies[stacked_z]))
+		if(stacked_z == our_loc.z || !isnull(proxies[stacked_z]))
 			continue
 		var/turf/target_loc = locate(our_loc.x, our_loc.y, stacked_z)
 		if(!target_loc)
