@@ -104,3 +104,14 @@
 	caliber = CALIBER_A762_KINETIC
 	projectile_type = /obj/projectile/bullet/a762/kinetic
 
+/obj/item/ammo_casing/a762/kinetic/fire_casing(atom/target, mob/living/user, params, distro, quiet, zone_override, spread, atom/fired_from)
+	. = ..()
+	if(. && !QDELETED(src) && !loaded_projectile)
+		QDEL_IN(src, 3 MINUTES)
+
+/obj/item/ammo_casing/a762/kinetic/fire_act(exposed_temperature, exposed_volume)
+	if(!loaded_projectile)
+		qdel(src)
+		return
+	return ..()
+
