@@ -85,6 +85,8 @@
 	var/mob_exclusion_radius = 12
 	/// Radius around megafauna within which we avoid spawning tendrils
 	var/megafauna_exclusion_radius = 7
+	/// Minimum distance in tiles to keep megafauna and tendrils away from /area/mine areas on the same z-level
+	var/base_exclusion_radius = 0
 
 	///Cave gen settings below!!
 
@@ -416,23 +418,53 @@
 		return
 
 	var/list/spawned_megafauna = list()
+	var/list/base_exclusion_boxes = get_base_exclusion_boxes(length(turfs) ? turfs[1].z : generate_in.z)
 	for(var/biome in generated_turfs_per_area_biome)
 		var/datum/biome/generating_biome = SSmapping.biomes[biome]
 		var/list/areas_list = generated_turfs_per_area_biome[biome]
-		generating_biome.populate_turfs(areas_list[generate_in], flora_allowed, features_allowed, fauna_allowed, megas_allowed, spawned_megafauna)
+		generating_biome.populate_turfs(areas_list[generate_in], flora_allowed, features_allowed, fauna_allowed, megas_allowed, spawned_megafauna, generate_in, base_exclusion_boxes)
 
 		CHECK_TICK
 
 	if(fauna_allowed && megas_allowed && length(weighted_megafauna_spawn_list))
-		ensure_all_megafauna_spawned(generate_in, spawned_megafauna)
+		ensure_all_megafauna_spawned(generate_in, spawned_megafauna, base_exclusion_boxes)
 
 	SStitle.add_init_text("[type]fill", "> [name]: Population", "<font color='green'>DONE</font>", (REALTIMEOFDAY - start_time) / (1 SECONDS))
 	var/message = "[name] terrain population finished in [(REALTIMEOFDAY - start_time)/10]s!"
 	to_chat(world, span_boldannounce("[message]"))
 	log_world(message)
 
+/// Returns expanded (min_x, min_y, max_x, max_y) boxes around every /area/mine area on the given z-level.
+/datum/map_generator/cave_generator/proc/get_base_exclusion_boxes(zlevel)
+	if(base_exclusion_radius <= 0 || !zlevel)
+		return null
+
+	var/list/boxes = list()
+	for(var/area/mine/mine_area in GLOB.areas)
+		var/list/area_turfs = mine_area.get_turfs_by_zlevel(zlevel)
+		if(!length(area_turfs))
+			continue
+		var/turf/first_turf = area_turfs[1]
+		var/min_x = first_turf.x
+		var/max_x = first_turf.x
+		var/min_y = first_turf.y
+		var/max_y = first_turf.y
+		for(var/turf/area_turf as anything in area_turfs)
+			min_x = min(min_x, area_turf.x)
+			max_x = max(max_x, area_turf.x)
+			min_y = min(min_y, area_turf.y)
+			max_y = max(max_y, area_turf.y)
+		boxes += list(list(
+			min_x - base_exclusion_radius,
+			min_y - base_exclusion_radius,
+			max_x + base_exclusion_radius,
+			max_y + base_exclusion_radius,
+		))
+
+	return length(boxes) ? boxes : null
+
 /// Guarantees at least one of each spawnable megafauna exists in a megafauna-allowed area.
-/datum/map_generator/cave_generator/proc/ensure_all_megafauna_spawned(area/generate_in, list/spawned_megafauna)
+/datum/map_generator/cave_generator/proc/ensure_all_megafauna_spawned(area/generate_in, list/spawned_megafauna, list/base_exclusion_boxes = null)
 	var/list/missing_megafauna = list()
 	for(var/mega_type in weighted_megafauna_spawn_list)
 		if(!spawned_megafauna[mega_type])
@@ -446,12 +478,21 @@
 		var/datum/biome/generating_biome = SSmapping.biomes[biome]
 		var/list/turf/biome_turfs = generated_turfs_per_area_biome[biome][generate_in]
 		for(var/turf/target_turf as anything in biome_turfs)
+			if(target_turf.loc != generate_in)
+				continue
 			if(!istype(target_turf, generating_biome.open_turf_type))
 				continue
 			if(locate(/mob/living/simple_animal/hostile/megafauna) in target_turf)
 				existing_mega_turfs += target_turf
 				continue
 			if(target_turf.is_blocked_turf(exclude_mobs = TRUE))
+				continue
+			var/near_base = FALSE
+			for(var/list/box as anything in base_exclusion_boxes)
+				if(ISINRANGE(target_turf.x, box[1], box[3]) && ISINRANGE(target_turf.y, box[2], box[4]))
+					near_base = TRUE
+					break
+			if(near_base)
 				continue
 			candidate_turfs += target_turf
 

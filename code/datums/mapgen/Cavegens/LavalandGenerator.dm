@@ -23,6 +23,7 @@
 	high_heat_threshold = 0.15
 	high_humidity_threshold = 0.15
 	biome_stamp_size = 60
+	base_exclusion_radius = 40
 
 /datum/map_generator/cave_generator/lavaland/ruin_version
 	biome_population = FALSE

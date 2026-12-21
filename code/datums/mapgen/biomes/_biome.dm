@@ -116,7 +116,7 @@
  * `FALSE`, or if there's no flora, feature or fauna types for the matching
  * allowed type. Aka, we return early if the proc wouldn't do anything anyway.
  */
-/datum/biome/proc/populate_turfs(list/turf/target_turfs, flora_allowed, features_allowed, fauna_allowed, megas_allowed = TRUE, list/spawned_megafauna = null)
+/datum/biome/proc/populate_turfs(list/turf/target_turfs, flora_allowed, features_allowed, fauna_allowed, megas_allowed = TRUE, list/spawned_megafauna = null, area/generate_in, list/base_exclusion_boxes = null)
 	var/has_flora = flora_allowed && length(flora_types)
 	var/has_features = features_allowed && length(feature_types)
 	var/has_fauna = fauna_allowed && length(fauna_types)
@@ -140,6 +140,9 @@
 		local_megafauna_types.Remove(/mob/living/simple_animal/hostile/megafauna/bubblegum)
 
 	for(var/turf/target_turf as anything in target_turfs)
+		// Ruins load between terrain gen and population, so skip turfs moved into another area.
+		if(target_turf.loc != generate_in)
+			continue
 		// Only put stuff on open turfs we generated, so closed walls and rivers and stuff are skipped
 		if(!istype(target_turf, open_turf_type))
 			continue
@@ -179,6 +182,13 @@
 			is_tendril = ispath(picked_mob, /mob/living/basic/mining/tendril)
 
 		var/can_spawn = TRUE
+		if((is_tendril || is_megafauna) && base_exclusion_boxes)
+			for(var/list/box as anything in base_exclusion_boxes)
+				if(ISINRANGE(target_turf.x, box[1], box[3]) && ISINRANGE(target_turf.y, box[2], box[4]))
+					can_spawn = FALSE
+					break
+			if(!can_spawn)
+				continue
 		if(is_tendril)
 			for(var/turf/spawn_turf as anything in spawn_data[CAVE_SPAWN_TENDRIL])
 				if (get_dist(spawn_turf, target_turf) <= tendril_exclusion_radius)
