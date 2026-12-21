@@ -177,3 +177,8 @@
 /datum/movespeed_modifier/fish_on_water
 	blacklisted_movetypes = MOVETYPES_NOT_TOUCHING_GROUND
 	multiplicative_slowdown = - /turf/open/water::slowdown
+
+/// Speed bonus given to raptors while being ridden on lavaland.
+/datum/movespeed_modifier/lavaland_raptor
+	multiplicative_slowdown = -0.5
+	blacklisted_movetypes = MOVETYPES_NOT_TOUCHING_GROUND

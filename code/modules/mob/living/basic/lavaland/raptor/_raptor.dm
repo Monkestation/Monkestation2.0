@@ -145,6 +145,27 @@ GLOBAL_LIST_EMPTY(raptor_population)
 		return
 	return ..()
 
+// Tamed raptors are faster on lavaland when being ridden.
+/mob/living/basic/raptor/on_changed_z_level(turf/old_turf, turf/new_turf, same_z_layer, notify_contents = TRUE)
+	. = ..()
+	if(same_z_layer)
+		return
+	if(length(buckled_mobs) && new_turf && SSmapping.level_trait(new_turf.z, ZTRAIT_ASHSTORM))
+		add_movespeed_modifier(/datum/movespeed_modifier/lavaland_raptor)
+	else
+		remove_movespeed_modifier(/datum/movespeed_modifier/lavaland_raptor)
+
+/mob/living/basic/raptor/post_buckle_mob(mob/living/buckled_mob)
+	. = ..()
+	var/turf/our_turf = get_turf(src)
+	if(our_turf && SSmapping.level_trait(our_turf.z, ZTRAIT_ASHSTORM))
+		add_movespeed_modifier(/datum/movespeed_modifier/lavaland_raptor)
+
+/mob/living/basic/raptor/post_unbuckle_mob(mob/living/unbuckled_mob)
+	. = ..()
+	if(!length(buckled_mobs))
+		remove_movespeed_modifier(/datum/movespeed_modifier/lavaland_raptor)
+
 /mob/living/basic/raptor/get_hud_x_offset()
 	return -4
 
@@ -188,12 +209,54 @@ GLOBAL_LIST_EMPTY(raptor_population)
 		INVOKE_ASYNC(src, PROC_REF(melee_attack), ore_food)
 	return COMPONENT_HOSTILE_NO_ATTACK
 
-/mob/living/basic/raptor/melee_attack(mob/living/target, list/modifiers, ignore_cooldown)
+/mob/living/basic/raptor/melee_attack(atom/target, list/modifiers, ignore_cooldown = FALSE)
 	if (!(istate & ISTATE_HARM) && istype(target, /mob/living/basic/raptor))
 		var/mob/living/basic/raptor/possible_baby = target
 		if (possible_baby.growth_stage == RAPTOR_BABY)
 			return target.attack_hand(src, list(LEFT_CLICK = TRUE))
-	return ..()
+	// Store before attacking in case legion brood del_on_death deletes it on hit
+	var/atom/target_loc = target?.loc
+	. = ..()
+	if(!. || ignore_cooldown || !isliving(target))
+		return
+	var/mob/living/living_target = target
+	if(!(living_target.mob_biotypes & (MOB_BEAST | MOB_MINING)) || ismegafauna(living_target))
+		return
+	// Tamed raptors attack non-megafauna mining fauna much faster
+	if(LAZYLEN(ai_controller?.blackboard[BB_FRIENDS_LIST]))
+		changeNext_move(melee_attack_cooldown * 0.25)
+	if(istype(living_target, /mob/living/basic/mining/legion_brood) && target_loc)
+		var/iter = 1
+		// Keep bonus attacks inside the current melee cooldown so they do not overlap the next swing
+		var/delay_limit = next_move - world.time - world.tick_lag
+		for(var/mob/living/basic/mining/legion_brood/stupid_skull in target_loc)
+			if(stupid_skull == living_target || !prob(75))
+				continue
+			var/delay = melee_attack_cooldown * (iter * 0.05)
+			if(delay >= delay_limit)
+				break
+			addtimer(CALLBACK(src, PROC_REF(attack_additional_legion), stupid_skull), delay)
+			iter++
+
+/// Follow-up hit on extra legion broods sharing the same tile, checking qdeleted in case they died during the short delay.
+/mob/living/basic/raptor/proc/attack_additional_legion(mob/living/basic/mining/legion_brood/stupid_skull)
+	if(!QDELETED(stupid_skull) && Adjacent(stupid_skull))
+		// ignore_cooldown prevents recursion into another brood sweep
+		melee_attack(stupid_skull, ignore_cooldown = TRUE)
+
+/mob/living/basic/raptor/check_block(atom/hit_by, damage, attack_text = "the attack", attack_type = MELEE_ATTACK, armour_penetration = 0, damage_type = BRUTE)
+	. = ..()
+	if(. == SUCCESSFUL_BLOCK)
+		return
+	if(istype(hit_by, /mob/living/basic/mining/legion_brood))
+		return SUCCESSFUL_BLOCK
+	var/mob/living/living_attacker = hit_by
+	if(isprojectile(hit_by))
+		var/obj/projectile/hit_by_projectile = hit_by
+		living_attacker = hit_by_projectile.firer
+	if(isliving(living_attacker))
+		if(prob(20) && (living_attacker.mob_biotypes & (MOB_BEAST | MOB_MINING)) && !ismegafauna(living_attacker))
+			return SUCCESSFUL_BLOCK
 
 /mob/living/basic/raptor/proc/add_breeding_component()
 	var/static/list/partner_types = typecacheof(list(/mob/living/basic/raptor))
