@@ -1280,6 +1280,9 @@
 /obj/effect/turf_decal/siding/wood{
 	dir = 5
 	},
+/obj/effect/mapping_helpers/syndicate_base_shield{
+	protected_areas = list(/area/ruin/space/has_grav/deepstorage)
+	},
 /turf/open/floor/wood,
 /area/ruin/space/has_grav/deepstorage/dorm)
 "eC" = (

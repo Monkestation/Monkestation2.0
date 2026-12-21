@@ -37,6 +37,9 @@
 /area/ruin/space/has_grav/syndicate_forgotten_ship)
 "ag" = (
 /obj/effect/mob_spawn/ghost_role/human/syndicatespace/captain,
+/obj/effect/mapping_helpers/syndicate_base_shield{
+	protected_areas = list(/area/ruin/space/has_grav/syndicate_forgotten_ship, /area/ruin/space/has_grav/syndicate_forgotten_cargopod, /area/ruin/space/has_grav/powered/syndicate_forgotten_vault)
+	},
 /turf/open/floor/carpet/royalblack,
 /area/ruin/space/has_grav/syndicate_forgotten_ship)
 "ah" = (

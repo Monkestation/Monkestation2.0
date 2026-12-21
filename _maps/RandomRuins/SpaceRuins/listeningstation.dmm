@@ -374,6 +374,9 @@
 	},
 /obj/effect/decal/cleanable/dirt/dust,
 /obj/machinery/light/small/directional/east,
+/obj/effect/mapping_helpers/syndicate_base_shield{
+	protected_areas = list(/area/ruin/space/has_grav/listeningstation)
+	},
 /turf/open/floor/circuit/red/anim,
 /area/ruin/space/has_grav/listeningstation/dorms)
 "jq" = (

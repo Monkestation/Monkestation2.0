@@ -392,6 +392,11 @@ GLOBAL_VAR(restart_counter)
 				else
 					text2file("[++GLOB.restart_counter]", RESTART_COUNTER_PATH)
 					do_hard_reboot = FALSE
+#ifdef REFERENCE_TRACKING
+		// the native refscanner's hook can't be removed or reinstalled in a running process
+		if(GLOB.native_refscanner)
+			do_hard_reboot = TRUE
+#endif
 
 		if(do_hard_reboot)
 			log_world("World hard rebooted at [time_stamp()]")

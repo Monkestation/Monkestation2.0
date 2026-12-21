@@ -1,4 +1,3 @@
-GLOBAL_LIST_EMPTY(dead_players_during_shift)
 /mob/living/carbon/human/gib_animation()
 	switch(dna.species.species_gibs)
 		if(GIB_TYPE_HUMAN)
@@ -35,9 +34,6 @@ GLOBAL_LIST_EMPTY(dead_players_during_shift)
 		H.beat = BEAT_NONE
 
 	. = ..()
-
-	if(client && !HAS_TRAIT(src, TRAIT_SUICIDED) && !(client in GLOB.dead_players_during_shift))
-		GLOB.dead_players_during_shift += client
 
 	if(!QDELETED(dna)) //The gibbed param is bit redundant here since dna won't exist at this point if they got deleted.
 		dna.species.spec_death(gibbed, src)
