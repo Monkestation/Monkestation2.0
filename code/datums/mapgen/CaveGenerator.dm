@@ -401,7 +401,7 @@
  * This proc won't do anything if the area we're trying to generate in does not
  * have `FLORA_ALLOWED` or `MOB_SPAWN_ALLOWED` in its `area_flags`.
  */
-/datum/map_generator/cave_generator/proc/populate_terrain_with_biomes(list/turfs, area/generate_in)
+/datum/map_generator/cave_generator/proc/populate_terrain_with_biomes(list/turf/turfs, area/generate_in)
 	// Area var pullouts to make accessing in the loop faster
 	var/flora_allowed = (generate_in.area_flags_mapping & FLORA_ALLOWED)
 	var/features_allowed = (generate_in.area_flags_mapping & FLORA_ALLOWED)
