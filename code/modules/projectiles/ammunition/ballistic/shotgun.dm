@@ -130,7 +130,7 @@
 	icon_state = "ishell2"
 	projectile_type = /obj/projectile/bullet/incendiary/shotgun/dragonsbreath
 	pellets = 4
-	variance = 35
+	variance = 20
 	can_be_printed = FALSE
 
 /obj/item/ammo_casing/shotgun/stunslug

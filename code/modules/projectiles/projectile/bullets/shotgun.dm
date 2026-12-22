@@ -146,7 +146,49 @@
 
 /obj/projectile/bullet/incendiary/shotgun/dragonsbreath ///4 pellets
 	name = "dragonsbreath pellet"
-	damage = 5
+	damage = 7
+	leaves_fire_trail = FALSE
+	ricochets_max = 2
+	ricochet_chance = 120
+	ricochet_decay_chance = 1
+	var/burn_damage = 4
+	var/burning_burn_multiplier = 1.5
+	var/heat_per_hit = 20
+
+/obj/projectile/bullet/incendiary/shotgun/dragonsbreath/on_hit(atom/target, blocked = 0, pierce_hit)
+	var/was_burning = FALSE
+	if(isliving(target))
+		var/mob/living/burning_target = target
+		was_burning = burning_target.on_fire
+	. = ..()
+	var/turf/location = get_turf(target)
+	if(isopenturf(location))
+		new /obj/effect/hotspot(location)
+		location.hotspot_expose(700, 50, 1)
+	if(iswallturf(target))
+		apply_thermite(target)
+		return
+	if(!isliving(target) || blocked >= 100)
+		return
+	var/mob/living/victim = target
+	var/fire_armor = victim.run_armor_check(def_zone, FIRE, silent = TRUE)
+	victim.apply_damage(burn_damage * (was_burning ? burning_burn_multiplier : 1), BURN, def_zone, fire_armor, wound_bonus = wound_bonus, bare_wound_bonus = bare_wound_bonus)
+	victim.adjust_bodytemperature(heat_per_hit * (100 - fire_armor) * 0.01)
+
+/obj/projectile/bullet/incendiary/shotgun/dragonsbreath/on_ricochet(atom/target)
+	. = ..()
+	if(iswallturf(target))
+		apply_thermite(target)
+
+/obj/projectile/bullet/incendiary/shotgun/dragonsbreath/proc/apply_thermite(turf/closed/wall/wall)
+	var/datum/component/thermite/thermite = wall.GetComponent(/datum/component/thermite)
+	if(thermite?.burn_timer)
+		return
+	if(!thermite || (thermite.burn_require && thermite.amount < thermite.burn_require))
+		thermite = wall.AddComponent(/datum/component/thermite)
+	thermite.thermite_melt()
+	if(!thermite.burn_require)
+		qdel(thermite)
 
 /obj/projectile/bullet/shotgun_stunslug
 	name = "stunslug"
