@@ -591,3 +591,8 @@
   - balance: Newscaster PDA app can be downloaded by anyone.
   - balance: Tcomms admin access is required to delete telecoms server message logs.
   - bugfix: Request Console messages are now logged.
+2026-12-22:
+  EnterTheJake:
+  - bugfix: Level 3 cosmic fields now reflect point-blank shots and shots fired from
+      inside the field.
+  - bugfix: Cosmic fields no longer reflect their creator's own projectiles.
