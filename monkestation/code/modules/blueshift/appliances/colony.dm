@@ -516,7 +516,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/cell_charger_multi/wall_mounted, 29)
 
 /obj/machinery/cell_charger_multi/wall_mounted/RefreshParts()
 	. = ..()
-	charge_rate = 15 KW // Nuh uh!
+	charge_rate = initial(charge_rate) // Nuh uh!
 
 // Item for creating the arc furnace or carrying it around
 

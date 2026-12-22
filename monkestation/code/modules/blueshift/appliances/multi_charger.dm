@@ -15,9 +15,7 @@
 	/// Number of concurrent batteries that can be charged
 	var/max_batteries = 4
 	/// The base charge rate when spawned
-	var/charge_rate = 0.75 * STANDARD_CELL_RATE
-	/// How parts effect its total charge.
-	var/charge_multiplier = 1
+	var/charge_rate = STANDARD_CELL_RATE
 
 /obj/machinery/cell_charger_multi/update_overlays()
 	. = ..()
@@ -131,8 +129,8 @@
 
 /obj/machinery/cell_charger_multi/RefreshParts()
 	. = ..()
-	charge_multiplier = 0
-	charge_rate = 0.75 * STANDARD_CELL_RATE
+	var/charge_multiplier = 0
+	charge_rate = initial(charge_rate)
 	for(var/datum/stock_part/capacitor/capacitor in component_parts)
 		charge_multiplier += (capacitor.tier / 5)
 	charge_rate *= charge_multiplier
