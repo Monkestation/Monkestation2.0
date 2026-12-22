@@ -196,7 +196,7 @@
 	projectile_type = /obj/projectile/beam/scatter
 	pellets = 6
 	variance = 35
-	can_be_printed = FALSE
+	can_be_printed = TRUE // not a techshell anymore so it remains printable, dont do the same for the other techshells though
 
 /obj/item/ammo_casing/shotgun/scatterlaser/emp_act(severity)
 	. = ..()

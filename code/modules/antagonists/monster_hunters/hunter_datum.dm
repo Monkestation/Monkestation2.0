@@ -14,6 +14,8 @@
 	var/list/datum/action/powers = list()
 	/// Have we chosen a weapon yet?
 	var/weapon_claimed = FALSE
+	/// Permanent unarmed style if the hunter claimed The Ordinary Rabbit instead of a trick weapon.
+	var/datum/martial_art/ordinary_rabbit/rabbit_style
 	var/give_objectives = TRUE
 	///how many rabbits have we found
 	var/rabbits_spotted = 0
@@ -56,6 +58,7 @@
 	current_mob.faction |= FACTION_RABBITS
 	RegisterSignal(current_mob, COMSIG_MOB_LOGIN, PROC_REF(setup_bnuuy_images))
 	RegisterSignals(current_mob, list(COMSIG_USER_ITEM_INTERACTION, COMSIG_USER_ITEM_INTERACTION_SECONDARY), PROC_REF(on_item_interaction))
+	RegisterSignals(current_mob, list(COMSIG_HUMAN_MELEE_UNARMED_ATTACK, COMSIG_LIVING_UNARMED_ATTACK), PROC_REF(on_unarmed_attack))
 	rabbit_tracker = new(current_mob, CALLBACK(src, PROC_REF(update_bnnuy_visibility)))
 
 /datum/antagonist/monsterhunter/remove_innate_effects(mob/living/mob_override)
@@ -64,7 +67,7 @@
 	current_mob.remove_traits(granted_traits, HUNTER_TRAIT)
 	current_mob.faction -= FACTION_RABBITS
 	current_mob.update_sight()
-	UnregisterSignal(current_mob, list(COMSIG_MOB_LOGIN, COMSIG_USER_ITEM_INTERACTION, COMSIG_USER_ITEM_INTERACTION_SECONDARY))
+	UnregisterSignal(current_mob, list(COMSIG_MOB_LOGIN, COMSIG_USER_ITEM_INTERACTION, COMSIG_USER_ITEM_INTERACTION_SECONDARY, COMSIG_HUMAN_MELEE_UNARMED_ATTACK, COMSIG_LIVING_UNARMED_ATTACK))
 	QDEL_NULL(rabbit_tracker)
 
 /datum/antagonist/monsterhunter/on_gain()
@@ -97,8 +100,10 @@
 	STOP_PROCESSING(SSprocessing, src)
 	UnregisterSignal(src, COMSIG_GAIN_INSIGHT)
 	QDEL_LIST(powers)
+	QDEL_NULL(rabbit_style)
 	owner.remove_traits(mind_traits, HUNTER_TRAIT)
 	owner.current?.remove_status_effect(/datum/status_effect/queens_crown)
+	owner.current?.remove_status_effect(/datum/status_effect/ordinary_rabbit_aftermath)
 	QDEL_LIST(rabbits)
 	QDEL_LIST(wonderland_rabbits)
 	locator?.hunter = null
@@ -214,6 +219,22 @@
 	INVOKE_ASYNC(rift, TYPE_PROC_REF(/atom, item_interaction), user, tool, modifiers)
 	return ITEM_INTERACT_SUCCESS
 
+/// bare-handed counterpart to on_item_interaction for rifts buried under furniture or junk
+/datum/antagonist/monsterhunter/proc/on_unarmed_attack(mob/living/user, atom/target, proximity, list/modifiers)
+	SIGNAL_HANDLER
+	if(!proximity || ismob(target) || target == user || isnull(rabbit_style))
+		return NONE
+	if(GET_ACTIVE_MARTIAL_ART(user) != rabbit_style)
+		return NONE
+	var/obj/effect/bnnuy/rift = locate() in get_turf(target)
+	if(!(rift in rabbits) || rift == target)
+		return NONE
+	if(user.is_holding_items())
+		user.balloon_alert(user, "free your other hand!")
+		return COMPONENT_CANCEL_ATTACK_CHAIN
+	INVOKE_ASYNC(rift, TYPE_PROC_REF(/obj/effect/bnnuy, open_rift), user, null)
+	return COMPONENT_CANCEL_ATTACK_CHAIN
+
 /datum/antagonist/monsterhunter/proc/update_bnnuy_visibility(atom/movable/tracked, atom/movable/mover, atom/old_loc, dir)
 	for(var/obj/effect/bnnuy/bnnuy as anything in rabbits)
 		if(QDELETED(bnnuy))
@@ -225,6 +246,9 @@
 	for(var/datum/action/all_powers as anything in powers)
 		all_powers.Remove(old_body)
 		all_powers.Grant(new_body)
+	if(rabbit_style)
+		rabbit_style.unlearn(old_body)
+		rabbit_style.teach(new_body)
 
 /datum/antagonist/monsterhunter/ui_data(mob/user)
 	var/completed = TRUE
@@ -239,6 +263,7 @@
 	return list(
 		"sightings" = sightings,
 		"weapon_claimed" = weapon_claimed,
+		"claimed_martial_art" = !isnull(rabbit_style),
 		"rabbits_spotted" = rabbits_spotted,
 		"rabbits_remaining" = length(rabbits),
 		"all_completed" = completed,
@@ -256,6 +281,13 @@
 			"icon" = trick_weapon::icon_preview || trick_weapon::icon,
 			"icon_state" = trick_weapon::icon_state_preview || trick_weapon::icon_state,
 		))
+	weapons += list(list(
+		"id" = /datum/martial_art/ordinary_rabbit,
+		"name" = /datum/martial_art/ordinary_rabbit::name,
+		"desc" = /datum/martial_art/ordinary_rabbit::ui_desc,
+		"icon" = 'icons/mob/rabbit.dmi',
+		"icon_state" = "white_rabbit",
+	))
 	return list(
 		"weapons" = weapons,
 		"journal" = journal,
@@ -272,6 +304,10 @@
 			if(isnull(params["weapon"]) || weapon_claimed)
 				return
 			var/weapon_type = text2path(params["weapon"])
+			if(weapon_type == /datum/martial_art/ordinary_rabbit)
+				weapon_claimed = TRUE
+				claim_ordinary_rabbit(user)
+				return
 			if(!ispath(weapon_type, /obj/item/melee/trick_weapon))
 				return
 			weapon_claimed = TRUE
@@ -306,6 +342,17 @@
 	powers += recall
 
 	deliver_thru_rabbit_hole(weapon, get_turf(user))
+
+/datum/antagonist/monsterhunter/proc/claim_ordinary_rabbit(mob/living/user)
+	user.log_message("claimed The Ordinary Rabbit martial art as their Monster Hunter weapon.", LOG_GAME)
+	rabbit_style = new /datum/martial_art/ordinary_rabbit(src)
+	rabbit_style.teach(user)
+
+	var/datum/action/cooldown/mob_cooldown/charge/throat_lunge/lunge = new(null, rabbit_style)
+	lunge.Grant(user)
+	powers += lunge
+
+	to_chat(user, span_boldnotice("No blade at all, then. Only your hands, and no pretense about it. Very well -- an ordinary rabbit carries nothing either, and nobody laughs twice."))
 
 /datum/antagonist/monsterhunter/get_preview_icon()
 	var/mob/living/carbon/human/dummy/consistent/hunter = new
@@ -568,11 +615,6 @@
 		possible_targets -= target
 		kill_monster.target = target
 		add_objective(kill_monster)
-
-/obj/item/clothing/mask/monster_preview_mask
-	name = "Monster Preview Mask"
-	worn_icon = 'icons/mob/clothing/mask.dmi'
-	worn_icon_state = "monoclerabbit"
 
 /datum/antagonist/monsterhunter/roundend_report()
 	var/list/parts = list()
