@@ -2,7 +2,7 @@
 	name = "tactical map implant"
 	desc = "provides you with a map"
 	actions_types = list(/datum/action/minimap)
-	/// Icon state of the blip the wearer shows as on the minimap.
+	/// Icon state of the blip the wearer shows as on the minimap
 	var/wearer_icon_state = null
 	/// Optional z-trait that resolves to the first z-level and locks the minimap there.
 	var/minimap_fixed_z_trait
