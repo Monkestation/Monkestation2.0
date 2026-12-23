@@ -105,8 +105,12 @@ SUBSYSTEM_DEF(gamemode)
 	/// Is storyteller secret or not
 	var/secret_storyteller = FALSE
 
+	var/alist/antag_poll_declines = alist()
+
 	/// List of new player minds we currently want to give our roundstart antag to
 	var/list/roundstart_antag_minds = list()
+	/// ckey -> list of antag flags that player was asked about this round and didn't say yes to. They are left out of later prompted rolls for those antags.
+	var/list/unanswered_antag_prompts = list()
 
 	/// Do we allow magic events to trigger
 //	var/allow_magic = FALSE
@@ -119,6 +123,8 @@ SUBSYSTEM_DEF(gamemode)
 	/// Are we able to run roundstart events
 	var/can_run_roundstart = TRUE
 	var/list/triggered_round_events = list()
+	/// Cooldown between latejoiners being made into antags
+	COOLDOWN_DECLARE(latejoin_antag_cooldown)
 
 /datum/controller/subsystem/gamemode/Initialize(time, zlevel)
 #if defined(UNIT_TESTS) || defined(AUTOWIKI) // lazy way of doing this but idc
@@ -182,7 +188,7 @@ SUBSYSTEM_DEF(gamemode)
 		else if(!sch_event.alerted_admins && world.time >= sch_event.start_time - 1 MINUTES)
 			///Alert admins 1 minute before running and allow them to cancel or refund the event, once again.
 			sch_event.alerted_admins = TRUE
-			message_admins("Scheduled Event: [sch_event.event] will run in [DisplayTimeText(sch_event.start_time - world.time)]. (<a href='byond://?src=[REF(sch_event)];action=cancel'>CANCEL</a>) (<a href='byond://?src=[REF(sch_event)];action=refund'>REFUND</a>)")
+			message_admins("Scheduled Event: [sch_event.event] will run in [DisplayTimeText(sch_event.start_time - world.time)]. (<a href='byond://?src=[REF(sch_event)];[HrefToken(forceGlobal = TRUE)];action=cancel'>CANCEL</a>) (<a href='byond://?src=[REF(sch_event)];[HrefToken(forceGlobal = TRUE)];action=refund'>REFUND</a>)")
 
 	if(!halted_storyteller && current_storyteller)
 		// We update crew information here to adjust population scalling and event thresholds for the storyteller.
@@ -221,7 +227,7 @@ SUBSYSTEM_DEF(gamemode)
 		var/datum/job/player_role = player.mind?.assigned_role
 		if(player_role)
 			points += player_role.antag_capacity_points
-	return ANTAG_CAP_FLAT + max(points - (ANTAG_CAP_FLAT + 5), 1)
+	return max(points * ANTAG_CAP_LOWPOP_MULT, points - ANTAG_CAP_OFFSET)
 
 /// Return the total point value of active antags
 /datum/controller/subsystem/gamemode/proc/get_antag_count()
@@ -247,32 +253,46 @@ SUBSYSTEM_DEF(gamemode)
 /datum/controller/subsystem/gamemode/proc/can_inject_antags()
 	return (get_antag_cap() > get_antag_count())
 
+/datum/controller/subsystem/gamemode/proc/remove_recent_decliners(list/candidates)
+	. = list()
+	for(var/mob/candidate as anything in candidates)
+		var/declined_at = antag_poll_declines[candidate.ckey]
+		if(declined_at && world.time < declined_at + ANTAG_DECLINE_COOLDOWN)
+			continue
+		. += candidate
+
 /// Gets candidates for antagonist roles.
 /datum/controller/subsystem/gamemode/proc/get_candidates(role, job_ban, observers, ready_newplayers, living_players, required_time, inherit_required_time = TRUE, \
-														midround_antag_pref, no_antags = TRUE, list/restricted_roles, list/required_roles)
+														midround_antag_pref, no_antags = TRUE, list/restricted_roles, list/required_roles, list/candidate_pool)
 	var/list/candidates = list()
 	var/list/candidate_candidates = list() //lol
-	//should refactor this to use caching of whos valid for a given role
-	for(var/mob/player as anything in GLOB.player_list)
-		if(QDELETED(player) || player.mind?.picking)
-			continue
-		if(ready_newplayers && isnewplayer(player))
-			var/mob/dead/new_player/new_player = player
-			if(new_player.ready == PLAYER_READY_TO_PLAY && new_player.mind && new_player.check_preferences())
+	// avoid bullshit involving arrivals shuttle not being on-station
+	if(!isnull(candidate_pool))
+		candidate_candidates = candidate_pool
+	else
+		//should refactor this to use caching of whos valid for a given role
+		for(var/mob/player as anything in GLOB.player_list)
+			if(QDELETED(player))
+				continue
+			if(ready_newplayers && isnewplayer(player))
+				var/mob/dead/new_player/new_player = player
+				if(new_player.ready == PLAYER_READY_TO_PLAY && new_player.mind && new_player.check_preferences())
+					candidate_candidates += player
+			else if(observers && isobserver(player))
 				candidate_candidates += player
-		else if(observers && isobserver(player))
-			candidate_candidates += player
-		else if(living_players && isliving(player))
-			if(!ishuman(player) && !isAI(player))
-				continue
-			// I split these checks up to make the code more readable ~Lucy
-			var/is_on_station = is_station_level(player.z)
-			if(!is_on_station && !is_late_arrival(player))
-				continue
-			candidate_candidates += player
+			else if(living_players && isliving(player))
+				if(!ishuman(player) && !isAI(player))
+					continue
+				if(player.client?.is_afk())
+					continue
+				// I split these checks up to make the code more readable ~Lucy
+				var/is_on_station = is_station_level(player.z)
+				if(!is_on_station && !is_late_arrival(player))
+					continue
+				candidate_candidates += player
 
 	for(var/mob/candidate as anything in candidate_candidates)
-		if(QDELETED(candidate) || !candidate.key || !candidate.client || (!observers && !candidate.mind))
+		if(QDELETED(candidate) || candidate.mind?.picking || !candidate.key || !candidate.client || (!observers && !candidate.mind))
 			continue
 		if(!observers)
 			if(isliving(candidate) && !HAS_MIND_TRAIT(candidate, TRAIT_JOINED_AS_CREW))
@@ -311,6 +331,12 @@ SUBSYSTEM_DEF(gamemode)
 
 /// Gets the correct popcount, returning READY people if roundstart, and active people if not.
 /datum/controller/subsystem/gamemode/proc/get_correct_popcount()
+	if(!SSticker.HasRoundStarted())
+		. = 0
+		for(var/mob/dead/new_player/player as anything in GLOB.new_player_list)
+			if(player.ready == PLAYER_READY_TO_PLAY)
+				.++
+		return .
 	update_crew_infos()
 	return active_players
 
@@ -365,9 +391,9 @@ SUBSYSTEM_DEF(gamemode)
 	var/datum/scheduled_event/scheduled = new (passed_event, world.time + passed_time, passed_cost, passed_ignore, passed_announce)
 	var/round_started = SSticker.HasRoundStarted()
 	if(round_started)
-		message_admins("Event: [passed_event] has been scheduled to run in [DisplayTimeText(passed_time)]. (<a href='byond://?src=[REF(scheduled)];action=cancel'>CANCEL</a>) (<a href='byond://?src=[REF(scheduled)];action=refund'>REFUND</a>)")
+		message_admins("Event: [passed_event] has been scheduled to run in [DisplayTimeText(passed_time)]. (<a href='byond://?src=[REF(scheduled)];[HrefToken(forceGlobal = TRUE)];action=cancel'>CANCEL</a>) (<a href='byond://?src=[REF(scheduled)];[HrefToken(forceGlobal = TRUE)];action=refund'>REFUND</a>)")
 	else //Only roundstart events can be scheduled before round start
-		message_admins("Event: [passed_event] has been scheduled to run on roundstart. (<a href='byond://?src=[REF(scheduled)];action=cancel'>CANCEL</a>)")
+		message_admins("Event: [passed_event] has been scheduled to run on roundstart. (<a href='byond://?src=[REF(scheduled)];[HrefToken(forceGlobal = TRUE)];action=cancel'>CANCEL</a>)")
 	scheduled_events += scheduled
 
 //simplified version of `get_active_player_count()`
@@ -418,12 +444,16 @@ SUBSYSTEM_DEF(gamemode)
 
 		current_pop_scale_multipliers[track] = calculated_multiplier
 
+/// Returns the running round event if it fired, otherwise one of the EVENT_* defines.
 /datum/controller/subsystem/gamemode/proc/TriggerEvent(datum/round_event_control/event, forced = FALSE)
 	. = event.preRunEvent(forced)
 	if(. == EVENT_CANT_RUN)//we couldn't run this event for some reason, set its max_occurrences to 0
 		event.max_occurrences = 0
 	else if(. == EVENT_READY)
-		event.run_event(random = TRUE, admin_forced = forced) // fallback to dynamic
+		var/datum/round_event/round_event = event.run_event(random = TRUE, admin_forced = forced) // fallback to dynamic
+		if(!round_event)
+			return EVENT_INTERRUPTED
+		return round_event
 
 ADMIN_VERB(force_event, R_FUN, FALSE, "Trigger Event", "Forces an event to occur.", ADMIN_CATEGORY_EVENTS) // TG PORT
 	SSgamemode.event_panel(user.mob)

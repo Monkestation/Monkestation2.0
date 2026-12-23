@@ -1,19 +1,17 @@
-/datum/preference/choiced/ipc_antenna
+/datum/preference/choiced/species_feature/ipc_antenna
 	savefile_key = "feature_ipc_antenna"
 	savefile_identifier = PREFERENCE_CHARACTER
+	feature_key = FEATURE_IPC_ANTENNA
 	category = PREFERENCE_CATEGORY_FEATURES
 	main_feature_name = "IPC Antenna"
 	should_generate_icons = TRUE
 
-/datum/preference/choiced/ipc_antenna/init_possible_values()
-	return assoc_to_keys_features(GLOB.ipc_antennas_list)
-
-/datum/preference/choiced/ipc_antenna/icon_for(value)
+/datum/preference/choiced/species_feature/ipc_antenna/icon_for(value)
 	var/static/datum/universal_icon/ipc_head
 	if(isnull(ipc_head))
-		ipc_head = uni_icon('icons/mob/species/ipc/bodyparts.dmi', "synth_head")
+		ipc_head = uni_icon('icons/mob/human/species/ipc/bodyparts.dmi', "synth_head")
 
-	var/datum/sprite_accessory/antennae = GLOB.ipc_antennas_list[value]
+	var/datum/sprite_accessory/antennae = SSaccessories.feature_list[FEATURE_IPC_ANTENNA][value]
 
 	var/datum/universal_icon/icon_with_antennae = ipc_head.copy()
 	if(!isnull(antennae) && antennae.icon_state != SPRITE_ACCESSORY_NONE)
@@ -24,28 +22,25 @@
 
 	return icon_with_antennae
 
-/datum/preference/choiced/ipc_antenna/apply_to_human(mob/living/carbon/human/target, value)
-	target.dna.features["ipc_antenna"] = value
-
 /datum/preference/choiced/ipc_chassis
 	savefile_key = "feature_ipc_chassis"
 	savefile_identifier = PREFERENCE_CHARACTER
 	category = PREFERENCE_CATEGORY_FEATURES
 	main_feature_name = "IPC Chassis"
 	should_generate_icons = TRUE
-	relevant_mutant_bodypart = "ipc_chassis"
+	relevant_mutant_bodypart = FEATURE_IPC_CHASSIS
 
 /datum/preference/choiced/ipc_chassis/init_possible_values()
-	return assoc_to_keys_features(GLOB.ipc_chassis_list)
+	return assoc_to_keys_features(SSaccessories.feature_list[FEATURE_IPC_CHASSIS])
 
 /datum/preference/choiced/ipc_chassis/icon_for(value)
 	var/static/datum/universal_icon/ipc_body
 	if(isnull(ipc_body))
 		ipc_body = uni_icon('icons/blanks/32x32.dmi', "nothing")
 
-	var/datum/sprite_accessory/chassis = GLOB.ipc_chassis_list[value]
+	var/datum/sprite_accessory/chassis = SSaccessories.feature_list[FEATURE_IPC_CHASSIS][value]
 
-	var/datum/universal_icon/chassis_icon = uni_icon('icons/mob/species/ipc/ipc_chassis.dmi', "m_ipc_chassis_[chassis.icon_state]_FRONT")
+	var/datum/universal_icon/chassis_icon = uni_icon('icons/mob/human/species/ipc/ipc_chassis.dmi', "m_ipc_chassis_[chassis.icon_state]_FRONT")
 
 	var/datum/universal_icon/final_icon = ipc_body.copy()
 	final_icon.blend_icon(chassis_icon, ICON_OVERLAY)
@@ -58,40 +53,35 @@
 
 /datum/preference/choiced/ipc_chassis/apply_to_human(mob/living/carbon/human/target, value)
 	var/list/features = target.dna.features
-	if(features["ipc_chassis"] == value)
+	if(features[FEATURE_IPC_CHASSIS] == value)
 		return
-	features["ipc_chassis"] = value
+	features[FEATURE_IPC_CHASSIS] = value
 	var/datum/species/ipc/ipc = target.dna?.species
 	if(istype(ipc)) // this is awful. i'm sorry.
 		ipc.update_chassis(target)
 
-/datum/preference/choiced/ipc_screen
+/datum/preference/choiced/species_feature/ipc_screen
 	savefile_key = "feature_ipc_screen"
 	savefile_identifier = PREFERENCE_CHARACTER
 	category = PREFERENCE_CATEGORY_FEATURES
 	main_feature_name = "IPC Screen"
-	relevant_mutant_bodypart = "ipc_screen"
+	relevant_external_organ = /obj/item/organ/external/ipc_screen
 	should_generate_icons = TRUE
 
-/datum/preference/choiced/ipc_screen/init_possible_values()
-	return assoc_to_keys_features(GLOB.ipc_screens_list)
-
-/datum/preference/choiced/ipc_screen/icon_for(value)
+/datum/preference/choiced/species_feature/ipc_screen/icon_for(value)
 	var/static/datum/universal_icon/ipc_head
 	if(isnull(ipc_head))
-		ipc_head = uni_icon('icons/mob/species/ipc/bodyparts.dmi', "synth_head")
+		ipc_head = uni_icon('icons/mob/human/species/ipc/bodyparts.dmi', "synth_head")
 
-	var/datum/sprite_accessory/screen = GLOB.ipc_screens_list[value]
+	var/datum/sprite_accessory/screen = SSaccessories.feature_list[FEATURE_IPC_SCREEN][value]
 	var/datum/universal_icon/icon_with_screen = ipc_head.copy()
 
-	icon_with_screen.blend_icon(uni_icon(screen.icon, "m_ipc_screen_[screen.icon_state]_ADJ"), ICON_OVERLAY)
+	if(!isnull(screen) && screen.icon_state != SPRITE_ACCESSORY_NONE)
+		icon_with_screen.blend_icon(uni_icon(screen.icon, "m_ipc_screen_[screen.icon_state]_ADJ"), ICON_OVERLAY)
+
 	icon_with_screen.scale(64, 64)
 	icon_with_screen.crop(15, 64 - 31, 15 + 31, 64)
-
 	return icon_with_screen
-
-/datum/preference/choiced/ipc_screen/apply_to_human(mob/living/carbon/human/target, value)
-	target.dna.features["ipc_screen"] = value
 
 /datum/preference/choiced/ipc_brain
 	savefile_key = "ipc_brain"
@@ -109,7 +99,7 @@
 	if (!istype(target.dna.species, /datum/species/ipc))
 		return
 	if (value == "Compact MMI")
-		var/obj/item/organ/internal/brain/synth/mmi/new_organ = new()
+		var/obj/item/organ/internal/brain/positronic/mmi/new_organ = new()
 		var/obj/item/organ/internal/brain/existing_brain = target.get_organ_slot(ORGAN_SLOT_BRAIN)
 		if(istype(existing_brain) && !existing_brain.decoy_override)
 			existing_brain.before_organ_replacement(new_organ)

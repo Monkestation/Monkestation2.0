@@ -53,6 +53,10 @@
 	var/list/linked_traps = list()
 	///rallys the amount of souls effects are based on this
 	var/souls_sucked = 0
+	/// track how many people got stunned by the screech ability for the objective
+	var/screech_victims = 0
+	/// track how many people got trapped by the slasher's traps for the objective
+	var/trapped_victims = 0
 	///our cached brute_mod
 	var/cached_brute_mod = 0
 	/// the mob we are stalking
@@ -195,7 +199,7 @@
 
 	to_chat(owner.current, span_announce("Claim the souls of the fallen, the more souls you have, the sharper your blade."))
 	to_chat(owner.current, span_announce("Reject the light, it hides you but makes you vulnerable."))
-	owner.current.playsound_local(null, 'sound/ambience/antag/slasher.ogg', vol = 100, vary = FALSE, pressure_affected = FALSE)
+	owner.current.playsound_local(null, 'sound/music/antag/slasher.ogg', vol = 100, vary = FALSE, pressure_affected = FALSE)
 	owner.announce_objectives()
 
 /datum/antagonist/slasher/proc/LifeTick(mob/living/source, seconds_between_ticks, times_fired)
@@ -216,7 +220,7 @@
 			currently_beating |= held
 			if(!(held in heartbeats))
 				heartbeats |= held
-				human.playsound_local(human, 'sound/health/slowbeat.ogg', 40, FALSE, channel = CHANNEL_HEARTBEAT, use_reverb = FALSE)
+				human.playsound_local(human, 'sound/effects/health/slowbeat.ogg', 40, FALSE, channel = CHANNEL_HEARTBEAT, use_reverb = FALSE)
 
 		if(stage >= 2)
 			current_statics |= held
@@ -399,7 +403,8 @@
 	var/image/new_image = new
 	new_image.icon = 'icons/hud/slasher_ui.dmi'
 	new_image.pixel_x = 10
-	new_image.plane = GAME_PLANE_UPPER
+	new_image.plane = GAME_PLANE
+	new_image.layer = ABOVE_MOB_LAYER
 	switch(fear_stage)
 		if(2)
 			new_image.icon_state = "they_fear"
@@ -416,20 +421,54 @@
 		new_image.loc = source
 	add_client_image(new_image, enterer.client)
 
+/datum/objective/slasher/New(text)
+	. = ..()
+	// randomly varies between -1 to +1 of the amount.
+	target_amount = max(1, target_amount + pick(-1, 0, 1))
+	update_explanation_text()
+
+/datum/objective/slasher/check_completion()
+	if(..())
+		return TRUE
+	var/datum/antagonist/slasher/slasher = owner?.has_antag_datum(/datum/antagonist/slasher)
+	return !isnull(slasher) && get_progress(slasher) >= target_amount
+
+/// How much progress the slasher has made towards their objectives (Not like it matters)
+/datum/objective/slasher/proc/get_progress(datum/antagonist/slasher/slasher)
+	return 0
+
 /datum/objective/slasher/harvest_souls
 	name = "Harvest Souls"
-	explanation_text = "Use soulsteal to harvest souls from the dead to increase your power."
-	admin_grantable = TRUE
+	target_amount = 6
+	admin_grantable = FALSE
+
+/datum/objective/slasher/harvest_souls/update_explanation_text()
+	explanation_text = "Use soulsteal to harvest at least [target_amount] souls from the dead to increase your power."
+
+/datum/objective/slasher/harvest_souls/get_progress(datum/antagonist/slasher/slasher)
+	return slasher.souls_sucked
 
 /datum/objective/slasher/scream
 	name = "Screech"
-	explanation_text = "Use your terror screech to temporarily stun victims."
-	admin_grantable = TRUE
+	target_amount = 8
+	admin_grantable = FALSE
+
+/datum/objective/slasher/scream/update_explanation_text()
+	explanation_text = "Use your terror screech to temporarily stun at least [target_amount] victims."
+
+/datum/objective/slasher/scream/get_progress(datum/antagonist/slasher/slasher)
+	return slasher.screech_victims
 
 /datum/objective/slasher/trappem
 	name = "Trapping"
-	explanation_text = "Use your traps to slow down your targets."
-	admin_grantable = TRUE
+	target_amount = 5
+	admin_grantable = FALSE
+
+/datum/objective/slasher/trappem/update_explanation_text()
+	explanation_text = "Use your traps to slow down your targets at least [target_amount] times."
+
+/datum/objective/slasher/trappem/get_progress(datum/antagonist/slasher/slasher)
+	return slasher.trapped_victims
 
 /datum/antagonist/slasher/antag_token(datum/mind/hosts_mind, mob/spender)
 	var/spender_key = spender.key

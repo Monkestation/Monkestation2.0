@@ -8,7 +8,6 @@
 	icon = 'icons/obj/items/modsuit_modules.dmi'
 	module_type = MODULE_ACTIVE
 	complexity = 3
-	active_power_cost = DEFAULT_CHARGE_DRAIN * 0.3
 	device = null
 	incompatible_modules = list(/obj/item/mod/module/baton_holster)
 	cooldown_time = 0.5 SECONDS
@@ -35,10 +34,10 @@
 		device.forceMove(drop_location())
 		device = null
 
-/obj/item/mod/module/baton_holster/on_activation()
+/obj/item/mod/module/baton_holster/activate()
 	if(!device)
 		balloon_alert(mod.wearer, "no baton inserted")
-		return
+		return FALSE
 	return ..()
 
 /obj/item/mod/module/baton_holster/preloaded
@@ -57,10 +56,10 @@
 	This is a module that uses magnets to speed up the deployment and retraction time of your MODsuit."
 	complexity = 0 //we have fast deploy already, we dont need this to cost anything
 
-/obj/item/mod/module/springlock/contractor/on_suit_activation() // This module is actually *not* a death trap
+/obj/item/mod/module/springlock/contractor/on_part_activation() // This module is actually *not* a death trap
 	return
 
-/obj/item/mod/module/springlock/contractor/on_suit_deactivation(deleting = FALSE)
+/obj/item/mod/module/springlock/contractor/on_part_deactivation(deleting = FALSE)
 	return
 
 /// SCORPION - hook a target into baton range quickly and non-lethally
@@ -79,3 +78,4 @@
 	device = /obj/item/gun/magic/hook/contractor
 	cooldown_time = 0.5 SECONDS
 	allow_flags = MODULE_ALLOW_INACTIVE
+	required_slots = list(ITEM_SLOT_GLOVES)

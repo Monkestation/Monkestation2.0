@@ -35,16 +35,14 @@
 	prompted_picking = cast_control.prompted_picking
 	var/list/candidates = cast_control.get_candidates()
 
-	var/list/cliented_list = list()
-	for(var/mob/living/mob as anything in candidates)
-		cliented_list += mob.client
-	if(length(cliented_list))
-		mass_adjust_antag_rep(cliented_list, 1)
-
+	var/mob/living/carbon/human/prompt_victim = find_original() // Only really shows up on localhosts
+	if(!prompt_victim)
+		message_admins("Paradox Clone aborted: no living crew member with a client to copy.")
+		return
 
 	if(prompted_picking)
 		candidates = SSpolling.poll_ghost_candidates(
-			"Would you like to be a paradox clone?",
+			"Would you like to be a paradox clone of [prompt_victim.real_name], the [prompt_victim.dna.species.name] [prompt_victim.mind.assigned_role.title]?",
 			check_jobban = ROLE_PARADOX_CLONE,
 			poll_time = 20 SECONDS,
 			alert_pic = /datum/antagonist/paradox_clone,
@@ -52,27 +50,21 @@
 			chat_text_border_icon = /datum/antagonist/paradox_clone,
 		)
 
-	var/list/weighted_candidates = return_antag_rep_weight(candidates)
-	var/selected_count = 0
-	while(length(weighted_candidates) && selected_count < antag_count)
-		var/client/candidate_ckey = pick_n_take_weighted(weighted_candidates)
-		var/client/candidate_client = GLOB.directory[candidate_ckey]
-		if(QDELETED(candidate_client) || QDELETED(candidate_client.mob))
-			continue
-		var/mob/candidate = candidate_client.mob
-		candidate_client.prefs?.reset_antag_rep()
+	for(var/mob/candidate as anything in pick_ghost_antags(candidates, antag_count))
 		if(!candidate.mind)
 			candidate.mind = new /datum/mind(candidate.key)
 
-		clone_victim = find_original()
+		clone_victim = is_valid_original(prompt_victim) ? prompt_victim : find_original()
+		prompt_victim = null
+		if(!clone_victim)
+			continue
 		new_human = duplicate_object(clone_victim, warp_turf)
 		if(new_human.loc != warp_turf)
 			new_human.forceMove(warp_turf)
-		new_human.PossessByPlayer(candidate_ckey)
+		new_human.PossessByPlayer(candidate.ckey)
 		new_human.mind.special_role = antag_flag
 		new_human.mind.restricted_roles = restricted_roles
 		setup_minds += new_human.mind
-		selected_count++
 	setup = TRUE
 
 
@@ -80,7 +72,7 @@
 	var/datum/antagonist/paradox_clone/new_datum = antag_mind.add_antag_datum(/datum/antagonist/paradox_clone)
 	new_datum.original_ref = WEAKREF(clone_victim.mind)
 	new_datum.setup_clone()
-	playsound(new_human, 'sound/weapons/zapbang.ogg', 30, TRUE)
+	playsound(new_human, 'sound/items/weapons/zapbang.ogg', 30, TRUE)
 	new /obj/item/storage/toolbox/mechanical(new_human.loc) //so they dont get stuck in maints
 
 	message_admins("[ADMIN_LOOKUPFLW(new_human)] has been made into a Paradox Clone by the midround ruleset.")
@@ -95,12 +87,15 @@
 	var/list/possible_targets = list()
 
 	for(var/mob/living/carbon/human/player in GLOB.player_list)
-		if(!player.client || !player.mind || player.stat)
-			continue
-		if(!(player.mind.assigned_role.job_flags & JOB_CREW_MEMBER))
+		if(!is_valid_original(player))
 			continue
 		possible_targets += player
 
 	if(possible_targets.len)
 		return pick(possible_targets)
 	return FALSE
+
+/datum/round_event/antagonist/ghost/paradox_clone/proc/is_valid_original(mob/living/carbon/human/player)
+	if(QDELETED(player) || !player.client || !player.mind || player.stat)
+		return FALSE
+	return !!(player.mind.assigned_role.job_flags & JOB_CREW_MEMBER)

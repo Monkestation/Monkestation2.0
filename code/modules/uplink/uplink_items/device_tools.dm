@@ -1,6 +1,6 @@
 /datum/uplink_category/device_tools
 	name = "Misc. Gadgets"
-	weight = 5
+	weight = 8
 
 /datum/uplink_item/device_tools
 	category = /datum/uplink_category/device_tools
@@ -275,6 +275,7 @@
 	purchasable_from = ~(UPLINK_NUKE_OPS | UPLINK_CLOWN_OPS)
 	restricted = TRUE
 	refundable = TRUE
+	population_minimum = 20
 
 /datum/uplink_item/device_tools/syndie_glue
 	name = "Glue"
@@ -301,10 +302,12 @@
 	name = "License to Plasmaflood"
 	desc = "A contract abusing a loophole found by plasmamen to invade halls with harmful gases \
 			without repercussion or warning, garnering no attention from any higher powers. \
-			Has to be signed by purchaser to be considered valid."
+			Has to be signed by purchaser to be considered valid. \
+			The plasmamen offering this item refuse to sell it to operatives operating on stations with less than 25 active crewmembers."
 	purchasable_from = ~(UPLINK_NUKE_OPS | UPLINK_CLOWN_OPS | UPLINK_SPY)
 	item = /obj/item/card/plasma_license
 	cost = 25
+	population_minimum = 25
 
 /datum/uplink_item/device_tools/magboots
 	name = "Blood-Red Magboots"
@@ -347,6 +350,7 @@
 	purchasable_from = ~(UPLINK_NUKE_OPS | UPLINK_CLOWN_OPS | UPLINK_SPY)
 	cant_discount = TRUE
 	progression_minimum = 30 MINUTES
+	population_minimum = 30
 
 /datum/uplink_item/device_tools/dehy_carp
 	name = "Dehydrated Space Carp"
@@ -384,5 +388,5 @@
 	name = "Omnilathe"
 	desc = "A compact, deployable Omnilathe disguised as an emergency toolbox. Features an autolathe, ammo workbench, and can be upgraded with departmental techfab boards."
 	item = /obj/item/storage/toolbox/emergency/omnilathe
-	cost = 4
-	purchasable_from = ~(UPLINK_NUKE_OPS | UPLINK_CLOWN_OPS)
+	cost = 2
+	purchasable_from = ~UPLINK_CLOWN_OPS

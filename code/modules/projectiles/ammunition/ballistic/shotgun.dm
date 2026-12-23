@@ -24,7 +24,7 @@
 	caliber = CALIBER_SHOTGUN
 	custom_materials = AMMO_MATS_SHOTGUN
 	projectile_type = /obj/projectile/bullet/shotgun_slug
-	bullet_bounce_sound = 'sound/weapons/gun/shotgun/shotgun_shell_bounce.ogg'
+	bullet_bounce_sound = 'sound/items/weapons/gun/shotgun/shotgun_shell_bounce.ogg'
 	bullet_bounce_sound_volume = 35
 
 /obj/item/ammo_casing/shotgun/executioner
@@ -156,7 +156,7 @@
 	energy blast. While the heat and power drain limit it to one use, it can still allow an operator to engage targets that ballistic ammunition \
 	would have difficulty with."
 	icon_state = "pshell"
-	projectile_type = /obj/projectile/beam/pulse/shotgun
+	projectile_type = /obj/projectile/beam/laser/pulse/shotgun
 	can_be_printed = FALSE
 
 /obj/item/ammo_casing/shotgun/frag12
@@ -196,7 +196,7 @@
 	projectile_type = /obj/projectile/beam/scatter
 	pellets = 6
 	variance = 35
-	can_be_printed = FALSE
+	can_be_printed = TRUE // not a techshell anymore so it remains printable, dont do the same for the other techshells though
 
 /obj/item/ammo_casing/shotgun/scatterlaser/emp_act(severity)
 	. = ..()
@@ -251,7 +251,7 @@
 	projectile_type = /obj/projectile/bullet/pellet/shotgun_buckshot/beehive
 	pellets = 4
 	variance = 15
-	fire_sound = 'sound/weapons/taser.ogg'
+	fire_sound = 'sound/items/weapons/taser.ogg'
 	harmful = FALSE
 	custom_materials = AMMO_MATS_SHOTGUN_HIVE
 	advanced_print_req = TRUE
@@ -264,7 +264,7 @@
 	pellets = 8 // 8 * 7 for 56 stamina damage, plus whatever the embedded shells do
 	variance = 50
 	harmful = FALSE
-	fire_sound = 'sound/weapons/taser.ogg'
+	fire_sound = 'sound/items/weapons/taser.ogg'
 	custom_materials = AMMO_MATS_SHOTGUN_TIDE
 	advanced_print_req = TRUE
 

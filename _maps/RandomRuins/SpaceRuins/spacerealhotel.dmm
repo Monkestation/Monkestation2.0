@@ -1312,7 +1312,7 @@
 /turf/open/floor/iron/showroomfloor,
 /area/ruin/space/has_grav/hotel/guestroom/room_3)
 "oq" = (
-/turf/open/misc/beach/coastline_t{
+/turf/open/misc/beach/coast{
 	dir = 8
 	},
 /area/ruin/space/has_grav/hotel/pool)
@@ -3156,7 +3156,7 @@
 /turf/open/floor/carpet/grimey,
 /area/ruin/space/has_grav/hotel/bar)
 "Fz" = (
-/mob/living/simple_animal/bot/secbot/beepsky/armsky{
+/mob/living/basic/bot/secbot/beepsky/armsky{
 	name = "Hotelsky";
 	desc = "It's Hotelsky! He's a disgruntled servant of the hotel that would probably shoot you if he had hands.";
 	req_one_access = list("away_sec");
@@ -4502,6 +4502,9 @@
 "RM" = (
 /obj/structure/cable,
 /obj/effect/mob_spawn/ghost_role/human/hotel_staff/security,
+/obj/effect/mapping_helpers/syndicate_base_shield/hotel{
+	protected_areas = list(/area/ruin/space/has_grav/hotel/security, /area/ruin/space/has_grav/hotel/workroom, /area/ruin/space/has_grav/hotel/power, /area/ruin/space/has_grav/hotel/custodial)
+	},
 /turf/open/floor/glass/reinforced,
 /area/ruin/space/has_grav/hotel/security)
 "RO" = (
@@ -4510,9 +4513,7 @@
 /turf/open/floor/iron/sepia,
 /area/ruin/space/has_grav/hotel/pool)
 "RQ" = (
-/turf/open/misc/beach/coastline_b{
-	dir = 8
-	},
+/turf/open/water/beach/biodome,
 /area/ruin/space/has_grav/hotel/pool)
 "RX" = (
 /obj/structure/cable,
@@ -4520,7 +4521,7 @@
 /turf/open/floor/plating,
 /area/ruin/space/has_grav/hotel)
 "RZ" = (
-/turf/open/misc/beach/coastline_t{
+/turf/open/misc/beach/coast{
 	dir = 4
 	},
 /area/ruin/space/has_grav/hotel/pool)

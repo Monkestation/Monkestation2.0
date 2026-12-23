@@ -20,7 +20,7 @@
 		charging_cell = get_cell(), \
 		charge_amount = STANDARD_CELL_CHARGE, \
 		cooldown_time = 3 SECONDS, \
-		charge_sound = 'sound/weapons/laser_crank.ogg', \
+		charge_sound = 'sound/items/weapons/laser_crank.ogg', \
 		charge_sound_cooldown_time = 1.8 SECONDS, \
 		charge_move = IGNORE_USER_LOC_CHANGE, \
 		)
@@ -40,7 +40,7 @@
 		charging_cell = get_cell(), \
 		charge_amount = STANDARD_CELL_CHARGE, \
 		cooldown_time = 2 SECONDS, \
-		charge_sound = 'sound/weapons/laser_crank.ogg', \
+		charge_sound = 'sound/items/weapons/laser_crank.ogg', \
 		charge_sound_cooldown_time = 1.8 SECONDS, \
 		charge_move = IGNORE_USER_LOC_CHANGE, \
 		)
@@ -56,7 +56,7 @@
 	righthand_file = 'icons/mob/inhands/weapons/guns_righthand.dmi'
 	worn_icon_state = "las_musket_syndie"
 	ammo_type = list(/obj/item/ammo_casing/energy/laser/musket/syndicate)
-	w_class = WEIGHT_CLASS_NORMAL
+	w_class = WEIGHT_CLASS_BULKY
 
 /obj/item/gun/energy/laser/musket/syndicate/Initialize(mapload) //it takes two hand slots and costs 12 tc, they deserve fast recharging
 	. = ..()
@@ -65,14 +65,14 @@
 		charging_cell = get_cell(), \
 		charge_amount = STANDARD_CELL_CHARGE * 0.25, \
 		cooldown_time = 1.5 SECONDS, \
-		charge_sound = 'sound/weapons/laser_crank.ogg', \
+		charge_sound = 'sound/items/weapons/laser_crank.ogg', \
 		charge_sound_cooldown_time = 1.3 SECONDS, \
 		)
 
 /obj/item/ammo_casing/energy/laser/musket/syndicate
 	projectile_type = /obj/projectile/beam/laser/musket/syndicate
 	e_cost = LASER_SHOTS(8, STANDARD_CELL_CHARGE)
-	fire_sound = 'sound/weapons/laser2.ogg'
+	fire_sound = 'sound/items/weapons/laser2.ogg'
 
 /obj/item/gun/energy/disabler/smoothbore
 	name = "smoothbore disabler"
@@ -81,7 +81,8 @@
 	ammo_type = list(/obj/item/ammo_casing/energy/disabler/smoothbore)
 	shaded_charge = 1
 	charge_sections = 1
-	spread = 10 //monke edit: changed spread to 10 instead of 22.5
+	projectile_damage_multiplier = 1.5
+	projectile_speed_multiplier = 2
 
 /obj/item/gun/energy/disabler/smoothbore/Initialize(mapload)
 	. = ..()
@@ -90,7 +91,7 @@
 		charging_cell = get_cell(), \
 		charge_amount = STANDARD_CELL_CHARGE, \
 		cooldown_time = 2 SECONDS, \
-		charge_sound = 'sound/weapons/laser_crank.ogg', \
+		charge_sound = 'sound/items/weapons/laser_crank.ogg', \
 		charge_sound_cooldown_time = 1.8 SECONDS, \
 		charge_move = IGNORE_USER_LOC_CHANGE, \
 		)
@@ -109,7 +110,7 @@
 	icon_state = "smoothbore_prime"
 	ammo_type = list(/obj/item/ammo_casing/energy/disabler/smoothbore/prime)
 	charge_sections = 2
-	spread = 0 //could be like 5, but having just very tiny spread kinda feels like bullshit
+	projectile_damage_multiplier = 2
 
 
 /obj/item/gun/energy/laser/plasmacore //NTrep gun
@@ -132,7 +133,7 @@
 		charging_cell = get_cell(), \
 		charge_amount = STANDARD_CELL_CHARGE * 0.1, \
 		cooldown_time = 1.5 SECONDS, \
-		charge_sound = 'sound/weapons/laser_crank.ogg', \
+		charge_sound = 'sound/items/weapons/laser_crank.ogg', \
 		charge_sound_cooldown_time = 1.3 SECONDS, \
 		)
 	mutable_appearance(icon, "plasma_core_six_cell_backwards")
@@ -187,7 +188,7 @@
 		charging_cell = get_cell(), \
 		charge_amount = STANDARD_CELL_CHARGE * 0.25, \
 		cooldown_time = 1.5 SECONDS, \
-		charge_sound = 'sound/weapons/laser_crank.ogg', \
+		charge_sound = 'sound/items/weapons/laser_crank.ogg', \
 		charge_sound_cooldown_time = 1.3 SECONDS, \
 		charge_move = IGNORE_USER_LOC_CHANGE, \
 		)
@@ -195,7 +196,7 @@
 /obj/item/ammo_casing/energy/laser/explorer
 	projectile_type = /obj/projectile/beam/laser/hardlight
 	e_cost = LASER_SHOTS(4, STANDARD_CELL_CHARGE)
-	fire_sound = 'sound/weapons/gun/energy/Laser1.ogg'
+	fire_sound = 'sound/items/weapons/gun/energy/Laser1.ogg'
 
 /obj/item/gun/energy/laser/explorer/give_manufacturer_examine()
 	AddElement(/datum/element/manufacturer_examine, COMPANY_REMOVED)

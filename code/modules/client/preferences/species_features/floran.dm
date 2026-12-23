@@ -1,17 +1,12 @@
-/datum/preference/choiced/floran_leaves
+/datum/preference/choiced/species_feature/floran_leaves
 	main_feature_name = "Floran Leaves"
 	savefile_key = "feature_floran_leaves"
 	savefile_identifier = PREFERENCE_CHARACTER
+	feature_key = FEATURE_FLORAN_LEAVES
 	category = PREFERENCE_CATEGORY_FEATURES
 	should_generate_icons = TRUE
 
-/datum/preference/choiced/floran_leaves/init_possible_values()
-	return assoc_to_keys_features(GLOB.floran_leaves_list)
-
-/datum/preference/choiced/floran_leaves/apply_to_human(mob/living/carbon/human/target, value)
-	target.dna.features["floran_leaves"] = value
-
-/datum/preference/choiced/floran_leaves/icon_for(value)
+/datum/preference/choiced/species_feature/floran_leaves/icon_for(value)
 	var/static/list/body_parts = list(
 		BODY_ZONE_HEAD,
 		BODY_ZONE_CHEST,
@@ -29,13 +24,13 @@
 
 		for(var/body_part in body_parts)
 			var/gender = body_part == BODY_ZONE_CHEST ? "_m" : ""
-			floran_body.blend_icon(uni_icon('icons/mob/species/floran/bodyparts.dmi', "floran_[body_part][gender]"), ICON_OVERLAY)
+			floran_body.blend_icon(uni_icon('icons/mob/human/species/floran/bodyparts.dmi', "floran_[body_part][gender]"), ICON_OVERLAY)
 
 		floran_body.blend_color("#8fc433", ICON_MULTIPLY)
 		floran_body.blend_icon(uni_icon('icons/mob/species/human/human_face.dmi', "[/obj/item/organ/internal/eyes/floran::eye_icon_state]_l"), ICON_OVERLAY)
 		floran_body.blend_icon(uni_icon('icons/mob/species/human/human_face.dmi', "[/obj/item/organ/internal/eyes/floran::eye_icon_state]_r"), ICON_OVERLAY)
 
-	var/datum/sprite_accessory/floran_leaves = GLOB.floran_leaves_list[value]
+	var/datum/sprite_accessory/floran_leaves = SSaccessories.feature_list[FEATURE_FLORAN_LEAVES][value]
 	var/datum/universal_icon/icon_with_leaves = floran_body.copy()
 
 	if(!isnull(floran_leaves) && floran_leaves.icon_state != SPRITE_ACCESSORY_NONE)

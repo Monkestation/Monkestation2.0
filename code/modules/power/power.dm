@@ -93,7 +93,7 @@
 
 /obj/machinery/power/proc/surplus()
 	if(powernet)
-		return clamp(powernet.avail-powernet.load, 0, powernet.avail)
+		return max(powernet.avail - powernet.load, 0)
 	else
 		return 0
 
@@ -109,7 +109,7 @@
 
 /obj/machinery/power/proc/delayed_surplus()
 	if(powernet)
-		return clamp(powernet.newavail - powernet.delayedload, 0, powernet.newavail)
+		return max(powernet.newavail - powernet.delayedload, 0)
 	else
 		return 0
 
@@ -529,7 +529,7 @@
 	else
 		var/obj/item/organ/internal/brain/carbon_brain = victim.get_organ_slot(ORGAN_SLOT_BRAIN)
 		var/turf/turf = get_turf(victim)
-		playsound(victim.loc, 'sound/magic/lightningbolt.ogg', 100, TRUE, extrarange = 30)
+		playsound(victim.loc, 'sound/effects/magic/lightningbolt.ogg', 100, TRUE, extrarange = 30)
 		victim.death(FALSE, "electrocution")
 		carbon_brain.Remove(victim)
 		carbon_brain.forceMove(turf)

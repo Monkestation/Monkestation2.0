@@ -102,6 +102,7 @@
 #define LOG_CATEGORY_CONFIG "config"
 #define LOG_CATEGORY_DYNAMIC "dynamic"
 #define LOG_CATEGORY_ECONOMY "economy"
+#define LOG_CATEGORY_FISHING "fishing"
 #define LOG_CATEGORY_FILTER "filter"
 #define LOG_CATEGORY_MANIFEST "manifest"
 #define LOG_CATEGORY_MECHA "mecha"
@@ -129,6 +130,7 @@
 #define LOG_CATEGORY_BLACKMARKET "blackmarket"
 #define LOG_CATEGORY_ANTAG_REP "antag-rep"
 #define LOG_CATEGORY_HOTSPOTS "hotspots"
+#define LOG_CATEGORY_HEADSHOT "headshot"
 
 // Admin categories
 #define LOG_CATEGORY_ADMIN "admin"
@@ -160,6 +162,7 @@
 #define LOG_CATEGORY_GAME "game"
 #define LOG_CATEGORY_GAME_ACCESS "game-access"
 #define LOG_CATEGORY_GAME_EMOTE "game-emote"
+#define LOG_CATEGORY_GAME_MINIMAP_DRAWING "game-minimap-drawing"
 #define LOG_CATEGORY_GAME_INTERNET_REQUEST "game-internet-request"
 #define LOG_CATEGORY_GAME_OOC "game-ooc"
 #define LOG_CATEGORY_GAME_PRAYER "game-prayer"

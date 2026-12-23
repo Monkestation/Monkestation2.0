@@ -81,6 +81,24 @@ export const DmMapsIncludeTarget = new Juke.Target({
   },
 });
 
+export const BehaviorTreeCompilerTarget = new Juke.Target({
+  inputs: [
+    'code/**/*.bt.json',
+    'monkestation/code/**/*.bt.json',
+    'code/__DEFINES/**/*.dm',
+    'tools/build_bt.py',
+  ],
+  outputs: () => {
+    return Juke.glob('code/**/*.bt.json').map((file) => {
+      const rel = file.replace(/\.bt\.json$/, '');
+      return `build/behavior_trees/${rel}.bt.compiled.json`;
+    });
+  },
+  executes: async () => {
+    await Juke.exec('python', ['tools/build_bt.py']);
+  },
+});
+
 export const DmTarget = new Juke.Target({
   parameters: [
     DefineParameter,
@@ -90,6 +108,7 @@ export const DmTarget = new Juke.Target({
   ],
   dependsOn: ({ get }) => [
     get(DefineParameter).includes('ALL_MAPS') && DmMapsIncludeTarget,
+    BehaviorTreeCompilerTarget,
   ],
   inputs: [
     '_maps/map_files/generic/**',
@@ -105,8 +124,9 @@ export const DmTarget = new Juke.Target({
     NamedVersionFile,
   ],
   outputs: ({ get }) => {
-    if (get(DmVersionParameter)) {
-      return []; // Always rebuild when dm version is provided
+    if (get(DmVersionParameter) || get(DefineParameter).length > 0) {
+      // Always rebuild when a dm version or explicit CLI defines are provided to ensure juke re-runs
+      return [];
     }
     return [`${DME_NAME}.dmb`, `${DME_NAME}.rsc`];
   },
@@ -251,24 +271,26 @@ export const TgFontTarget = new Juke.Target({
 export const TguiTarget = new Juke.Target({
   dependsOn: [BunTarget, BiomeInstallTarget],
   inputs: [
-    'tgui/webpack.config.js',
+    'tgui/rspack.config.ts',
+    'tgui/bun.lock',
     'tgui/**/package.json',
     'tgui/packages/**/*.+(js|cjs|ts|tsx|jsx|scss)',
   ],
   outputs: [
     'tgui/public/tgui.bundle.css',
     'tgui/public/tgui.bundle.js',
+    'tgui/public/tgui.bundle.js.map',
+    'tgui/public/tgui-vendor.bundle.js',
+    'tgui/public/tgui-vendor.bundle.js.map',
+    'tgui/public/tgui-interfaces.bundle.js',
+    'tgui/public/tgui-interfaces.bundle.js.map',
     'tgui/public/tgui-panel.bundle.css',
     'tgui/public/tgui-panel.bundle.js',
+    'tgui/public/tgui-panel.bundle.js.map',
     'tgui/public/tgui-say.bundle.css',
     'tgui/public/tgui-say.bundle.js',
   ],
   executes: () => bun('tgui:build'),
-});
-
-export const TguiSonarTarget = new Juke.Target({
-  dependsOn: [BunTarget],
-  executes: () => bun('tgui:sonar'),
 });
 
 export const TguiTscTarget = new Juke.Target({
@@ -304,11 +326,6 @@ export const TguiDevTarget = new Juke.Target({
 export const TguiAnalyzeTarget = new Juke.Target({
   dependsOn: [BunTarget],
   executes: () => bun('tgui:analyze'),
-});
-
-export const TguiBenchTarget = new Juke.Target({
-  dependsOn: [BunTarget],
-  executes: () => bun('tgui:bench'),
 });
 
 export const TestTarget = new Juke.Target({

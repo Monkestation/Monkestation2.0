@@ -9,6 +9,9 @@
 /// This item is purchasable to clown ops
 #define UPLINK_CLOWN_OPS (1 << 2)
 
+/// A blanket define for an item being purchasable by all types of nukie
+#define UPLINK_ALL_SYNDIE_OPS (UPLINK_NUKE_OPS | UPLINK_CLOWN_OPS)
+
 /// Can be randomly given to spies for their bounties
 #define UPLINK_SPY (1 << 4)
 /// the uplink flag for contractors

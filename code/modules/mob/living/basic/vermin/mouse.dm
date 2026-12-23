@@ -11,8 +11,8 @@
 	density = FALSE
 	pass_flags = PASSTABLE|PASSGRILLE|PASSMOB
 	mob_size = MOB_SIZE_TINY
-	can_be_held = TRUE
 	held_w_class = WEIGHT_CLASS_TINY
+	inhand_holder_type = /obj/item/clothing/head/mob_holder/mouse
 	mob_biotypes = MOB_ORGANIC|MOB_BEAST
 	gold_core_spawnable = FRIENDLY_SPAWN
 	faction = list(FACTION_RAT, FACTION_MAINT_CREATURES)
@@ -28,7 +28,7 @@
 
 	ai_controller = /datum/ai_controller/basic_controller/mouse
 	//MONKESTATION EDIT START
-	death_sound = 'sound/effects/mousesqueek.ogg'
+	death_sound = 'sound/mobs/non-humanoids/mouse/mousesqueek.ogg'
 	death_message = "falls limp and lifeless..."
 	//MONKESTATION EDIT STOP
 
@@ -48,13 +48,14 @@
 
 //MONKESTATION EDIT START
 /mob/living/basic/mouse/get_scream_sound()
-	return 'sound/effects/mousesqueek.ogg'
+	return 'sound/mobs/non-humanoids/mouse/mousesqueek.ogg'
 /mob/living/basic/mouse/get_laugh_sound()
-	return 'sound/effects/mousesqueek.ogg'
+	return 'sound/mobs/non-humanoids/mouse/mousesqueek.ogg'
 //MONKESTATION EDIT STOP
 
 /mob/living/basic/mouse/Initialize(mapload, tame = FALSE, new_body_color)
 	. = ..()
+	AddElement(/datum/element/can_be_held)
 	if(contributes_to_ratcap)
 		var/cap = CONFIG_GET(number/ratcap)
 		if (LAZYLEN(SSmobs.cheeserats) > cap)
@@ -72,7 +73,7 @@
 		held_state = "mouse_[body_color]" // not handled by variety element
 		AddElement(/datum/element/animal_variety, "mouse", body_color, FALSE)
 	AddElement(/datum/element/swabable, CELL_LINE_TABLE_MOUSE, CELL_VIRUS_TABLE_GENERIC_MOB, 1, 10)
-	AddComponent(/datum/component/squeak, list('sound/effects/mousesqueek.ogg' = 1), 100, extrarange = SHORT_RANGE_SOUND_EXTRARANGE) //as quiet as a mouse or whatever
+	AddComponent(/datum/component/squeak, list('sound/mobs/non-humanoids/mouse/mousesqueek.ogg' = 1), 100, extrarange = SHORT_RANGE_SOUND_EXTRARANGE) //as quiet as a mouse or whatever
 	var/static/list/loc_connections = list(
 		COMSIG_ATOM_ENTERED = PROC_REF(on_entered),
 	)
@@ -84,7 +85,8 @@
 	if (tame)
 		faction |= FACTION_NEUTRAL
 	else
-		AddComponent(/datum/component/tameable, food_types = list(/obj/item/food/cheese), tame_chance = 100)
+		var/static/list/food_types = list(/obj/item/food/cheese)
+		AddComponent(/datum/component/tameable, food_types = food_types, tame_chance = 100)
 
 /mob/living/basic/mouse/Destroy()
 	SSmobs.cheeserats -= src
@@ -105,6 +107,9 @@
 			. += span_notice("You both serve the same king.")
 		else
 			. += span_warning("This fool serves a different king!")
+
+	if(ishuman(user))
+		. += span_notice("You could probably pick them up and use them to cut wires.")
 
 /// Kills the rat and changes its icon state to be splatted (bloody).
 /mob/living/basic/mouse/proc/splat()
@@ -203,7 +208,13 @@
 	faction |= FACTION_NEUTRAL
 	tame = TRUE
 	try_consume_cheese(cheese)
-	ai_controller.CancelActions() // Interrupt any current fleeing
+	ai_controller.cancel_current_plan() // Interrupt any current fleeing
+
+/mob/living/basic/mouse/mob_pickup(mob/living/user)
+	var/obj/item/clothing/head/mob_holder/mouse/holder = ..()
+	if(tame)
+		holder.toolspeed -= 0.3
+	return holder
 
 /// Attempts to consume a piece of cheese, causing a few effects.
 /mob/living/basic/mouse/proc/try_consume_cheese(obj/item/food/cheese/cheese)
@@ -274,7 +285,7 @@
 			span_notice("You chew through \the [cable]."),
 		)
 
-	playsound(cable, 'sound/effects/sparks2.ogg', 100, TRUE)
+	playsound(cable, 'sound/effects/sparks/sparks2.ogg', 100, TRUE)
 	cable.deconstruct()
 
 /mob/living/basic/mouse/white
@@ -419,8 +430,20 @@
 	grind_results = list(/datum/reagent/blood = 20, /datum/reagent/consumable/liquidgibs = 5, /datum/reagent/consumable/mold = 10)
 	preserved_food = TRUE
 
+/obj/item/clothing/head/mob_holder/mouse
+	tool_behaviour = TOOL_WIRECUTTER
+	toolspeed = 1.4
+
+/obj/item/clothing/head/mob_holder/mouse/examine(mob/user)
+	. = ..()
+	if(toolspeed >= initial(toolspeed))
+		. += span_notice("You could probably use them to cut wires, though not very efficiently.")
+	else
+		. += span_notice("Their jaws look ready to cut wires.")
+
 /// The mouse AI controller
 /datum/ai_controller/basic_controller/mouse
+	behavior_tree_json = "code/modules/mob/living/basic/vermin/mouse.bt.json"
 	blackboard = list( // Always cowardly
 		BB_CURRENT_HUNTING_TARGET = null, // cheese
 		BB_LOW_PRIORITY_HUNTING_TARGET = null, // cable
@@ -437,48 +460,29 @@
 
 	ai_traits = STOP_MOVING_WHEN_PULLED
 	ai_movement = /datum/ai_movement/basic_avoidance
-	idle_behavior = /datum/idle_behavior/idle_random_walk
-	planning_subtrees = list(
-		// Top priority is to look for and execute hunts for cheese even if someone is looking at us
-		/datum/ai_planning_subtree/find_and_hunt_target/look_for_cheese,
-		// Next priority is see if anyone is looking at us
-		/datum/ai_planning_subtree/simple_find_nearest_target_to_flee,
-		// Skedaddle
-		/datum/ai_planning_subtree/flee_target/mouse,
-		// Try to speak, because it's cute
-		/datum/ai_planning_subtree/random_speech/mouse,
-		// Otherwise, look for and execute hunts for cabling
-		/datum/ai_planning_subtree/find_and_hunt_target/look_for_cables,
-	)
-
-/// Don't look for anything to run away from if you are distracted by being adjacent to cheese
-/datum/ai_planning_subtree/flee_target/mouse
-
-/datum/ai_planning_subtree/flee_target/mouse/SelectBehaviors(datum/ai_controller/controller, seconds_per_tick)
-	var/atom/hunted_cheese = controller.blackboard[BB_CURRENT_HUNTING_TARGET]
-	if (!isnull(hunted_cheese))
-		return // We see some cheese, which is more important than our life
-	return ..()
 
 /// AI controller for rats, slightly more complex than mice becuase they attack people
 /datum/ai_controller/basic_controller/mouse/rat
+	behavior_tree_json = "code/modules/mob/living/basic/vermin/mouse_rat.bt.json"
 	blackboard = list(
 		BB_TARGETING_STRATEGY = /datum/targeting_strategy/basic,
 		BB_PET_TARGETING_STRATEGY = /datum/targeting_strategy/basic/not_friends,
-		BB_BASIC_MOB_CURRENT_TARGET = null, // heathen
+		BB_CURRENT_TARGET = null, // heathen
 		BB_CURRENT_HUNTING_TARGET = null, // cheese
 		BB_LOW_PRIORITY_HUNTING_TARGET = null, // cable
 	)
 
 	ai_traits = STOP_MOVING_WHEN_PULLED
 	ai_movement = /datum/ai_movement/basic_avoidance
-	idle_behavior = /datum/idle_behavior/idle_random_walk
-	planning_subtrees = list(
-		/datum/ai_planning_subtree/pet_planning,
-		/datum/ai_planning_subtree/simple_find_target,
-		/datum/ai_planning_subtree/attack_obstacle_in_path,
-		/datum/ai_planning_subtree/basic_melee_attack_subtree,
-		/datum/ai_planning_subtree/find_and_hunt_target/look_for_cheese,
-		/datum/ai_planning_subtree/random_speech/mouse,
-		/datum/ai_planning_subtree/find_and_hunt_target/look_for_cables,
-	)
+
+
+
+
+/datum/bt_node/subtree/eat_cable
+	behavior_tree_json = "code/modules/mob/living/basic/vermin/eat_cable.bt.json"
+
+/datum/bt_node/subtree/eat_cheese
+	behavior_tree_json = "code/modules/mob/living/basic/vermin/eat_cheese.bt.json"
+
+/datum/bt_node/subtree/play_instrument_on_floor
+	behavior_tree_json = "code/modules/mob/living/basic/vermin/play_instrument_on_floor.bt.json"

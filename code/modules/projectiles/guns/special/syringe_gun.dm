@@ -19,7 +19,7 @@
 	custom_materials = list(/datum/material/iron=SHEET_MATERIAL_AMOUNT)
 	clumsy_check = FALSE
 	fire_sound = 'sound/items/syringeproj.ogg'
-	var/load_sound = 'sound/weapons/gun/shotgun/insert_shell.ogg'
+	var/load_sound = 'sound/items/weapons/gun/shotgun/insert_shell.ogg'
 	var/list/syringes = list()
 	var/max_syringes = 1 ///The number of syringes it can store.
 	var/has_syringe_overlay = TRUE ///If it has an overlay for inserted syringes. If true, the overlay is determined by the number of syringes inserted into it.
@@ -47,6 +47,9 @@
 	if(!syringes.len)
 		return
 	chambered.newshot()
+
+/obj/item/gun/syringe/get_shots_ready()
+	return length(syringes)
 
 /obj/item/gun/syringe/can_shoot()
 	return syringes.len
@@ -220,7 +223,7 @@
 	icon = 'icons/obj/weapons/guns/ballistic.dmi'
 	icon_state = "dshotgun"
 	inhand_icon_state = "shotgun_db"
-	fire_sound = 'sound/weapons/gun/shotgun/shot.ogg'
+	fire_sound = 'sound/items/weapons/gun/shotgun/shot.ogg'
 	has_syringe_overlay = FALSE
 	max_syringes = 2 // Technically makes it a better syringe gun, but at least you have to work for this one.
 	has_manufacturer = FALSE
@@ -233,6 +236,7 @@
 			balloon_alert(user, "[A.name] loaded")
 			syringes += A
 			recharge_newshot()
+			update_appearance()
 			playsound(loc, load_sound, 40)
 			return TRUE
 		else

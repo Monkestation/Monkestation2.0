@@ -16,16 +16,16 @@
 	melee_damage_lower = 8
 	melee_damage_upper = 8
 	pass_flags_self = LETPASSTHROW
-	attack_sound = 'sound/weapons/rapierhit.ogg'
+	attack_sound = 'sound/items/weapons/rapierhit.ogg'
 	attack_vis_effect = ATTACK_EFFECT_SLASH
-	death_sound = 'sound/voice/mook_death.ogg'
+	death_sound = 'sound/mobs/non-humanoids/mook/mook_death.ogg'
 	ai_controller = /datum/ai_controller/basic_controller/mook/support
 	speed = 5
 
 	pixel_x = -16
 	base_pixel_x = -16
-	pixel_y = -16
-	base_pixel_y = -16
+	pixel_z = -16
+	base_pixel_z = -16
 
 	///the state of combat we are in
 	var/attack_state = MOOK_ATTACK_NEUTRAL
@@ -43,9 +43,11 @@
 	var/list/pet_commands = list(
 		/datum/pet_command/idle,
 		/datum/pet_command/free,
-		/datum/pet_command/point_targeting/attack,
-		/datum/pet_command/point_targeting/fetch,
+		/datum/pet_command/attack,
+		/datum/pet_command/fetch,
 	)
+	/// Things we want to find to heal
+	var/static/list/heal_targets = list(/mob/living/basic/mining/mook/worker)
 
 /mob/living/basic/mining/mook/Initialize(mapload)
 	. = ..()
@@ -65,6 +67,8 @@
 		grant_healer_abilities()
 
 	AddComponent(/datum/component/obeys_commands, pet_commands)
+	ai_controller?.set_blackboard_key(BB_MOOK_HEAL_TARGETS, typecacheof(heal_targets))
+
 
 /mob/living/basic/mining/mook/proc/grant_healer_abilities()
 	AddComponent(\
@@ -78,6 +82,7 @@
 /mob/living/basic/mining/mook/Entered(atom/movable/mover)
 	if(istype(mover, /obj/item/stack/ore))
 		held_ore = mover
+		ai_controller?.set_blackboard_key(BB_SIMPLE_CARRY_ITEM, mover)
 		update_appearance(UPDATE_OVERLAYS)
 
 	return ..()
@@ -177,7 +182,7 @@
 	if(istype(intruder, /mob/living/basic/mining/mook))
 		return
 	for(var/mob/living/basic/mining/mook/villager in oview(src, 9))
-		villager.ai_controller?.insert_blackboard_key_lazylist(BB_BASIC_MOB_RETALIATE_LIST, intruder)
+		villager.ai_controller?.set_blackboard_key_assoc_lazylist(BB_BASIC_MOB_RETALIATE_LIST, intruder, world.time)
 
 
 /mob/living/basic/mining/mook/worker
@@ -224,8 +229,8 @@
 	melee_damage_lower = 10
 	melee_damage_upper = 10
 	gender = MALE
-	attack_sound = 'sound/weapons/stringsmash.ogg'
-	death_sound = 'sound/voice/mook_death.ogg'
+	attack_sound = 'sound/items/weapons/stringsmash.ogg'
+	death_sound = 'sound/mobs/non-humanoids/mook/mook_death.ogg'
 	ai_controller = /datum/ai_controller/basic_controller/mook/bard
 	///our guitar
 	var/obj/item/instrument/guitar/held_guitar
@@ -258,10 +263,12 @@
 	var/static/mutable_appearance/chief_active = mutable_appearance('icons/mob/simple/jungle/mook.dmi', "mook_chief_leap")
 	///overlay in our warmup state
 	var/static/mutable_appearance/chief_warmup = mutable_appearance('icons/mob/simple/jungle/mook.dmi', "mook_chief_warmup")
+	var/static/list/bonfire_targets = list(/obj/structure/bonfire)
 
 /mob/living/basic/mining/mook/worker/tribal_chief/Initialize(mapload)
 	. = ..()
 	update_appearance()
+	ai_controller?.set_blackboard_key(BB_BONFIRE_TARGETS, typecacheof(bonfire_targets))
 
 /mob/living/basic/mining/mook/worker/tribal_chief/update_overlays()
 	. = ..()

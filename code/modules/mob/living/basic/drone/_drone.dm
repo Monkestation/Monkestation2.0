@@ -48,8 +48,8 @@
 	lighting_cutoff_green = 35
 	lighting_cutoff_blue = 25
 
-	can_be_held = TRUE
 	worn_slot_flags = ITEM_SLOT_HEAD
+	inhand_holder_type = /obj/item/clothing/head/mob_holder/drone
 	/// `TRUE` if we have picked our visual appearance, `FALSE` otherwise (default)
 	var/picked = FALSE
 	/// Stored drone color, restored when unhacked
@@ -72,6 +72,8 @@
 	var/obj/item/default_storage = /obj/item/storage/drone_tools
 	/// Default [/mob/living/basic/drone/var/head] item
 	var/obj/item/default_headwear
+	///The camera built into the drone which allows it to be seen through cameras.
+	var/obj/machinery/camera/silicon/built_in_camera
 	/**
 	  * icon_state of drone from icons/mobs/drone.dmi
 	  *
@@ -177,11 +179,19 @@
 
 /mob/living/basic/drone/Initialize(mapload)
 	. = ..()
+	AddElement(/datum/element/can_be_held)
 	GLOB.drones_list += src
 	AddElement(/datum/element/dextrous, hud_type = hud_type)
 	AddComponent(/datum/component/basic_inhands, y_offset = getItemPixelShiftY())
 	AddComponent(/datum/component/simple_access, SSid_access.get_region_access_list(list(REGION_ALL_GLOBAL)))
 	AddComponent(/datum/component/personal_crafting) //MONKESTATION ADDITION
+
+	//only shy drones (so all the station ones) gets a camera.
+	if(shy)
+		built_in_camera = new(src)
+		built_in_camera.c_tag = real_name
+		built_in_camera.network = list(CAMERANET_NETWORK_SS13)
+		built_in_camera.follow_holder()
 
 	if(default_storage)
 		var/obj/item/storage = new default_storage(src)
@@ -204,7 +214,7 @@
 	var/datum/atom_hud/data/diagnostic/diag_hud = GLOB.huds[DATA_HUD_DIAGNOSTIC_BASIC]
 	diag_hud.add_atom_to_hud(src)
 
-	add_traits(list(TRAIT_VENTCRAWLER_ALWAYS, TRAIT_NEGATES_GRAVITY, TRAIT_LITERATE, TRAIT_KNOW_ENGI_WIRES, TRAIT_ADVANCEDTOOLUSER, TRAIT_SILICON_EMOTES_ALLOWED), INNATE_TRAIT)
+	add_traits(list(TRAIT_VENTCRAWLER_ALWAYS, TRAIT_NEGATES_GRAVITY, TRAIT_LITERATE, TRAIT_KNOW_ENGI_WIRES, TRAIT_ADVANCEDTOOLUSER, TRAIT_SILICON_ACCESS, TRAIT_REAGENT_SCANNER, TRAIT_UNOBSERVANT, TRAIT_SILICON_EMOTES_ALLOWED), INNATE_TRAIT)
 
 	check_yellow_alert()
 
@@ -234,6 +244,7 @@
 /mob/living/basic/drone/Destroy()
 	GLOB.drones_list -= src
 	QDEL_NULL(listener)
+	QDEL_NULL(built_in_camera)
 	return ..()
 
 /mob/living/basic/drone/Login()
@@ -272,10 +283,11 @@
 	. = list()
 
 	//Hands
-	for(var/obj/item/held_thing in held_items)
+	for(var/held_index in get_active_held_indexes())
+		var/obj/item/held_thing = get_item_for_held_index(held_index)
 		if((held_thing.item_flags & (ABSTRACT|HAND_ITEM)) || HAS_TRAIT(held_thing, TRAIT_EXAMINE_SKIP))
 			continue
-		. += "It has [held_thing.examine_title(user)] in its [get_held_index_name(get_held_index_of_item(held_thing))]."
+		. += "It has [held_thing.examine_title(user)] in its [get_held_index_name(held_index)]."
 
 	//Internal storage
 	if(internal_storage && !(internal_storage.item_flags & ABSTRACT))
@@ -360,7 +372,7 @@
 	var/list/drone_good_machinery = LAZYCOPY(drone_machinery_whitelist_flat) + typecacheof(drone_machinery_whitelist_recursive) // not a valid typecache, only intended for negation against drone_bad_machinery
 	drone_machinery_blacklist_compiled = drone_bad_machinery - drone_good_machinery
 
-	var/static/list/not_shy_of = typecacheof(list(/mob/living/basic/drone, /mob/living/simple_animal/bot))
+	var/static/list/not_shy_of = typecacheof(list(/mob/living/basic/drone, /mob/living/basic/bot))
 	if(shy)
 		ADD_TRAIT(src, TRAIT_PACIFISM, DRONE_SHY_TRAIT)
 		LoadComponent(/datum/component/shy, mob_whitelist=not_shy_of, shy_range=1, message="Your laws prevent this action near %TARGET.", keyless_shy=FALSE, clientless_shy=FALSE, dead_shy=FALSE, dead_shy_immediate=TRUE, machine_whitelist=shy_machine_whitelist)
@@ -386,3 +398,8 @@
 
 /mob/living/basic/drone/electrocute_act(shock_damage, source, siemens_coeff, flags = NONE)
 	return FALSE //So they don't die trying to fix wiring
+
+/mob/living/basic/drone/can_track(mob/living/user)
+	if(built_in_camera?.can_use())
+		return TRUE
+	return ..()

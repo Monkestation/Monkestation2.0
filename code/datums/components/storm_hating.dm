@@ -4,7 +4,7 @@
 /datum/component/storm_hating
 	/// Types of weather which trigger the effect
 	var/static/list/stormy_weather = list(
-		/datum/weather/ash_storm,
+		/datum/weather/particle/ash_storm,
 		/datum/weather/snow_storm,
 		/datum/weather/void_storm,
 	)
@@ -23,9 +23,10 @@
 
 /datum/component/storm_hating/UnregisterFromParent()
 	. = ..()
-	on_area_exited(parent, get_area(parent))
-	UnregisterSignal(parent, COMSIG_ENTER_AREA)
-	RegisterSignal(parent, COMSIG_EXIT_AREA)
+	UnregisterSignal(parent, list(COMSIG_ENTER_AREA, COMSIG_EXIT_AREA))
+	var/area/old_area = get_area(parent)
+	if(old_area)
+		on_area_exited(parent, old_area)
 
 /datum/component/storm_hating/proc/on_area_entered(atom/source, area/new_area)
 	SIGNAL_HANDLER
@@ -44,7 +45,7 @@
 	var/atom/parent_atom = parent
 	if (!isturf(parent_atom.loc))
 		return
-	parent.AddElement(/datum/element/temporary_atom, life_time = 3 SECONDS, fade_time = 2 SECONDS)
+	parent_atom.fade_into_nothing(life_time = 3 SECONDS, fade_time = 2 SECONDS)
 	qdel(src)
 
 /datum/component/storm_hating/proc/on_login(datum/source)

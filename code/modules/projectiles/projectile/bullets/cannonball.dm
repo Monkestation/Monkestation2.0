@@ -1,7 +1,7 @@
 /obj/projectile/bullet/cannonball
 	name = "cannonball"
 	icon_state = "cannonball"
-	damage = 110 //gets set to 100 before first mob impact.
+	damage = 110
 	sharpness = NONE
 	wound_bonus = 0
 	projectile_piercing = ALL
@@ -10,7 +10,7 @@
 	stutter = 20 SECONDS
 	embed_type = null
 	hitsound = 'sound/effects/meteorimpact.ogg'
-	hitsound_wall = 'sound/weapons/sonic_jackhammer.ogg'
+	hitsound_wall = 'sound/items/weapons/sonic_jackhammer.ogg'
 	/// If our cannonball hits something, it reduces the damage by this value.
 	var/damage_decrease_on_hit = 10
 	/// This is the cutoff point of our cannonball, so that it stops piercing past this value.
@@ -23,28 +23,32 @@
 	var/object_damage_decrease_on_hit = 0
 
 /obj/projectile/bullet/cannonball/on_hit(atom/target, blocked = 0, pierce_hit)
+	// this hit deals the damage we have now, momentum is only lost afterwards
+	var/impact_damage = damage
 	damage -= damage_decrease_on_hit
 	if(object_damage_decreases)
 		object_damage -= min(damage, object_damage_decrease_on_hit)
 	if(damage < stop_piercing_threshold)
 		projectile_piercing = NONE //so it finishes its rampage
-	if(blocked == 100)
-		return ..()
-	if(isobj(target))
-		var/obj/hit_object = target
-		hit_object.take_damage(object_damage, BRUTE, BULLET, FALSE)
-	else if(isclosedturf(target))
-		damage -= max(damage - 30, 10) //lose extra momentum from busting through a wall
-		if(!isindestructiblewall(target))
-			var/turf/closed/hit_turf = target
-			hit_turf.ScrapeAway()
-	return ..()
+	if(blocked != 100)
+		if(isobj(target))
+			var/obj/hit_object = target
+			hit_object.take_damage(object_damage, BRUTE, BULLET, FALSE)
+		else if(isclosedturf(target))
+			damage -= max(damage - 30, 10) //lose extra momentum from busting through a wall
+			if(!isindestructiblewall(target))
+				var/turf/closed/hit_turf = target
+				hit_turf.ScrapeAway()
+	var/remaining_damage = damage
+	damage = impact_damage
+	. = ..()
+	damage = remaining_damage
 
 /obj/projectile/bullet/cannonball/explosive
 	name = "explosive shell"
 	color = "#FF0000"
 	projectile_piercing = NONE
-	damage = 40 //set to 30 before first mob impact, but they're gonna be gibbed by the explosion
+	damage = 40 // they gonna get gibbed anyway
 
 /obj/projectile/bullet/cannonball/explosive/on_hit(atom/target, blocked = 0, pierce_hit)
 	explosion(target, devastation_range = 2, heavy_impact_range = 3, light_impact_range = 4, explosion_cause = src)

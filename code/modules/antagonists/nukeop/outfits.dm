@@ -13,6 +13,9 @@
 
 	skillchips = list(/obj/item/skillchip/disk_verifier, /obj/item/skillchip/gorlex)
 	box = /obj/item/storage/box/survival/syndie
+	implants = list(
+		/obj/item/implant/tacmap/nuclear,
+	)
 	/// Amount of TC to automatically store in this outfit's uplink.
 	var/tc = 25
 	/// Enables big voice on this outfit's headset, used for nukie leaders.
@@ -35,6 +38,10 @@
 	name = "Syndicate Leader - Basic"
 	command_radio = TRUE
 
+	implants = list(
+		/obj/item/implant/tacmap/nuclear/leader,
+	)
+
 	id_trim = /datum/id_trim/chameleon/operative/nuke_leader
 
 /datum/outfit/syndicate/leader/plasmaman
@@ -54,7 +61,7 @@
 		radio.command = TRUE
 		radio.use_command = TRUE
 
-	if(ispath(uplink_type, /obj/item/uplink/nuclear) || tc) // /obj/item/uplink/nuclear understands 0 tc
+	if(ispath(uplink_type, /obj/item/uplink/nuclear) || ispath(uplink_type, /obj/item/uplink/clownop) || tc) // the nuke and clown op uplinks understand 0 tc
 		var/obj/item/uplink = new uplink_type(nukie, nukie.key, tc)
 		nukie.equip_to_slot_or_del(uplink, ITEM_SLOT_BACKPACK)
 
@@ -79,6 +86,7 @@
 	backpack_contents = list(
 		/obj/item/gun/ballistic/automatic/pistol/clandestine = 1,
 		/obj/item/pen/edagger = 1,
+		/obj/item/ammo_box/magazine/m12g = 4,
 	)
 
 /datum/outfit/syndicate/full/plasmaman

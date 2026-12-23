@@ -6,6 +6,7 @@
 	desc = "This is my BROOMSTICK! It can be used manually or braced with two hands to sweep items as you move. It has a telescopic handle for compact storage."
 	icon = 'icons/obj/service/janitor.dmi'
 	icon_state = "broom0"
+	icon_angle = 135
 	base_icon_state = "broom"
 	lefthand_file = 'icons/mob/inhands/equipment/custodial_lefthand.dmi'
 	righthand_file = 'icons/mob/inhands/equipment/custodial_righthand.dmi'
@@ -85,7 +86,7 @@
 		if (target_bin)
 			target_bin.update_appearance()
 			to_chat(user, span_notice("You sweep the pile of garbage into [target_bin]."))
-		playsound(loc, 'sound/weapons/thudswoosh.ogg', 30, TRUE, -1)
+		playsound(loc, 'sound/items/weapons/thudswoosh.ogg', 30, TRUE, -1)
 
 
 /obj/item/pushbroom/cyborg

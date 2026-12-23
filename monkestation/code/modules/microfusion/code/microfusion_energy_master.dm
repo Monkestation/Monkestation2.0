@@ -139,6 +139,11 @@
 		phase_emitter = null
 		update_appearance()
 
+/obj/item/gun/microfusion/get_shots_ready()
+	if(!cell || !phase_emitter || !microfusion_lens)
+		return 0
+	return FLOOR(cell.charge / (microfusion_lens.e_cost + extra_power_usage), 1)
+
 /obj/item/gun/microfusion/can_shoot()
 	return !QDELETED(cell) ? (cell.charge >= (microfusion_lens.e_cost + extra_power_usage)) : FALSE
 
@@ -218,18 +223,21 @@
 			playsound(user, microfusion_lens.fire_sound, 50, TRUE)
 			playsound(user, loaded_projectile.hitsound, 50, TRUE)
 			cell.use(microfusion_lens.e_cost + extra_power_usage)
+			update_appearance()
 			. = ""
 		else if(loaded_projectile.damage_type != BURN)
 			user.visible_message(span_danger("[user] tries to light [to_ignite.loc == user ? "[user.p_their()] [to_ignite.name]" : to_ignite] with [src], but only succeeds in utterly destroying it. Dumbass."))
 			playsound(user, microfusion_lens.fire_sound, 50, TRUE)
 			playsound(user, loaded_projectile.hitsound, 50, TRUE)
 			cell.use(microfusion_lens.e_cost + extra_power_usage)
+			update_appearance()
 			qdel(to_ignite)
 			. = ""
 		else
 			playsound(user, microfusion_lens.fire_sound, 50, TRUE)
 			playsound(user, loaded_projectile.hitsound, 50, TRUE)
 			cell.use(microfusion_lens.e_cost + extra_power_usage)
+			update_appearance()
 			. = span_danger("[user] casually lights [to_ignite.loc == user ? "[user.p_their()] [to_ignite.name]" : to_ignite] with [src]. Damn.")
 
 /obj/item/gun/microfusion/attackby(obj/item/attacking_item, mob/user, list/modifiers, list/attack_modifiers)
@@ -258,7 +266,7 @@
 	if(!phase_emitter)
 		balloon_alert(user, "no phase emitter!")
 		return
-	playsound(src, 'sound/items/crowbar.ogg', 70, TRUE)
+	playsound(src, 'sound/items/tools/crowbar.ogg', 70, TRUE)
 	remove_emitter()
 
 /obj/item/gun/microfusion/click_alt(mob/living/user)
@@ -639,7 +647,7 @@
 
 /obj/item/gun/microfusion/proc/remove_attachment(obj/item/microfusion_gun_attachment/microfusion_gun_attachment, mob/living/user)
 	balloon_alert(user, "removed attachment")
-	playsound(src, 'sound/items/screwdriver.ogg', 70)
+	playsound(src, 'sound/items/tools/screwdriver.ogg', 70)
 	microfusion_gun_attachment.forceMove(get_turf(src))
 	attachments -= microfusion_gun_attachment
 	microfusion_gun_attachment.remove_attachment(src)

@@ -121,7 +121,7 @@ GLOBAL_PROTECT(mentor_href_token)
 		log_admin("[key_name(usr)][msg]")
 		return
 	if(owner)
-		GLOB.admins -= owner
+		GLOB.mentors -= owner
 		owner.remove_mentor_verbs()
 		owner.mentor_datum = null
 		owner = null
@@ -170,7 +170,7 @@ GLOBAL_PROTECT(mentor_href_token)
 		key = user.key
 		ckey = user.ckey
 	else if(istext(whom))
-		key = whom
+		key = html_encode(whom)
 		ckey = ckey(whom)
 		chosen_client = GLOB.directory[ckey]
 		if(chosen_client)

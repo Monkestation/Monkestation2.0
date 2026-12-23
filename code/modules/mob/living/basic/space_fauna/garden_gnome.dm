@@ -16,14 +16,14 @@
 	melee_damage_upper = 10
 	attack_verb_continuous = "punches"
 	attack_verb_simple = "punch"
-	attack_sound = 'sound/weapons/punch1.ogg'
+	attack_sound = 'sound/items/weapons/punch1.ogg'
 	melee_attack_cooldown = 1.2 SECONDS
 	damage_coeff = list(BRUTE = 1, BURN = 1, TOX = 1, CLONE = 1, STAMINA = 0, OXY = 1)
 	speak_emote = list("announces")
 
 	unsuitable_atmos_damage = 0
-	bodytemp_cold_damage_limit = -1
-	bodytemp_heat_damage_limit = 500
+	minimum_survivable_temperature = 0
+	maximum_survivable_temperature = 500
 
 	faction = list(FACTION_GNOME)
 	mob_size = MOB_SIZE_SMALL
@@ -124,15 +124,9 @@
 		potential_gnome.ai_controller.insert_blackboard_key_lazylist(BB_BASIC_MOB_RETALIATE_LIST, attacker)
 
 /datum/ai_controller/basic_controller/garden_gnome
+	behavior_tree_json = "code/modules/mob/living/basic/space_fauna/garden_gnome.bt.json"
 	blackboard = list(
 		BB_TARGETING_STRATEGY = /datum/targeting_strategy/basic,
 	)
 
 	ai_movement = /datum/ai_movement/basic_avoidance
-	idle_behavior = /datum/idle_behavior/idle_random_walk/less_walking
-	planning_subtrees = list(
-		/datum/ai_planning_subtree/target_retaliate,
-		/datum/ai_planning_subtree/attack_obstacle_in_path,
-		/datum/ai_planning_subtree/basic_melee_attack_subtree,
-		/datum/ai_planning_subtree/random_speech/garden_gnome,
-	)

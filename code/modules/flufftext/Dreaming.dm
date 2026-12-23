@@ -23,7 +23,7 @@
 	set waitfor = FALSE
 	var/datum/dream/chosen_dream
 
-	var/can_heretic_dream = ((IS_HERETIC(src) || HAS_TRAIT(src, TRAIT_HERETICAL_DREAMS)) && !("mansus_dream_fatigue" in mob_mood?.mood_events))
+	var/can_heretic_dream = ((IS_HERETIC(src) || HAS_TRAIT(src, TRAIT_HERETICAL_DREAMS)) && !mob_mood?.get_mood_event("mansus_dream_fatigue"))
 
 	if(can_heretic_dream && GLOB.reality_smash_track.smashes.len)
 		/// If someone attempts to have a heretical dream and there is an avaliable influence, one is picked randomly for a dream
@@ -181,7 +181,7 @@ GLOBAL_LIST_INIT(dreams, populate_dream_list())
 	addtimer(CALLBACK(src, PROC_REF(StopSound), dreamer), 5 SECONDS)
 
 /datum/dream/hear_something/proc/ReserveSoundChannel()
-	reserved_sound_channel = SSsounds.reserve_sound_channel(src)
+	reserved_sound_channel = SSsounds.reserve_sound_channel_for_datum(src)
 	UnregisterSignal(SSsounds, COMSIG_SUBSYSTEM_POST_INITIALIZE)
 
 /datum/dream/hear_something/proc/PlayRandomSound(mob/living/carbon/dreamer)

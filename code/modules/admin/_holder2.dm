@@ -39,6 +39,8 @@ GLOBAL_PROTECT(href_token)
 	var/datum/plane_master_debug/plane_debug
 	var/datum/pathfind_debug/path_debug
 	var/obj/machinery/computer/libraryconsole/admin_only_do_not_map_in_you_fucker/library_manager
+	var/datum/spawn_menu/spawn_menu
+	var/datum/spawnpanel/spawn_panel
 
 	/// Whether or not the user tried to connect, but was blocked by 2FA
 	var/blocked_by_2fa = FALSE
@@ -472,6 +474,13 @@ GLOBAL_PROTECT(href_token)
 
 	given_profiling = TRUE
 	world.SetConfig("APP/admin", owner?.ckey || target, "role=admin")
+
+	// workaround for stupid profiler bug where u need to reconnect once after readminning, it forces the server to re-send the flags to the client that tell it "you can use the profiler btw"
+	// ifdef'd because this is an undocumented var but it actually compiles in DM lmao
+#if !defined(SPACEMAN_DMM) && !defined(OPENDREAM)
+	owner.show_banner = !owner.show_banner
+	owner.show_banner = !owner.show_banner
+#endif
 
 /datum/admins/vv_edit_var(var_name, var_value)
 	return FALSE //nice try trialmin

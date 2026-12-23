@@ -113,7 +113,7 @@
 	gun_flags = NOT_A_REAL_GUN
 
 	heat = 3800
-	usesound = list('sound/items/welder.ogg', 'sound/items/welder2.ogg')
+	usesound = list('sound/items/tools/welder.ogg', 'sound/items/tools/welder2.ogg')
 	tool_behaviour = TOOL_WELDER
 	toolspeed = 0.7 //plasmacutters can be used as welders, and are faster than standard welders
 	var/charge_weld = (0.025 * STANDARD_CELL_CHARGE) //amount of charge used up to start action (multiplied by amount) and per progress_flash_divisor ticks of welding
@@ -125,7 +125,7 @@
 		speed = 2.5 SECONDS, \
 		effectiveness = 105, \
 		bonus_modifier = 0, \
-		butcher_sound = 'sound/weapons/plasma_cutter.ogg', \
+		butcher_sound = 'sound/items/weapons/plasma_cutter.ogg', \
 	)
 	AddElement(/datum/element/tool_flash, 1)
 
@@ -404,7 +404,7 @@
 	icon = 'icons/obj/weapons/guns/ballistic.dmi'
 	icon_state = "revolver"
 	ammo_type = list(/obj/item/ammo_casing/energy/marksman)
-	fire_sound = 'sound/weapons/gun/revolver/shot_alt.ogg'
+	fire_sound = 'sound/items/weapons/gun/revolver/shot_alt.ogg'
 	automatic_charge_overlays = FALSE
 	/// How many coins we can have at a time. Set to 0 for infinite
 	var/max_coins = 4
@@ -438,12 +438,22 @@
 		coin_count++
 		COOLDOWN_START(src, coin_regen_cd, coin_regen_rate)
 
-/obj/item/gun/energy/marksman_revolver/try_fire_gun(atom/target, mob/living/user, params)
-	if(!LAZYACCESS(params2list(params), RIGHT_CLICK))
+/obj/item/gun/energy/marksman_revolver/ranged_interact_with_atom_secondary(atom/interacting_with, mob/living/user, list/modifiers)
+	if(is_hold_up_target(interacting_with, user) || !CAN_THEY_SEE(interacting_with, user))
 		return ..()
-	if(!CAN_THEY_SEE(target, user))
-		return ..()
+	return flip_coin(interacting_with, user)
 
+/obj/item/gun/energy/marksman_revolver/interact_with_atom_secondary(atom/interacting_with, mob/living/user, list/modifiers)
+	// We want gun bashing to be able to happen
+	if((user.istate & ISTATE_HARM) || is_hold_up_target(interacting_with, user) || !CAN_THEY_SEE(interacting_with, user))
+		return ..()
+	return flip_coin(interacting_with, user)
+
+/// We want to hold up people who are in range on right click. This takes priority over flipping coins.
+/obj/item/gun/energy/marksman_revolver/proc/is_hold_up_target(atom/target, mob/living/user)
+	return can_hold_up && isliving(target) && IN_GIVEN_RANGE(user, target, GUNPOINT_SHOOTER_STRAY_RANGE)
+
+/obj/item/gun/energy/marksman_revolver/proc/flip_coin(atom/target, mob/living/user)
 	if(max_coins && coin_count <= 0)
 		to_chat(user, span_warning("You don't have any coins right now!"))
 		return ITEM_INTERACT_BLOCKING

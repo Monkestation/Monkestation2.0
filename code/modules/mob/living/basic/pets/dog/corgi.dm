@@ -11,6 +11,7 @@
 	butcher_results = list(/obj/item/food/meat/slab/corgi = 3, /obj/item/stack/sheet/animalhide/corgi = 1)
 	gold_core_spawnable = FRIENDLY_SPAWN
 	collar_icon_state = "corgi"
+	cult_icon_state = "narsian"
 	ai_controller = /datum/ai_controller/basic_controller/dog/corgi
 	///Access card for the corgi.
 	var/obj/item/card/id/access_card = null
@@ -126,7 +127,7 @@
 		user.visible_message(span_notice("[user] starts to shave [src] using \the [attacking_item]."), span_notice("You start to shave [src] using \the [attacking_item]..."))
 		if(do_after(user, 5 SECONDS, target = src))
 			user.visible_message(span_notice("[user] shaves [src]'s hair using \the [attacking_item]."))
-			playsound(get_turf(src), 'sound/items/welder2.ogg', 20, TRUE)
+			playsound(get_turf(src), 'sound/items/tools/welder2.ogg', 20, TRUE)
 			shaved = TRUE
 			icon_living = "[icon_living]_shaved"
 			icon_dead = "[icon_living]_shaved_dead"
@@ -138,16 +139,23 @@
 
 	return  ..()
 
-/mob/living/basic/pet/dog/corgi/update_dog_speech(datum/ai_planning_subtree/random_speech/speech)
+/mob/living/basic/pet/dog/corgi/update_dog_speech(list/speech_data)
 	. = ..()
-
 	if(inventory_head?.dog_fashion)
 		var/datum/dog_fashion/equipped_head_fashion_item = new inventory_head.dog_fashion(src)
-		equipped_head_fashion_item.apply_to_speech(speech)
+		equipped_head_fashion_item.apply_to_speech(speech_data)
 
 	if(inventory_back?.dog_fashion)
 		var/datum/dog_fashion/equipped_back_fashion_item = new inventory_back.dog_fashion(src)
-		equipped_back_fashion_item.apply_to_speech(speech)
+		equipped_back_fashion_item.apply_to_speech(speech_data)
+
+/// Applies corgi fashion to the BT blackboard speech data by routing through the planning stub.
+/mob/living/basic/pet/dog/corgi/update_dog_speak_blackboard(datum/ai_controller/controller)
+	var/list/speech_data = list()
+	update_dog_speech(speech_data)
+	if(!speech_data[BB_SPEAK_CHANCE])
+		speech_data[BB_SPEAK_CHANCE] = 1
+	controller.override_blackboard_key(BB_BASIC_MOB_SPEAK_LINES, speech_data)
 
 /mob/living/basic/pet/dog/corgi/deadchat_plays(mode = ANARCHY_MODE, cooldown = 12 SECONDS)
 	. = AddComponent(/datum/component/deadchat_control/cardinal_movement, mode, list(
@@ -177,7 +185,7 @@
 
 		if(stat == DEAD || HAS_TRAIT(src, TRAIT_FAKEDEATH))
 			head_icon = equipped_head_fashion_item.get_overlay(dir = EAST)
-			head_icon.pixel_y = -8
+			head_icon.pixel_z = -8
 			head_icon.transform = head_icon.transform.Turn(180)
 		else
 			head_icon = equipped_head_fashion_item.get_overlay()
@@ -197,7 +205,7 @@
 
 		if(stat == DEAD || HAS_TRAIT(src, TRAIT_FAKEDEATH))
 			back_icon = equipped_back_fashion_item.get_overlay(dir = EAST)
-			back_icon.pixel_y = -11
+			back_icon.pixel_z = -11
 			back_icon.transform = back_icon.transform.Turn(180)
 		else
 			back_icon = equipped_back_fashion_item.get_overlay()
@@ -408,7 +416,7 @@
 	place_on_head(new /obj/item/clothing/glasses/eyepatch/medical)
 
 /mob/living/basic/pet/dog/corgi/ian/narsie_act()
-	playsound(src, 'sound/magic/demon_dies.ogg', 75, TRUE)
+	playsound(src, 'sound/effects/magic/demon_dies.ogg', 75, TRUE)
 	var/mob/living/basic/pet/dog/corgi/narsie/narsIan = new(loc)
 	narsIan.setDir(dir)
 	investigate_log("has been gibbed and replaced with Nars-Ian by Nar'Sie.", INVESTIGATE_DEATHS)
@@ -484,22 +492,12 @@
 //this could maybe be turned into an element
 /mob/living/basic/pet/dog/corgi/narsie/Life(seconds_per_tick = SSMOBS_DT, times_fired)
 	. = ..()
-	//consume simple_animal pets
-	for(var/mob/living/simple_animal/pet/simple_pet in range(1, src))
-		if(simple_pet != src && !istype(simple_pet, /mob/living/basic/pet/dog/corgi/narsie))
-			visible_message(span_warning("Dark magic resonating from [src] devours [simple_pet]!"), \
-			"<span class='cult big bold'>DELICIOUS SOULS</span>")
-			playsound(src, 'sound/magic/demon_attack1.ogg', 75, TRUE)
-			new /obj/effect/temp_visual/cult/sac(get_turf(simple_pet))
-			narsie_act()
-			simple_pet.investigate_log("has been gibbed by [src].", INVESTIGATE_DEATHS)
-			simple_pet.gib()
 	//consume basic pets
 	for(var/mob/living/basic/pet/basic_pet in range(1, src))
 		if(basic_pet != src && !istype(basic_pet, /mob/living/basic/pet/dog/corgi/narsie))
 			visible_message(span_warning("Dark magic resonating from [src] devours [basic_pet]!"), \
 			"<span class='cult big bold'>DELICIOUS SOULS</span>")
-			playsound(src, 'sound/magic/demon_attack1.ogg', 75, TRUE)
+			playsound(src, 'sound/effects/magic/demon_attack1.ogg', 75, TRUE)
 			new /obj/effect/temp_visual/cult/sac(get_turf(basic_pet))
 			narsie_act()
 			basic_pet.investigate_log("has been gibbed by [src].", INVESTIGATE_DEATHS)
@@ -509,10 +507,10 @@
 	. = ..()
 	speak_emote = list("growls", "barks ominously")
 
-/mob/living/basic/pet/dog/corgi/narsie/update_dog_speech(datum/ai_planning_subtree/random_speech/speech)
-	speech.speak = string_list(list("Tari'karat-pasnar!", "IA! IA!", "BRRUUURGHGHRHR"))
-	speech.emote_hear = string_list(list("barks echoingly!", "woofs hauntingly!", "yaps in an eldritch manner.", "mutters something unspeakable."))
-	speech.emote_see = string_list(list("communes with the unnameable.", "ponders devouring some souls.", "shakes."))
+/mob/living/basic/pet/dog/corgi/narsie/update_dog_speech(list/speech_data)
+	speech_data[BB_EMOTE_SAY] = string_list(list("Tari'karat-pasnar!", "IA! IA!", "BRRUUURGHGHRHR"))
+	speech_data[BB_EMOTE_HEAR] = string_list(list("barks echoingly!", "woofs hauntingly!", "yaps in an eldritch manner.", "mutters something unspeakable."))
+	speech_data[BB_EMOTE_SEE] = string_list(list("communes with the unnameable.", "ponders devouring some souls.", "shakes."))
 
 /mob/living/basic/pet/dog/corgi/narsie/narsie_act()
 	if(stat == DEAD) //Nar'Sie loves her doggy
@@ -575,8 +573,8 @@
 	can_be_shaved = FALSE
 	held_state = "void_puppy"
 	unsuitable_atmos_damage = 0
-	bodytemp_cold_damage_limit = TCMB
-	bodytemp_heat_damage_limit = T0C + 40
+	minimum_survivable_temperature = TCMB
+	maximum_survivable_temperature = T0C + 40
 
 /mob/living/basic/pet/dog/corgi/puppy/void/Initialize(mapload)
 	. = ..()

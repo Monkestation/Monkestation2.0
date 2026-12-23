@@ -46,7 +46,7 @@
 		return
 
 	if(power >= dust_power) //Dusts if there's enough in the grid
-		electrocute_victim.dust(TRUE, FALSE, TRUE)
+		electrocute_victim.dust(just_ash = TRUE, drop_items = FALSE, force = TRUE)
 		log_combat(owner, target, "zapped", /obj/item/clothing/gloves/color/yellow/power_gloves, "[power] watts were used resulting in the target dusting.")
 	else
 		electrocute_victim.electrocute_act(shock_damage, source, 1, SHOCK_TESLA | ((zap_flags & ZAP_MOB_STUN) ? NONE : SHOCK_NOSTUN))
@@ -73,7 +73,7 @@
 		owner.balloon_alert(owner, "not enough power in the grid!")
 		return
 	else
-		playsound(owner, 'sound/weapons/powerglovestarget.ogg', 35, TRUE, -1)
+		playsound(owner, 'sound/items/weapons/powerglovestarget.ogg', 35, TRUE, -1)
 		if(do_after(owner, 3 SECONDS, target, IGNORE_TARGET_LOC_CHANGE, hidden = TRUE))
 			for(var/obj/machinery/light/light in get_area(owner))
 				light.flicker(amount = rand(3, 6))
@@ -85,9 +85,9 @@
 				target_tesla_zap(owner, target, calculated_power, SHOCK_NOSTUN, INFINITY)
 				StartCooldown()
 				if(surplus <= heavy_zap) //plays a separate sound at 2 MW excess
-					playsound(target, 'sound/magic/lightningshock.ogg', 50, TRUE, -1)
+					playsound(target, 'sound/effects/magic/lightningshock.ogg', 50, TRUE, -1)
 				else
-					playsound(target, 'sound/magic/lightningbolt.ogg', 50, TRUE, -1)
+					playsound(target, 'sound/effects/magic/lightningbolt.ogg', 50, TRUE, -1)
 
 /obj/item/clothing/gloves/color/yellow/power_gloves/equipped(mob/living/owner, slot)
 	. = ..()

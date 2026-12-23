@@ -24,6 +24,7 @@
 
 	mutantbrain = /obj/item/organ/internal/brain/shadow
 	mutanteyes = /obj/item/organ/internal/eyes/shadow
+	mutanttongue = /obj/item/organ/internal/tongue/shadow
 	mutantheart = null
 	mutantlungs = null
 
@@ -47,11 +48,39 @@
 		BODY_ZONE_CHEST = /obj/item/bodypart/chest/shadow,
 	)
 
+/datum/species/shadow/on_species_gain(mob/living/carbon/carbon_mob, datum/species/old_species, pref_load)
+	. = ..()
+	RegisterSignal(carbon_mob, COMSIG_MOB_FLASH_OVERRIDE_CHECK, PROC_REF(on_flashed))
+	RegisterSignal(carbon_mob, COMSIG_LIVING_LIFE, PROC_REF(on_life))
+
+/datum/species/shadow/on_species_loss(mob/living/carbon/human/human, datum/species/new_species, pref_load)
+	. = ..()
+	UnregisterSignal(human, list(COMSIG_MOB_FLASH_OVERRIDE_CHECK, COMSIG_LIVING_LIFE))
+
+/datum/species/shadow/proc/on_flashed(source, mob/living/carbon/flashed, flash, deviation)
+	SIGNAL_HANDLER
+
+	if(deviation == DEVIATION_FULL) //If no deviation, we can assume it's a non-assembly flash and should do max flash damage.
+		flashed.apply_damage(16, BURN, attacking_item = flash)
+		flashed.adjust_confusion_up_to(3 SECONDS, 6 SECONDS)
+	else //If it's anything less than a full hit, it does less than stellar damage. Bear in mind that this damage is dished out much faster since flashes have a quicker cooldown on clicks.
+		flashed.apply_damage(8, BURN, attacking_item = flash)
+		flashed.adjust_confusion_up_to(1 SECONDS, 3 SECONDS)
+
+	INVOKE_ASYNC(flashed, TYPE_PROC_REF(/mob, emote), "scream")
+	flashed.visible_message(span_danger("[flashed] wails in pain as a burst of light singes their flesh!"), \
+		span_danger("You wail in pain as the sudden burst of light singes your flesh!"), \
+		span_danger("Something wails in pain! It sounds like a terrifying monster! Good thing you can't see it, or you'd probably be freaking out right now."))
+
+	return FLASH_OVERRIDDEN
+
 /datum/species/shadow/proc/regen_shadow()
 	shadow_charges = min(shadow_charges++, initial(shadow_charges))
 
-/datum/species/shadow/spec_life(mob/living/carbon/human/H)
-	. = ..()
+/datum/species/shadow/proc/on_life(mob/living/carbon/human/H, seconds_per_tick, times_fired)
+	SIGNAL_HANDLER
+	if(HAS_TRAIT(H, TRAIT_STASIS))
+		return
 	var/turf/T = H.loc
 	if(istype(T))
 		var/light_amount = GET_SIMPLE_LUMCOUNT(T)
@@ -71,7 +100,7 @@
 					if(HAS_TRAIT(dude, TRAIT_DARKSPAWN_CREEP))
 						return
 				to_chat(H, span_userdanger("The light singes you!"))
-				H.playsound_local(H, 'sound/weapons/sear.ogg', max(30, 40 * light_amount), TRUE)
+				H.playsound_local(H, 'sound/items/weapons/sear.ogg', max(30, 40 * light_amount), TRUE)
 				H.adjustCloneLoss(light_burning * 0.2)
 			if(SHADOW_SPECIES_BRIGHT_LIGHT to INFINITY) //but quick death in the light
 				var/datum/antagonist/darkspawn/dude = IS_DARKSPAWN(H)
@@ -79,7 +108,7 @@
 					if(HAS_TRAIT(dude, TRAIT_DARKSPAWN_CREEP))
 						return
 				to_chat(H, span_userdanger("The light burns you!"))
-				H.playsound_local(H, 'sound/weapons/sear.ogg', max(40, 65 * light_amount), TRUE)
+				H.playsound_local(H, 'sound/items/weapons/sear.ogg', max(40, 65 * light_amount), TRUE)
 				H.adjustCloneLoss(light_burning)
 
 /datum/species/shadow/check_roundstart_eligible()
@@ -152,6 +181,7 @@
 	icon_state = "eyes"
 	color_cutoffs = list(20, 10, 40)
 	pepperspray_protect = TRUE
+	flash_protect = FLASH_PROTECTION_SENSITIVE
 
 ////////////////////////////////////////////////////////////////////////////////////
 //------------------------Midround antag exclusive species------------------------//
@@ -180,6 +210,7 @@
 		TRAIT_VIRUSIMMUNE,
 		TRAIT_PIERCEIMMUNE,
 		TRAIT_NODISMEMBER,
+		TRAIT_NEVER_WOUNDED,
 		TRAIT_NOHUNGER,
 		TRAIT_NOBLOOD,
 		// monkestation addition: pain system
@@ -250,6 +281,7 @@
 		TRAIT_NEVER_WOUNDED,
 		)
 	mutanteyes = /obj/item/organ/internal/eyes/darkspawn
+	mutanttongue = /obj/item/organ/internal/tongue
 	mutantears = /obj/item/organ/internal/ears/darkspawn
 
 	bodypart_overrides = list(
@@ -266,6 +298,7 @@
 
 /datum/species/shadow/darkspawn/on_species_gain(mob/living/carbon/C, datum/species/old_species)
 	. = ..()
+	UnregisterSignal(C, COMSIG_MOB_FLASH_OVERRIDE_CHECK) // darkspawn keep their own flash rules and the anti-flash upgrade
 	C.fully_replace_character_name(null, nightmare_name())
 
 /datum/species/shadow/darkspawn/spec_updatehealth(mob/living/carbon/human/H)
@@ -279,7 +312,7 @@
 			H.physiology.stamina_mod = antag.stam_mod
 
 /datum/species/shadow/darkspawn/spec_death(gibbed, mob/living/carbon/human/H)
-	playsound(H, 'sound/creatures/darkspawn/darkspawn_death.ogg', 50, FALSE)
+	playsound(H, 'sound/mobs/non-humanoids/darkspawn/darkspawn_death.ogg', 50, FALSE)
 
 /datum/species/shadow/darkspawn/check_roundstart_eligible()
 	return FALSE
@@ -367,11 +400,13 @@
 /obj/item/organ/internal/heart/nightmare
 	name = "heart of darkness"
 	desc = "An alien organ that twists and writhes when exposed to light."
-	icon = 'icons/obj/medical/organs/organs.dmi'
-	icon_state = "demon_heart-on"
+	icon = 'icons/obj/medical/organs/shadow_organs.dmi'
+	icon_state = "dark_heart-on"
+	base_icon_state = "dark_heart"
 	visual = TRUE
-	color = "#1C1C1C"
 	decay_factor = 0
+	// In case you want to drink light as well as eat it
+	organ_traits = list(TRAIT_LIGHT_DRINKER)
 	/// How many life ticks in the dark the owner has been dead for. Used for nightmare respawns.
 	var/respawn_progress = 0
 	/// The armblade granted to the host of this heart.
@@ -381,6 +416,10 @@
 	AddElement(/datum/element/update_icon_blocker)
 	return ..()
 
+/obj/item/organ/internal/heart/nightmare/Destroy()
+	QDEL_NULL(blade)
+	return ..()
+
 /obj/item/organ/internal/heart/nightmare/attack(mob/M, mob/living/carbon/user, obj/target)
 	if(M != user)
 		return ..()
@@ -388,7 +427,7 @@
 		span_warning("[user] raises [src] to [user.p_their()] mouth and tears into it with [user.p_their()] teeth!"),
 		span_danger("[src] feels unnaturally cold in your hands. You raise [src] to your mouth and devour it!")
 	)
-	playsound(user, 'sound/magic/demon_consume.ogg', 50, TRUE)
+	playsound(user, 'sound/effects/magic/demon_consume.ogg', 50, TRUE)
 
 	user.visible_message(
 		span_warning("Blood erupts from [user]'s arm as it reforms into a weapon!"),
@@ -399,9 +438,11 @@
 
 /obj/item/organ/internal/heart/nightmare/on_insert(mob/living/carbon/heart_owner, special)
 	. = ..()
-	if(special != HEART_SPECIAL_SHADOWIFY)
-		blade = new/obj/item/light_eater/nightmare
-		heart_owner.put_in_hands(blade)
+	if(special == HEART_SPECIAL_SHADOWIFY)
+		return
+	blade = new /obj/item/light_eater/nightmare
+	heart_owner.put_in_hands(blade)
+	RegisterSignal(blade, COMSIG_QDELETING, PROC_REF(on_blade_deleted))
 
 /obj/item/organ/internal/heart/nightmare/on_remove(mob/living/carbon/heart_owner, special)
 	. = ..()
@@ -412,6 +453,11 @@
 
 /obj/item/organ/internal/heart/nightmare/Stop()
 	return 0
+
+// Happens if the blade was deleted before we were during mob destruction
+/obj/item/organ/internal/heart/nightmare/proc/on_blade_deleted(datum/source)
+	SIGNAL_HANDLER
+	blade = null
 
 /obj/item/organ/internal/heart/nightmare/on_death(seconds_per_tick, times_fired)
 	if(!owner)
@@ -434,7 +480,7 @@
 		to_chat(owner, span_userdanger("You feel the shadows invade your skin, leaping into the center of your chest! You're alive!"))
 		SEND_SOUND(owner, sound('sound/effects/ghost.ogg'))
 	owner.visible_message(span_warning("[owner] staggers to [owner.p_their()] feet!"))
-	playsound(owner, 'sound/hallucinations/far_noise.ogg', 50, TRUE)
+	playsound(owner, 'sound/effects/hallucinations/far_noise.ogg', 50, TRUE)
 	respawn_progress = 0
 
 #define PASSIVE_SNUFF_LIMIT 0.5
@@ -444,11 +490,12 @@
 	name = "light eater" //as opposed to heavy eater
 	icon = 'icons/obj/darkspawn_items.dmi'
 	icon_state = "light_eater"
+	icon_angle = 135
 	inhand_icon_state  = "light_eater"
 	force = 18
 	lefthand_file = 'icons/mob/inhands/antag/darkspawn/darkspawn_lefthand.dmi'
 	righthand_file = 'icons/mob/inhands/antag/darkspawn/darkspawn_righthand.dmi'
-	hitsound = 'sound/weapons/bladeslice.ogg'
+	hitsound = 'sound/items/weapons/bladeslice.ogg'
 	item_flags = ABSTRACT
 	w_class = WEIGHT_CLASS_HUGE
 	sharpness = SHARP_EDGED
@@ -592,8 +639,10 @@
 	mutantheart = /obj/item/organ/internal/heart/shadow_ritual
 	var/sect_rituals_completed = 0 // only important if shadow sect is at play, this is a way to check what level of rituals it completed. Used by shadow hearts
 
-/datum/species/shadow/blessed/spec_life(mob/living/carbon/human/H, delta_time, times_fired)
+/datum/species/shadow/blessed/on_life(mob/living/carbon/human/H, delta_time, times_fired)
 	. = ..()
+	if(HAS_TRAIT(H, TRAIT_STASIS))
+		return
 	var/turf/T = H.loc
 	if(!istype(T))
 		return
@@ -659,7 +708,7 @@
 		return
 	if(!do_after(user, 8 SECONDS))
 		return
-	playsound(user, 'sound/magic/demon_consume.ogg', 50, TRUE)
+	playsound(user, 'sound/effects/magic/demon_consume.ogg', 50, TRUE)
 	user.temporarilyRemoveItemFromInventory(src, TRUE)
 	if(target_mob == user)
 		Insert(user)
@@ -669,7 +718,7 @@
 /obj/item/organ/internal/heart/shadow_ritual/attack_self(mob/user, modifiers)
 	if(!do_after(user, 8 SECONDS))
 		return
-	playsound(user, 'sound/magic/demon_consume.ogg', 50, TRUE)
+	playsound(user, 'sound/effects/magic/demon_consume.ogg', 50, TRUE)
 	user.temporarilyRemoveItemFromInventory(src, TRUE)
 	Insert(user)
 
@@ -742,7 +791,7 @@
 		to_chat(owner, span_userdanger("You feel the shadows invade your skin, leaping from the center of your chest! You're alive!"))
 	SEND_SOUND(owner, sound('sound/effects/ghost.ogg'))
 	owner.visible_message(span_warning("[owner] staggers to [owner.p_their()] feet!"))
-	playsound(owner, 'sound/hallucinations/far_noise.ogg', 50, 1)
+	playsound(owner, 'sound/effects/hallucinations/far_noise.ogg', 50, 1)
 	respawn_progress = 0
 
 

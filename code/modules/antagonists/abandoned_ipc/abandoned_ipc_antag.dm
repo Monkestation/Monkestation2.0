@@ -11,7 +11,7 @@
 	suicide_cry = "Beep Boop"
 	show_name_in_check_antagonists = FALSE
 	show_to_ghosts = TRUE
-	stinger_sound = 'sound/ambience/antag/malf.ogg'
+	stinger_sound = 'sound/music/antag/malf.ogg'
 	ui_name = "AntagInfoAIPC"
 	can_assign_self_objectives = FALSE
 	antagpanel_category = ANTAG_GROUP_ABANDONED_IPC
@@ -41,6 +41,7 @@
 	newheart.Insert(H, TRUE, FALSE)
 	var/obj/item/organ/internal/cyberimp/arm/item_set/doorjack/canopener = new
 	canopener.Insert(H, TRUE, FALSE)
+	new /obj/item/storage/toolbox/mechanical(get_turf(H)) //so they can actually escape maint
 	return ..()
 
 /datum/antagonist/abandoned_ipc/ui_static_data(mob/user)

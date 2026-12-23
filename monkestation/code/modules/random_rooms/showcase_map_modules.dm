@@ -1,8 +1,8 @@
 /area/mapping_showcase
 	name = "Mapping Contest Showcase Area"
-	area_flags = UNIQUE_AREA
+	area_flags = NONE
 	base_lighting_alpha = 225
-	has_gravity = TRUE
+	default_gravity = STANDARD_GRAVITY
 	requires_power = FALSE
 
 /turf/open/indestructible/bluespace

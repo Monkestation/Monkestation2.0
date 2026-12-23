@@ -31,7 +31,10 @@
 				beaker = null
 				. = TRUE
 		if("input")
-			var/input_reagent = (input("Enter the name of any reagent", "Input") as text|null)
+			var/input_reagent = (input("Enter the name of any reagent", "Input") as text)
+			if(!input_reagent)
+				say("USE WORDS")
+				return
 			input_reagent = get_reagent_type_from_product_string(input_reagent) //from string to type
 			if(!input_reagent)
 				say("REAGENT NOT FOUND")
@@ -42,6 +45,15 @@
 				else if(!beaker.reagents && !QDELETED(beaker))
 					beaker.create_reagents(beaker.volume)
 				beaker.reagents.add_reagent(input_reagent, amount, added_purity = (purity/100))
+		if("search")
+			if(!beaker)
+				return
+			var/chosen_name = tgui_input_list(usr, "Choose a reagent", "Search Reagent", GLOB.name2reagent)
+			if(isnull(chosen_name) || QDELETED(beaker))
+				return
+			if(!beaker.reagents)
+				beaker.create_reagents(beaker.volume)
+			beaker.reagents.add_reagent(GLOB.name2reagent[chosen_name], amount, added_purity = (purity/100))
 		if("makecup")
 			if(beaker)
 				return

@@ -209,7 +209,7 @@
 	for(var/mob/M in oview(owner, check_radius))
 		if(!isliving(M)) //ghosts ain't people
 			continue
-		if(istype(M, /mob/living/simple_animal/pet) || istype(M, /mob/living/basic/pet) || M.ckey)
+		if(istype(M, /mob/living/basic/pet) || M.ckey)
 			return FALSE
 	return TRUE
 
@@ -489,7 +489,7 @@
 	if(!COOLDOWN_FINISHED(src, steal_cd))
 		return
 
-	if(!owner.has_active_hand() || !owner.get_empty_held_indexes())
+	if(!owner.has_active_hand() || !length(owner.get_empty_held_indexes()))
 		return
 
 	if(prob(pickpocket_chance_percent))

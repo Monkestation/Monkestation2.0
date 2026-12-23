@@ -6,7 +6,7 @@
 	inhand_icon_state = "staff"
 	lefthand_file = 'icons/mob/inhands/weapons/staves_lefthand.dmi' //not really a gun and some toys use these inhands
 	righthand_file = 'icons/mob/inhands/weapons/staves_righthand.dmi'
-	fire_sound = 'sound/weapons/emitter.ogg'
+	fire_sound = 'sound/items/weapons/emitter.ogg'
 	flags_1 = CONDUCT_1
 	w_class = WEIGHT_CLASS_HUGE
 	///what kind of magic is this
@@ -86,6 +86,9 @@
 		return
 	. = ..()
 
+/obj/item/gun/magic/get_shots_ready()
+	return charges
+
 /obj/item/gun/magic/can_shoot()
 	return charges
 
@@ -125,6 +128,7 @@
 	charges++
 	if(charges == 1)
 		recharge_newshot()
+	update_appearance()
 	return 1
 
 

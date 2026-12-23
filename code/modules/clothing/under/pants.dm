@@ -1,4 +1,5 @@
 /obj/item/clothing/under/pants
+	abstract_type = /obj/item/clothing/under/pants
 	gender = PLURAL
 	body_parts_covered = GROIN|LEGS
 	female_sprite_flags = NO_FEMALE_UNIFORM
@@ -17,6 +18,7 @@
 	greyscale_config_worn = /datum/greyscale_config/slacks_worn
 	greyscale_colors = "#575757#3E3E3E#75634F"
 	flags_1 = IS_PLAYER_COLORABLE_1
+	clothing_flags = parent_type::clothing_flags | CARP_STYLE_FACTOR
 
 /obj/item/clothing/under/pants/jeans
 	name = "jeans"

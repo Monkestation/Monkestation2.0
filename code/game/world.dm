@@ -138,6 +138,8 @@ GLOBAL_VAR(restart_counter)
 
 	ConfigLoaded()
 
+	SEND_TEXT(world.log, "replay recorder: [replay_recorder_begin()]")
+
 	if(NO_INIT_PARAMETER in params)
 		return
 
@@ -303,8 +305,9 @@ GLOBAL_VAR(restart_counter)
 	var/static/list/topic_handlers = TopicHandlers()
 
 	var/list/input = params2list(T)
-	if(input[1] == "TWITCH-API")
+	if(length(input) && input[1] == "TWITCH-API")
 		SStwitch.handle_topic(input)
+		return
 
 	var/datum/world_topic/handler
 	for(var/I in topic_handlers)
@@ -371,6 +374,9 @@ GLOBAL_VAR(restart_counter)
 	return
 	#endif
 
+	// before a hard reboot kills the process, or the replay never gets its end
+	replay_recorder_end()
+
 	if(TgsAvailable())
 		var/do_hard_reboot
 		// check the hard reboot counter
@@ -386,6 +392,11 @@ GLOBAL_VAR(restart_counter)
 				else
 					text2file("[++GLOB.restart_counter]", RESTART_COUNTER_PATH)
 					do_hard_reboot = FALSE
+#ifdef REFERENCE_TRACKING
+		// the native refscanner's hook can't be removed or reinstalled in a running process
+		if(GLOB.native_refscanner)
+			do_hard_reboot = TRUE
+#endif
 
 		if(do_hard_reboot)
 			log_world("World hard rebooted at [time_stamp()]")
@@ -408,6 +419,7 @@ GLOBAL_VAR(restart_counter)
 	..()
 
 /world/Del()
+	replay_recorder_end()
 	QDEL_NULL(Tracy)
 	QDEL_NULL(Debugger)
 	. = ..()

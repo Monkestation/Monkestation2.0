@@ -14,7 +14,7 @@
 	production = 5
 	yield = 40
 	growthstages = 1
-	growing_icon = 'icons/obj/hydroponics/growing_vegetables.dmi'
+	growing_icon = 'icons/obj/service/hydroponics/growing_vegetables.dmi'
 	genes = list(/datum/plant_gene/trait/repeated_harvest)
 	possible_mutations = list(/datum/hydroponics/plant_mutation/replica_pod)
 	reagents_add = list(/datum/reagent/consumable/nutriment/vitamin = 0.04, /datum/reagent/consumable/nutriment = 0.1)
@@ -205,8 +205,8 @@
 	var/datum/color_palette/generic_colors/palette = podman.dna.color_palettes[/datum/color_palette/generic_colors]
 	if(!palette.mutant_color)
 		palette.mutant_color = "#59CE00"
-	if(!features["pod_hair"])
-		features["pod_hair"] = pick(GLOB.pod_hair_list)
+	if(!features[FEATURE_POD_HAIR])
+		features[FEATURE_POD_HAIR] = pick(SSaccessories.feature_list[FEATURE_POD_HAIR])
 
 	for(var/V in quirks)
 		new V(podman)

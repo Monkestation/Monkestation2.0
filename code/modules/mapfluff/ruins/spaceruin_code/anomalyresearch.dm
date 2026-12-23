@@ -68,8 +68,8 @@
 	icon = 'icons/area/areas_ruins.dmi'
 	icon_state = "anomaly_research"
 	requires_power = FALSE
-	area_flags = HIDDEN_AREA | UNIQUE_AREA
-	has_gravity = TRUE
+	area_flags = HIDDEN_AREA
+	default_gravity = STANDARD_GRAVITY
 
 /obj/item/reagent_containers/cup/bottle/wittel
 	name = "wittel bottle"

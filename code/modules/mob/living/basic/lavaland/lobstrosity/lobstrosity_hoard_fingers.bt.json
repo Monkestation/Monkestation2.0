@@ -1,0 +1,33 @@
+{
+	"dm_type": "/datum/bt_node/subtree/lobstrosity_hoard_fingers",
+	"type": "decorator",
+	"decorator": "/datum/bt_node/decorator/bb_key_set",
+	"vars": {
+		"observer_abort": "BT_ABORT_BOTH",
+		"key": "BB_LOBSTROSITY_TARGET_LIMB"
+	},
+	"child": {
+		"type": "sequence",
+		"children": [
+			{
+				"type": "leaf",
+				"behavior": "/datum/bt_node/ai_behavior/move_to_target",
+				"vars": {
+					"target_key": "BB_LOBSTROSITY_TARGET_LIMB",
+					"required_dist": 1
+				}
+			},
+			{
+				"type": "leaf",
+				"behavior": "/datum/bt_node/ai_behavior/drag_target",
+				"vars": {
+					"target_key": "BB_LOBSTROSITY_TARGET_LIMB"
+				}
+			},
+			{
+				"type": "leaf",
+				"behavior": "/datum/bt_node/ai_behavior/hoard_fingers"
+			}
+		]
+	}
+}

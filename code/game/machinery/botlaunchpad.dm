@@ -1,7 +1,7 @@
 /obj/machinery/botpad
 	name = "orbital bot pad"
 	desc = "A lighter version of the orbital mech pad modified to launch bots. Requires linking to a remote to function."
-	icon = 'icons/obj/telescience.dmi'
+	icon = 'icons/obj/machines/telepad.dmi'
 	icon_state = "botpad"
 	circuit = /obj/item/circuitboard/machine/botpad
 	// ID of the console, used for linking up
@@ -58,12 +58,8 @@
 		user.balloon_alert(user, "no bot to send back to the pad!")
 		return
 	user.balloon_alert(user, "bot sent back to pad")
-	if(isbasicbot(our_bot))
-		var/mob/living/basic/bot/basic_bot = our_bot
-		basic_bot.summon_bot(user, get_turf(src))
-	else
-		var/mob/living/simple_animal/bot/simple_bot = our_bot
-		simple_bot.call_bot(user, get_turf(src))
+	var/mob/living/basic/bot/basic_bot = our_bot
+	basic_bot.summon_bot(user, get_turf(src))
 
 /obj/structure/closet/supplypod/botpod
 	style = STYLE_SEETHROUGH

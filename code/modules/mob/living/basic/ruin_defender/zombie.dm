@@ -11,7 +11,7 @@
 	melee_damage_upper = 21
 	attack_verb_continuous = "bites"
 	attack_verb_simple = "bite"
-	attack_sound = 'sound/creatures/dog/growl1.ogg'
+	attack_sound = 'sound/mobs/non-humanoids/dog/growl1.ogg'
 	attack_vis_effect = ATTACK_EFFECT_BITE
 	istate = ISTATE_HARM|ISTATE_BLOCKING
 	speed = 4
@@ -65,29 +65,20 @@
 	shoes = /obj/item/clothing/shoes/sneakers/black
 	back = /obj/item/storage/backpack
 
-/datum/ai_planning_subtree/random_speech/zombie
-	speech_chance = 1
-	emote_hear = list("groans.", "moans.", "grunts.")
-	emote_see = list("twitches.", "shudders.")
-
 /datum/ai_controller/basic_controller/zombie
+	behavior_tree_json = "code/modules/mob/living/basic/ruin_defender/zombie.bt.json"
 	blackboard = list(
 		BB_TARGET_MINIMUM_STAT = HARD_CRIT,
 		BB_TARGETING_STRATEGY = /datum/targeting_strategy/basic,
+		BB_BASIC_MOB_SPEAK_LINES = list(
+			BB_EMOTE_HEAR = list("groans.", "moans.", "grunts."),
+			BB_EMOTE_SEE = list("twitches.", "shudders."),
+			BB_SPEAK_CHANCE = 3,
+		),
 	)
 
 	ai_movement = /datum/ai_movement/basic_avoidance
-	idle_behavior = /datum/idle_behavior/idle_random_walk
-	planning_subtrees = list(
-		/datum/ai_planning_subtree/random_speech/zombie,
-		/datum/ai_planning_subtree/simple_find_target,
-		/datum/ai_planning_subtree/attack_obstacle_in_path,
-		/datum/ai_planning_subtree/basic_melee_attack_subtree,
-	)
+
 
 /datum/ai_controller/basic_controller/zombie/stupid
-	planning_subtrees = list(
-		/datum/ai_planning_subtree/random_speech/zombie,
-		/datum/ai_planning_subtree/simple_find_target,
-		/datum/ai_planning_subtree/basic_melee_attack_subtree,
-	)
+	behavior_tree_json = "code/modules/mob/living/basic/ruin_defender/zombie_stupid.bt.json"

@@ -15,7 +15,7 @@
 	melee_damage_upper = 10
 	attack_verb_continuous = "bites"
 	attack_verb_simple = "bite"
-	attack_sound = 'sound/weapons/bite.ogg'
+	attack_sound = 'sound/items/weapons/bite.ogg'
 	attack_vis_effect = ATTACK_EFFECT_BITE
 	butcher_results = list(/obj/effect/decal/cleanable/ants = 3) //It's just a bunch of ants glued together into a larger ant
 	response_help_continuous = "pets"
@@ -26,12 +26,11 @@
 	response_harm_simple = "kick"
 	gold_core_spawnable = FRIENDLY_SPAWN
 	faction = list(FACTION_NEUTRAL)
-	can_be_held = FALSE
 	health = 100
 	maxHealth = 100
 	light_outer_range = 1.5 // Bioluminescence!
-	bodytemp_cold_damage_limit = T20C - 100
-	bodytemp_heat_damage_limit = T20C + 120
+	minimum_survivable_temperature = T20C - 100
+	maximum_survivable_temperature = T20C + 120
 	light_color = "#d43229" // The ants that comprise the giant ant still glow red despite the sludge.
 
 	ai_controller = /datum/ai_controller/basic_controller/ant
@@ -44,16 +43,9 @@
 	AddElement(/datum/element/footstep, FOOTSTEP_MOB_CLAW)
 
 /datum/ai_controller/basic_controller/ant
+	behavior_tree_json = "code/modules/mob/living/basic/space_fauna/ant.bt.json"
 	blackboard = list(
 		BB_TARGETING_STRATEGY = /datum/targeting_strategy/basic,
 	)
 
 	ai_movement = /datum/ai_movement/basic_avoidance
-	idle_behavior = /datum/idle_behavior/idle_random_walk
-	planning_subtrees = list(
-		/datum/ai_planning_subtree/find_nearest_thing_which_attacked_me_to_flee,
-		/datum/ai_planning_subtree/flee_target,
-		/datum/ai_planning_subtree/target_retaliate,
-		/datum/ai_planning_subtree/basic_melee_attack_subtree,
-		/datum/ai_planning_subtree/random_speech/ant,
-	)

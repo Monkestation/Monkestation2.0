@@ -90,6 +90,9 @@
 			return TRUE
 
 		else if(isliving(player_mind.current))
+			if(istype(player_mind.current, /mob/living/soulcatcher_soul))
+				return FALSE
+
 			if(isAI(player_mind.current))
 				var/mob/living/silicon/ai/AI = player_mind.current
 				if(AI.is_dying)
@@ -243,7 +246,7 @@
 		var/mob/player_mob = flashed_client
 		if(player_mob.client)
 			flashed_client = player_mob.client
-	if(!flashed_client || (!flashed_client.prefs.read_preference(/datum/preference/toggle/window_flashing) && !ignorepref))
+	if(!flashed_client || (!flashed_client.prefs?.read_preference(/datum/preference/toggle/window_flashing) && !ignorepref))
 		return
 	winset(flashed_client, "mainwindow", "flash=5")
 

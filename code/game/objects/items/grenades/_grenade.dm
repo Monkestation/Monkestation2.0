@@ -17,13 +17,14 @@
 	slot_flags = ITEM_SLOT_BELT
 	action_slots = ALL
 	resistance_flags = FLAMMABLE
+	equip_delay_other = 1 SECONDS
 	max_integrity = 40
 	/// Bitfields which prevent the grenade from detonating if set. Includes ([GRENADE_DUD]|[GRENADE_USED])
 	var/dud_flags = NONE
 	///Is this grenade currently armed?
 	var/active = FALSE
 	/// Sound played when the grenade is armed
-	var/grenade_arm_sound = 'sound/weapons/armbomb.ogg'
+	var/grenade_arm_sound = 'sound/items/weapons/armbomb.ogg'
 	/// If the sound of the grenade should be varied
 	var/grenade_sound_vary = TRUE
 	///How long it takes for a grenade to explode after being armed

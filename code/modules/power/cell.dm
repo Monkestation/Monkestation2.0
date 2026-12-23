@@ -23,6 +23,8 @@
 
 /obj/item/stock_parts/power_store/cell/Initialize(mapload, override_maxcharge)
 	. = ..()
+	ADD_TRAIT(src, TRAIT_FISHING_BAIT, INNATE_TRAIT)
+	ADD_TRAIT(src, TRAIT_POISONOUS_BAIT, INNATE_TRAIT) //bro is fishing using lithium...
 
 /obj/item/stock_parts/power_store/cell/create_reagents(max_vol, flags)
 	. = ..()
@@ -33,6 +35,41 @@
 	SIGNAL_HANDLER
 	UnregisterSignal(reagents, list(COMSIG_REAGENTS_NEW_REAGENT, COMSIG_REAGENTS_ADD_REAGENT, COMSIG_REAGENTS_DEL_REAGENT, COMSIG_REAGENTS_REM_REAGENT, COMSIG_QDELETING))
 	return NONE
+
+/obj/item/stock_parts/power_store/cell/update_overlays()
+	. = ..()
+	if(grown_battery)
+		. += mutable_appearance('icons/obj/machines/cell_charger.dmi', "grown_wires")
+	if((charge < 0.01) || !charge_light_type)
+		return
+	. += mutable_appearance('icons/obj/power.dmi', "cell-[charge_light_type]-o[(percent() >= 99.5) ? 2 : 1]")
+
+/obj/item/stock_parts/power_store/cell/vv_edit_var(vname, vval)
+	if(vname == NAMEOF(src, charge))
+		charge = clamp(vval, 0, maxcharge)
+		return TRUE
+	if(vname == NAMEOF(src, maxcharge))
+		if(charge > vval)
+			charge = vval
+	if(vname == NAMEOF(src, corrupted) && vval && !corrupted)
+		corrupt(TRUE)
+		return TRUE
+	return ..()
+
+// use power from a cell
+/obj/item/stock_parts/power_store/cell/use(used, force)
+	SHOULD_CALL_PARENT(FALSE) // MONKE EDIT: For some reason there's a parent call, but im going to ignore it
+	var/power_used = min(used, charge)
+	if(rigged && power_used > 0)
+		explode()
+		return 0 // The cell decided to explode so we won't be able to use it.
+	if(!force && charge < used)
+		return 0
+	charge -= power_used
+	if(!istype(loc, /obj/machinery/power/apc))
+		SSblackbox.record_feedback("tally", "cell_used", 1, type)
+	SEND_SIGNAL(src, COMSIG_CELL_CHANGE_POWER) // MONKE EDIT: Signal being sent
+	return power_used
 
 /obj/item/stock_parts/power_store/cell/suicide_act(mob/living/user)
 	user.visible_message(span_suicide("[user] is licking the electrodes of [src]! It looks like [user.p_theyre()] trying to commit suicide!"))
@@ -157,7 +194,7 @@
 /obj/item/stock_parts/power_store/cell/infinite/abductor
 	name = "void core"
 	desc = "An alien power cell that produces energy seemingly out of nowhere."
-	icon = 'icons/obj/abductor.dmi'
+	icon = 'icons/obj/antags/abductor.dmi'
 	icon_state = "cell"
 	maxcharge = STANDARD_CELL_CHARGE * 50
 	ratingdesc = FALSE
@@ -214,7 +251,7 @@
 /obj/item/stock_parts/power_store/cell/emergency_light/Initialize(mapload)
 	. = ..()
 	var/area/A = get_area(src)
-	if(!A.lightswitch || !A.light_power)
+	if(A && (!A.lightswitch || !A.light_power))
 		charge = 0 //For naturally depowered areas, we start with no power
 
 /obj/item/stock_parts/power_store/cell/crystal_cell

@@ -42,7 +42,7 @@
 		cooling_down = TRUE
 		user.audible_message("[user] <font color='green'>farts.</font>")
 		if(prob(fart_instability))
-			playsound(user, "sound/machines/alarm.ogg", 100, FALSE, 50, ignore_walls=TRUE, mixer_channel = CHANNEL_MOB_SOUNDS)
+			playsound(user, "sound/announcer/alarm/nuke_alarm.ogg", 100, FALSE, 50, ignore_walls=TRUE, mixer_channel = CHANNEL_MOB_SOUNDS)
 			minor_announce("The detonation of a nuclear posterior has been detected in your area. All crew are required to exit the blast radius.", "Nanotrasen Atomics")
 			Person.Paralyze(12 SECONDS)
 			Person.electrocution_animation(12 SECONDS)
@@ -72,7 +72,7 @@
 	desc = "Designed from the ground up to create advanced humor."
 	icon_state = "roboass"
 	organ_flags = ORGAN_ROBOTIC
-	sound_effect = list('sound/machines/buzz-sigh.ogg', 'sound/machines/buzz-two.ogg', 'sound/machines/terminal_error.ogg', 'sound/weapons/ring.ogg')
+	sound_effect = list('sound/machines/buzz/buzz-sigh.ogg', 'sound/machines/buzz/buzz-two.ogg', 'sound/machines/terminal/terminal_error.ogg', 'sound/items/weapons/ring.ogg')
 	atmos_gas = "co2=0.25;TEMP=310.15"
 
 //CLOWN ASS
@@ -107,14 +107,14 @@
 	name = "Skeletal Butt"
 	desc = "You don't understand how this works!"
 	atmos_gas = "o2=0.25;TEMP=310.15"
-	sound_effect = list("sound/voice/laugh/skeleton/skeleton_laugh.ogg")
+	sound_effect = list("sound/mobs/humanoids/skeleton/skeleton_laugh.ogg")
 	icon_state =  "skeleass"
 
 //PLASMAMAN ASS
 /obj/item/organ/internal/butt/plasma
 	name = "Plasmaman Butt"
 	desc = "You REALLY don't understand how this works!"
-	sound_effect = list("sound/voice/laugh/skeleton/skeleton_laugh.ogg")
+	sound_effect = list("sound/mobs/humanoids/skeleton/skeleton_laugh.ogg")
 	fart_instability = 5
 	atmos_gas = "plasma=0.25;TEMP=310.15"
 	icon_state = "plasmaass"
@@ -234,14 +234,14 @@
 	lighting_start.Beam(src, icon_state = "lightning[rand(1,12)]", time = 1.5 SECONDS)
 	unequip_everything()
 	Paralyze(1.5 SECONDS)
-	playsound(src, 'sound/magic/lightningshock.ogg', vol = 50, vary = TRUE)
+	playsound(src, 'sound/effects/magic/lightningshock.ogg', vol = 50, vary = TRUE)
 	playsound(src, 'sound/misc/dagothgod.ogg', vol = 80)
 	electrocution_animation(1.5 SECONDS)
 	addtimer(CALLBACK(src, PROC_REF(finish_kill_smite), butt, explode), 1.5 SECONDS)
 
 /mob/living/carbon/human/proc/finish_kill_smite(obj/item/organ/internal/butt/butt, explode = TRUE)
 	var/turf/turf = get_turf(src)
-	playsound(turf, 'sound/effects/explosion3.ogg', vol = 75, vary = TRUE)
+	playsound(turf, 'sound/effects/explosion/explosion3.ogg', vol = 75, vary = TRUE)
 	gib()
 	if(explode)
 		dyn_explosion(turf, 1, 0)
@@ -251,7 +251,7 @@
 //Buttbot Production
 /obj/item/organ/internal/butt/attackby(obj/item/attacking_item, mob/user, list/modifiers, list/attack_modifiers)
 	if(istype(attacking_item, /obj/item/bodypart/arm/left/robot) || istype(attacking_item, /obj/item/bodypart/arm/right/robot))
-		var/mob/living/simple_animal/bot/buttbot/new_butt = new(get_turf(src))
+		var/mob/living/basic/bot/buttbot/new_butt = new(get_turf(src))
 		qdel(attacking_item)
 		switch(src.type) //A BUTTBOT FOR EVERYONE!
 			if(/obj/item/organ/internal/butt/atomic)
@@ -292,7 +292,7 @@
 		qdel(src)
 
 
-/mob/living/simple_animal/bot/buttbot
+/mob/living/basic/bot/buttbot
 	name = "\improper buttbot"
 	desc = "butts"
 	icon = 'icons/obj/butts.dmi'
@@ -307,21 +307,23 @@
 	var/listen_probability = 30
 	COOLDOWN_DECLARE(repeat_cooldown)
 
-/mob/living/simple_animal/bot/buttbot/Initialize(mapload)
+/mob/living/basic/bot/buttbot/Initialize(mapload)
 	. = ..()
 	REMOVE_TRAIT(src, TRAIT_SILICON_ACCESS, INNATE_TRAIT)
 
-/mob/living/simple_animal/bot/buttbot/emag_act(mob/user)
-	if(!(bot_cover_flags & BOT_COVER_EMAGGED))
+/mob/living/basic/bot/buttbot/emag_act(mob/user, obj/item/card/emag/emag_card)
+	if(!(bot_access_flags & BOT_COVER_EMAGGED))
 		visible_message(span_warning("[user] swipes a card through \the [src]'s crack!"), span_notice("You swipe a card through \the [src]'s crack."))
 		listen_probability = 75
 		butt_probability = 30
-		bot_cover_flags |= BOT_COVER_EMAGGED
+		bot_access_flags |= BOT_COVER_EMAGGED
 		var/turf/butt = get_turf(src)
 		butt.atmos_spawn_air("miasma=5;TEMP=310.15")
 		playsound(src, pick('sound/misc/fart1.ogg', 'sound/effects/fart2.ogg', 'sound/effects/fart3.ogg', 'sound/effects/fart4.ogg'), 100 ,use_reverb = TRUE, mixer_channel = CHANNEL_PRUDE)
+		return TRUE
+	return FALSE
 
-/mob/living/simple_animal/bot/buttbot/Hear(message, atom/movable/speaker, datum/language/message_language, raw_message, radio_freq, list/spans, list/message_mods, message_range)
+/mob/living/basic/bot/buttbot/Hear(message, atom/movable/speaker, datum/language/message_language, raw_message, radio_freq, list/spans, list/message_mods, message_range)
 	. = ..()
 	if(COOLDOWN_FINISHED(src, repeat_cooldown) && prob(listen_probability))
 		COOLDOWN_START(src, repeat_cooldown, 2 SECONDS)
@@ -329,7 +331,7 @@
 		for (var/i in 1 to length(split_message))
 			if(prob(butt_probability))
 				split_message[i] = pick("butt", "butts")
-		if((bot_cover_flags & BOT_COVER_EMAGGED))
+		if((bot_access_flags & BOT_COVER_EMAGGED))
 			var/turf/butt = get_turf(src)
 			butt.atmos_spawn_air("miasma=5;TEMP=310.15")
 		var/joined_text = jointext(split_message, " ")

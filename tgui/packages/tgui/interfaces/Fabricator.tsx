@@ -52,11 +52,7 @@ export const Fabricator = (props) => {
           {!!machine_mode && (
             <Stack.Item>
               <Section
-                title={
-                  ammoMode
-                    ? 'Ammo Workbench Mode'
-                    : 'Fabricator Mode'
-                }
+                title={ammoMode ? 'Ammo Workbench Mode' : 'Fabricator Mode'}
                 buttons={
                   <Stack>
                     {latheMode && (
@@ -168,7 +164,7 @@ const AmmoWorkbenchPanel = () => {
                   minValue={0}
                   maxValue={max_rounds || 1}
                 >
-                  {(current_rounds || 0) + ' / ' + (max_rounds || 0)}
+                  {`${current_rounds || 0} / ${max_rounds || 0}`}
                 </ProgressBar>
               </Stack.Item>
             </Stack>
@@ -188,8 +184,11 @@ const AmmoWorkbenchPanel = () => {
                   p={1}
                   pb={2}
                 >
-                    <Stack.Item>
-                      <Tooltip content={available_round.mats_list} position="right">
+                  <Stack.Item>
+                    <Tooltip
+                      content={available_round.mats_list}
+                      position="right"
+                    >
                       <Button
                         content={available_round.name}
                         disabled={!!system_busy}
@@ -199,8 +198,8 @@ const AmmoWorkbenchPanel = () => {
                           })
                         }
                       />
-                      </Tooltip>
-                    </Stack.Item>
+                    </Tooltip>
+                  </Stack.Item>
                 </Box>
               ))}
             </Flex.Item>

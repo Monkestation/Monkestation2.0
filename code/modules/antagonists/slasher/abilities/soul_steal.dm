@@ -94,7 +94,7 @@
 
 	if(HAS_TRAIT(human_target, TRAIT_USES_SKINTONES)) // make them deathly white, afterall they dont have a soul anymore
 		human_target.skin_tone = "albino"
-		human_target.dna.update_ui_block(DNA_SKIN_TONE_BLOCK)
+		human_target.dna.update_ui_block(/datum/dna_block/identity/skin_tone)
 	else // we dont discriminate, even skeletons can be white... (arent they already white?)
 		var/datum/color_palette/generic_colors/located = human_target.dna.color_palettes[/datum/color_palette/generic_colors]
 		located.mutant_color = "#FFFFFF"

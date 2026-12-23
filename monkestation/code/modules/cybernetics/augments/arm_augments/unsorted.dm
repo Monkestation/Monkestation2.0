@@ -18,7 +18,7 @@
 	///The amount of damage dealt by the empowered attack.
 	var/punch_damage = 5
 	///Biotypes we apply an additional amount of damage too
-	var/biotype_bonus_targets = MOB_BEAST | MOB_EPIC | MOB_MINING
+	var/biotype_bonus_targets = MOB_BEAST | MOB_SPECIAL | MOB_MINING
 	///Extra damage dealt to our targeted mobs
 	var/biotype_bonus_damage = 20
 	///IF true, the throw attack will not smash people into walls
@@ -108,20 +108,28 @@
 		var/mob/living/carbon/human/human_target = target
 		if(human_target.check_block(source, punch_damage, "[source]'s' [picked_hit_type]"))
 			source.do_attack_animation(target)
-			playsound(living_target.loc, 'sound/weapons/punchmiss.ogg', 25, TRUE, -1)
+			playsound(living_target.loc, 'sound/items/weapons/punchmiss.ogg', 25, TRUE, -1)
 			log_combat(source, target, "attempted to [picked_hit_type]", "muscle implant")
 			return COMPONENT_CANCEL_ATTACK_CHAIN
 
-	var/potential_damage = punch_damage
+	var/ground_bounce = FALSE // funny flavor. if you hit someone who's floored you slam them into the ground, breaking tiles
+	var/turf/target_turf = get_turf(living_target)
+
 	var/obj/item/bodypart/attacking_bodypart = hand
+	var/potential_damage = punch_damage
 	potential_damage += rand(attacking_bodypart.unarmed_damage_low, attacking_bodypart.unarmed_damage_high)
+
+	if(living_target.pulledby && living_target.pulledby.grab_state >= GRAB_AGGRESSIVE) // get pummeled idiot
+		potential_damage *= attacking_bodypart.unarmed_pummeling_bonus
+		if(living_target.body_position == LYING_DOWN)
+			ground_bounce = TRUE
 
 	var/is_correct_biotype = living_target.mob_biotypes & biotype_bonus_targets
 	if(biotype_bonus_targets && is_correct_biotype) //If we are punching one of our special biotype targets, increase the damage floor by a factor of two.
 		potential_damage += biotype_bonus_damage
 
 	source.do_attack_animation(target, ATTACK_EFFECT_SMASH)
-	playsound(living_target.loc, 'sound/weapons/punch1.ogg', 25, TRUE, -1)
+	playsound(living_target.loc, 'sound/items/weapons/punch1.ogg', 25, TRUE, -1)
 
 	var/target_zone = living_target.get_random_valid_zone(source.zone_selected)
 	var/armor_block = living_target.run_armor_check(target_zone, MELEE/*, armour_penetration = attacking_bodypart.unarmed_effectiveness*/)
@@ -131,16 +139,19 @@
 	if(source.body_position != LYING_DOWN) //Throw them if we are standing
 		var/atom/throw_target = get_edge_target_turf(living_target, source.dir)
 		living_target.throw_at(throw_target, attack_throw_range, rand(throw_power_min,throw_power_max), source, gentle = non_harmful_throw)
+		if(ground_bounce && isfloorturf(target_turf))
+			var/turf/open/floor/crunched = target_turf
+			crunched.crush() // crunch
 
 	living_target.visible_message(
-		span_danger("[source] [picked_hit_type]ed [living_target]!"),
-		span_userdanger("You're [picked_hit_type]ed by [source]!"),
+		span_danger("[source] [picked_hit_type]ed [living_target][ground_bounce ? " into [target_turf]" : ""]!"),
+		span_userdanger("You're [picked_hit_type]ed by [source][ground_bounce ? " into [target_turf]" : ""]!"),
 		span_hear("You hear a sickening sound of flesh hitting flesh!"),
 		COMBAT_MESSAGE_RANGE,
 		source,
 	)
 
-	to_chat(source, span_danger("You [picked_hit_type] [target]!"))
+	to_chat(source, span_danger("You [picked_hit_type] [target][ground_bounce ? " into [target_turf]" : ""]!"))
 
 	log_combat(source, target, "[picked_hit_type]ed", "muscle implant")
 
@@ -172,90 +183,75 @@
 	implant_overlay = "hand_implant_overlay"
 	implant_color = "#750137"
 
-	var/atom/movable/screen/cybernetics/ammo_counter/counter_ref
-	var/obj/item/gun/our_gun
+	actions_types = list()
 
-/obj/item/organ/internal/cyberimp/arm/ammo_counter/Insert(mob/living/carbon/M, special, drop_if_replaced)
+	/// How much ammo do we have left?
+	var/atom/movable/screen/cybernetics/ammo_counter/counter
+	/// The gun that is being held by the arm that has this implant installed
+	var/obj/item/gun/linked_gun
+	/// The cell that is linked, really only found in energy guns because ballistic guns use magazines.
+	var/obj/item/stock_parts/power_store/cell/linked_cell
+
+/obj/item/organ/internal/cyberimp/arm/ammo_counter/Destroy()
+	unlink_gun()
+	QDEL_NULL(counter)
+	return ..()
+
+/obj/item/organ/internal/cyberimp/arm/ammo_counter/on_insert(mob/living/carbon/arm_owner)
 	. = ..()
-	RegisterSignal(M,COMSIG_CARBON_ITEM_PICKED_UP, PROC_REF(add_to_hand))
-	RegisterSignal(M,COMSIG_MOB_DROPPED_ITEM, PROC_REF(remove_from_hand))
+	RegisterSignals(arm_owner, list(COMSIG_MOB_EQUIPPED_ITEM, COMSIG_MOB_DROPPED_ITEM), PROC_REF(refresh))
+	refresh()
 
-/obj/item/organ/internal/cyberimp/arm/ammo_counter/Remove(mob/living/carbon/M, special)
+/obj/item/organ/internal/cyberimp/arm/ammo_counter/on_remove(mob/living/carbon/arm_owner)
 	. = ..()
-	UnregisterSignal(M,COMSIG_CARBON_ITEM_PICKED_UP)
-	UnregisterSignal(M,COMSIG_MOB_DROPPED_ITEM)
-	our_gun = null
-	update_hud_elements()
+	UnregisterSignal(arm_owner, list(COMSIG_MOB_EQUIPPED_ITEM, COMSIG_MOB_DROPPED_ITEM))
+	unlink_gun()
+	QDEL_NULL(counter)
 
-/obj/item/organ/internal/cyberimp/arm/ammo_counter/proc/update_hud_elements()
+/obj/item/organ/internal/cyberimp/arm/ammo_counter/proc/refresh(datum/source)
 	SIGNAL_HANDLER
-	if(!owner || !owner?.hud_used)
+	var/obj/item/bodypart/arm = hand
+	var/obj/item/gun/gun
+	if(owner && arm && !QDELETED(arm) && arm.held_index)
+		gun = owner.get_item_for_held_index(arm.held_index)
+	var/shots = istype(gun) ? gun.get_shots_ready() : null
+	if(isnull(shots))
+		unlink_gun()
+		QDEL_NULL(counter)
 		return
+	link_gun(gun)
+	draw_counter(arm.held_index, shots)
 
-
-	var/datum/hud/H = owner.hud_used
-
-	if(!our_gun)
-		if(!H.cybernetics_ammo[zone])
-			return
-		H.cybernetics_ammo[zone] = null
-
-		H.infodisplay -= counter_ref
-		H.mymob.client.screen -= counter_ref
-		QDEL_NULL(counter_ref)
+/// Watch the gun (and cell if it has one) for any changes, stop watching if we switch to a new one.
+/obj/item/organ/internal/cyberimp/arm/ammo_counter/proc/link_gun(obj/item/gun/gun)
+	if(linked_gun != gun)
+		unlink_gun()
+		linked_gun = gun
+		RegisterSignals(gun, list(COMSIG_GUN_CHAMBER_PROCESSED, COMSIG_ATOM_UPDATE_APPEARANCE), PROC_REF(refresh))
+	var/obj/item/stock_parts/power_store/cell/cell = gun.get_cell()
+	if(cell == linked_cell)
 		return
+	if(linked_cell)
+		UnregisterSignal(linked_cell, COMSIG_CELL_CHANGE_POWER)
+	linked_cell = cell
+	if(cell)
+		RegisterSignal(cell, COMSIG_CELL_CHANGE_POWER, PROC_REF(refresh))
 
-	if(!H.cybernetics_ammo[zone])
-		counter_ref = new(null, H)
-		counter_ref.screen_loc =  zone == BODY_ZONE_L_ARM ? ui_hand_position(1,1,9) : ui_hand_position(2,1,9)
-		H.cybernetics_ammo[zone] = counter_ref
-		H.infodisplay += counter_ref
-		H.mymob.client.screen += counter_ref
+/obj/item/organ/internal/cyberimp/arm/ammo_counter/proc/unlink_gun()
+	if(linked_cell)
+		UnregisterSignal(linked_cell, COMSIG_CELL_CHANGE_POWER)
+		linked_cell = null
+	if(linked_gun)
+		UnregisterSignal(linked_gun, list(COMSIG_GUN_CHAMBER_PROCESSED, COMSIG_ATOM_UPDATE_APPEARANCE))
+		linked_gun = null
 
-	var/display
-	if(istype(our_gun,/obj/item/gun/ballistic))
-		var/obj/item/gun/ballistic/balgun = our_gun
-		display = balgun.magazine.ammo_count(FALSE)
-	else
-		var/obj/item/gun/energy/egun = our_gun
-		var/obj/item/ammo_casing/energy/shot = egun.ammo_type[egun.select]
-		display = FLOOR(egun.cell.charge / shot.e_cost,1)
-	counter_ref.maptext = MAPTEXT("<div align='center' valign='middle' style='position:relative; top:0px; left:6px'><font color='white'>[display]</font></div>")
-
-/obj/item/organ/internal/cyberimp/arm/ammo_counter/proc/add_to_hand(datum/source,obj/item/maybegun)
-	SIGNAL_HANDLER
-
-	var/obj/item/bodypart/bp = owner.get_active_hand()
-
-	if(bp.body_zone != zone)
+/obj/item/organ/internal/cyberimp/arm/ammo_counter/proc/draw_counter(held_index, shots)
+	var/datum/hud/hud = owner.hud_used
+	if(!hud)
 		return
-
-	if(istype(maybegun,/obj/item/gun/ballistic))
-		our_gun = maybegun
-		RegisterSignal(owner,COMSIG_MOB_FIRED_GUN, PROC_REF(update_hud_elements))
-
-	if(istype(maybegun,/obj/item/gun/energy))
-		var/obj/item/gun/energy/egun = maybegun
-		our_gun = egun
-		RegisterSignals(egun.cell, list(COMSIG_CELL_POWER_USED, COMSIG_CELL_POWER_GIVEN, COMSIG_CELL_POWER_CHANGED), PROC_REF(update_hud_elements))
-
-	update_hud_elements()
-
-/obj/item/organ/internal/cyberimp/arm/ammo_counter/proc/remove_from_hand(datum/source,obj/item/maybegun)
-	SIGNAL_HANDLER
-
-	if(our_gun != maybegun)
-		return
-
-	if(istype(maybegun,/obj/item/gun/ballistic))
-		UnregisterSignal(owner,COMSIG_MOB_FIRED_GUN)
-
-	if(istype(maybegun,/obj/item/gun/energy))
-		var/obj/item/gun/energy/egun = maybegun
-		UnregisterSignal(egun.cell, list(COMSIG_CELL_POWER_USED, COMSIG_CELL_POWER_GIVEN, COMSIG_CELL_POWER_CHANGED))
-
-	our_gun = null
-	update_hud_elements()
+	if(QDELETED(counter))
+		counter = hud.add_screen_object(/atom/movable/screen/cybernetics/ammo_counter, ui_loc = ui_hand_position(held_index, 1, 9), update_screen = TRUE)
+	counter.maptext = MAPTEXT("<div align='center' valign='middle' style='position:relative; top:0px; left:6px'><font color='white'>[shots]</font></div>")
 
 /obj/item/organ/internal/cyberimp/arm/ammo_counter/syndicate
 	organ_flags = parent_type::organ_flags | ORGAN_HIDDEN
@@ -268,16 +264,10 @@
 	implant_overlay = "hand_implant_overlay"
 	implant_color = "#00e1ff"
 
-/obj/item/organ/internal/cyberimp/arm/cooler/on_life()
+/obj/item/organ/internal/cyberimp/arm/cooler/on_life(seconds_per_tick, times_fired)
 	. = ..()
-	if(owner.bodytemperature > (owner.standard_body_temperature + 2 KELVIN))
-		owner.add_homeostasis_level(REF(src), owner.standard_body_temperature, 0.25 KELVIN)
-	else
-		owner.remove_homeostasis_level(REF(src))
-
-/obj/item/organ/internal/cyberimp/arm/cooler/Remove(mob/living/carbon/organ_owner, special)
-	. = ..()
-	organ_owner?.remove_homeostasis_level(REF(src))
+	if(owner.bodytemperature > (owner.get_body_temp_normal() + 2 KELVIN))
+		owner.adjust_bodytemperature(-0.25 KELVIN * seconds_per_tick, owner.get_body_temp_normal())
 
 /obj/item/organ/internal/cyberimp/arm/heater
 	name = "sub-dermal heater implant"
@@ -287,15 +277,9 @@
 	implant_overlay = "hand_implant_overlay"
 	implant_color = "#ff9100"
 
-/obj/item/organ/internal/cyberimp/arm/heater/on_life()
+/obj/item/organ/internal/cyberimp/arm/heater/on_life(seconds_per_tick, times_fired)
 	. = ..()
-	if(owner.bodytemperature < (owner.standard_body_temperature - 2 KELVIN))
-		owner.add_homeostasis_level(REF(src), owner.standard_body_temperature, 0.25 KELVIN)
-	else
-		owner.remove_homeostasis_level(REF(src))
-
-/obj/item/organ/internal/cyberimp/arm/heater/Remove(mob/living/carbon/organ_owner, special)
-	. = ..()
-	organ_owner.remove_homeostasis_level(REF(src))
+	if(owner.bodytemperature < (owner.get_body_temp_normal() - 2 KELVIN))
+		owner.adjust_bodytemperature(0.25 KELVIN * seconds_per_tick, 0, owner.get_body_temp_normal())
 
 #undef DOAFTER_SOURCE_STRONGARM_INTERACTION

@@ -301,6 +301,7 @@ GLOBAL_LIST_EMPTY(preferences_datums)
 
 /datum/preferences/proc/set_channel_volume(channel, vol)
 	parent.mob.update_media_volume(channel)
+	SSsound_tokens.clients_needing_update[parent] = TRUE // tokens aren't in SoundQuery() with a real volume, let them redo it
 
 	//we gotta take into account existing sounds repeating/waiting, otherwise we completely wipe looping sounds (such as whitenoise).
 	for(var/sound/S in parent.SoundQuery())
@@ -695,7 +696,7 @@ GLOBAL_LIST_EMPTY(preferences_datums)
 	switch_to_slot(chosen)
 
 /datum/preferences/proc/GetQuirkBalance()
-	var/bal = 0
+	var/bal = CONFIG_GET(number/default_quirk_points)
 	for(var/V in all_quirks)
 		var/datum/quirk/T = SSquirks.quirks[V]
 		bal -= initial(T.value)

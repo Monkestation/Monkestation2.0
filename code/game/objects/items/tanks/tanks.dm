@@ -11,13 +11,14 @@
 	name = "tank"
 	icon = 'icons/obj/atmospherics/tank.dmi'
 	icon_state = "generic"
+	icon_angle = -45
 	inhand_icon_state = "generic_tank"
 	lefthand_file = 'icons/mob/inhands/equipment/tanks_lefthand.dmi'
 	righthand_file = 'icons/mob/inhands/equipment/tanks_righthand.dmi'
 	flags_1 = CONDUCT_1
 	slot_flags = ITEM_SLOT_BACK
 	worn_icon = 'icons/mob/clothing/back.dmi' //since these can also get thrown into suit storage slots. if something goes on the belt, set this to null.
-	hitsound = 'sound/weapons/smash.ogg'
+	hitsound = 'sound/items/weapons/smash.ogg'
 	pressure_resistance = ONE_ATMOSPHERE * 5
 	force = 5
 	throwforce = 10
@@ -90,7 +91,7 @@
 
 /obj/item/tank/proc/get_status_tab_item(mob/living/source, list/items)
 	SIGNAL_HANDLER
-	items += "Internal Atmosphere Info: [name]"
+	items += "Internal Atmosphere Info: [html_decode(name)]"
 	items += "Tank Pressure: [air_contents.return_pressure()] kPa"
 	items += "Distribution Pressure: [distribute_pressure] kPa"
 

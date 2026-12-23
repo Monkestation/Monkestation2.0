@@ -431,7 +431,7 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 				if(abs(new_sharer_heat_capacity/old_sharer_heat_capacity - 1) < 0.1) // <10% change in sharer heat capacity
 					temperature_share(sharer, OPEN_HEAT_TRANSFER_COEFFICIENT)
 
-	if(length(only_in_sharer + only_in_cached)) //if all gases were present in both mixtures, we know that no gases are 0
+	if(length(only_in_sharer) || length(only_in_cached)) //if all gases were present in both mixtures, we know that no gases are 0
 		garbage_collect(only_in_cached) //any gases the sharer had, we are guaranteed to have. gases that it didn't have we are not.
 		sharer.garbage_collect(only_in_sharer) //the reverse is equally true
 	else if (initial(sharer.gc_share))
@@ -473,11 +473,14 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 	var/list/cached_moles = (cmp_archive) ? moles_archive : moles
 	var/list/sample_cached_moles = (cmp_archive) ? sample.moles_archive : sample.moles  //accessing datum vars is slower than proc vars
 
-	for(var/gas_id in cached_moles | sample_cached_moles) // compare gases from either mixture
-		var/gas_moles = cached_moles[gas_id] // it can be null, but everything coerce to 0 after, so we save JMP and Tst
+	// Compare our gases first, then gases found only in the sample, without building a union list.
+	for(var/gas_id, gas_moles in cached_moles)
 		var/sample_moles = sample_cached_moles[gas_id]
 		var/abs_delta = abs(gas_moles - sample_moles)
 		if((abs_delta > MINIMUM_MOLES_DELTA_TO_MOVE) && (abs_delta > gas_moles * MINIMUM_AIR_RATIO_TO_MOVE))
+			return gas_id
+	for(var/gas_id, sample_moles in sample_cached_moles)
+		if(!(gas_id in cached_moles) && abs(sample_moles) > MINIMUM_MOLES_DELTA_TO_MOVE)
 			return gas_id
 
 	if(values_sum(cached_moles) > MINIMUM_MOLES_DELTA_TO_MOVE) //Don't consider temp if there's not enough mols
@@ -585,7 +588,7 @@ GLOBAL_LIST_INIT(meta_gas_info, meta_gas_list()) //see ATMOSPHERICS/gas_types.dm
 	var/output_moles = output_air.total_moles()
 	var/output_pressure = output_air.return_pressure()
 
-	if(our_moles <= 0 || temperature <= 0)
+	if(our_moles <= 0 || temperature <= 0 || !output_air.volume)
 		return FALSE
 
 	var/pressure_delta = 0

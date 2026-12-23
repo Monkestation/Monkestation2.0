@@ -5,10 +5,13 @@
 	desc = "A basic wooden fence meant to prevent people like you either in or out of somewhere."
 	icon = 'monkestation/code/modules/blueshift/icons/wooden_fence.dmi'
 	icon_state = "fence"
-	layer = BELOW_OBJ_LAYER // I think this is the default but lets be safe?
+	layer = ABOVE_MOB_LAYER
+	plane = GAME_PLANE
 	resistance_flags = FLAMMABLE
 	flags_1 = ON_BORDER_1
-	standard_smoothing = FALSE
+	material_flags = NONE
+	auto_join = FALSE
+	layer_by_dir = TRUE
 	/// If we randomize our icon on spawning
 	var/random_icons = TRUE
 
@@ -22,17 +25,6 @@
 		"fence_3",
 	)
 	update_appearance()
-
-/obj/structure/railing/wirecutter_act(mob/living/user, obj/item/tool)
-	. = ..()
-	if(flags_1 & NODECONSTRUCT_1)
-		return NONE
-	var/deconstruct_time = anchored ? (1.5 SECONDS) : (0.5 SECONDS)
-	if(do_after(user, deconstruct_time, src))
-		user.visible_message(span_info("[user] cuts apart \the [src]."), span_warning("You cut apart \the [src]."))
-		tool.play_tool_sound(src, 50)
-		deconstruct()
-		return TRUE
 
 // Fence gates for the above mentioned fences
 
@@ -58,7 +50,7 @@
 	opened = !opened
 	set_density(!opened)
 	icon_state = "[opened ? "gate_open" : "gate"]"
-	playsound(src, (opened ? 'sound/machines/wooden_closet_open.ogg' : 'sound/machines/wooden_closet_close.ogg'), 100, TRUE)
+	playsound(src, (opened ? 'sound/machines/closet/wooden_closet_open.ogg' : 'sound/machines/closet/wooden_closet_close.ogg'), 100, TRUE)
 	update_appearance()
 
 /obj/structure/railing/wooden_fencing/gate/update_icon()
@@ -72,8 +64,8 @@
 	name = "large wooden gate"
 	icon = 'monkestation/code/modules/blueshift/icons/wooden_gate.dmi'
 	icon_state = "gate"
-	openSound = 'sound/machines/wooden_closet_open.ogg'
-	closeSound = 'sound/machines/wooden_closet_close.ogg'
+	openSound = 'sound/machines/closet/wooden_closet_open.ogg'
+	closeSound = 'sound/machines/closet/wooden_closet_close.ogg'
 
 /obj/structure/mineral_door/wood/large_gate/Open()
 	playsound(src, openSound, 100, TRUE)

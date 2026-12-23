@@ -13,7 +13,7 @@
 	melee_damage_lower = 15
 	melee_damage_upper = 20
 	obj_damage = 20
-	attack_sound = 'sound/weapons/smash.ogg'
+	attack_sound = 'sound/items/weapons/smash.ogg'
 	ai_controller = /datum/ai_controller/basic_controller/revolutionary
 	/// list of weapons we can have
 	var/static/list/possible_weapons = list(
@@ -49,26 +49,26 @@
 	)
 	/// Monkey screeches
 	var/static/list/monkey_screeches = list(
-		'sound/creatures/monkey/monkey_screech_1.ogg',
-		'sound/creatures/monkey/monkey_screech_2.ogg',
-		'sound/creatures/monkey/monkey_screech_3.ogg',
-		'sound/creatures/monkey/monkey_screech_4.ogg',
+		'sound/mobs/non-humanoids/monkey/monkey_screech_1.ogg',
+		'sound/mobs/non-humanoids/monkey/monkey_screech_2.ogg',
+		'sound/mobs/non-humanoids/monkey/monkey_screech_3.ogg',
+		'sound/mobs/non-humanoids/monkey/monkey_screech_4.ogg',
 	)
 	/// Male screams
 	var/static/list/male_screams = list(
-		'sound/voice/human/malescream_1.ogg',
-		'sound/voice/human/malescream_2.ogg',
-		'sound/voice/human/malescream_3.ogg',
-		'sound/voice/human/malescream_4.ogg',
-		'sound/voice/human/malescream_5.ogg',
+		'sound/mobs/humanoids/human/scream/malescream_1.ogg',
+		'sound/mobs/humanoids/human/scream/malescream_2.ogg',
+		'sound/mobs/humanoids/human/scream/malescream_3.ogg',
+		'sound/mobs/humanoids/human/scream/malescream_4.ogg',
+		'sound/mobs/humanoids/human/scream/malescream_5.ogg',
 	)
 	/// Female screams
 	var/static/list/female_screams = list(
-		'sound/voice/human/femalescream_1.ogg',
-		'sound/voice/human/femalescream_2.ogg',
-		'sound/voice/human/femalescream_3.ogg',
-		'sound/voice/human/femalescream_4.ogg',
-		'sound/voice/human/femalescream_5.ogg',
+		'sound/mobs/humanoids/human/scream/femalescream_1.ogg',
+		'sound/mobs/humanoids/human/scream/femalescream_2.ogg',
+		'sound/mobs/humanoids/human/scream/femalescream_3.ogg',
+		'sound/mobs/humanoids/human/scream/femalescream_4.ogg',
+		'sound/mobs/humanoids/human/scream/femalescream_5.ogg',
 	)
 
 
@@ -124,23 +124,8 @@
 
 
 /datum/ai_controller/basic_controller/revolutionary
+	behavior_tree_json = "code/modules/mob/living/basic/ruin_defender/revolutionary.bt.json"
 	blackboard = list(
 		BB_TARGETING_STRATEGY = /datum/targeting_strategy/basic,
 	)
 	ai_movement = /datum/ai_movement/basic_avoidance
-	idle_behavior = /datum/idle_behavior/idle_random_walk/less_walking
-	planning_subtrees = list(
-		/datum/ai_planning_subtree/random_speech/blackboard/revolutionary,
-		/datum/ai_planning_subtree/simple_find_target,
-		/datum/ai_planning_subtree/basic_melee_attack_subtree,
-	)
-
-
-/datum/ai_planning_subtree/random_speech/blackboard/revolutionary
-
-
-/datum/ai_planning_subtree/random_speech/blackboard/revolutionary/SelectBehaviors(datum/ai_controller/controller, seconds_per_tick)
-	if(!controller.blackboard_key_exists(BB_BASIC_MOB_CURRENT_TARGET))
-		return
-
-	return ..()

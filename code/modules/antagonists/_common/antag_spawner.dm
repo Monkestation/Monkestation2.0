@@ -1,4 +1,5 @@
 /obj/item/antag_spawner
+	abstract_type = /obj/item/antag_spawner
 	throw_speed = 1
 	throw_range = 5
 	w_class = WEIGHT_CLASS_TINY
@@ -47,10 +48,17 @@
 
 /obj/item/antag_spawner/contract/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
-	if(used || polling || !ishuman(usr))
+	if(.)
 		return
-	INVOKE_ASYNC(src, PROC_REF(poll_for_student), usr, params["school"])
-	SStgui.close_uis(src)
+	switch(action)
+		if("buy")
+			if(used || polling || !ishuman(ui.user))
+				return
+			var/selected_school = params["school"]
+			if(!(selected_school in ALL_APPRENTICE_TYPES))
+				return
+			INVOKE_ASYNC(src, PROC_REF(poll_for_student), ui.user, params["school"])
+			SStgui.close_uis(src)
 
 /obj/item/antag_spawner/contract/proc/poll_for_student(mob/living/carbon/human/teacher, apprentice_school)
 	balloon_alert(teacher, "contacting apprentice...")
@@ -69,6 +77,8 @@
 	new /obj/effect/particle_effect/fluid/smoke(T)
 	var/mob/living/carbon/human/M = new/mob/living/carbon/human(T)
 	C.prefs.safe_transfer_prefs_to(M, is_antag = TRUE)
+	if(M.dna?.features)
+		M.dna.features -= FEATURE_HEADSHOT
 	M.PossessByPlayer(C.key)
 	var/datum/mind/app_mind = M.mind
 
@@ -96,7 +106,7 @@
 /obj/item/antag_spawner/nuke_ops
 	name = "syndicate operative beacon"
 	desc = "A single-use beacon designed to quickly launch reinforcement operatives into the field."
-	icon = 'icons/obj/device.dmi'
+	icon = 'icons/obj/devices/tracker.dmi'
 	icon_state = "locator"
 	var/borg_to_spawn
 	/// The name of the special role given to the recruit
@@ -148,6 +158,8 @@
 	var/mob/living/carbon/human/nukie = new()
 	var/obj/structure/closet/supplypod/pod = setup_pod()
 	our_client.prefs.safe_transfer_prefs_to(nukie, is_antag = TRUE)
+	if(nukie.dna?.features)
+		nukie.dna.features -= FEATURE_HEADSHOT
 	nukie.PossessByPlayer(our_client.key)
 	var/datum/mind/op_mind = nukie.mind
 	if(length(GLOB.newplayer_start)) // needed as hud code doesn't render huds if the atom (in this case the nukie) is in nullspace, so just move the nukie somewhere safe
@@ -155,13 +167,13 @@
 	else
 		nukie.forceMove(locate(1,1,1))
 
-	antag_datum = new()
-	antag_datum.send_to_spawnpoint = FALSE
+	var/datum/antagonist/nukeop/new_op = new antag_datum()
+	new_op.send_to_spawnpoint = FALSE
 
-	antag_datum.nukeop_outfit = use_subtypes ? pick(subtypesof(outfit)) : outfit
+	new_op.nukeop_outfit = use_subtypes ? pick(subtypesof(outfit)) : outfit
 
 	var/datum/antagonist/nukeop/creator_op = user.has_antag_datum(/datum/antagonist/nukeop, TRUE)
-	op_mind.add_antag_datum(antag_datum, creator_op ? creator_op.get_team() : null)
+	op_mind.add_antag_datum(new_op, creator_op ? creator_op.get_team() : null)
 	op_mind.special_role = special_role_name
 	nukie.forceMove(pod)
 	new /obj/effect/pod_landingzone(get_turf(src), pod)
@@ -180,7 +192,7 @@
 /obj/item/antag_spawner/nuke_ops/borg_tele
 	name = "syndicate cyborg beacon"
 	desc = "A single-use beacon designed to quickly launch reinforcement cyborgs into the field."
-	icon = 'icons/obj/device.dmi'
+	icon = 'icons/obj/devices/tracker.dmi'
 	icon_state = "locator"
 
 /obj/item/antag_spawner/nuke_ops/borg_tele/assault
@@ -259,7 +271,7 @@
 		spawn_antag(chosen_one.client, get_turf(src), initial(demon_type.name), user.mind)
 		to_chat(user, shatter_msg)
 		to_chat(user, veil_msg)
-		playsound(user.loc, 'sound/effects/glassbr1.ogg', 100, TRUE)
+		playsound(user.loc, 'sound/effects/glass/glassbr1.ogg', 100, TRUE)
 		qdel(src)
 	else
 		to_chat(user, span_warning("The bottle's contents usually pop and boil constantly, but right now they're eerily still and calm. Perhaps you should try again later."))
@@ -287,7 +299,7 @@
 /obj/item/antag_spawner/loadout
 	name = "generic beacon"
 	desc = "A single-use beacon designed to quickly launch bad code into the field."
-	icon = 'icons/obj/device.dmi'
+	icon = 'icons/obj/devices/tracker.dmi'
 	icon_state = "locator"
 	/// The mob type to spawn.
 	var/mob/living/spawn_type = /mob/living/carbon/human
@@ -348,6 +360,10 @@
 	var/mob/living/spawned_mob = new spawn_type()
 	var/obj/structure/closet/supplypod/pod = setup_pod()
 	our_client.prefs.safe_transfer_prefs_to(spawned_mob, is_antag = TRUE)
+	if(ishuman(spawned_mob))
+		var/mob/living/carbon/human/human_mob = spawned_mob
+		if(human_mob.dna?.features)
+			human_mob.dna.features -= FEATURE_HEADSHOT
 	spawned_mob.ckey = our_client.key
 	var/datum/mind/op_mind = spawned_mob.mind
 	if(length(GLOB.newplayer_start)) // needed as hud code doesn't render huds if the atom (in this case the spawned_mob) is in nullspace, so just move the spawned_mob somewhere safe
@@ -372,7 +388,7 @@
 /obj/item/antag_spawner/loadout/monkey_man
 	name = "monkey agent beacon"
 	desc = "A single-use beacon designed to launch a specially-trained simian agent to the field for emergency support."
-	icon = 'icons/obj/device.dmi'
+	icon = 'icons/obj/devices/tracker.dmi'
 	icon_state = "locator"
 	species_type = /datum/species/monkey/trained
 	outfit = /datum/outfit/syndicate_monkey
@@ -386,7 +402,10 @@
 /obj/item/antag_spawner/loadout/monkey_man/do_special_things(mob/living/carbon/human/monkey_man, mob/user)
 
 	monkey_man.fully_replace_character_name(monkey_man.real_name, pick(GLOB.syndicate_monkey_names))
-	monkey_man.dna.features["fur"] = COLOR_MONKEY_BROWN
+	monkey_man.dna.features[FEATURE_FUR] = COLOR_MONKEY_BROWN
+	if(monkey_man.dna?.features)
+		monkey_man.dna.features -= FEATURE_HEADSHOT
+	ADD_TRAIT(monkey_man, TRAIT_NO_DNA_SCRAMBLE, SPECIES_TRAIT)
 
 	monkey_man.mind.enslave_mind_to_creator(user)
 
@@ -424,7 +443,8 @@
 	new /obj/vehicle/sealed/mecha/marauder/mauler/ricky(spawn_turf)
 
 	monkey_man.fully_replace_character_name(monkey_man.real_name, "Ricky")
-	monkey_man.dna.features["fur"] = COLOR_MONKEY_BROWN
+	monkey_man.dna.features[FEATURE_FUR] = COLOR_MONKEY_BROWN
+	ADD_TRAIT(monkey_man, TRAIT_NO_DNA_SCRAMBLE, SPECIES_TRAIT)
 
 	monkey_man.mind.enslave_mind_to_creator(user)
 
@@ -449,6 +469,7 @@
 /obj/item/antag_spawner/loadout/monkey_crash
 	name = "monkey strike beacon"
 	desc = "A single-use beacon designed to launch an elite monkey strike team to terrorize the station."
+	icon = 'icons/obj/device.dmi'
 	icon_state = "gangtool-red"
 	species_type = /datum/species/monkey/trained
 	outfit = /datum/outfit/syndicate_monkey/elite
@@ -486,7 +507,8 @@
 // For subtypes to do special things to the summoned dude.
 /obj/item/antag_spawner/loadout/monkey_crash/do_special_things(mob/living/carbon/human/monkey_man, mob/user)
 	monkey_man.fully_replace_character_name(monkey_man.real_name, pick(GLOB.syndicate_monkey_names))
-	monkey_man.dna.features["fur"] = COLOR_MONKEY_BROWN
+	monkey_man.dna.features[FEATURE_FUR] = COLOR_MONKEY_BROWN
+	ADD_TRAIT(monkey_man, TRAIT_NO_DNA_SCRAMBLE, SPECIES_TRAIT)
 
 	var/obj/item/implant/explosive/imp = new(src)
 	imp.implant(monkey_man, user)

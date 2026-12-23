@@ -17,7 +17,7 @@
 
 //plant bibles don't heal or do anything special apart from the standard holy water blessings
 /datum/religion_sect/plant_sect/sect_bless(mob/living/blessed, mob/living/user)
-	return TRUE
+	return BLESSING_IGNORED
 
 /datum/religion_sect/plant_sect/on_sacrifice(obj/item/N, mob/living/L)
 	if(!istype(N, /obj/item/food/grown))
@@ -50,11 +50,11 @@
 	for(var/i in 1 to 8)
 		var/mob/living/spawned_mob = create_random_mob(altar_turf, FRIENDLY_SPAWN)
 		spawned_mob.faction |= FACTION_NEUTRAL
-	playsound(altar_turf, 'sound/ambience/servicebell.ogg', 25, TRUE)
+	playsound(altar_turf, 'sound/ambience/ruin/servicebell.ogg', 25, TRUE)
 	if(prob(0.1))
 		playsound(altar_turf, 'sound/effects/bamf.ogg', 100, TRUE)
 		altar_turf.visible_message(span_boldwarning("A large form seems to be forcing its way into your reality via the portal [user] opened! RUN!!!"))
-		new /mob/living/simple_animal/hostile/jungle/leaper(altar_turf)
+		new /mob/living/basic/leaper(altar_turf)
 	return ..()
 
 /datum/religion_rites/create_sandstone

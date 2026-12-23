@@ -50,12 +50,12 @@
 	if(existing_upgrade)
 		//this is where your mouse is, so more likely where you're looking.
 		installing_into.balloon_alert(user, "camera already installed!")
-		playsound(installing_into, 'sound/machines/buzz-two.ogg', 20, TRUE, -1)
+		playsound(installing_into, 'sound/machines/buzz/buzz-two.ogg', 20, TRUE, -1)
 		return FALSE
 	installing_into.add_overlay(equipped_overlay)
 	forceMove(installing_into)
-	playsound(installing_into, 'sound/items/drill_use.ogg', 20, TRUE, -1)
-	RegisterSignal(installing_into, COMSIG_ATOM_ATTACKBY, PROC_REF(on_attackby))
+	playsound(installing_into, 'sound/items/tools/drill_use.ogg', 20, TRUE, -1)
+	RegisterSignal(installing_into, COMSIG_ATOM_ITEM_INTERACTION, PROC_REF(on_item_interaction))
 	RegisterSignal(installing_into, COMSIG_ATOM_EXAMINE_MORE, PROC_REF(on_examine_more))
 	RegisterSignal(installing_into, COMSIG_ATOM_TOOL_ACT(TOOL_SCREWDRIVER), PROC_REF(on_screwdriver_act))
 	RegisterSignal(installing_into, COMSIG_ITEM_GET_WORN_OVERLAYS, PROC_REF(on_checked_overlays))
@@ -68,7 +68,7 @@
 ///Uninstalls the bodycamera from a piece of clothing.
 /obj/item/bodycam_upgrade/proc/uninstall_camera(obj/item/taking_from, mob/user)
 	UnregisterSignal(taking_from, list(
-		COMSIG_ATOM_ATTACKBY,
+		COMSIG_ATOM_ITEM_INTERACTION,
 		COMSIG_ATOM_EXAMINE_MORE,
 		COMSIG_ATOM_TOOL_ACT(TOOL_SCREWDRIVER),
 		COMSIG_ITEM_GET_WORN_OVERLAYS,
@@ -92,6 +92,7 @@
 		return
 	if(!builtin_bodycamera)
 		builtin_bodycamera = new(loc) //made in the vest it's located in.
+		builtin_bodycamera.follow_holder()
 	if(!id_card)
 		id_card = user.get_idcard() || null
 	if(id_card)
@@ -100,16 +101,21 @@
 		builtin_bodycamera.c_tag = "-Body Camera: [(user.name)]"
 	if(user)
 		user.balloon_alert(user, "bodycamera activated")
-		playsound(loc, 'sound/machines/beep.ogg', get_clamped_volume(), TRUE, -1)
+		playsound(loc, 'sound/machines/beep/beep.ogg', get_clamped_volume(), TRUE, -1)
 	builtin_bodycamera.network = network //sync the network of the camera to us, the upgrade.
 	builtin_bodycamera.camera_enabled = TRUE
+	SScameras.add_camera_to_chunk(builtin_bodycamera)
 
 ///Turns the camera off. Will be silent if 'user' is null.
 /obj/item/bodycam_upgrade/proc/turn_off(mob/user)
 	if(user)
 		user.balloon_alert(user, "bodycamera deactivated")
-		playsound(loc, 'sound/machines/beep.ogg', get_clamped_volume(), TRUE, -1)
+		playsound(loc, 'sound/machines/beep/beep.ogg', get_clamped_volume(), TRUE, -1)
+	if(isnull(builtin_bodycamera))
+		return
 	builtin_bodycamera.camera_enabled = FALSE
+	SScameras.remove_camera_from_chunk(builtin_bodycamera)
+	return
 
 /**
  * on_emp_act
@@ -143,8 +149,9 @@
 /obj/item/bodycam_upgrade/proc/on_screwdriver_act(atom/source, mob/user, obj/item/tool)
 	SIGNAL_HANDLER
 
-	playsound(source, 'sound/items/drill_use.ogg', tool.get_clamped_volume(), TRUE, -1)
+	playsound(source, 'sound/items/tools/drill_use.ogg', tool.get_clamped_volume(), TRUE, -1)
 	INVOKE_ASYNC(src, PROC_REF(uninstall_camera), source, user)
+	return ITEM_INTERACT_BLOCKING
 
 /**
  * On Attackby
@@ -152,16 +159,18 @@
  * Called when the piece of clothing the bodycamera is installed into is attacked by an item.
  * If the item is an ID card, it will turn the camera on/off.
  */
-/obj/item/bodycam_upgrade/proc/on_attackby(datum/source, obj/item/item, mob/living/user)
+/obj/item/bodycam_upgrade/proc/on_item_interaction(datum/source, mob/user, obj/item/tool, modifiers)
 	SIGNAL_HANDLER
 
-	var/obj/item/card/id/card = item.GetID()
+	var/obj/item/card/id/card = tool.GetID()
 	if(!card)
 		return
 
 	if(builtin_bodycamera?.camera_enabled)
-		return turn_off(user)
-	return turn_on(user, card)
+		turn_off(user)
+		return ITEM_INTERACT_BLOCKING
+	turn_on(user, card)
+	return ITEM_INTERACT_BLOCKING
 
 /**
  * On checked overlays

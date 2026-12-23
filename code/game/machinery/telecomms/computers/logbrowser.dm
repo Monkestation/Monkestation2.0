@@ -20,7 +20,7 @@
 	/// Can the monitor translate languages?
 	var/universal_translate = FALSE
 	/// Access required to delete messages
-	req_access = list(ACCESS_TCOMMS)
+	req_access = list(ACCESS_TCOMMS_ADMIN)
 	circuit = /obj/item/circuitboard/computer/comm_server
 
 /obj/machinery/computer/telecomms/server/ui_data(mob/user)
@@ -53,7 +53,7 @@
 				var/datum/language/language_instance = GLOB.language_datum_instances[language]
 				packet_out["language"] = language_instance.name
 				var/message_out = ""
-				var/message_in = packet.parameters["message"]
+				var/message_in = html_decode(packet.parameters["message"])
 				if(universal_translate || user.has_language(language))
 					// Known language or translator, show plain text
 					message_out = "\"[message_in]\""

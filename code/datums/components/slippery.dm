@@ -11,6 +11,8 @@
 	var/lube_flags
 	/// A proc callback to call on slip.
 	var/datum/callback/callback
+	/// Optional callback asked before slipping someone, returning FALSE stops the slip
+	var/datum/callback/can_slip_callback
 	/// If parent is an item, this is the person currently holding/wearing the parent (or the parent if no one is holding it)
 	var/mob/living/holder
 	/// Whitelist of item slots the parent can be equipped in that make the holder slippery. If null or empty, it will always make the holder slippery.
@@ -20,35 +22,34 @@
 		COMSIG_ATOM_ENTERED = PROC_REF(Slip),
 	)
 
-	///what we give to connect_loc if we're an item and get equipped by a mob. makes slippable mobs moving over our holder slip
-	var/static/list/holder_connections = list(
-		COMSIG_ATOM_ENTERED = PROC_REF(Slip_on_wearer),
+	///what we give to connect_loc if we're an item and get equipped by a mob, or if we're a mob. makes slippable mobs moving over the mob slip
+	var/static/list/mob_connections = list(
+		COMSIG_ATOM_ENTERED = PROC_REF(slip_on_mob),
 	)
 
-	/// The connect_loc_behalf component for the holder_connections list.
-	var/datum/weakref/holder_connect_loc_behalf
-
-/datum/component/slippery/Initialize(knockdown, lube_flags = NONE, datum/callback/callback, paralyze, force_drop = FALSE, slot_whitelist)
+/datum/component/slippery/Initialize(knockdown, lube_flags = NONE, datum/callback/callback, paralyze, force_drop = FALSE, slot_whitelist, datum/callback/can_slip_callback)
 	src.knockdown_time = max(knockdown, 0)
 	src.paralyze_time = max(paralyze, 0)
 	src.force_drop_items = force_drop
 	src.lube_flags = lube_flags
 	src.callback = callback
+	src.can_slip_callback = can_slip_callback
 	if(slot_whitelist)
 		src.slot_whitelist = slot_whitelist
 
 	add_connect_loc_behalf_to_parent()
-	if(ismovable(parent))
-		if(isitem(parent))
-			RegisterSignal(parent, COMSIG_ITEM_EQUIPPED, PROC_REF(on_equip))
-			RegisterSignal(parent, COMSIG_ITEM_DROPPED, PROC_REF(on_drop))
-			RegisterSignal(parent, COMSIG_ITEM_APPLY_FANTASY_BONUSES, PROC_REF(apply_fantasy_bonuses))
-			RegisterSignal(parent, COMSIG_ITEM_REMOVE_FANTASY_BONUSES, PROC_REF(remove_fantasy_bonuses))
-	else
+	if(!ismovable(parent))
 		RegisterSignal(parent, COMSIG_ATOM_ENTERED, PROC_REF(Slip))
+	else if(isitem(parent))
+		src.lube_flags |= SLIPPERY_WHEN_LYING_DOWN
+		RegisterSignal(parent, COMSIG_ITEM_EQUIPPED, PROC_REF(on_equip))
+		RegisterSignal(parent, COMSIG_ITEM_DROPPED, PROC_REF(on_drop))
+		RegisterSignal(parent, COMSIG_ITEM_APPLY_FANTASY_BONUSES, PROC_REF(apply_fantasy_bonuses))
+		RegisterSignal(parent, COMSIG_ITEM_REMOVE_FANTASY_BONUSES, PROC_REF(remove_fantasy_bonuses))
 
 /datum/component/slippery/Destroy(force)
 	callback = null
+	can_slip_callback = null
 	holder = null
 	return ..()
 
@@ -72,14 +73,20 @@
 		lube_flags = previous_lube_flags
 
 /datum/component/slippery/proc/add_connect_loc_behalf_to_parent()
-	if(ismovable(parent))
-		AddComponent(/datum/component/connect_loc_behalf, parent, default_connections)
+	var/list/connections_to_use
+	if(isliving(parent))
+		connections_to_use = mob_connections
+	else if(ismovable(parent))
+		connections_to_use = default_connections
+	if(connections_to_use)
+		AddComponent(/datum/component/connect_loc_behalf, parent, connections_to_use)
 
-/datum/component/slippery/InheritComponent(datum/component/slippery/component, i_am_original, knockdown, lube_flags = NONE, datum/callback/callback, paralyze, force_drop = FALSE, slot_whitelist)
+/datum/component/slippery/InheritComponent(datum/component/slippery/component, i_am_original, knockdown, lube_flags = NONE, datum/callback/callback, paralyze, force_drop = FALSE, slot_whitelist, datum/callback/can_slip_callback)
 	if(component)
 		knockdown = component.knockdown_time
 		lube_flags = component.lube_flags
 		callback = component.callback
+		can_slip_callback = component.can_slip_callback
 		paralyze = component.paralyze_time
 		force_drop = component.force_drop_items
 		slot_whitelist = component.slot_whitelist
@@ -89,6 +96,7 @@
 	src.force_drop_items = force_drop
 	src.lube_flags = lube_flags
 	src.callback = callback
+	src.can_slip_callback = can_slip_callback
 	if(slot_whitelist)
 		src.slot_whitelist = slot_whitelist
 /*
@@ -106,6 +114,8 @@
 		if(HAS_TRAIT(turf, TRAIT_TURF_IGNORE_SLIPPERY))
 			return
 	var/mob/living/victim = arrived
+	if(can_slip_callback && !can_slip_callback.Invoke(victim))
+		return
 	if(!(victim.movement_type & (FLYING | FLOATING)) && victim.slip(knockdown_time, parent, lube_flags, paralyze_time, force_drop_items) && callback)
 		callback.Invoke(victim)
 
@@ -124,7 +134,7 @@
 	if((!LAZYLEN(slot_whitelist) || (slot in slot_whitelist)) && isliving(equipper))
 		holder = equipper
 		qdel(GetComponent(/datum/component/connect_loc_behalf))
-		AddComponent(/datum/component/connect_loc_behalf, holder, holder_connections)
+		AddComponent(/datum/component/connect_loc_behalf, holder, mob_connections)
 		RegisterSignal(holder, COMSIG_QDELETING, PROC_REF(holder_deleted))
 
 /*
@@ -164,10 +174,11 @@
  * source - the source of the signal
  * AM - the atom/movable that slipped on us.
  */
-/datum/component/slippery/proc/Slip_on_wearer(datum/source, atom/movable/arrived, atom/old_loc, list/atom/old_locs)
+/datum/component/slippery/proc/slip_on_mob(datum/source, atom/movable/arrived, atom/old_loc, list/atom/old_locs)
 	SIGNAL_HANDLER
 
-	if(holder.body_position == LYING_DOWN && !holder.buckled)
+	var/mob/living/living = holder || parent
+	if(!(lube_flags & SLIPPERY_WHEN_LYING_DOWN) || (living.body_position == LYING_DOWN && !living.buckled))
 		Slip(source, arrived)
 
 /datum/component/slippery/UnregisterFromParent()
@@ -177,7 +188,7 @@
 /// Used for making the clown PDA only slip if the clown is wearing his shoes and the elusive banana-skin belt
 /datum/component/slippery/clowning
 
-/datum/component/slippery/clowning/Slip_on_wearer(datum/source, atom/movable/AM)
+/datum/component/slippery/clowning/slip_on_mob(datum/source, atom/movable/AM)
 	var/obj/item/I = holder.get_item_by_slot(ITEM_SLOT_FEET)
 	if(holder.body_position == LYING_DOWN && !holder.buckled)
 		if(istype(I, /obj/item/clothing/shoes/clown_shoes))
