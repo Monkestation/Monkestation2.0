@@ -256,6 +256,10 @@
 /obj/item/organ/internal/cyberimp/arm/ammo_counter/syndicate
 	organ_flags = parent_type::organ_flags | ORGAN_HIDDEN
 
+/obj/item/organ/internal/cyberimp/arm/ammo_counter/syndicate/Initialize(mapload)
+	. = ..()
+	AddElement(/datum/element/empprotection, EMP_PROTECT_ALL)
+
 /obj/item/organ/internal/cyberimp/arm/cooler
 	name = "sub-dermal cooling implant"
 	desc = "Special inhand implant that cools you down if overheated."

@@ -371,6 +371,10 @@
 	name = "contraband reviver implant"
 	organ_flags = parent_type::organ_flags | ORGAN_HIDDEN
 
+/obj/item/organ/internal/cyberimp/chest/reviver/syndicate/Initialize(mapload)
+	. = ..()
+	AddElement(/datum/element/empprotection, EMP_PROTECT_ALL)
+
 /obj/item/organ/internal/cyberimp/chest/thrusters
 	name = "implantable thrusters set"
 	desc = "An implantable set of thruster ports. They use the gas from environment or subject's internals for propulsion in zero-gravity areas. \

@@ -116,6 +116,11 @@
 		/datum/surgery/organ_extraction
 	)
 
+/obj/item/organ/internal/cyberimp/brain/linked_surgery/perfect/Initialize(mapload)
+	. = ..()
+	if(organ_flags & ORGAN_HIDDEN)
+		AddElement(/datum/element/empprotection, EMP_PROTECT_ALL)
+
 // Special behavior to allow for sleeper agent surgery to be done if the traitor has the objective
 /obj/item/organ/internal/cyberimp/brain/linked_surgery/perfect/check_surgery(mob/user, datum/surgery/surgery, mob/patient)
 	. = ..()
