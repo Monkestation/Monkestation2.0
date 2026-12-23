@@ -596,3 +596,6 @@
   - bugfix: Level 3 cosmic fields now reflect point-blank shots and shots fired from
       inside the field.
   - bugfix: Cosmic fields no longer reflect their creator's own projectiles.
+2026-12-23:
+  SirNightKnight:
+  - rscadd: added a red HoS beret as a playtime/xp reward. given at 100 hours.
