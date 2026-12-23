@@ -158,8 +158,8 @@
 				else
 					user.visible_message(span_userdanger("[user] shocks [attacked_mob]. It does not seem to have an effect"), \
 						span_danger("You shock [attacked_mob] to no effect."))
-			user.cell?.use(0.05 * STANDARD_CELL_VALUE)
 			playsound(loc, 'sound/effects/sparks/sparks2.ogg', 50, TRUE, -1)
+			user.cell?.use(0.05 * STANDARD_CELL_VALUE)
 			COOLDOWN_START(src, shock_cooldown, HUG_SHOCK_COOLDOWN)
 		if(HUG_MODE_CRUSH)
 			if(!COOLDOWN_FINISHED(src, crush_cooldown))
