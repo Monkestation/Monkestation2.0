@@ -1,0 +1,4 @@
+author: "EnterTheJake"
+delete-after: True
+changes:
+  - bugfix: "Examining someone in an active infiltrator suit (or wearing lock robes) no longer reveals their species."

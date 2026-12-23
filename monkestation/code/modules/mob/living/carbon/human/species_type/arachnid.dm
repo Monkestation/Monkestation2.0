@@ -50,8 +50,8 @@
 	They are known for their useful silks, which have saved lives in emergencies." // Allan please add details
 
 /datum/species/arachnid/prepare_human_for_preview(mob/living/carbon/human/arachnid)
-	arachnid.dna.features["arachnid_appendages"] = "Zigzag"
-	arachnid.dna.features["chelicerae"] = "basic"
+	arachnid.dna.features[FEATURE_ARACHNID_APPENDAGES] = "Zigzag"
+	arachnid.dna.features[FEATURE_ARACHNID_CHELICERAE] = "Basic"
 	var/datum/color_palette/generic_colors/colors = arachnid.dna.color_palettes[/datum/color_palette/generic_colors]
 	colors.mutant_color = "#e9e9e9"
 	arachnid.update_body(TRUE)

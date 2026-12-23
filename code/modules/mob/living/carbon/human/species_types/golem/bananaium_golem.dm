@@ -46,13 +46,14 @@
 	COOLDOWN_START(src, honkooldown, 0)
 	COOLDOWN_START(src, banana_cooldown, banana_delay)
 	RegisterSignal(C, COMSIG_MOB_SAY, PROC_REF(handle_speech))
+	RegisterSignal(C, COMSIG_LIVING_LIFE, PROC_REF(on_life))
 	var/obj/item/organ/internal/liver/liver = C.get_organ_slot(ORGAN_SLOT_LIVER)
 	if(liver)
 		ADD_TRAIT(liver, TRAIT_COMEDY_METABOLISM, SPECIES_TRAIT)
 
 /datum/species/golem/bananium/on_species_loss(mob/living/carbon/C)
 	. = ..()
-	UnregisterSignal(C, COMSIG_MOB_SAY)
+	UnregisterSignal(C, list(COMSIG_MOB_SAY, COMSIG_LIVING_LIFE))
 
 	var/obj/item/organ/internal/liver/liver = C.get_organ_slot(ORGAN_SLOT_LIVER)
 	if(liver)
@@ -81,13 +82,15 @@
 			new/obj/item/grown/bananapeel/specialpeel(get_turf(H))
 			COOLDOWN_START(src, banana_cooldown, banana_delay)
 
-/datum/species/golem/bananium/spec_life(mob/living/carbon/human/H, seconds_per_tick, times_fired)
+/datum/species/golem/bananium/proc/on_life(mob/living/carbon/human/H, seconds_per_tick, times_fired)
+	SIGNAL_HANDLER
+	if(HAS_TRAIT(H, TRAIT_STASIS))
+		return
 	if(!active && COOLDOWN_FINISHED(src, honkooldown))
 		active = TRUE
 		playsound(get_turf(H), 'sound/items/bikehorn.ogg', 50, TRUE)
 		COOLDOWN_START(src, honkooldown, rand(2 SECONDS, 8 SECONDS))
 		active = FALSE
-	..()
 
 /datum/species/golem/bananium/spec_death(gibbed, mob/living/carbon/human/H)
 	playsound(get_turf(H), 'sound/misc/sadtrombone.ogg', 70, FALSE)

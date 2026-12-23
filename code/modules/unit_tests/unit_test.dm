@@ -348,11 +348,8 @@ GLOBAL_VAR_INIT(focused_tests, focused_tests())
 	ignore += typesof(/obj/structure/transport/linear)
 	// Runtimes if the associated machinery does not exist, but not the base type
 	ignore += subtypesof(/obj/machinery/airlock_controller)
-	// Always ought to have an associated escape menu. Any references it could possibly hold would need one regardless.
-	ignore += subtypesof(/atom/movable/screen/escape_menu)
-	// Needs a hud and a minimap to be passed in
-	ignore += typesof(/atom/movable/screen/minimap_display)
-	ignore += typesof(/atom/movable/screen/minimap_z_indicator)
+	//A lot of these depend on a hud datum to function and should not be created in a vacuum
+	ignore += typesof(/atom/movable/screen)
 	///we generate mobs in these and create destroy does this in null space
 	ignore += typesof(/obj/item/loot_table_maker)
 

@@ -256,7 +256,9 @@
 		return FALSE
 
 	if(attack_type == LEAP_ATTACK)
-		final_block_chance = 25 //Eswords have reduced chances of blocking tackles, body throws, or leaps.
+		final_block_chance = ENERGY_BLADE_LEAP_BLOCK_CHANCE
+	if(HAS_TRAIT(hitby, TRAIT_UNBLOCKABLE_BY_ENERGY_BLADES))
+		final_block_chance = 0
 
 	return ..()
 

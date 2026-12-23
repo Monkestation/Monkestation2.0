@@ -148,7 +148,7 @@ const BoardPreview = (props: BoardPreviewProps) => {
             icon="cog"
             fontSize={1.2}
             textAlign="center"
-            disabled={!design || !design.canPrint}
+            disabled={!design?.canPrint}
             tooltip={design.disableReason}
             tooltipPosition="bottom"
             onClick={() => onPrint()}

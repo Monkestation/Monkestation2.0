@@ -21,7 +21,10 @@ ADMIN_VERB_AND_CONTEXT_MENU(possess, R_POSSESS, FALSE, "Possess Obj", "Possess a
 	user.mob.name = target.name
 	user.mob.reset_perspective(target)
 	user.mob.control_object = target
-	target.AddElement(/datum/element/weather_listener, /datum/weather/ash_storm, ZTRAIT_ASHSTORM, GLOB.ash_storm_sounds)
+	target.AddElement(/datum/element/weather_listener, /datum/weather/particle/ash_storm, ZTRAIT_ASHSTORM, GLOB.ash_storm_sounds)
+	target.AddElement(/datum/element/weather_listener, /datum/weather/snow_storm, ZTRAIT_SNOWSTORM, GLOB.snowstorm_sounds)
+	target.AddElement(/datum/element/weather_listener, /datum/weather/particle/rain_storm, ZTRAIT_RAINSTORM, GLOB.rain_storm_sounds)
+	target.AddElement(/datum/element/weather_listener, /datum/weather/sand_storm, ZTRAIT_SANDSTORM, GLOB.sand_storm_sounds)
 	BLACKBOX_LOG_ADMIN_VERB("Possess Object")
 
 ADMIN_VERB(release, R_POSSESS, FALSE, "Release Object", "Stop possessing an object.", ADMIN_CATEGORY_OBJECT)
@@ -36,7 +39,10 @@ ADMIN_VERB(release, R_POSSESS, FALSE, "Release Object", "Stop possessing an obje
 			var/mob/living/carbon/human/Human = user.mob
 			Human.name = Human.get_visible_name()
 
-	user.mob.control_object.RemoveElement(/datum/element/weather_listener, /datum/weather/ash_storm, ZTRAIT_ASHSTORM, GLOB.ash_storm_sounds)
+	user.mob.control_object.RemoveElement(/datum/element/weather_listener, /datum/weather/particle/ash_storm, ZTRAIT_ASHSTORM, GLOB.ash_storm_sounds)
+	user.mob.control_object.RemoveElement(/datum/element/weather_listener, /datum/weather/particle/rain_storm, ZTRAIT_RAINSTORM, GLOB.rain_storm_sounds)
+	user.mob.control_object.RemoveElement(/datum/element/weather_listener, /datum/weather/sand_storm, ZTRAIT_SANDSTORM, GLOB.sand_storm_sounds)
+	user.mob.control_object.RemoveElement(/datum/element/weather_listener, /datum/weather/snow_storm, ZTRAIT_SNOWSTORM, GLOB.snowstorm_sounds)
 	user.mob.forceMove(get_turf(user.mob.control_object))
 	user.mob.reset_perspective()
 	user.mob.control_object = null

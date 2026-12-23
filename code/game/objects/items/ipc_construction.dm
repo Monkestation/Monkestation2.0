@@ -502,7 +502,7 @@
 	REMOVE_TRAIT(ipc_body, TRAIT_EMOTEMUTE, type)
 
 	// The new shell may have randomized to no screen, so establish a valid display feature before inserting the fabricated screen.
-	ipc_body.dna.features["ipc_screen"] = "Blue"
+	ipc_body.dna.features[FEATURE_IPC_SCREEN] = "Blue"
 	if(!installed_screen.Insert(ipc_body, TRUE, FALSE))
 		. = FALSE
 	else

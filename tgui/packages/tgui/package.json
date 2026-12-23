@@ -3,6 +3,7 @@
 	"name": "tgui",
 	"version": "5.0.0",
 	"dependencies": {
+		"@jridgewell/trace-mapping": "^0.3.31",
 		"@types/marked": "^4.0.8",
 		"ace-builds": "^1.43.5",
 		"common": "workspace:*",

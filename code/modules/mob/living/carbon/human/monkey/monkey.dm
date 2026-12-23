@@ -4,7 +4,7 @@
 	race = /datum/species/monkey
 	ai_controller = /datum/ai_controller/monkey
 
-/mob/living/carbon/human/species/monkey/Initialize(mapload, cubespawned = FALSE, mob/spawner)
+/mob/living/carbon/human/species/monkey/Initialize(mapload, datum/species/species, cubespawned = FALSE, mob/spawner)
 	if (cubespawned)
 		var/cap = CONFIG_GET(number/monkeycap)
 		if (LAZYLEN(SSmobs.cubemonkeys) > cap)
@@ -23,7 +23,7 @@
 	/// The % chance this angry monkey will spawn with an ape escape helmet.
 	var/helmet_prob = 10
 
-/mob/living/carbon/human/species/monkey/angry/Initialize(mapload, cubespawned = FALSE, mob/spawner)
+/mob/living/carbon/human/species/monkey/angry/Initialize(mapload, datum/species/species, cubespawned = FALSE, mob/spawner)
 	. = ..()
 	if(prob(helmet_prob))
 		INVOKE_ASYNC(src, PROC_REF(give_ape_escape_helmet))
@@ -52,7 +52,7 @@ GLOBAL_DATUM(the_one_and_only_punpun, /mob/living/carbon/human/species/monkey/pu
 	var/relic_mask
 	var/memory_saved = FALSE
 
-/mob/living/carbon/human/species/monkey/punpun/Initialize(mapload)
+/mob/living/carbon/human/species/monkey/punpun/Initialize(mapload, datum/species/species)
 	// 1 Pun Pun should exist
 	REGISTER_REQUIRED_MAP_ITEM(1, 1)
 	if(mapload && (locate(/datum/station_trait/job/pun_pun) in SSstation.station_traits))

@@ -81,7 +81,7 @@
 		if (!color_active)
 			for(var/obj/item/bodypart/limb as anything in carbon_owner.bodyparts)
 				if (limb.bodytype & BODYTYPE_ORGANIC)
-					limb.add_color_override(carbon_owner.dna.features["fish_tail_color"], LIMB_COLOR_FISH_INFUSION)
+					limb.add_color_override(carbon_owner.dna.features[FEATURE_TAIL_FISH_COLOR], LIMB_COLOR_FISH_INFUSION)
 			color_active = TRUE
 		return
 
@@ -97,7 +97,7 @@
 	if (!color_active || !iscarbon(owner) || !(limb.bodytype & BODYTYPE_ORGANIC))
 		return
 	var/mob/living/carbon/carbon_owner = owner
-	limb.add_color_override(carbon_owner.dna.features["fish_tail_color"], LIMB_COLOR_FISH_INFUSION)
+	limb.add_color_override(carbon_owner.dna.features[FEATURE_TAIL_FISH_COLOR], LIMB_COLOR_FISH_INFUSION)
 
 /datum/status_effect/organ_set_bonus/fish/untexture_limb(atom/source, obj/item/bodypart/limb)
 	. = ..()
@@ -207,7 +207,7 @@
 	greyscale_colors = FISH_ORGAN_COLOR
 
 	bodypart_overlay = /datum/bodypart_overlay/mutant/tail/fish
-	dna_block = DNA_FISH_TAIL_BLOCK
+	dna_block = /datum/dna_block/feature/accessory/tail_fish
 	wag_flags = NONE
 	organ_traits = list(TRAIT_FLOPPING, TRAIT_SWIMMER)
 
@@ -237,14 +237,14 @@
 	//This isn't tied to any species, but I kinda want it to be mutable instead of having a fixed sprite accessory.
 	if(receiver.dna)
 		var/datum/bodypart_overlay/mutant/tail/fish/fish_overlay = bodypart_overlay
-		if(fish_overlay.imprint_on_next_insertion && !(receiver.dna.features["fish_tail"] in fish_overlay.get_global_feature_list()))
+		if(fish_overlay.imprint_on_next_insertion && !(receiver.dna.features[FEATURE_TAIL_FISH] in fish_overlay.get_global_feature_list()))
 			var/datum/sprite_accessory/random_tail = fish_overlay.get_random_appearance()
-			receiver.dna.features["fish_tail"] = random_tail.name
-			receiver.dna.update_uf_block(DNA_FISH_TAIL_BLOCK)
+			receiver.dna.features[FEATURE_TAIL_FISH] = random_tail.name
+			receiver.dna.update_uf_block(/datum/dna_block/feature/accessory/tail_fish)
 		// people who weren't born with a fish tail get one of these faded out blue and grey colors
-		if(!receiver.dna.features["fish_tail_color"])
-			receiver.dna.features["fish_tail_color"] = pick("#B4B8DD", "#85C7D0", "#67BBEE", "#2F4450", "#55CCBB", "#999FD0", "#345066", "#585B69", "#7381A0", "#B6DDE5", "#4E4E50")
-			receiver.dna.update_uf_block(DNA_FISH_TAIL_COLOR_BLOCK)
+		if(!receiver.dna.features[FEATURE_TAIL_FISH_COLOR])
+			receiver.dna.features[FEATURE_TAIL_FISH_COLOR] = pick("#B4B8DD", "#85C7D0", "#67BBEE", "#2F4450", "#55CCBB", "#999FD0", "#345066", "#585B69", "#7381A0", "#B6DDE5", "#4E4E50")
+			receiver.dna.update_uf_block(/datum/dna_block/feature/fish_tail_color)
 	return ..()
 
 /obj/item/organ/external/tail/fish/on_insert(mob/living/carbon/owner, special)
@@ -280,17 +280,15 @@
 		source.add_actionspeed_modifier(/datum/actionspeed_modifier/fish_on_water)
 
 /datum/bodypart_overlay/mutant/tail/fish
-	feature_key = "fish_tail"
+	feature_key = FEATURE_TAIL_FISH
 	color_source = ORGAN_COLOR_OVERRIDE
 	mesh_in_suits = TRUE
+	draw_on_husks = HUSK_OVERLAY_GRAYSCALE
 
 /datum/bodypart_overlay/mutant/tail/fish/override_color(obj/item/bodypart/limb)
 	if(isnull(limb.owner) || HAS_TRAIT(limb.owner, TRAIT_MUTANT_COLORS))
 		return limb.draw_color
-	return limb.owner.dna.features["fish_tail_color"]
-
-/datum/bodypart_overlay/mutant/tail/fish/get_global_feature_list()
-	return GLOB.tails_list_fish
+	return limb.owner.dna.features[FEATURE_TAIL_FISH_COLOR]
 
 
 ///Lungs that replace the need of oxygen with water vapor or being wet
@@ -373,6 +371,7 @@
 	icon = 'icons/mob/human/fish_features.dmi'
 	icon_state = "gills"
 	layers = list(EXTERNAL_ADJACENT = BODY_ADJ_LAYER)
+	draw_on_husks = HUSK_OVERLAY_GRAYSCALE
 
 /datum/bodypart_overlay/simple/gills/get_image(obj/item/bodypart/limb, layer_index, layer_real)
 	return image(

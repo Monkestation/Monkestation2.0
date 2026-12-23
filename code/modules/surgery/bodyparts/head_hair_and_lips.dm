@@ -55,8 +55,8 @@
 	facial_hair_alpha = owner_species.facial_hair_alpha
 	facial_hair_color = human_head_owner.facial_hair_color
 	fixed_hair_color = owner_species.fixed_mut_color //Can be null
-	gradient_styles = human_head_owner.grad_style?.Copy()
-	gradient_colors = human_head_owner.grad_color?.Copy()
+	gradient_styles = human_head_owner.grad_style.Copy()
+	gradient_colors = human_head_owner.grad_color.Copy()
 
 /obj/item/bodypart/head/proc/get_hair_and_lips_icon(dropped)
 	SHOULD_CALL_PARENT(TRUE)
@@ -83,7 +83,7 @@
 
 	var/image/facial_hair_overlay
 	if(!facial_hair_hidden && facial_hairstyle && (head_flags & HEAD_FACIAL_HAIR))
-		sprite_accessory = GLOB.facial_hairstyles_list[facial_hairstyle]
+		sprite_accessory = SSaccessories.facial_hairstyles_list[facial_hairstyle]
 		if(sprite_accessory)
 			//Overlay
 			facial_hair_overlay = image(sprite_accessory.icon, sprite_accessory.icon_state, -HAIR_LAYER, image_dir)
@@ -95,15 +95,15 @@
 			worn_face_offset?.apply_offset(facial_hair_overlay)
 			. += facial_hair_overlay
 			//Gradients
-			var/facial_hair_gradient_style = LAZYACCESS(gradient_styles, GRADIENT_FACIAL_HAIR_KEY)
-			if(facial_hair_gradient_style)
-				var/facial_hair_gradient_color = LAZYACCESS(gradient_colors, GRADIENT_FACIAL_HAIR_KEY)
-				var/image/facial_hair_gradient_overlay = get_gradient_overlay(icon(sprite_accessory.icon, sprite_accessory.icon_state), -HAIR_LAYER, GLOB.facial_hair_gradients_list[facial_hair_gradient_style], facial_hair_gradient_color)
+			var/facial_hair_gradient_style = gradient_styles[GRADIENT_FACIAL_HAIR_KEY]
+			if(facial_hair_gradient_style != "None")
+				var/facial_hair_gradient_color = gradient_colors[GRADIENT_FACIAL_HAIR_KEY]
+				var/image/facial_hair_gradient_overlay = get_gradient_overlay(icon(sprite_accessory.icon, sprite_accessory.icon_state), -HAIR_LAYER, SSaccessories.facial_hair_gradients_list[facial_hair_gradient_style], facial_hair_gradient_color)
 				. += facial_hair_gradient_overlay
 
 	var/list/all_hair_overlays = list()
 	if(!(show_debrained && (head_flags & HEAD_DEBRAIN)) && !hair_hidden && hairstyle && (head_flags & HEAD_HAIR))
-		var/datum/sprite_accessory/hair/hair_sprite_accessory = GLOB.hairstyles_list[hairstyle]
+		var/datum/sprite_accessory/hair/hair_sprite_accessory = SSaccessories.hairstyles_list[hairstyle]
 		if(hair_sprite_accessory)
 			//Hair masks
 			var/icon/base_icon = icon(hair_sprite_accessory.getCachedIcon(hair_masks))
@@ -128,10 +128,10 @@
 				worn_face_offset?.apply_offset(hair_overlay)
 				. += hair_overlay
 				//Gradients
-				var/hair_gradient_style = LAZYACCESS(gradient_styles, GRADIENT_HAIR_KEY)
-				if(hair_gradient_style)
-					var/hair_gradient_color = LAZYACCESS(gradient_colors, GRADIENT_HAIR_KEY)
-					var/image/hair_gradient_overlay = get_gradient_overlay(base_icon, hair_overlay.layer, GLOB.hair_gradients_list[hair_gradient_style], hair_gradient_color)
+				var/hair_gradient_style = gradient_styles[GRADIENT_HAIR_KEY]
+				if(hair_gradient_style != "None")
+					var/hair_gradient_color = gradient_colors[GRADIENT_HAIR_KEY]
+					var/image/hair_gradient_overlay = get_gradient_overlay(base_icon, hair_overlay.layer, SSaccessories.hair_gradients_list[hair_gradient_style], hair_gradient_color)
 					hair_gradient_overlay.pixel_z = hair_sprite_accessory.y_offset
 					. += hair_gradient_overlay
 
@@ -304,12 +304,8 @@
 /mob/living/carbon/human/set_hair_gradient_style(new_style, update = TRUE)
 	var/obj/item/bodypart/head/my_head = get_bodypart(BODY_ZONE_HEAD)
 
-	LAZYSETLEN(grad_style, GRADIENTS_LEN)
-	LAZYSETLEN(grad_color, GRADIENTS_LEN)
 	grad_style[GRADIENT_HAIR_KEY] = new_style
 	if(my_head)
-		LAZYSETLEN(my_head.gradient_styles, GRADIENTS_LEN)
-		LAZYSETLEN(my_head.gradient_colors, GRADIENTS_LEN)
 		my_head.gradient_styles[GRADIENT_HAIR_KEY] = new_style
 
 	if(update)
@@ -325,13 +321,8 @@
 /mob/living/carbon/human/set_hair_gradient_color(new_color, update = TRUE)
 	var/obj/item/bodypart/head/my_head = get_bodypart(BODY_ZONE_HEAD)
 
-
-	LAZYSETLEN(grad_style, GRADIENTS_LEN)
-	LAZYSETLEN(grad_color, GRADIENTS_LEN)
 	grad_color[GRADIENT_HAIR_KEY] = new_color
 	if(my_head)
-		LAZYSETLEN(my_head.gradient_styles, GRADIENTS_LEN)
-		LAZYSETLEN(my_head.gradient_colors, GRADIENTS_LEN)
 		my_head.gradient_colors[GRADIENT_HAIR_KEY] = new_color
 
 	if(update)
@@ -384,12 +375,8 @@
 /mob/living/carbon/human/set_facial_hair_gradient_style(new_style, update = TRUE)
 	var/obj/item/bodypart/head/my_head = get_bodypart(BODY_ZONE_HEAD)
 
-	LAZYSETLEN(grad_style, GRADIENTS_LEN)
-	LAZYSETLEN(grad_color, GRADIENTS_LEN)
 	grad_style[GRADIENT_FACIAL_HAIR_KEY] = new_style
 	if(my_head)
-		LAZYSETLEN(my_head.gradient_styles, GRADIENTS_LEN)
-		LAZYSETLEN(my_head.gradient_colors, GRADIENTS_LEN)
 		my_head.gradient_styles[GRADIENT_FACIAL_HAIR_KEY] = new_style
 
 	if(update)
@@ -405,12 +392,8 @@
 /mob/living/carbon/human/set_facial_hair_gradient_color(new_color, update = TRUE)
 	var/obj/item/bodypart/head/my_head = get_bodypart(BODY_ZONE_HEAD)
 
-	LAZYSETLEN(grad_style, GRADIENTS_LEN)
-	LAZYSETLEN(grad_color, GRADIENTS_LEN)
 	grad_color[GRADIENT_FACIAL_HAIR_KEY] = new_color
 	if(my_head)
-		LAZYSETLEN(my_head.gradient_styles, GRADIENTS_LEN)
-		LAZYSETLEN(my_head.gradient_colors, GRADIENTS_LEN)
 		my_head.gradient_colors[GRADIENT_FACIAL_HAIR_KEY] = new_color
 
 	if(update)

@@ -534,7 +534,7 @@ monkestation end */
 				SEND_SOUND(H, sound(SSstation.announcer.event_sounds[ANNOUNCER_ANIMES]))
 
 				if(H.dna.species.id == SPECIES_HUMAN)
-					if(H.dna.features["tail_human"] == "None" || H.dna.features["ears"] == "None")
+					if(H.dna.features[FEATURE_TAIL_CAT] == "None" || H.dna.features[FEATURE_EARS] == "None")
 						var/obj/item/organ/internal/ears/cat/ears = new
 						var/obj/item/organ/external/tail/cat/tail = new
 						ears.Insert(H, drop_if_replaced=FALSE)

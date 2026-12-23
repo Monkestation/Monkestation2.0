@@ -84,6 +84,20 @@ PROCESSING_SUBSYSTEM_DEF(station)
 		if((initial(trait_typepath.trait_flags) & STATION_TRAIT_REQUIRES_AI) && !CONFIG_GET(flag/allow_ai)) //can't have AI traits without AI
 			continue
 
+		// oshan and graveyard are planets too, but a snowstorm with no snowstorm levels to land on is a dead trait roll
+		// reads the map config, not z-levels, since nothing makes us init after mapping
+		if(ispath(trait_typepath, /datum/station_trait/storm))
+			var/datum/station_trait/storm/storm_trait = trait_typepath
+			var/datum/weather/storm_type = initial(storm_trait.storm_type)
+			var/storm_level_trait = initial(storm_type.target_trait)
+			var/storm_can_land = FALSE
+			for(var/list/level_traits as anything in SSmapping.current_map?.traits)
+				if(level_traits[storm_level_trait])
+					storm_can_land = TRUE
+					break
+			if(!storm_can_land)
+				continue
+
 		if(ispath(trait_typepath, /datum/station_trait/random_event_weight_modifier)) //Don't add event modifiers for events that can't occur on our map.
 			var/datum/station_trait/random_event_weight_modifier/random_trait_typepath = trait_typepath
 			var/datum/round_event_control/event_to_check = initial(random_trait_typepath.event_control_path)

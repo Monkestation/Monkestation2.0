@@ -1,0 +1,60 @@
+.SeedExtractor__grid {
+	display: grid;
+	grid-template-columns:
+		2.5rem minmax(0, 1fr) 9rem repeat(4, 4rem) repeat(2, 2.5rem)
+		5.5rem;
+	column-gap: 0.4rem;
+	align-items: center;
+}
+
+.SeedExtractor__header {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	padding: 0.25rem 0;
+	background:
+		linear-gradient(var(--section-background), var(--section-background)),
+		var(--color-base);
+}
+
+.SeedExtractor__search {
+	grid-column: 1 / 4;
+}
+
+.SeedExtractor__sort {
+	cursor: pointer;
+	text-align: center;
+}
+
+.SeedExtractor__body {
+	position: relative;
+}
+
+.SeedExtractor__rows {
+	position: absolute;
+	top: 0;
+	right: 0;
+	left: 0;
+}
+
+.SeedExtractor__row {
+	box-sizing: border-box;
+	border-top: 2px solid #222;
+}
+
+.SeedExtractor__name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.SeedExtractor__traits {
+	display: flex;
+	justify-content: flex-end;
+	overflow: hidden;
+}
+
+.SeedExtractor__actions {
+	display: flex;
+	justify-content: flex-end;
+}

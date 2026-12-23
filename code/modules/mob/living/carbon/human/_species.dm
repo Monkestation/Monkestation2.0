@@ -67,6 +67,9 @@ GLOBAL_LIST_EMPTY(features_by_species)
 	  * Layer hiding is handled by [/datum/species/proc/handle_mutant_bodyparts] below.
 	  */
 	var/list/mutant_bodyparts = list()
+
+	/// Store body marking defines. See mobs.dm for bitflags
+	var/list/body_markings = list()
 	///A list to override what gets put in a species' survival box. keys are defined in code\__DEFINES\survival_box.dm
 	var/list/survival_box_overrides = list()
 	///Internal organs that are unique to this race, like a tail.
@@ -557,6 +560,8 @@ GLOBAL_LIST_EMPTY(features_by_species)
 			var/obj/item/organ/external/new_organ = SSwardrobe.provide_type(organ_path)
 			new_organ.Insert(human, special=TRUE, drop_if_replaced=FALSE)
 
+	add_body_markings(C)
+
 	if(length(inherent_traits))
 		C.add_traits(inherent_traits, SPECIES_TRAIT)
 
@@ -633,6 +638,8 @@ GLOBAL_LIST_EMPTY(features_by_species)
 
 	clear_tail_moodlets(C)
 
+	remove_body_markings(C)
+
 	if(coldmod)
 		C.physiology?.cold_mod /= coldmod
 	if(heatmod)
@@ -674,44 +681,10 @@ GLOBAL_LIST_EMPTY(features_by_species)
 				eye_organ.refresh(call_update = FALSE)
 				standing += eye_organ.generate_body_overlay(species_human)
 
-		// organic body markings
-		if(HAS_TRAIT(species_human, TRAIT_HAS_MARKINGS))
-			var/obj/item/bodypart/chest/chest = species_human.get_bodypart(BODY_ZONE_CHEST)
-			var/obj/item/bodypart/arm/right/right_arm = species_human.get_bodypart(BODY_ZONE_R_ARM)
-			var/obj/item/bodypart/arm/left/left_arm = species_human.get_bodypart(BODY_ZONE_L_ARM)
-			var/obj/item/bodypart/leg/right/right_leg = species_human.get_bodypart(BODY_ZONE_R_LEG)
-			var/obj/item/bodypart/leg/left/left_leg = species_human.get_bodypart(BODY_ZONE_L_LEG)
-			var/datum/sprite_accessory/markings = GLOB.moth_markings_list[species_human.dna.features["moth_markings"]]
-			if(markings)
-				if(!HAS_TRAIT(species_human, TRAIT_HUSK))
-					if(noggin && (IS_ORGANIC_LIMB(noggin)))
-						var/mutable_appearance/markings_head_overlay = mutable_appearance(markings.icon, "[markings.icon_state]_head", -BODY_LAYER)
-						standing += markings_head_overlay
-
-					if(chest && (IS_ORGANIC_LIMB(chest)))
-						var/mutable_appearance/markings_chest_overlay = mutable_appearance(markings.icon, "[markings.icon_state]_chest", -BODY_LAYER)
-						standing += markings_chest_overlay
-
-					if(right_arm && (IS_ORGANIC_LIMB(right_arm)))
-						var/mutable_appearance/markings_r_arm_overlay = mutable_appearance(markings.icon, "[markings.icon_state]_r_arm", -BODY_LAYER)
-						standing += markings_r_arm_overlay
-
-					if(left_arm && (IS_ORGANIC_LIMB(left_arm)))
-						var/mutable_appearance/markings_l_arm_overlay = mutable_appearance(markings.icon, "[markings.icon_state]_l_arm", -BODY_LAYER)
-						standing += markings_l_arm_overlay
-
-					if(right_leg && (IS_ORGANIC_LIMB(right_leg)))
-						var/mutable_appearance/markings_r_leg_overlay = mutable_appearance(markings.icon, "[markings.icon_state]_r_leg", -BODY_LAYER)
-						standing += markings_r_leg_overlay
-
-					if(left_leg && (IS_ORGANIC_LIMB(left_leg)))
-						var/mutable_appearance/markings_l_leg_overlay = mutable_appearance(markings.icon, "[markings.icon_state]_l_leg", -BODY_LAYER)
-						standing += markings_l_leg_overlay
-
 	//Underwear, Undershirts & Socks
 	if(!HAS_TRAIT(species_human, TRAIT_NO_UNDERWEAR))
 		if(species_human.underwear && !(species_human.bodyshape & BODYSHAPE_DIGITIGRADE)) //MONKESTATION EDIT
-			var/datum/sprite_accessory/underwear/underwear = GLOB.underwear_list[species_human.underwear]
+			var/datum/sprite_accessory/underwear/underwear = SSaccessories.underwear_list[species_human.underwear]
 			var/mutable_appearance/underwear_overlay
 			if(underwear)
 				if(species_human.dna.species.sexes && species_human.physique == FEMALE && (underwear.gender == MALE))
@@ -723,7 +696,7 @@ GLOBAL_LIST_EMPTY(features_by_species)
 				standing += underwear_overlay
 
 		if(species_human.undershirt)
-			var/datum/sprite_accessory/undershirt/undershirt = GLOB.undershirt_list[species_human.undershirt]
+			var/datum/sprite_accessory/undershirt/undershirt = SSaccessories.undershirt_list[species_human.undershirt]
 			if(undershirt)
 				var/mutable_appearance/working_shirt
 				if(species_human.dna.species.sexes && species_human.physique == FEMALE)
@@ -733,7 +706,7 @@ GLOBAL_LIST_EMPTY(features_by_species)
 				standing += working_shirt
 
 		if(species_human.socks && species_human.num_legs >= 2 && !(species_human.bodyshape & BODYSHAPE_DIGITIGRADE))
-			var/datum/sprite_accessory/socks/socks = GLOB.socks_list[species_human.socks]
+			var/datum/sprite_accessory/socks/socks = SSaccessories.socks_list[species_human.socks]
 			//MONKESTATION EDITS FOR COLOURABLE SOCKS
 			var/mutable_appearance/socks_overlay
 			if(socks)
@@ -782,8 +755,8 @@ GLOBAL_LIST_EMPTY(features_by_species)
 	var/obj/item/bodypart/head/noggin = source.get_bodypart(BODY_ZONE_HEAD)
 
 
-	if(mutant_bodyparts["ears"])
-		if(!source.dna.features["ears"] || source.dna.features["ears"] == "None" || (source.head && (source.head.flags_inv & HIDEHAIR)) || (source.wear_mask && (source.wear_mask.flags_inv & HIDEHAIR)) || !noggin || IS_ROBOTIC_LIMB(noggin))
+	if(mutant_bodyparts[FEATURE_EARS])
+		if(!source.dna.features[FEATURE_EARS] || source.dna.features[FEATURE_EARS] == "None" || (source.head && (source.head.flags_inv & HIDEHAIR)) || (source.wear_mask && (source.wear_mask.flags_inv & HIDEHAIR)) || !noggin || IS_ROBOTIC_LIMB(noggin))
 			bodyparts_to_add -= "ears"
 
 	if(!bodyparts_to_add)
@@ -798,13 +771,11 @@ GLOBAL_LIST_EMPTY(features_by_species)
 			var/datum/sprite_accessory/accessory
 			switch(bodypart)
 				if("ears")
-					accessory = GLOB.ears_list[source.dna.features["ears"]]
-				if("body_markings")
-					accessory = GLOB.body_markings_list[source.dna.features["body_markings"]]
+					accessory = SSaccessories.feature_list[FEATURE_EARS][source.dna.features[FEATURE_EARS]]
 				if("legs")
-					accessory = GLOB.legs_list[source.dna.features["legs"]]
+					accessory = SSaccessories.feature_list[FEATURE_LEGS][source.dna.features[FEATURE_LEGS]]
 				if("caps")
-					accessory = GLOB.caps_list[source.dna.features["caps"]]
+					accessory = SSaccessories.feature_list[FEATURE_MUSH_CAP][source.dna.features[FEATURE_MUSH_CAP]]
 
 			if(!accessory || accessory.icon_state == "none")
 				continue
@@ -843,9 +814,9 @@ GLOBAL_LIST_EMPTY(features_by_species)
 							if(EYE_COLOR)
 								accessory_overlay.color = source.eye_color_left
 							if(ANIME_COLOR)
-								accessory_overlay.color = source.dna.features["animecolor"]
+								accessory_overlay.color = source.dna.features[FEATURE_ANIME_COLOR]
 							if(ANIME_HALO_COLOR)
-								accessory_overlay.color = source.dna.features["animehalocolor"]
+								accessory_overlay.color = source.dna.features[FEATURE_ANIME_HALO_COLOR]
 				else
 					accessory_overlay.color = forced_colour
 			var/list/accessory_overlays = list(accessory_overlay)
@@ -932,18 +903,6 @@ GLOBAL_LIST_EMPTY(features_by_species)
 		new_features["[sample_overlay.feature_key]"] = pick(sample_overlay.get_global_feature_list())
 
 	return new_features
-
-/datum/species/proc/spec_life(mob/living/carbon/human/H, seconds_per_tick, times_fired)
-	SHOULD_CALL_PARENT(TRUE)
-	if(H.stat == DEAD)
-		return
-	if(HAS_TRAIT(H, TRAIT_NOBREATH) && (H.health < H.crit_threshold) && !HAS_TRAIT(H, TRAIT_NOCRITDAMAGE))
-		H.setOxyLoss(0)
-		H.losebreath = 0
-
-		var/takes_crit_damage = (!HAS_TRAIT(H, TRAIT_NOCRITDAMAGE))
-		if((H.health < H.crit_threshold) && takes_crit_damage && H.stat != DEAD)
-			H.adjustBruteLoss(0.5 * seconds_per_tick)
 
 /datum/species/proc/spec_death(gibbed, mob/living/carbon/human/H)
 	return
@@ -1548,6 +1507,7 @@ GLOBAL_LIST_EMPTY(features_by_species)
 			|| (preference.relevant_inherent_trait in inherent_traits) \
 			|| (preference.relevant_external_organ in external_organs) \
 			|| (preference.relevant_head_flag && check_head_flags(preference.relevant_head_flag)) \
+			|| (preference.relevant_body_markings in body_markings) \
 		)
 			features += preference.savefile_key
 
@@ -2219,12 +2179,46 @@ GLOBAL_LIST_EMPTY(features_by_species)
 
 	return to_add
 
+/// Add species appropriate body markings
+/datum/species/proc/add_body_markings(mob/living/carbon/human/hooman)
+	for(var/obj/item/bodypart/part as anything in hooman.bodyparts)
+		add_body_markings_to_limb(hooman, part)
+
+/// Gives one limb the markings our species draws on it, replacing whatever markings it had before
+/datum/species/proc/add_body_markings_to_limb(mob/living/carbon/human/hooman, obj/item/bodypart/limb)
+	for(var/datum/bodypart_overlay/simple/body_marking/old_marking in limb.bodypart_overlays)
+		limb.remove_bodypart_overlay(old_marking)
+
+	for(var/markings_type in body_markings) //loop through possible species markings
+		var/datum/bodypart_overlay/simple/body_marking/overlay = new markings_type()
+		var/applies = FALSE
+		for(var/obj/item/bodypart/part as anything in overlay.applies_to) //check through our limbs
+			if(initial(part.body_zone) == limb.body_zone)
+				applies = TRUE
+				break
+		if(!applies)
+			continue
+		var/accessory_name = hooman.dna.features[overlay.dna_feature_key] || body_markings[markings_type] //get the accessory name from dna
+		overlay.set_appearance(accessory_name, hooman.dna.features[FEATURE_MUTANT_COLOR], hooman.dna)
+		limb.add_bodypart_overlay(overlay)
+
+/// Remove body markings
+/datum/species/proc/remove_body_markings(mob/living/carbon/human/hooman)
+	var/needs_update = FALSE
+	for(var/obj/item/bodypart/part as anything in hooman.bodyparts)
+		for(var/datum/bodypart_overlay/simple/body_marking/marking in part.bodypart_overlays)
+			part.remove_bodypart_overlay(marking)
+			needs_update = TRUE
+
+	if(needs_update)
+		hooman.update_body_parts()
+
 ///Handles replacing all of the bodyparts with their species version during set_species()
 /datum/species/proc/replace_body(mob/living/carbon/target, datum/species/new_species, datum/species/old_species)
 	new_species ||= target.dna.species //If no new species is provided, assume its src.
 	//Note for future: Potentionally add a new C.dna.species() to build a template species for more accurate limb replacement
 
-	if((new_species.digitigrade_customization == DIGITIGRADE_OPTIONAL && target.dna.features["legs"] == DIGITIGRADE_LEGS) || new_species.digitigrade_customization == DIGITIGRADE_FORCED)
+	if((new_species.digitigrade_customization == DIGITIGRADE_OPTIONAL && target.dna.features[FEATURE_LEGS] == DIGITIGRADE_LEGS) || new_species.digitigrade_customization == DIGITIGRADE_FORCED)
 		new_species.bodypart_overrides[BODY_ZONE_R_LEG] = new_species.bodypart_digitigrade_overrides[BODY_ZONE_R_LEG]
 		new_species.bodypart_overrides[BODY_ZONE_L_LEG] = new_species.bodypart_digitigrade_overrides[BODY_ZONE_L_LEG]
 
