@@ -29,6 +29,10 @@ Nothing else in the console has ID requirements.
 	var/obj/item/disk/tech_disk/t_disk
 	/// The stored design disk, if present
 	var/obj/item/disk/design_disk/d_disk
+	/// The console's internal radio, used to announce design disk writes on the science channel
+	var/obj/item/radio/radio
+	/// Stops the disk announcement from being spammed
+	COOLDOWN_DECLARE(disk_announce_cooldown)
 	/// Determines if the console is locked, and consequently if actions can be performed with it
 	var/locked = TRUE //Monkestation edit.
 	/// Used for compressing data sent to the UI via static_data as payload size is of concern
@@ -51,8 +55,14 @@ Nothing else in the console has ID requirements.
 		stored_research = SSresearch.science_tech
 	if(stored_research)
 		stored_research.consoles_accessing += src
+	radio = new(src)
+	radio.set_frequency(FREQ_SCIENCE)
+	radio.subspace_transmission = TRUE // subspace only, so no telecomms (or a blackout) means no announcement
+	radio.ignores_radio_jammers = TRUE // jammers can't hush it, only killing telecomms can
+	radio.set_listening(FALSE)
 
 /obj/machinery/computer/rdconsole/Destroy()
+	QDEL_NULL(radio)
 	if(stored_research)
 		stored_research.consoles_accessing -= src
 		stored_research = null
@@ -96,6 +106,18 @@ Nothing else in the console has ID requirements.
 	if(!QDELETED(buffer) && istype(buffer, /datum/techweb))
 		stored_research = buffer
 	return TRUE
+
+/// Whether a design can be written to a design disk: only designs a lathe can print qualify.
+/// If this didn't exist you would be able to load surgeries into design disks.
+/obj/machinery/computer/rdconsole/proc/can_write_to_disk(datum/design/design)
+	return !isnull(design) && (design.build_type & (AUTOLATHE|PROTOLATHE|AWAY_LATHE))
+
+/// Announces on the science channel that a design disk with designs on it was just taken out of the console, at most once a minute
+/obj/machinery/computer/rdconsole/proc/announce_disk_write()
+	if(!COOLDOWN_FINISHED(src, disk_announce_cooldown))
+		return
+	COOLDOWN_START(src, disk_announce_cooldown, 1 MINUTES)
+	radio.talk_into(src, "Design disk alert: a design was saved to a design disk.", RADIO_CHANNEL_SCIENCE)
 
 /obj/machinery/computer/rdconsole/proc/enqueue_node(id, mob/user)
 	if(!stored_research || !stored_research.available_nodes[id] || stored_research.researched_nodes[id])
@@ -183,9 +205,17 @@ Nothing else in the console has ID requirements.
 			"stored_research" = t_disk.stored_research.researched_nodes,
 		)
 	if (d_disk)
-		data["d_disk"] = list("blueprints" = list())
-		for (var/datum/design/D in d_disk.blueprints)
-			data["d_disk"]["blueprints"] += D.id
+		data["d_disk"] = list(
+			"max_blueprints" = d_disk.get_slot_count(),
+			"blueprints" = list(),
+		)
+		for (var/i in 1 to d_disk.get_slot_count())
+			var/datum/design/D = i <= length(d_disk.blueprints) ? d_disk.blueprints[i] : null
+			data["d_disk"]["blueprints"] += D?.id
+		data["d_disk"]["writable_designs"] = list()
+		for (var/design_id in stored_research.researched_designs)
+			if(can_write_to_disk(SSresearch.techweb_design_by_id(design_id)))
+				data["d_disk"]["writable_designs"] += design_id
 
 
 	// Serialize all nodes to display
@@ -335,6 +365,53 @@ Nothing else in the console has ID requirements.
 		if ("ejectDisk")
 			eject_disk(params["type"])
 			return TRUE
+		if ("writeDesign")
+			if(QDELETED(d_disk))
+				say("No Design Disk Inserted!")
+				return TRUE
+			var/slot = text2num(params["slot"])
+			var/design_id = params["selectedDesign"]
+			if(!stored_research.researched_designs.Find(design_id))
+				stack_trace("ID did not map to a researched datum [design_id]")
+				return
+			if(slot < 1 || slot > d_disk.get_slot_count())
+				return
+			var/datum/design/design = SSresearch.techweb_design_by_id(design_id)
+			if(can_write_to_disk(design))
+				// Empty slots aren't kept in the list, so other disk code can loop over the designs without checking for nulls
+				if(slot <= length(d_disk.blueprints))
+					d_disk.blueprints[slot] = design
+				else
+					d_disk.blueprints += design
+			return TRUE
+		if ("uploadDesignSlot")
+			if(QDELETED(d_disk))
+				say("No design disk found.")
+				return TRUE
+			var/n = text2num(params["slot"])
+			if(n < 1 || n > length(d_disk.blueprints))
+				return TRUE
+			stored_research.add_design(d_disk.blueprints[n], TRUE)
+			return TRUE
+		if ("clearDesignSlot")
+			if(QDELETED(d_disk))
+				say("No design disk inserted!")
+				return TRUE
+			var/n = text2num(params["slot"])
+			if(n < 1 || n > length(d_disk.blueprints))
+				return TRUE
+			var/datum/design/D = d_disk.blueprints[n]
+			say("Wiping design [D.name] from design disk.")
+			d_disk.blueprints.Cut(n, n + 1)
+			return TRUE
+		if ("eraseDisk")
+			if (params["type"] == RND_DESIGN_DISK)
+				if(QDELETED(d_disk))
+					say("No design disk inserted!")
+					return TRUE
+				say("Wiping design disk.")
+				d_disk.blueprints.Cut()
+			return TRUE
 		if ("uploadDisk")
 			if (params["type"] == RND_DESIGN_DISK)
 				if(QDELETED(d_disk))
@@ -364,8 +441,11 @@ Nothing else in the console has ID requirements.
 
 /obj/machinery/computer/rdconsole/proc/eject_disk(type)
 	if(type == RND_DESIGN_DISK && d_disk)
+		var/disk_has_designs = length(d_disk.blueprints)
 		d_disk.forceMove(get_turf(src))
 		d_disk = null
+		if(disk_has_designs)
+			announce_disk_write()
 	if(type == RND_TECH_DISK && t_disk)
 		t_disk.forceMove(get_turf(src))
 		t_disk = null

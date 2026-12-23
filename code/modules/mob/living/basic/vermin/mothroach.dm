@@ -64,6 +64,9 @@
 	else
 		playsound(loc, 'sound/mobs/humanoids/moth/scream_moth.ogg', 50, TRUE)
 
+/mob/living/basic/mothroach/get_scream_sound()
+	return 'sound/mobs/humanoids/moth/scream_moth.ogg'
+
 /datum/ai_controller/basic_controller/mothroach
 	behavior_tree_json = "code/modules/mob/living/basic/vermin/mothroach.bt.json"
 	ai_traits = STOP_MOVING_WHEN_PULLED

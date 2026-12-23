@@ -532,6 +532,12 @@
 				dodge = TRUE
 	else if(istype(martial_art, /datum/martial_art/the_tunnel_arts))
 		dodge = TRUE
+	else if(istype(martial_art, /datum/martial_art/ordinary_rabbit))
+		var/datum/martial_art/ordinary_rabbit/rabbit_style = martial_art
+		if(rabbit_style.bite_the_hand(target, user, src))
+			effect_weakened(user, silent = TRUE)
+			return TRUE
+		return FALSE
 	if(counter)
 		target.visible_message(
 			span_danger("[target] twists [user]'s arm, sending [user.p_their()] [src] back towards [user.p_them()]!"),

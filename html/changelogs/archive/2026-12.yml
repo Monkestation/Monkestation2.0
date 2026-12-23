@@ -365,3 +365,234 @@
       - [x] This code did not runtime during testing.
 
       - [x] You documented all of your changes.'
+2026-12-13:
+  EnterTheJake:
+  - bugfix: Traitors and spies can roll steal objectives for station items again,
+      such as the nuke core and SM sliver.
+  - bugfix: Examining someone in an active infiltrator suit (or wearing lock robes)
+      no longer reveals their species.
+  - balance: Lone Operative now requires 30 or more players, and Junior Lone Operative
+      can only spawn between 10 and 29 players.
+  - balance: Neither Lone Operative can spawn below 10 players.
+  - balance: The engineering and atmospherics MODsuits now start with an ion jetpack
+      module installed.
+  - balance: The engineering and atmospherics MODsuits have 1 extra point of max complexity.
+  - balance: Electrolyzers now spawn with a cell.
+  - balance: Mansus grasp no longer applies stamina damage, instead it now applies
+      a static slowdown.
+  - balance: Ash mark detonation now deals 200 stamina damage, and 40 to secondary
+      targets, decreasing with each detonation.
+  Jukeblock:
+  - map: Modifies centcom admin office hallway and adds a new room to it
+  Longestarmlonglaw:
+  - bugfix: Toggling internals no longer pulls down your welding gas mask.
+2026-12-14:
+  Absolucy:
+  - rscadd: Monster hunters can now pick The Ordinary Rabbit, a bare-handed martial
+      art, instead of a trick weapon.
+  - rscadd: The Ordinary Rabbit gets heavy strikes, a knockback kick, a throw-mode
+      guard, a touch spell counter, and the Throat Lunge ability.
+  - image: New worn sprite for the MH rabbit mask, sprited by BucketOKirbys.
+  EnterTheJake:
+  - rscadd: Thermal pistols can be reloaded by spinning them while wearing a holster.
+  - balance: Thermal pistol rounds deal 20 damage, up from 18.
+  - balance: Thermal pistols have a tighter dual wield spread.
+  Longestarmlonglaw:
+  - bugfix: 'Advanced DNA injectors can be made now
+
+      :cl:
+
+      ## Pre-Merge Checklist
+
+      - [x] You tested this on a local server.
+
+      - [x] This code did not runtime during testing.
+
+      - [x] You documented all of your changes.'
+  Mantlecrawler:
+  - sound: Mothroaches now share the same scream noise as moths
+2026-12-15:
+  Longestarmlonglaw:
+  - qol: 'Added autocrafting.
+
+      :cl:
+
+      ## Pre-Merge Checklist
+
+      - [x] You tested this on a local server.
+
+      - [x] This code did not runtime during testing.
+
+      - [x] You documented all of your changes.'
+2026-12-16:
+  EnterTheJake:
+  - rscadd: Joining at the start of the shift now yields 100 extra Monkeecoins.
+  - bugfix: Fixed a roundstart runtime when Pun Pun is a crewmember.
+  - admin: Right-click "Jump To" now puts you on the clicked tile instead of inside
+      the clicked object.
+  Longestarmlonglaw:
+  - rscadd: Added back design disks and the ability to export things to autolathes.
+  - bugfix: fixed a few bugs related to design disks before they got removed
+  - balance: omnilathes and hacked autolathes can print special makarov magazines
+  - balance: 'omnilathes can make some tech shells, anything except frag-12 or pulse
+      slugs
+
+      :cl:
+
+      <!-- Both :cl:''s are required for the changelog to work! You can put your name
+      to the right of the first :cl: if you want to overwrite your GitHub username
+      as author ingame. -->
+
+      <!-- You can use multiple of the same prefix (they''re only used for the icon
+      ingame) and delete the unneeded ones. Despite some of the tags, changelogs should
+      generally represent how a player might be affected by the changes rather than
+      a summary of the PR''s contents. -->
+
+      ## Pre-Merge Checklist
+
+      <!-- Don''t bother filling these in while creating your Pull Request, just click
+      the checkboxes after the Pull Request is opened and you are redirected to the
+      page. -->
+
+      - [x] You tested this on a local server.
+
+      - [x] This code did not runtime during testing.
+
+      - [x] You documented all of your changes.
+
+      <!-- Neither the compiler nor workflow checks are perfect at detecting runtimes
+      and errors. It is important to test your code/feature/fix locally. -->'
+2026-12-17:
+  Absolucy:
+  - bugfix: Assorted random code fixes.
+  - image: The Shion plushie now looks like a slime instead of human. Thanks to paperpoppy
+      for the sprite recolor!
+  EnterTheJake:
+  - balance: The contractor baton holster module works while the MODsuit is off or
+      out of charge, and no longer uses power.
+  - bugfix: Taking off a MODsuit with the baton out retracts it, and the holster no
+      longer activates without a baton inserted.
+  - rscadd: Syndicate ghost ruins and the space hotel  are now unbreachable if they
+      are not staffed.
+  - balance: Syndicate ghost ruins can no longer have duplicates.
+  - bugfix: Headset high volume now works when you have a radio implant.
+  - bugfix: Department radio (:h) uses your headset's department instead of the radio
+      implant's channel.
+  Jukeblock:
+  - map: adds new vacant offices to centcom, changes some items in personal office
+  - map: removes SpeebusDaGeebus's office (they did it themself while fixing an error)
+  LettuceGuardian:
+  - rscadd: Lowered the time needed to force a grenade onto someone's inventory, to
+      one second.
+  Longestarmlonglaw:
+  - bugfix: 'Marksman revolver can now fire coins
+
+      :cl:
+
+      ## Pre-Merge Checklist
+
+      - [x] You tested this on a local server.
+
+      - [x] This code did not runtime during testing.
+
+      - [x] You documented all of your changes.'
+  - rscadd: Slasher objectives are now tracked
+  - bugfix: 'Slasher objectives are no longer unable to greentext
+
+      :cl:
+
+      ## Pre-Merge Checklist
+
+      - [x] You tested this on a local server.
+
+      - [x] This code did not runtime during testing.
+
+      - [x] You documented all of your changes.'
+  - bugfix: 'Sabers can be used to chop vegetables and pizzas.
+
+      :cl:
+
+      ## Pre-Merge Checklist
+
+      - [x] You tested this on a local server.
+
+      - [x] This code did not runtime during testing.
+
+      - [x] You documented all of your changes.'
+  - bugfix: Fixed the S.M.A.R.T. ammo logistics implant. It no longer causes runtimes,
+      and works with the gun in the hand that has the implant.
+  - bugfix: The implant's counter is compatible with with microfusion, wands, chem
+      guns , grenade launcher and syringe guns, and makes sure to  count revolver
+      and open-bolt chambered rounds correctly.
+  - bugfix: Lighting something with an energy or microfusion gun now updates the gun's
+      charge sprite
+  - bugfix: 'The microfusion gun menu can scroll now
+
+      :cl:
+
+      ## Pre-Merge Checklist
+
+      - [x] You tested this on a local server.
+
+      - [x] This code did not runtime during testing.
+
+      - [x] You documented all of your changes.'
+  - balance: The budget for syndicates stationed at outposts have increased. they
+      now have access to omnilathes and more agent id cards
+  - balance: 'also the lavaland syndicate base has fungal tb and the cure for it
+
+      :cl:
+
+      ## Pre-Merge Checklist
+
+      - [x] You tested this on a local server.
+
+      - [x] This code did not runtime during testing.
+
+      - [x] You documented all of your changes.'
+  - spellcheck: 'Whispering jester gun no longer says you can "remove" it''s "inbuilt"
+      suppressor
+
+      :cl:
+
+      <!-- Both :cl:''s are required for the changelog to work! You can put your name
+      to the right of the first :cl: if you want to overwrite your GitHub username
+      as author ingame. -->
+
+      <!-- You can use multiple of the same prefix (they''re only used for the icon
+      ingame) and delete the unneeded ones. Despite some of the tags, changelogs should
+      generally represent how a player might be affected by the changes rather than
+      a summary of the PR''s contents. -->
+
+      ## Pre-Merge Checklist
+
+      <!-- Don''t bother filling these in while creating your Pull Request, just click
+      the checkboxes after the Pull Request is opened and you are redirected to the
+      page. -->
+
+      - [x] You tested this on a local server.
+
+      - [x] This code did not runtime during testing.
+
+      - [x] You documented all of your changes.
+
+      <!-- Neither the compiler nor workflow checks are perfect at detecting runtimes
+      and errors. It is important to test your code/feature/fix locally. -->'
+  V2LenKagamine:
+  - code_imp: Slime-person cooldowns now use `SECONDS` proc so you don't have to convert
+      deci-seconds.
+  - balance: Sepia slime-people cooldown for major from 90 seconds to 120.
+  - balance: Sepia Timestop reaction duration 14 seconds -> 7 seconds.
+  - balance: Sepia-Chilled extract timestop 30 Seconds -> 9 Seconds
+  bonnedav:
+  - balance: Network Admin now spawns with the monitor decryption key.
+  - balance: Network Admin and RD can download any NTNET app.
+  - balance: Network Admin and RD can moderate the Newscaster along with Curator.
+  - balance: Newscaster PDA app can be downloaded by anyone.
+  - balance: Tcomms admin access is required to delete telecoms server message logs.
+  - bugfix: Request Console messages are now logged.
+2026-12-22:
+  EnterTheJake:
+  - bugfix: Level 3 cosmic fields now reflect point-blank shots and shots fired from
+      inside the field.
+  - bugfix: Cosmic fields no longer reflect their creator's own projectiles.

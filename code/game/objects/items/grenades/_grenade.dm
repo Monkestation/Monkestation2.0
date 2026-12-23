@@ -17,6 +17,7 @@
 	slot_flags = ITEM_SLOT_BELT
 	action_slots = ALL
 	resistance_flags = FLAMMABLE
+	equip_delay_other = 1 SECONDS
 	max_integrity = 40
 	/// Bitfields which prevent the grenade from detonating if set. Includes ([GRENADE_DUD]|[GRENADE_USED])
 	var/dud_flags = NONE

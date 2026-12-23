@@ -33,9 +33,13 @@
 			if(!user.transferItemToLoc(attacking_item, src))
 				return
 			grenades += attacking_item
+			update_appearance()
 			balloon_alert(user, "[grenades.len] / [max_grenades] grenades loaded")
 		else
 			balloon_alert(user, "it's already full!")
+
+/obj/item/gun/grenadelauncher/get_shots_ready()
+	return length(grenades)
 
 /obj/item/gun/grenadelauncher/can_shoot()
 	return grenades.len
@@ -46,6 +50,7 @@
 	var/obj/item/grenade/F = grenades[1] //Now with less copypasta!
 	grenades -= F
 	F.forceMove(user.loc)
+	update_appearance()
 	F.throw_at(target, 30, 2, user)
 	message_admins("[ADMIN_LOOKUPFLW(user)] fired a grenade ([F.name]) from a grenade launcher ([src]) from [AREACOORD(user)] at [target] [AREACOORD(target)].")
 	user.log_message("fired a grenade ([F.name]) with a grenade launcher ([src]) from [AREACOORD(user)] at [target] [AREACOORD(target)].", LOG_GAME)
