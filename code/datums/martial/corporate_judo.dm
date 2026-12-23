@@ -163,7 +163,7 @@
 						"<span class='userdanger'>[attacker] judo throws you to the ground!</span>")
 	playsound(get_turf(attacker), 'sound/items/weapons/slam.ogg', 40, TRUE, -1)
 	defender.apply_damage(25, STAMINA)
-	defender.Knockdown(5 SECONDS, prevent_drop = TRUE)
+	defender.Knockdown(7 SECONDS, prevent_drop = TRUE)
 	log_combat(attacker, defender, "Melee attacked with martial-art [src] : Judo Throw")
 	return MARTIAL_ATTACK_SUCCESS
 
@@ -322,6 +322,8 @@
 		return FALSE
 	owner.visible_message(span_danger("[owner] assumes a defensive posture."), "<b><i>Your body is ready for an attack. You will counter if struck.</i></b>")
 	active = TRUE
+	new /obj/effect/temp_visual/block(get_turf(owner))
+	playsound(owner, 'sound/items/weapons/parry.ogg', 50, TRUE)
 	RegisterSignal(owner, COMSIG_LIVING_CHECK_BLOCK, PROC_REF(check_block))
 	RegisterSignal(owner, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(move_cancel))
 	RegisterSignal(owner, COMSIG_ATOM_CAN_BE_PULLED, PROC_REF(grab_attempted))
