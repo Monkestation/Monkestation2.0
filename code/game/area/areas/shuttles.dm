@@ -261,6 +261,37 @@
 /area/shuttle/ruin/caravan/freighter3
 	name = "Tiny Freighter"
 
+/// Comms agent ship
+/area/shuttle/ruin/commsagent
+	name = "Syndicate Listening Ship"
+
+/area/shuttle/ruin/commsagent/command
+	name = "Syndicate Listening Ship Command Deck"
+
+/area/shuttle/ruin/commsagent/engine
+	name = "Syndicate Listening Ship Engine Room"
+
+/area/shuttle/ruin/commsagent/cargo
+	name = "Syndicate Listening Ship Cargo Bay"
+
+/area/shuttle/ruin/commsagent/med
+	name = "Syndicate Listening Ship Infirmary"
+
+/area/shuttle/ruin/commsagent/crew
+	name = "Syndicate Listening Ship Dormitories"
+
+/area/shuttle/ruin/commsagent/armoury
+	name = "Syndicate Listening Ship Armoury"
+
+/area/shuttle/ruin/commsagent/munitions
+	name = "Syndicate Listening Ship Munitions"
+
+/area/shuttle/ruin/commsagent/eva
+	name = "Syndicate Listening Ship EVA"
+
+/area/shuttle/ruin/commsagent/hallway
+	name = "Syndicate Listening Ship Hallway"
+
 // ----------- Cyborg Mothership
 
 /area/shuttle/ruin/cyborg_mothership

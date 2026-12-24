@@ -343,6 +343,16 @@
 	greyscale_colors = CIRCUIT_COLOR_GENERIC
 	build_path = /obj/machinery/computer/shuttle/white_ship/bridge
 
+/obj/item/circuitboard/computer/commsagent_shuttle
+	name = "Recon Shuttle"
+	greyscale_colors = CIRCUIT_COLOR_SECURITY
+	build_path = /obj/machinery/computer/shuttle/commsagent
+
+/obj/item/circuitboard/computer/commsagent_navigation
+	name = "Recon Shuttle Navigation"
+	greyscale_colors = CIRCUIT_COLOR_SECURITY
+	build_path = /obj/machinery/computer/camera_advanced/shuttle_docker/commsagent
+
 /obj/item/circuitboard/computer/bountypad
 	name = "Bounty Pad"
 	build_path = /obj/machinery/computer/piratepad_control/civilian
