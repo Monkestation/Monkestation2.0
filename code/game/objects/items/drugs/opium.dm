@@ -165,7 +165,7 @@
 
 /datum/reagent/drug/opium/overdose_process(mob/living/affected_mob, seconds_per_tick, metabolization_ratio)
 	affected_mob.adjustOrganLoss(ORGAN_SLOT_BRAIN, rand(1, 4) * REM * seconds_per_tick, required_organ_flag = affected_organ_flags)
-return TRUE
+	return TRUE
 
 // HEROIN
 /datum/reagent/drug/opium/heroin
@@ -288,6 +288,6 @@ return TRUE
 
 /datum/export/heroin/breadseed
 	cost = CARGO_CRATE_VALUE * 0.1
-	unit_name = "black tar heroin"
+	unit_name = "breadseed poppies"
 	export_types = list(/obj/item/seeds/poppy/opium)
 	include_subtypes = FALSE
