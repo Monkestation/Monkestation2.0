@@ -223,7 +223,7 @@
 /// Return true if the mob has at least one organic body part. This is so anyone fully augmented returns FALSE.
 /mob/living/carbon/proc/has_organic_bodypart()
 	for(var/obj/item/bodypart/part as anything in bodyparts)
-		if(part.bodytype & BODYTYPE_ORGANIC)
+		if(IS_ORGANIC_LIMB(part))
 			return TRUE
 	return FALSE
 
