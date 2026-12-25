@@ -144,7 +144,7 @@
 						span_warning("You bop [attacked_mob] on the head!"))
 			playsound(loc, 'sound/items/weapons/tap.ogg', 50, TRUE, -1)
 		if(HUG_MODE_SHOCK)
-			if (!COOLDOWN_FINISHED(src, shock_cooldown))
+			if(!COOLDOWN_FINISHED(src, shock_cooldown))
 				return
 			if(ishuman(attacked_mob))
 				attacked_mob.electrocute_act(5, "[user]", flags = SHOCK_NOGLOVES)
@@ -159,10 +159,10 @@
 					user.visible_message(span_userdanger("[user] shocks [attacked_mob]. It does not seem to have an effect"), \
 						span_danger("You shock [attacked_mob] to no effect."))
 			playsound(loc, 'sound/effects/sparks/sparks2.ogg', 50, TRUE, -1)
-			user.cell.charge -= 500
+			user.cell?.use(0.05 * STANDARD_CELL_VALUE)
 			COOLDOWN_START(src, shock_cooldown, HUG_SHOCK_COOLDOWN)
 		if(HUG_MODE_CRUSH)
-			if (!COOLDOWN_FINISHED(src, crush_cooldown))
+			if(!COOLDOWN_FINISHED(src, crush_cooldown))
 				return
 			if(ishuman(attacked_mob))
 				user.visible_message(span_userdanger("[user] crushes [attacked_mob] in [user.p_their()] grip!"), \
@@ -172,7 +172,7 @@
 						span_danger("You crush [attacked_mob]!"))
 			playsound(loc, 'sound/items/weapons/smash.ogg', 50, TRUE, -1)
 			attacked_mob.adjustBruteLoss(15)
-			user.cell.charge -= 300
+			user.cell?.use(0.03 * STANDARD_CELL_VALUE)
 			COOLDOWN_START(src, crush_cooldown, HUG_CRUSH_COOLDOWN)
 
 /obj/item/borg/cyborghug/peacekeeper
@@ -416,7 +416,7 @@
 		if(!robot_user.cell || robot_user.cell.charge < 1200)
 			to_chat(user, span_warning("You don't have enough charge to do this!"))
 			return
-		robot_user.cell.charge -= 1000
+		robot_user.cell.use(0.1 * STANDARD_CELL_VALUE)
 		if(robot_user.emagged)
 			safety = FALSE
 
