@@ -26,8 +26,7 @@
 						"behavior": "/datum/bt_node/ai_behavior/move_to_target",
 						"vars": {
 							"target_key": "BB_FRIENDLY_CULTIST",
-							"required_dist": 1,
-							"finish_on_arrival": false
+							"required_dist": 1
 						}
 					},
 					{
@@ -56,8 +55,7 @@
 						"behavior": "/datum/bt_node/ai_behavior/move_to_target",
 						"vars": {
 							"target_key": "BB_OCCUPIED_RUNE",
-							"required_dist": 1,
-							"finish_on_arrival": false
+							"required_dist": 1
 						}
 					},
 					{
@@ -82,8 +80,7 @@
 						"behavior": "/datum/bt_node/ai_behavior/move_to_target",
 						"vars": {
 							"target_key": "BB_DEAD_CULTIST",
-							"required_dist": 1,
-							"finish_on_arrival": false
+							"required_dist": 1
 						}
 					},
 					{
@@ -98,8 +95,7 @@
 						"behavior": "/datum/bt_node/ai_behavior/move_to_target",
 						"vars": {
 							"target_key": "BB_NEARBY_RUNE",
-							"required_dist": 0,
-							"finish_on_arrival": false
+							"required_dist": 0
 						}
 					},
 					{

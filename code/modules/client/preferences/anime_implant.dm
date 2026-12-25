@@ -8,7 +8,7 @@
 	return sanitize_hexcolor("[pick("7F", "FF")][pick("7F", "FF")][pick("7F", "FF")]")
 
 /datum/preference/color/anime_color/apply_to_human(mob/living/carbon/human/target, value)
-	target.dna.features["animecolor"] = value
+	target.dna.features[FEATURE_ANIME_COLOR] = value
 
 /datum/preference/color/anime_color/is_valid(value)
 	if (!..(value))
@@ -36,7 +36,7 @@
 	should_generate_icons = TRUE
 
 /datum/preference/choiced/anime_top/init_possible_values()
-	return assoc_to_keys_features(GLOB.anime_top_list)
+	return assoc_to_keys_features(SSaccessories.feature_list[FEATURE_ANIME_TOP])
 
 /datum/preference/choiced/anime_top/icon_for(value)
 	var/static/datum/universal_icon/head_icon
@@ -45,7 +45,7 @@
 		head_icon = uni_icon('icons/mob/human/bodyparts_greyscale.dmi', "human_head_m")
 		head_icon.blend_color(skintone2hex("caucasian1"), ICON_MULTIPLY)
 
-	var/datum/sprite_accessory/accessory = GLOB.anime_top_list[value]
+	var/datum/sprite_accessory/accessory = SSaccessories.feature_list[FEATURE_ANIME_TOP][value]
 	var/datum/universal_icon/final_icon = head_icon.copy()
 
 	if(!isnull(accessory) && accessory.icon_state != SPRITE_ACCESSORY_NONE)
@@ -57,7 +57,7 @@
 	return final_icon
 
 /datum/preference/choiced/anime_top/apply_to_human(mob/living/carbon/human/target, value)
-	target.dna.features["anime_top"] = value
+	target.dna.features[FEATURE_ANIME_TOP] = value
 
 /datum/preference/choiced/anime_top/is_accessible(datum/preferences/preferences)
 	if (!..(preferences))
@@ -80,7 +80,7 @@
 	should_generate_icons = TRUE
 
 /datum/preference/choiced/anime_middle/init_possible_values()
-	return assoc_to_keys_features(GLOB.anime_middle_list)
+	return assoc_to_keys_features(SSaccessories.feature_list[FEATURE_ANIME_MIDDLE])
 
 /datum/preference/choiced/anime_middle/icon_for(value)
 	var/static/list/body_parts = list(
@@ -105,7 +105,7 @@
 		body_icon.blend_color(skintone2hex("caucasian1"), ICON_MULTIPLY)
 		body_icon.blend_icon(uni_icon('icons/mob/clothing/under/civilian.dmi', "barman", dir = NORTH), ICON_OVERLAY)
 
-	var/datum/sprite_accessory/accessory = GLOB.anime_middle_list[value]
+	var/datum/sprite_accessory/accessory = SSaccessories.feature_list[FEATURE_ANIME_MIDDLE][value]
 	var/datum/universal_icon/final_icon = body_icon.copy()
 
 	if(!isnull(accessory) && accessory.icon_state != SPRITE_ACCESSORY_NONE)
@@ -114,7 +114,7 @@
 	return final_icon
 
 /datum/preference/choiced/anime_middle/apply_to_human(mob/living/carbon/human/target, value)
-	target.dna.features["anime_middle"] = value
+	target.dna.features[FEATURE_ANIME_MIDDLE] = value
 
 /datum/preference/choiced/anime_middle/is_accessible(datum/preferences/preferences)
 	if (!..(preferences))
@@ -137,7 +137,7 @@
 	should_generate_icons = TRUE
 
 /datum/preference/choiced/anime_bottom/init_possible_values()
-	return assoc_to_keys_features(GLOB.anime_bottom_list)
+	return assoc_to_keys_features(SSaccessories.feature_list[FEATURE_ANIME_BOTTOM])
 
 /datum/preference/choiced/anime_bottom/icon_for(value)
 	var/static/list/body_parts = list(
@@ -163,7 +163,7 @@
 		jumpsuit_icon.blend_color("#b3b3b3", ICON_MULTIPLY)
 		body_icon.blend_icon(jumpsuit_icon, ICON_OVERLAY)
 
-	var/datum/sprite_accessory/accessory = GLOB.anime_bottom_list[value]
+	var/datum/sprite_accessory/accessory = SSaccessories.feature_list[FEATURE_ANIME_BOTTOM][value]
 	var/datum/universal_icon/final_icon = body_icon.copy()
 
 	if(!isnull(accessory) && accessory.icon_state != SPRITE_ACCESSORY_NONE)
@@ -172,7 +172,7 @@
 	return final_icon
 
 /datum/preference/choiced/anime_bottom/apply_to_human(mob/living/carbon/human/target, value)
-	target.dna.features["anime_bottom"] = value
+	target.dna.features[FEATURE_ANIME_BOTTOM] = value
 
 /datum/preference/choiced/anime_bottom/is_accessible(datum/preferences/preferences)
 	if (!..(preferences))
@@ -195,13 +195,13 @@
 	should_generate_icons = TRUE
 
 /datum/preference/choiced/anime_halo/init_possible_values()
-	return assoc_to_keys_features(GLOB.anime_halo_list)
+	return assoc_to_keys_features(SSaccessories.feature_list[FEATURE_ANIME_HALO])
 
 /datum/preference/choiced/anime_halo/create_default_value()
 	return /datum/sprite_accessory/anime_halo/none::name
 
 /datum/preference/choiced/anime_halo/icon_for(value)
-	var/datum/sprite_accessory/accessory = GLOB.anime_halo_list[value]
+	var/datum/sprite_accessory/accessory = SSaccessories.feature_list[FEATURE_ANIME_HALO][value]
 
 	if(isnull(accessory.icon_state) || accessory.icon_state == SPRITE_ACCESSORY_NONE)
 		return uni_icon('icons/mob/landmarks.dmi', "x")
@@ -209,7 +209,7 @@
 	return uni_icon('icons/mob/anime/anime_halo_preview.dmi', "[accessory.icon_state]_preview")
 
 /datum/preference/choiced/anime_halo/apply_to_human(mob/living/carbon/human/target, value)
-	target.dna.features["anime_halo"] = value
+	target.dna.features[FEATURE_ANIME_HALO] = value
 
 /datum/preference/choiced/anime_halo/is_accessible(datum/preferences/preferences)
 	if (!..(preferences))
@@ -233,7 +233,7 @@
 	return sanitize_hexcolor("[pick("7F", "FF")][pick("7F", "FF")][pick("7F", "FF")]")
 
 /datum/preference/color/anime_halo_color/apply_to_human(mob/living/carbon/human/target, value)
-	target.dna.features["animehalocolor"] = value
+	target.dna.features[FEATURE_ANIME_HALO_COLOR] = value
 
 /datum/preference/color/anime_halo_color/is_accessible(datum/preferences/preferences)
 	if (!..(preferences))

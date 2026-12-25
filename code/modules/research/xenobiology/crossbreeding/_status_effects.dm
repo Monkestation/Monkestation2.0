@@ -636,7 +636,7 @@
 			batteries += C
 	if(batteries.len)
 		var/obj/item/stock_parts/power_store/cell/ToCharge = pick(batteries)
-		ToCharge.charge += min(ToCharge.maxcharge - ToCharge.charge, ToCharge.maxcharge/10) //10% of the cell, or to maximum.
+		ToCharge.give(ToCharge.maxcharge/10) //10% of the cell, or to maximum.
 		to_chat(owner, span_notice("[linked_extract] discharges some energy into a device you have."))
 	return ..()
 

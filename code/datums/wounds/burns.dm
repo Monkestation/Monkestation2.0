@@ -262,7 +262,7 @@
 		to_chat(user, span_notice("There's no infection to treat on [victim]'s [limb.plaintext_zone]!"))
 		return FALSE
 
-	to_chat(user, span_notice("You begin flashing the burns on [user == victim ? "your" : "[victim]'s"] [limb.plaintext_zone] with the [medical_pen]..."))
+	to_chat(user, span_notice("You begin flashing the burns on [user == victim ? "your" : "[victim]'s"] [limb.plaintext_zone] with [medical_pen]..."))
 	playsound(medical_pen, 'sound/machines/microwave/microwave-mid2.ogg', 60, TRUE, 30)
 	medical_pen.uv_ing = TRUE
 	if(!do_after(user, 5 SECONDS, interaction_key = medical_pen))
@@ -274,7 +274,7 @@
 		medical_pen.uv_ing = FALSE
 		return FALSE
 
-	user.visible_message(span_notice("[user] flashes the burns on [victim]'s [limb] with the [medical_pen]."), span_notice("You flash the burns on [user == victim ? "your" : "[victim]'s"] [limb.plaintext_zone] with [medical_pen]."), vision_distance=COMBAT_MESSAGE_RANGE)
+	user.visible_message(span_notice("[user] flashes the burns on [victim]'s [limb] with [medical_pen]."), span_notice("You flash the burns on [user == victim ? "your" : "[victim]'s"] [limb.plaintext_zone] with [medical_pen]."), vision_distance=COMBAT_MESSAGE_RANGE)
 	sanitization += medical_pen.uv_power
 	medical_pen.uv_ing = FALSE
 	if(infestation > 0 || infestation > sanitization)

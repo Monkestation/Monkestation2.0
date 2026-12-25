@@ -74,6 +74,11 @@
 	// monkestation edit end PR #5133
 
 /mob/living/carbon/human/radio(message, list/message_mods = list(), list/spans, language) //Poly has a copy of this, lazy bastard
+	var/obj/item/radio/headset/headset = ears
+	if(istype(headset) && headset.is_on())
+		if(message_mods[MODE_HEADSET] || (message_mods[RADIO_EXTENSION] == MODE_DEPARTMENT && length(headset.channels)))
+			headset.talk_into(src, message, message_mods[RADIO_EXTENSION], spans, language, message_mods)
+			return ITALICS | REDUCE_RANGE
 	. = ..()
 	if(.)
 		return

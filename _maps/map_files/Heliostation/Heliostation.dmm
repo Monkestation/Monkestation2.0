@@ -25,6 +25,17 @@
 /obj/effect/spawner/random/contraband/prison,
 /turf/open/misc/asteroid/airless,
 /area/centcom/asteroid)
+"aah" = (
+/obj/structure/table/reinforced,
+/obj/item/stack/sheet/plasteel/fifty,
+/obj/item/stack/cable_coil,
+/obj/item/book/manual/wiki/robotics_cyborgs,
+/obj/structure/extinguisher_cabinet/directional/south,
+/obj/machinery/posialert/directional/west,
+/turf/open/floor/iron/smooth_edge{
+	dir = 8
+	},
+/area/station/science/robotics/lab)
 "aai" = (
 /obj/structure/fluff/fokoff_sign,
 /turf/open/misc/asteroid/airless,
@@ -45069,16 +45080,6 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/plating,
 /area/station/maintenance/department/security/upper)
-"kmm" = (
-/obj/structure/table/reinforced,
-/obj/item/stack/sheet/plasteel/fifty,
-/obj/item/stack/cable_coil,
-/obj/item/book/manual/wiki/robotics_cyborgs,
-/obj/structure/extinguisher_cabinet/directional/south,
-/turf/open/floor/iron/smooth_edge{
-	dir = 8
-	},
-/area/station/science/robotics/lab)
 "kmI" = (
 /obj/structure/table/reinforced,
 /obj/item/knife,
@@ -125063,7 +125064,7 @@ mfb
 dWh
 uxJ
 kXV
-kmm
+aah
 bxI
 bxI
 vMi

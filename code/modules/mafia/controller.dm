@@ -784,7 +784,7 @@ GLOBAL_LIST_INIT(mafia_role_by_alignment, setup_mafia_role_by_alignment())
 					GLOB.mafia_early_votes -= C.ckey
 					to_chat(usr, span_notice("You are no longer voting to start the game early."))
 				else
-					GLOB.mafia_early_votes[C.ckey] = C
+					GLOB.mafia_early_votes[C.ckey] = TRUE
 					to_chat(usr, span_notice("You vote to start the game early ([length(GLOB.mafia_early_votes)] out of [FLOOR(round(length(GLOB.mafia_signup) / 2), MAFIA_MIN_PLAYER_COUNT)])."))
 					if(check_start_votes()) //See if we have enough votes to start
 						forced_setup()

@@ -27,14 +27,14 @@
 	if(!beard_or_hair || !user.can_perform_action(src, NEED_DEXTERITY))
 		return
 
-	var/list/choices = beard_or_hair == "Hair" ? GLOB.hair_gradients_list : GLOB.facial_hair_gradients_list
+	var/list/choices = beard_or_hair == "Hair" ? SSaccessories.hair_gradients_list : SSaccessories.facial_hair_gradients_list
 	var/new_grad_style = tgui_input_list(user, "Choose a color pattern", "Character Preference", choices)
 	if(isnull(new_grad_style))
 		return
 	if(!user.can_perform_action(src, NEED_DEXTERITY))
 		return
 
-	var/new_grad_color = tgui_color_picker(user, "Choose a secondary hair color:", "Character Preference",human_target.grad_color)
+	var/new_grad_color = tgui_color_picker(user, "Choose a secondary hair color:", "Character Preference", human_target.grad_color[beard_or_hair == "Hair" ? GRADIENT_HAIR_KEY : GRADIENT_FACIAL_HAIR_KEY])
 	if(!new_grad_color || !user.can_perform_action(src, NEED_DEXTERITY) || !user.CanReach(target))
 		return
 
@@ -43,14 +43,20 @@
 		return
 	if(beard_or_hair == "Hair")
 		human_target.set_hair_gradient_style(new_grad_style, update = FALSE)
+		human_target.dna.update_ui_block(/datum/dna_block/identity/hair_gradient)
 		if(new_grad_style == "None")
 			human_target.set_haircolor(sanitize_hexcolor(new_grad_color), update = TRUE)
+			human_target.dna.update_ui_block(/datum/dna_block/identity/hair_color)
 		else
 			human_target.set_hair_gradient_color(sanitize_hexcolor(new_grad_color), update = TRUE)
+			human_target.dna.update_ui_block(/datum/dna_block/identity/hair_gradient_color)
 	else
 		human_target.set_facial_hair_gradient_style(new_grad_style, update = FALSE)
+		human_target.dna.update_ui_block(/datum/dna_block/identity/facial_gradient)
 		if(new_grad_style == "None")
 			human_target.set_facial_haircolor(sanitize_hexcolor(new_grad_color), update = TRUE)
+			human_target.dna.update_ui_block(/datum/dna_block/identity/facial_color)
 		else
 			human_target.set_facial_hair_gradient_color(sanitize_hexcolor(new_grad_color), update = TRUE)
+			human_target.dna.update_ui_block(/datum/dna_block/identity/facial_gradient_color)
 	playsound(src, 'sound/effects/spray.ogg', 10, vary = TRUE)

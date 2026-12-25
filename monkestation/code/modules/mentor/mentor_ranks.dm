@@ -199,8 +199,7 @@ GLOBAL_PROTECT(protected_mentor_ranks)
 	//clear the datums references
 	GLOB.mentor_datums.Cut()
 	for(var/client/mentor in GLOB.mentors)
-		mentor.remove_mentor_verbs()
-		mentor.mentor_datum = null
+		mentor.mentor_datum?.disassociate()
 	GLOB.mentors.Cut()
 	var/list/backup_file_json = load_mentor_ranks(dbfail, no_update)
 	dbfail = backup_file_json != null

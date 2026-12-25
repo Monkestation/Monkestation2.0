@@ -21,9 +21,8 @@
 					"type": "leaf",
 					"behavior": "/datum/bt_node/ai_behavior/move_to_target",
 					"vars": {
-						"target_key": "BB_CURRENT_HOME",
-						"required_dist": 1,
-						"finish_on_arrival": false
+						"target_key": "BB_TARGET_HOME",
+						"required_dist": 1
 					}
 				},
 				{

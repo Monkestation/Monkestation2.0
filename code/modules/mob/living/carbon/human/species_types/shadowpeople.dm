@@ -51,10 +51,11 @@
 /datum/species/shadow/on_species_gain(mob/living/carbon/carbon_mob, datum/species/old_species, pref_load)
 	. = ..()
 	RegisterSignal(carbon_mob, COMSIG_MOB_FLASH_OVERRIDE_CHECK, PROC_REF(on_flashed))
+	RegisterSignal(carbon_mob, COMSIG_LIVING_LIFE, PROC_REF(on_life))
 
 /datum/species/shadow/on_species_loss(mob/living/carbon/human/human, datum/species/new_species, pref_load)
 	. = ..()
-	UnregisterSignal(human, COMSIG_MOB_FLASH_OVERRIDE_CHECK)
+	UnregisterSignal(human, list(COMSIG_MOB_FLASH_OVERRIDE_CHECK, COMSIG_LIVING_LIFE))
 
 /datum/species/shadow/proc/on_flashed(source, mob/living/carbon/flashed, flash, deviation)
 	SIGNAL_HANDLER
@@ -76,8 +77,10 @@
 /datum/species/shadow/proc/regen_shadow()
 	shadow_charges = min(shadow_charges++, initial(shadow_charges))
 
-/datum/species/shadow/spec_life(mob/living/carbon/human/H)
-	. = ..()
+/datum/species/shadow/proc/on_life(mob/living/carbon/human/H, seconds_per_tick, times_fired)
+	SIGNAL_HANDLER
+	if(HAS_TRAIT(H, TRAIT_STASIS))
+		return
 	var/turf/T = H.loc
 	if(istype(T))
 		var/light_amount = GET_SIMPLE_LUMCOUNT(T)
@@ -636,8 +639,10 @@
 	mutantheart = /obj/item/organ/internal/heart/shadow_ritual
 	var/sect_rituals_completed = 0 // only important if shadow sect is at play, this is a way to check what level of rituals it completed. Used by shadow hearts
 
-/datum/species/shadow/blessed/spec_life(mob/living/carbon/human/H, delta_time, times_fired)
+/datum/species/shadow/blessed/on_life(mob/living/carbon/human/H, delta_time, times_fired)
 	. = ..()
+	if(HAS_TRAIT(H, TRAIT_STASIS))
+		return
 	var/turf/T = H.loc
 	if(!istype(T))
 		return

@@ -90,6 +90,9 @@
 			return TRUE
 
 		else if(isliving(player_mind.current))
+			if(istype(player_mind.current, /mob/living/soulcatcher_soul))
+				return FALSE
+
 			if(isAI(player_mind.current))
 				var/mob/living/silicon/ai/AI = player_mind.current
 				if(AI.is_dying)

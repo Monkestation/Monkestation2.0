@@ -25,16 +25,15 @@
 
 /datum/bodypart_overlay/mutant/satyr_fluff
 	layers = list(EXTERNAL_ADJACENT = BODY_ADJ_LAYER) //| EXTERNAL_FRONT
-	feature_key = "satyr_fluff"
+	feature_key = FEATURE_SATYR_FLUFF
 	color_source = ORGAN_COLOR_HAIR
-
-/datum/bodypart_overlay/mutant/satyr_fluff/get_global_feature_list()
-	return GLOB.satyr_fluff_list
 
 /datum/bodypart_overlay/mutant/satyr_fluff/get_base_icon_state()
 	return sprite_datum.icon_state
 
-/datum/bodypart_overlay/mutant/satyr_fluff/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner)
+/datum/bodypart_overlay/mutant/satyr_fluff/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner, mob/living/carbon/owner)
+	if(!..())
+		return FALSE
 	var/mob/living/carbon/human/human = bodypart_owner.owner
 	if(!istype(human))
 		return TRUE
@@ -57,15 +56,14 @@
 		EXTERNAL_BEHIND = BODY_BEHIND_LAYER,
 		EXTERNAL_FRONT = BODY_FRONT_LAYER,
 	)
-	feature_key = "satyr_horns"
-
-/datum/bodypart_overlay/mutant/satyr_horns/get_global_feature_list()
-	return GLOB.satyr_horns_list
+	feature_key = FEATURE_SATYR_HORNS
 
 /datum/bodypart_overlay/mutant/satyr_horns/get_base_icon_state()
 	return sprite_datum.icon_state
 
-/datum/bodypart_overlay/mutant/satyr_horns/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner)
+/datum/bodypart_overlay/mutant/satyr_horns/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner, mob/living/carbon/owner)
+	if(!..())
+		return FALSE
 	var/mob/living/carbon/human/human = bodypart_owner.owner
 	if(!istype(human))
 		return TRUE
@@ -91,16 +89,15 @@
 		EXTERNAL_BEHIND = BODY_BEHIND_LAYER,
 		EXTERNAL_FRONT = BODY_FRONT_LAYER,
 	)
-	feature_key = "oni_tail"
-	color_source = DNA_MUTANT_COLOR_BLOCK
-
-/datum/bodypart_overlay/mutant/oni_tail/get_global_feature_list()
-	return GLOB.oni_tail_list
+	feature_key = FEATURE_ONI_TAIL
+	color_source = ORGAN_COLOR_INHERIT
 
 /datum/bodypart_overlay/mutant/oni_tail/get_base_icon_state()
 	return sprite_datum.icon_state
 
-/datum/bodypart_overlay/mutant/oni_tail/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner)
+/datum/bodypart_overlay/mutant/oni_tail/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner, mob/living/carbon/owner)
+	if(!..())
+		return FALSE
 	var/mob/living/carbon/human/human = bodypart_owner.owner
 	if(!istype(human))
 		return TRUE
@@ -124,16 +121,15 @@
 		EXTERNAL_BEHIND = BODY_BEHIND_LAYER,
 		EXTERNAL_FRONT = BODY_FRONT_LAYER,
 	)
-	feature_key = "oni_wings"
-	color_source = DNA_MUTANT_COLOR_BLOCK
-
-/datum/bodypart_overlay/mutant/oni_wings/get_global_feature_list()
-	return GLOB.oni_wings_list
+	feature_key = FEATURE_ONI_WINGS
+	color_source = ORGAN_COLOR_INHERIT
 
 /datum/bodypart_overlay/mutant/oni_wings/get_base_icon_state()
 	return sprite_datum.icon_state
 
-/datum/bodypart_overlay/mutant/oni_wings/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner)
+/datum/bodypart_overlay/mutant/oni_wings/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner, mob/living/carbon/owner)
+	if(!..())
+		return FALSE
 	var/mob/living/carbon/human/human = bodypart_owner.owner
 	if(!istype(human))
 		return TRUE
@@ -157,16 +153,15 @@
 		EXTERNAL_FRONT = BODY_FRONT_LAYER,
 		EXTERNAL_BEHIND = BODY_BEHIND_LAYER,
 	)
-	feature_key = "oni_horns"
-	color_source = DNA_MUTANT_COLOR_BLOCK
-
-/datum/bodypart_overlay/mutant/oni_horns/get_global_feature_list()
-	return GLOB.oni_horns_list
+	feature_key = FEATURE_ONI_HORNS
+	color_source = ORGAN_COLOR_INHERIT
 
 /datum/bodypart_overlay/mutant/oni_horns/get_base_icon_state()
 	return sprite_datum.icon_state
 
-/datum/bodypart_overlay/mutant/oni_horns/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner)
+/datum/bodypart_overlay/mutant/oni_horns/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner, mob/living/carbon/owner)
+	if(!..())
+		return FALSE
 	var/mob/living/carbon/human/human = bodypart_owner.owner
 	if(!istype(human))
 		return TRUE

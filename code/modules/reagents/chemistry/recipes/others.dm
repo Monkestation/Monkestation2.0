@@ -624,7 +624,7 @@
 		else
 			maybe_monkey.vomit(blood = TRUE, stun = TRUE) //not having a redo of itching powder (hopefully)
 			to_chat(maybe_monkey, span_danger("You vomit out blood, making you feel grossly monkeyish."))
-	new /mob/living/carbon/human/species/monkey(location, TRUE)
+	new /mob/living/carbon/human/species/monkey(location, null, TRUE)
 
 /datum/chemical_reaction/angry_monkey
 	required_reagents = list(/datum/reagent/monkey_powder = 50, /datum/reagent/inverse/bath_salts = 10)
@@ -640,7 +640,7 @@
 		else
 			maybe_monkey.vomit(blood = TRUE, stun = TRUE)
 			to_chat(maybe_monkey, span_danger("You vomit out blood, making you feel grossly monkeyish."))
-	new /mob/living/carbon/human/species/monkey/angry/nohelmet(location, TRUE)
+	new /mob/living/carbon/human/species/monkey/angry/nohelmet(location, null, TRUE)
 
 //water electrolysis
 /datum/chemical_reaction/electrolysis

@@ -1,10 +1,6 @@
 SUBSYSTEM_DEF(parallax)
 	name = "Parallax"
-	wait = 0.2 SECONDS
-	flags = SS_POST_FIRE_TIMING | SS_BACKGROUND | SS_NO_INIT
-	priority = FIRE_PRIORITY_PARALLAX
-	runlevels = RUNLEVEL_LOBBY | RUNLEVELS_DEFAULT
-	var/list/currentrun
+	flags = SS_NO_FIRE | SS_NO_INIT
 	var/planet_x_offset = 128
 	var/planet_y_offset = 128
 	var/random_layer
@@ -19,42 +15,3 @@ SUBSYSTEM_DEF(parallax)
 		random_layer = pick(/atom/movable/screen/parallax_layer/random/asteroids) // Only asteroids for now, may add more later.
 	planet_y_offset = rand(100, 160)
 	planet_x_offset = rand(100, 160)
-
-
-/datum/controller/subsystem/parallax/fire(resumed = FALSE)
-	if (!resumed)
-		src.currentrun = GLOB.clients.Copy()
-
-	//cache for sanic speed (lists are references anyways)
-	var/list/currentrun = src.currentrun
-
-	while(length(currentrun))
-		var/client/processing_client = currentrun[currentrun.len]
-		currentrun.len--
-		if (QDELETED(processing_client) || !processing_client.eye)
-			if (MC_TICK_CHECK)
-				return
-			continue
-
-		var/atom/movable/movable_eye = processing_client.eye
-		if(!istype(movable_eye))
-			continue
-
-		while(isloc(movable_eye.loc) && !isturf(movable_eye.loc))
-			movable_eye = movable_eye.loc
-		//get the last movable holding the mobs eye
-
-		if(movable_eye == processing_client.movingmob)
-			if (MC_TICK_CHECK)
-				return
-			continue
-
-		//eye and the last recorded eye are different, and the last recorded eye isnt just the clients mob
-		if(!isnull(processing_client.movingmob))
-			LAZYREMOVE(processing_client.movingmob.client_mobs_in_contents, processing_client.mob)
-		LAZYADD(movable_eye.client_mobs_in_contents, processing_client.mob)
-
-		processing_client.movingmob = movable_eye
-		if (MC_TICK_CHECK)
-			return
-	currentrun = null

@@ -14,3 +14,16 @@
 	balloon_alert(user, "[src] crumbles away...")
 	playsound(src, 'sound/effects/weaponsmithing.ogg', vol = 50)
 	qdel(src)
+
+/// Consumes this eye on an empty Weapon Forge to upgrade The Ordinary Rabbit martial art.
+/obj/item/rabbit_eye/proc/upgrade_martial_art(datum/martial_art/ordinary_rabbit/style, mob/user)
+	if(!style.upgrade_style())
+		user.balloon_alert(user, "already fully upgraded!")
+		return
+	balloon_alert(user, "[src] crumbles away... (+[style.upgrade_level])")
+	playsound(src, 'sound/effects/weaponsmithing.ogg', vol = 50)
+	user.add_filter("rabbit_forge_upgrade", 2, outline_filter(size = 2, color = "#c4143c"))
+	user.transition_filter("rabbit_forge_upgrade", outline_filter(size = 0, color = "#c4143c"), 0.4 SECONDS)
+	addtimer(CALLBACK(user, TYPE_PROC_REF(/datum, remove_filter), "rabbit_forge_upgrade"), 0.4 SECONDS, TIMER_UNIQUE)
+	user.log_message("upgraded The Ordinary Rabbit (+[style.upgrade_level]) using a Rabbit Eye", LOG_GAME)
+	qdel(src)

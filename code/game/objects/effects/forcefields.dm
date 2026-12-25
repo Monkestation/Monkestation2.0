@@ -200,7 +200,7 @@ GLOBAL_LIST_EMPTY_TYPED(active_cosmic_fields, /obj/effect/forcefield/cosmic_fiel
 	SIGNAL_HANDLER
 	if(isprojectile(thing))
 		var/obj/projectile/bullet = thing
-		if(!is_type_in_list(bullet, allowed_projectiles)) // Don't slow down star balls
+		if(bullet.fired && !is_type_in_list(bullet, allowed_projectiles)) // Don't slow down star balls
 			try_reflect_projectile(bullet)
 		return
 
@@ -216,6 +216,8 @@ GLOBAL_LIST_EMPTY_TYPED(active_cosmic_fields, /obj/effect/forcefield/cosmic_fiel
 		var/obj/projectile/bullet = thing
 		if(is_type_in_list(bullet, allowed_projectiles)) // Don't speed up star balls
 			return
+		if(reflects_projectiles && bullet.starting == loc)
+			try_reflect_projectile(bullet)
 		bullet.paused = FALSE
 		if(!HAS_TRAIT(bullet, TRAIT_REFLECTED_BY_COSMIC_FIELD)) // stays ourple if it's reflected instead of stopped
 			bullet.remove_atom_colour(TEMPORARY_COLOUR_PRIORITY)

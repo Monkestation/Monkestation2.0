@@ -27,6 +27,7 @@ icon_exists_cache.json
 
 # Ignore compiled linux libs in the root folder, e.g. librust_g.so
 /*.so
+!libreplay_recorder.so
 
 #Ignore compiled files and other files generated during compilation.
 *.mdme
@@ -220,6 +221,9 @@ aux*.pdb
 # https://github.com/mafemergency/byond-tracy or https://github.com/ParadiseSS13/byond-tracy
 prof.*
 libprof.so
+
+# native datum refscanner, from https://github.com/auxtools/byond-runtime
+datum_refscanner.dll
 
 # Tracy can read source files when it is in the root folder, even without absolute paths.
 # If you're interested, run this hack:

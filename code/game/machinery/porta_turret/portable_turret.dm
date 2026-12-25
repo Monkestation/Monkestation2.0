@@ -792,7 +792,9 @@ DEFINE_BITFIELD(turret_flags, list(
 	return
 
 /obj/machinery/porta_turret/syndicate/assess_perp(mob/living/carbon/human/perp)
-	return 10 //Syndicate turrets shoot everything not in their faction
+	if((ACCESS_SYNDICATE_FACILITY in req_access) && check_access_list(perp.get_access()))
+		return 0
+	return THREAT_ASSESS_MAXIMUM //Syndicate turrets shoot everything not in their faction
 
 /obj/machinery/porta_turret/syndicate/energy
 	icon_state = "standard_lethal"
@@ -805,9 +807,9 @@ DEFINE_BITFIELD(turret_flags, list(
 	armor_type = /datum/armor/syndicate_turret
 
 /obj/machinery/porta_turret/syndicate/energy/ruin/assess_perp(mob/living/carbon/human/perp)
-	if (!check_access(perp.wear_id?.GetID()))
-		return 10
-	return 0
+	if(check_access_list(perp.get_access()))
+		return 0
+	return THREAT_ASSESS_MAXIMUM
 
 /datum/armor/syndicate_turret
 	melee = 40

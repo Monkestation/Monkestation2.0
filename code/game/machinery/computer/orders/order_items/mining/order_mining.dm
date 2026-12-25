@@ -122,3 +122,7 @@
 /datum/orderable_item/mining/ventpointer
 	item_path = /obj/item/pinpointer/vent
 	cost_per_order = 1150
+
+/datum/orderable_item/mining/weather_radio
+	item_path = /obj/item/radio/weather_monitor
+	cost_per_order = 400

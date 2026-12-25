@@ -28,7 +28,8 @@
 /area/ruin/syndicate_lava_base/testlab)
 "d" = (
 /obj/machinery/porta_turret/syndicate{
-	dir = 9
+	dir = 9;
+	req_access = list("syndicate_facility")
 	},
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
 /area/ruin/syndicate_lava_base/main)

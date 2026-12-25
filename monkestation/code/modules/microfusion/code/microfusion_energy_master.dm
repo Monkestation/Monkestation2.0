@@ -139,6 +139,11 @@
 		phase_emitter = null
 		update_appearance()
 
+/obj/item/gun/microfusion/get_shots_ready()
+	if(!cell || !phase_emitter || !microfusion_lens)
+		return 0
+	return FLOOR(cell.charge / (microfusion_lens.e_cost + extra_power_usage), 1)
+
 /obj/item/gun/microfusion/can_shoot()
 	return !QDELETED(cell) ? (cell.charge >= (microfusion_lens.e_cost + extra_power_usage)) : FALSE
 
@@ -218,18 +223,21 @@
 			playsound(user, microfusion_lens.fire_sound, 50, TRUE)
 			playsound(user, loaded_projectile.hitsound, 50, TRUE)
 			cell.use(microfusion_lens.e_cost + extra_power_usage)
+			update_appearance()
 			. = ""
 		else if(loaded_projectile.damage_type != BURN)
 			user.visible_message(span_danger("[user] tries to light [to_ignite.loc == user ? "[user.p_their()] [to_ignite.name]" : to_ignite] with [src], but only succeeds in utterly destroying it. Dumbass."))
 			playsound(user, microfusion_lens.fire_sound, 50, TRUE)
 			playsound(user, loaded_projectile.hitsound, 50, TRUE)
 			cell.use(microfusion_lens.e_cost + extra_power_usage)
+			update_appearance()
 			qdel(to_ignite)
 			. = ""
 		else
 			playsound(user, microfusion_lens.fire_sound, 50, TRUE)
 			playsound(user, loaded_projectile.hitsound, 50, TRUE)
 			cell.use(microfusion_lens.e_cost + extra_power_usage)
+			update_appearance()
 			. = span_danger("[user] casually lights [to_ignite.loc == user ? "[user.p_their()] [to_ignite.name]" : to_ignite] with [src]. Damn.")
 
 /obj/item/gun/microfusion/attackby(obj/item/attacking_item, mob/user, list/modifiers, list/attack_modifiers)

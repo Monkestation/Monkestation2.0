@@ -41,6 +41,7 @@
 	newheart.Insert(H, TRUE, FALSE)
 	var/obj/item/organ/internal/cyberimp/arm/item_set/doorjack/canopener = new
 	canopener.Insert(H, TRUE, FALSE)
+	new /obj/item/storage/toolbox/mechanical(get_turf(H)) //so they can actually escape maint
 	return ..()
 
 /datum/antagonist/abandoned_ipc/ui_static_data(mob/user)

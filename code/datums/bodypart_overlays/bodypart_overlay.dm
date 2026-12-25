@@ -16,11 +16,13 @@
 	 * This is cached, so be careful editing it at runtime (use the helpers!)
 	 */
 	VAR_PROTECTED/list/layers
+	/// Whether the overlay blocks emissive light
+	var/blocks_emissive = EMISSIVE_BLOCK_UNIQUE
+	/// Can this overlay be drawn on husked mobs?
+	var/draw_on_husks = HUSK_OVERLAY_NONE
 	/// Flags that determine how the overlay is handled by the bodypart.
 	var/overlay_flags = LIMB_OVERLAY_TEXTURED
 
-	///Key of the icon states of all the sprite_datums for easy caching
-	var/cache_key = ""
 	///our color palette
 	var/datum/color_palette/palette
 	///our palette key
@@ -73,31 +75,76 @@
  */
 /datum/bodypart_overlay/proc/get_all_overlays(obj/item/bodypart/limb)
 	var/list/overlays = list()
+	var/huskify = should_huskify(limb)
 	for(var/overlay_postfix, overlay_layer in layers)
-		overlays[get_overlay(limb, overlay_postfix, -overlay_layer)] = overlay_flags
-		var/emissive_overlay = get_emissive_overlay(limb, overlay_postfix, -overlay_layer)
+		for(var/main_overlay, main_overlay_flags in get_overlay(limb, overlay_postfix, -overlay_layer))
+			overlays[main_overlay] = main_overlay_flags
+		var/image/emissive_overlay = huskify ? null : get_emissive_overlay(limb, overlay_postfix, -overlay_layer)
 		if(emissive_overlay)
+			emissive_overlay.layer += EMISSIVE_OVER_BLOCKER_OFFSET
 			overlays[emissive_overlay] = LIMB_OVERLAY_META
-		var/secondary_overlay = get_secondary_overlay(limb, overlay_postfix, -overlay_layer)
+		var/image/secondary_overlay = get_secondary_overlay(limb, overlay_postfix, -overlay_layer)
 		if(secondary_overlay)
+			if(huskify)
+				huskify_image(secondary_overlay, limb)
 			overlays[secondary_overlay] = overlay_flags
 		for(var/image/extended_overlay as anything in get_extended_overlay(limb, overlay_postfix, -overlay_layer))
-			overlays[extended_overlay] = PLANE_TO_TRUE(extended_overlay.plane) == EMISSIVE_PLANE ? LIMB_OVERLAY_META : overlay_flags
+			if(PLANE_TO_TRUE(extended_overlay.plane) == EMISSIVE_PLANE)
+				if(huskify)
+					continue
+				extended_overlay.layer += EMISSIVE_OVER_BLOCKER_OFFSET
+				overlays[extended_overlay] = LIMB_OVERLAY_META
+			else
+				if(huskify)
+					huskify_image(extended_overlay, limb)
+				overlays[extended_overlay] = overlay_flags
 	return overlays
 
 /**
- * Handles generating an individual overlay
+ * Handles generating an individual overlay or an overlay + an emissive blocker
  *
  * * limb: the limb we're drawing onto, can be null if we're just drawing a general overlay for the mob and not a specific limb
  * * layer_index: the index of the layer we're drawing on, used for generating the image
  * * layer_real: the actual layer we're drawing on, used for generating the image
  *
- * Returns an image/mutable appearance
+ * Returns a list of images/mutable appearances, usually just one, but can be two if we need an emissive blocker
  */
 /datum/bodypart_overlay/proc/get_overlay(obj/item/bodypart/limb, layer_index, layer_real)
 	PROTECTED_PROC(TRUE)
-	. = get_image(limb, layer_index, layer_real)
-	color_image(., limb, layer_index)
+	var/image/main_image = get_image(limb, layer_index, layer_real)
+	if(isnull(main_image))
+		return list()
+
+	if(should_huskify(limb))
+		main_image = huskify_image(main_image, limb)
+	else
+		color_image(main_image, limb, layer_index)
+
+	var/list/created_overlays = list()
+	created_overlays[main_image] = overlay_flags
+	add_emissive_blocker(created_overlays, main_image, limb)
+	return created_overlays
+
+/// Whether images drawn on this limb get the husk treatment instead of their normal colors
+/datum/bodypart_overlay/proc/should_huskify(obj/item/bodypart/limb)
+	return limb?.is_husked && draw_on_husks != HUSK_OVERLAY_NORMAL
+
+/// Helper to make an image look like a husk.
+/// Returns the husk-ified image, doesn't modify the original image.
+/datum/bodypart_overlay/proc/huskify_image(image/main_image, obj/item/bodypart/limb)
+	PROTECTED_PROC(TRUE)
+	var/icon/husk_icon = new(main_image.icon)
+	husk_icon.ColorTone(HUSK_COLOR_TONE)
+	main_image.icon = husk_icon
+	main_image.color = limb.draw_color
+	return main_image
+
+/// Adds an emissive blocker for the passed image to the passed overlay list, if we block emissives
+/datum/bodypart_overlay/proc/add_emissive_blocker(list/created_overlays, image/main_image, obj/item/bodypart/limb)
+	PROTECTED_PROC(TRUE)
+	if(blocks_emissive != EMISSIVE_BLOCK_NONE && !isnull(limb))
+		var/mutable_appearance/blocker_overlay = emissive_blocker(main_image.icon, main_image.icon_state, limb, layer = main_image.layer, alpha = main_image.alpha)
+		created_overlays[blocker_overlay] = LIMB_OVERLAY_META
 
 /// Returns an emissive overlay to draw along with the main one, if we have one
 /datum/bodypart_overlay/proc/get_emissive_overlay(obj/item/bodypart/limb, layer_index, layer_real)
@@ -159,14 +206,32 @@
 /datum/bodypart_overlay/proc/set_appearance()
 	CRASH("Update appearance needs to be overridden")
 
-///Check whether we can draw the overlays. You generally don't want lizard snouts to draw over an EVA suit
-/datum/bodypart_overlay/proc/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner)
-	return TRUE
+/**
+ * Checks whether the bodypart overlay can be drawn on the mob/bodypart.
+ * Used so snouts are hidden by masks and whatnot.
+ *
+ * * bodypart_owner: the bodypart we're trying to draw on, will never be null.
+ * * owner: the mob we're trying to draw on. Likely bodypart_owner.owner, can be null.
+ *
+ * Returns TRUE if we can draw
+ * Returns FALSE if we can't draw
+ */
+/datum/bodypart_overlay/proc/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner, mob/living/carbon/owner)
+	SHOULD_CALL_PARENT(TRUE)
+	return !bodypart_owner.is_husked || draw_on_husks != HUSK_OVERLAY_NONE
 
 ///Colorizes the limb it's inserted to, if required.
 /datum/bodypart_overlay/proc/override_color(obj/item/bodypart/bodypart_owner)
 	CRASH("External organ color set to override with no override proc.")
 
-///Generate a unique identifier to cache with. If you change something about the image, but the icon cache stays the same, it'll simply pull the unchanged image out of the cache
-/datum/bodypart_overlay/proc/generate_icon_cache()
+/**
+ * Used in human rendering to cache generated bodyparts.
+ * Anything your bodypart overlay can change - such as color, icon state, etc - should be included in this,
+ * otherwise you'll end up with caching issues where different looking overlays will share the same cache and thus look the same.
+ *
+ * * limb: the limb we're drawing onto, can be null if we're just drawing a general overlay for the mob and not a specific limb.
+ *
+ * Returns a list of strings/numbers/whatever that represents the unique appearance of the overlay.
+ */
+/datum/bodypart_overlay/proc/icon_render_key(obj/item/bodypart/limb)
 	return list()

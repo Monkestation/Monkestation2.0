@@ -8,9 +8,13 @@
 		TRAIT_MUTANT_COLORS,
 		TRAIT_MUTANT_COLORS_SECONDARY,
 		TRAIT_CAN_USE_FLIGHT_POTION,
+		TRAIT_STRONG_STOMACH,
 	)
 	inherent_biotypes = MOB_ORGANIC|MOB_HUMANOID|MOB_REPTILE
-	mutant_bodyparts = list("body_markings" = "None", "legs" = DIGITIGRADE_LEGS)
+	body_markings = list(
+		/datum/bodypart_overlay/simple/body_marking/lizard = SPRITE_ACCESSORY_NONE,
+	)
+	mutant_bodyparts = list(FEATURE_LEGS = DIGITIGRADE_LEGS)
 	external_organs = list(
 		/obj/item/organ/external/horns = "None",
 		/obj/item/organ/external/frills = "None",
@@ -62,7 +66,7 @@
 
 /datum/species/lizard/randomize_features()
 	var/list/features = ..()
-	features["body_markings"] = pick(GLOB.body_markings_list)
+	features[FEATURE_LIZARD_MARKINGS] = pick(SSaccessories.feature_list[FEATURE_LIZARD_MARKINGS])
 	return features
 
 /datum/species/lizard/get_species_description()
@@ -100,6 +104,7 @@ Lizard subspecies: ASHWALKERS
 		TRAIT_MUTANT_COLORS_SECONDARY,
 		TRAIT_VIRUSIMMUNE,
 		TRAIT_CAN_USE_FLIGHT_POTION,
+		TRAIT_STRONG_STOMACH,
 	)
 	bodypart_overrides = list(
 		BODY_ZONE_HEAD = /obj/item/bodypart/head/lizard/ashwalker,
@@ -154,6 +159,7 @@ Lizard subspecies: SILVER SCALED
 		TRAIT_PIERCEIMMUNE,
 		TRAIT_RESISTHIGHPRESSURE,
 		TRAIT_RESISTLOWPRESSURE,
+		TRAIT_STRONG_STOMACH,
 		TRAIT_VIRUSIMMUNE,
 		TRAIT_WINE_TASTER,
 	)

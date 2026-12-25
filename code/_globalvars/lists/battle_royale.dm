@@ -184,7 +184,7 @@ GLOBAL_LIST_INIT(royale_rare_loot, list(
 		/obj/item/gun/energy/e_gun = 3,
 		/obj/item/gun/energy/laser/captain/scattershot = 1,
 		/obj/item/gun/energy/laser/captain = 1,
-		/obj/item/gun/energy/lasercannon = 1,
+		/obj/item/gun/energy/laser/cannon/accelerator = 1,
 		/obj/item/gun/energy/mindflayer = 1,
 		/obj/item/gun/energy/recharge/ebow = 2,
 		/obj/item/gun/energy/tesla_cannon = 1,

@@ -37,9 +37,17 @@
 	mutantheart = /obj/item/organ/internal/heart/pod
 	mutantliver = /obj/item/organ/internal/liver/pod
 
-/datum/species/floran/spec_life(mob/living/carbon/human/H, seconds_per_tick, times_fired)
+/datum/species/floran/on_species_gain(mob/living/carbon/human/human_who_gained_species, datum/species/old_species, pref_load)
 	. = ..()
-	if(H.stat == DEAD)
+	RegisterSignal(human_who_gained_species, COMSIG_LIVING_LIFE, PROC_REF(on_life))
+
+/datum/species/floran/on_species_loss(mob/living/carbon/human/human, datum/species/new_species, pref_load)
+	. = ..()
+	UnregisterSignal(human, COMSIG_LIVING_LIFE)
+
+/datum/species/floran/proc/on_life(mob/living/carbon/human/H, seconds_per_tick, times_fired)
+	SIGNAL_HANDLER
+	if(H.stat == DEAD || HAS_TRAIT(H, TRAIT_STASIS))
 		return
 
 	var/light_amount = 0

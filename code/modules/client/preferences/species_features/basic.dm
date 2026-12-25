@@ -57,10 +57,10 @@
 	relevant_head_flag = HEAD_FACIAL_HAIR
 
 /datum/preference/choiced/facial_hairstyle/init_possible_values()
-	return assoc_to_keys_features(GLOB.facial_hairstyles_list)
+	return assoc_to_keys_features(SSaccessories.facial_hairstyles_list)
 
 /datum/preference/choiced/facial_hairstyle/icon_for(value)
-	return generate_icon_with_head_accessory(GLOB.facial_hairstyles_list[value])
+	return generate_icon_with_head_accessory(SSaccessories.facial_hairstyles_list[value])
 
 /datum/preference/choiced/facial_hairstyle/apply_to_human(mob/living/carbon/human/target, value)
 	target.set_facial_hairstyle(value, update = FALSE)
@@ -92,7 +92,7 @@
 	should_generate_icons = TRUE
 
 /datum/preference/choiced/facial_hair_gradient/init_possible_values()
-	return assoc_to_keys_features(GLOB.facial_hair_gradients_list)
+	return assoc_to_keys_features(SSaccessories.facial_hair_gradients_list)
 
 /datum/preference/choiced/facial_hair_gradient/icon_for(value)
 	var/static/datum/universal_icon/head_icon
@@ -100,7 +100,7 @@
 		head_icon = uni_icon('icons/mob/human/bodyparts_greyscale.dmi', "human_head_m")
 		head_icon.blend_color(skintone2hex("caucasian1"), ICON_MULTIPLY)
 
-	var/datum/sprite_accessory/hair_accessory = GLOB.facial_hairstyles_list["Beard (Very Long)"]
+	var/datum/sprite_accessory/hair_accessory = SSaccessories.facial_hairstyles_list["Beard (Very Long)"]
 
 	var/static/datum/universal_icon/hair_icon
 	if(isnull(hair_icon))
@@ -111,7 +111,7 @@
 	var/datum/universal_icon/base_hair_icon = hair_icon.copy()
 	var/datum/universal_icon/gradient_hair_icon = uni_icon(hair_accessory.icon, hair_accessory.icon_state, dir = SOUTH)
 
-	var/datum/sprite_accessory/accessory = GLOB.facial_hair_gradients_list[value]
+	var/datum/sprite_accessory/accessory = SSaccessories.facial_hair_gradients_list[value]
 	if(!isnull(accessory) && accessory.icon_state != SPRITE_ACCESSORY_NONE)
 		var/datum/universal_icon/gradient_icon = uni_icon(accessory.icon, accessory.icon_state)
 		gradient_icon.blend_icon(gradient_hair_icon, ICON_ADD)
@@ -165,10 +165,10 @@
 	relevant_head_flag = HEAD_HAIR
 
 /datum/preference/choiced/hairstyle/init_possible_values()
-	return assoc_to_keys_features(GLOB.hairstyles_list)
+	return assoc_to_keys_features(SSaccessories.hairstyles_list)
 
 /datum/preference/choiced/hairstyle/icon_for(value)
-	return generate_icon_with_head_accessory(GLOB.hairstyles_list[value])
+	return generate_icon_with_head_accessory(SSaccessories.hairstyles_list[value])
 
 /datum/preference/choiced/hairstyle/apply_to_human(mob/living/carbon/human/target, value)
 	target.set_hairstyle(value, update = FALSE)
@@ -190,7 +190,7 @@
 	relevant_head_flag = HEAD_HAIR
 
 /datum/preference/choiced/hair_gradient/init_possible_values()
-	return assoc_to_keys_features(GLOB.hair_gradients_list)
+	return assoc_to_keys_features(SSaccessories.hair_gradients_list)
 
 /datum/preference/choiced/hair_gradient/icon_for(value)
 	var/static/list/body_parts = list(
@@ -217,7 +217,7 @@
 		jumpsuit_icon.blend_color("#b3b3b3", ICON_MULTIPLY)
 		body_icon.blend_icon(jumpsuit_icon, ICON_OVERLAY)
 
-	var/datum/sprite_accessory/hair_accessory = GLOB.hairstyles_list["Very Long Hair 2"]
+	var/datum/sprite_accessory/hair_accessory = SSaccessories.hairstyles_list["Very Long Hair 2"]
 
 	var/static/datum/universal_icon/hair_icon
 	if(isnull(hair_icon))
@@ -228,7 +228,7 @@
 	var/datum/universal_icon/base_hair_icon = hair_icon.copy()
 	var/datum/universal_icon/gradient_hair_icon = uni_icon(hair_accessory.icon, hair_accessory.icon_state, dir = NORTH)
 
-	var/datum/sprite_accessory/accessory = GLOB.hair_gradients_list[value]
+	var/datum/sprite_accessory/accessory = SSaccessories.hair_gradients_list[value]
 	if(!isnull(accessory) && accessory.icon_state != SPRITE_ACCESSORY_NONE)
 		var/datum/universal_icon/gradient_icon = uni_icon(accessory.icon, accessory.icon_state)
 		gradient_icon.blend_icon(gradient_hair_icon, ICON_ADD)

@@ -93,7 +93,7 @@
 /datum/species/human/cerulean/prepare_human_for_preview(mob/living/carbon/human/preview_human)
 	preview_human.set_haircolor("#C2DFED", update = FALSE)
 	preview_human.set_hairstyle(/datum/sprite_accessory/hair/highponytail::name, update = TRUE)
-	preview_human.dna.features["frills"] = /datum/sprite_accessory/frills/aquatic::name
+	preview_human.dna.features[FEATURE_FRILLS] = /datum/sprite_accessory/frills/aquatic::name
 	preview_human.dna.species.external_organs[/obj/item/organ/external/frills] = /datum/sprite_accessory/frills/aquatic::name
 	regenerate_organs(preview_human, excluded_zones = GLOB.leg_zones)
 	preview_human.update_body(is_creating = TRUE)
@@ -106,7 +106,7 @@
 
 /datum/species/human/cerulean/randomize_features()
 	var/list/features = ..()
-	LAZYSET(features, "fish_tail_color", pick(GLOB.carp_colors - COLOR_CARP_SILVER))
+	LAZYSET(features, FEATURE_TAIL_FISH_COLOR, pick(GLOB.carp_colors - COLOR_CARP_SILVER))
 	return features
 
 /datum/species/human/cerulean/on_species_gain(mob/living/carbon/human/cerulean, datum/species/old_species, pref_load)

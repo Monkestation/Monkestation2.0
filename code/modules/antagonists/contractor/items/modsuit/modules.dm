@@ -8,12 +8,10 @@
 	icon = 'icons/obj/items/modsuit_modules.dmi'
 	module_type = MODULE_ACTIVE
 	complexity = 3
-	active_power_cost = DEFAULT_CHARGE_DRAIN * 0.3
 	device = null
 	incompatible_modules = list(/obj/item/mod/module/baton_holster)
 	cooldown_time = 0.5 SECONDS
 	allow_flags = MODULE_ALLOW_INACTIVE
-	required_slots = list(ITEM_SLOT_OCLOTHING)
 
 /obj/item/mod/module/baton_holster/attackby(obj/item/attacking_item, mob/user, list/modifiers, list/attack_modifiers)
 	. = ..()
@@ -36,10 +34,10 @@
 		device.forceMove(drop_location())
 		device = null
 
-/obj/item/mod/module/baton_holster/on_activation()
+/obj/item/mod/module/baton_holster/activate()
 	if(!device)
 		balloon_alert(mod.wearer, "no baton inserted")
-		return
+		return FALSE
 	return ..()
 
 /obj/item/mod/module/baton_holster/preloaded

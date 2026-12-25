@@ -1,0 +1,601 @@
+2026-12-01:
+  AitorLogedo, Ben10Omintrix:
+  - bugfix: lobstrosities, goldgrubs and gutlunch warriors listen to pet commands
+      again
+  - bugfix: lobstrosities fish when told to, fish on their own when hungry and drag
+      off loose arms to eat them again
+  - bugfix: wild bees move into empty hives again
+  - qol: you can feed animals directly from your hand by clicking them with their
+      food
+  EuSouAFazer, dragomagol, Ghommie:
+  - rscadd: The gateway is back, leading to a beach where you can fish and relax.
+  - image: New sand and coastline sprites.
+  - map: Updated every beach to the new coastline.
+  - config: Added GATEWAY_DELAYS_BY_ID to set the gateway delay of specific away missions.
+  - server: ROUNDSTART_AWAY and TheBeach need to be enabled in the server config.
+  Longestarmlonglaw:
+  - qol: debug chemdispenser has a reagent search feature
+  Tractor-Maam:
+  - map: added blast doors to the Blueshift Supermatter Exhaust Tank, allowing it
+      to be vented to space.
+  - map: the Blueshift Supermatter Exhaust Tank's air injector is now maxed out instead
+      of at 50 L/S by default.
+2026-12-02:
+  Absolucy:
+  - rscadd: Bloom lighting is back, fully configurable now!
+  AitorLogedo:
+  - balance: Space ninjas no longer feel bad when they see someone die.
+  - balance: Beepsky and ED209 take two hits to stamcrit you again instead of paralyzing
+      in one.
+  - balance: Honkbots stamcrit in one hit instead of paralyzing.
+  - balance: Watchers and other temperature projectiles no longer stop your body temperature
+      from recovering.
+  - rscdel: Removed the thermally destabilized status effect.
+2026-12-03:
+  Absolucy:
+  - rscadd: (timothymtorres) Added new weather types for rain and sandstorms. Rain
+      now uses a reagent that gets exposed to the turfs, mobs, and objects. There
+      is also a thunder strike setting you can apply to any weather.
+  - rscadd: (timothymtorres) Hydro trays and soil will now add reagents to their trays
+      when exposed to a chemical reaction. (weather, shower, chem spills, foam grenades,
+      etc.)
+  - rscadd: (timothymtorres) Weather temperature now affects weather reagents and
+      mobs body temperature.
+  - balance: (timothymtorres) Snowstorm temperature calculations were tweaked to allow
+      universal weather temperature effects.
+  - rscadd: (timothymtorres) Add rare chance of thunder strikes during ash storms
+      on lavaland
+  - rscadd: (timothymtorres) Thunder from weather will now smelt any mining ores it
+      hits.
+  - sound: (timothymtorres) Added weather sounds from TGMC for rain and sirens (attributed
+      to Cuboos and IFartInUrGeneralDirection )
+  - image: (timothymtorres) Added weather images from TGMC for rain and sand storms
+      (attributed to Novaepee and Bimmer)
+  - admin: (timothymtorres) Admins can now control more weather related options when
+      running weather events. The weather admin verbs have been moved to their own
+      "Weather" category under the Admin tab.
+  - sound: (Melbert) Snowstorms now have sounds associated.
+  - bugfix: (Sealed101) mechs are now snow storm immune
+  - rscadd: (Time-Green) Adds a Forever Storm planetary station trait! Sometimes,
+      the storm never stops. Stay inside or get some coffee and warm clothes
+  - rscadd: '(Melbert) Weather anomalies, in four variants: Rain, snow, sand, and
+      the rare lightning storm.'
+  - rscadd: (Melbert) Reactive Weather Armor
+  - rscadd: (CoiledLamb, Jacquerel) Adds mining weather radio
+  - rscadd: (Melbert) Adds doppler radar towers to Lavaland and the Icemoon. These
+      towers ensure weather radios have accurate readings.
+  - rscadd: (Melbert) Adding a weather anomaly core to a radar tower upgrades it,
+      giving you control of weather - allowing you to cancel storms or even spawn
+      a weather event of your choice. However, the core will expire after use, requiring
+      replacement.
+  - rscadd: (Melbert) You can construct radar towers with plasteel. Even on the station.
+      Yes, you can summon weather onto the station.
+  - refactor: (SmArtKar) Rain and ash storms have been refactored to use particles
+      rather than overlays
+  - qol: (SmArtKar) Particle weather can now be disabled in favor of old weather.
+      !!! AMD GPU USERS NEED TO SWITCH TO OLD WEATHER TO FIX THE LAG!!!
+  - rscadd: (LemonInTheDark) Space parallax now works through cameras and other "external
+      maps"
+  - rscadd: (LemonInTheDark) Cameras and friends will no longer be incorrectly culled/shrunk
+      when displaying a z level other then your own.
+  - bugfix: two weathers on the same level can't hit the same mob twice anymore
+  Absolucy, grungussuss:
+  - sound: Added a new unique sound effect (by grungussuss) for the "Follow Suit"
+      Monster Hunter spell.
+  AitorLogedo:
+  - bugfix: Mice and rats only chew cables when someone is around instead of munching
+      through maint all round.
+  - bugfix: Watchers no longer shoot you from off screen.
+  - balance: Watchers keep a bit closer to their target.
+  EnterTheJake:
+  - rscadd: Traitors now spawn with a syndicate radio implant.
+  - balance: Sleeping Carp has been reworked around style. Wearing martial arts or
+      carp clothing and keeping your hands free lets you deflect projectiles and dodge
+      melee attacks, while armor, held items and lying down make you worse at both.
+  - balance: Sleeping Carp no longer has a cooldown or stamina cost on deflecting
+      projectiles.
+  - balance: Gnashing Teeth is now a Punch Grab wrist wrench that disarms your target.
+      The new Kraken Wrack (Grab Punch) knees them in the stomach, silencing and briefly
+      stunning them.
+  - balance: Sleeping Carp no longer replaces your normal punch, which now always
+      lands, and your grabs are harder to break.
+  - balance: The Sleeping Carp scroll now comes in a 15 TC kit with a gi, sandals
+      and a strange bandana.
+  - balance: Syndicate body armor counts toward your carp style and its armor doesn't
+      hold you back.
+  - rscadd: Added the strange bandana, which lets you eat raw fish.
+  - qol: Recall Teachings now shows your current dodge and deflect chance.
+  - image: Ported the strange bandana sprite from tgstation.
+  - bugfix: Nuclear operatives who were traitors earlier no longer have their telecrystals
+      and team discounts sent to their old traitor uplink.
+  - bugfix: Opening a different kind of uplink later in the same session, like a nuke
+      ops uplink after a traitor one, now shows its full shop instead of only the
+      items both share.
+  - rscadd: Added Syndicate Facility access. Every Syndicate facility's turrets and
+      turret controls now use it, and Syndicate ghost roles, operatives and contractors
+      start with it.
+  - balance: Agent cards can hold unlimited wildcard accesses and can copy Syndicate
+      accesses.
+  - bugfix: Syndicate ghost roles no longer get shot by their own base's turrets.
+  - bugfix: Syndicate Leader access now has a name and can be copied with an agent
+      card.
+  - bugfix: Station AIs can no longer control machinery locked behind any Syndicate
+      access.
+  - spellcheck: Renamed the Survivalist Bunker to Syndicate Bunker.
+  - bugfix: Meteor shield satellites can no longer be emagged or switched on while
+      emagged when they aren't on the station's z-level, so they can't summon a Dark
+      Matt-eor from off-station.
+  KingkumaArt, san7890, SmArtKar:
+  - image: Resprited mi-gos to not use plagiarized art from CDDA, they also face the
+      direction they move now
+  - rscadd: Very rare hatsune mi-go variant, friendly, gold slime spawnable and drops
+      a keyboard synth on death
+  - bugfix: Fixed a potential server crash caused by mi-gos dodging
+  Longestarmlonglaw:
+  - bugfix: Clown ops using reinforcements now actually brings in a clown op reinforcment
+      instead of a nuke op one
+  - bugfix: fixed antidrop implants not throwing things when emp'ed
+  - bugfix: Fix being able to equip certain items when they are held by an anti drop
+      implant.
+  Tractor-Maam:
+  - map: standardizes robotics across all maps to contain a RoboTech and Positronic
+      Alert Console.
+  - map: Lead Poisoning Station also gets a RoboDrobe.
+2026-12-05:
+  Absolucy:
+  - refactor: Redid the plant DNA editor's UI to be a proper tgui window now.
+  - qol: The seed extractor UI should be much less laggy with thousands of seeds.
+  - code_imp: (Maia-J) feature keys are no longer magical strings floating around
+      the codebase and use proper defines
+  - refactor: (Maia-J) DNA blocks are now handled with singleton datums.
+  - bugfix: (Seven) Paradox clones (and changelings) now properly copy hair gradients
+      and heterochromia eye colors.
+  - code_imp: (CabinetOnFire) Improved performance of corpse spawners
+  - balance: (Melbert) HARS cannot spawn as an innate gene - it will only show up
+      in scrambled DNA (such as from the DNA console)
+  - balance: (ElGitificador) mutations coming from most random mutation sources can
+      now be saved in dna consoles
+  - qol: (Melbert) Height is now an element of DNA, meaning it can be changed via
+      genetics or radstorms and is carried between genetic copies (Changelings, etc)
+  - refactor: (Melbert) Refactored species unique organs slightly, particularly how
+      they are set up at game start. Report any oddities, like invisible tails or
+      wings
+  - refactor: (SmArtKar) Refactored genetic meltdown code into datums, making it more
+      extendable.
+  - rscadd: (carlarctg) Chance to become crab on nonlethal DNA meltdown
+  - refactor: (Melbert) Refactored dna injectors (both the ones that change appearance
+      and activate mutations), report any oddities with them like failing to revert
+      your appearance or mutations not applying correctly
+  - code_imp: (Melbert) Ever so slightly changed how diseases tick, report any oddities
+  - code_imp: (Melbert) Ever so slightly changed how some species mechanics tick,
+      like golems and slimes, report any oddities
+  - code_imp: (Melbert) The code behind printing appearance modifying dna injectors
+      from genetics has changed, report any oddities
+  - code_imp: (Melbert) Some backend transformation sting code changed slightly, report
+      any oddities
+  - code_imp: (Melbert) Zombie "idle" groaning is now tied to the tongue rather than
+      the species itself
+  - admin: (Melbert) Force-injecting someone with HARS give an admin alert, the same
+      as force-injecting someone with Monkey
+  - bugfix: (Melbert) Several methods of copying DNA (including transformation sting)
+      mistakenly copied "active mutations", this has been fixed
+  - refactor: (Time-Green) Lizard and moth markings now use the bodypart overlay system
+  - bugfix: (Melbert) Non-humans should look less transparent while in space
+  - balance: (SmArtKar) Husked mobs now keep some of their bodypart overlays, such
+      as snouts, tails and horns
+  - balance: husked lizards and moths keep their markings, in grey
+  - bugfix: markings follow the limb they're on, so missing or robotic limbs don't
+      show them and a reattached limb takes on its new owner's markings
+  - rscdel: apids no longer have moth markings
+  - bugfix: scrambling someone's identity changes their hair and skin again, not their
+      tail and horns
+  - bugfix: dyed hair no longer reverts the next time genetics or a sting touches
+      your dna
+  - bugfix: replica pod clones get the donor's blood type
+  - bugfix: full heals that are meant to cure bad mutations actually remove them now
+  - bugfix: shadekin, ethereal and satyr tails don't get swapped for the wrong sprite
+      when your dna updates
+  - bugfix: devil bodies and ash drake blood actually remove cat tails
+  - rscdel: Borgs can no longer bump open confession/curator-style doors.
+  - balance: magdumping brains no longer destroys them. if you wanna RR someone, put
+      some effort into it - go throw the brain into lava or blow it up or just hide
+      it in a toilet or something.
+  EnterTheJake:
+  - balance: Lone operatives now spawn with 4 spare Bulldog magazines in their MODsuit
+      storage.
+  - config: Blood Brother can now be redeemed with a low threat antag token.
+  - balance: Lizards and their subspecies no longer catch diseases from eating rats,
+      drinking infected blood or eating germy food.
+  - server: Nuclear operative uplink purchases are now logged separately from traitor
+      purchases.
+  - bugfix: Becoming a traitor or contractor no longer takes over the nuke op uplink
+      you're carrying.
+  - bugfix: Losing traitor or contractor no longer deletes your nuke op uplink.
+  Longestarmlonglaw:
+  - rscadd: The allstar hitscan laser cannon used by security now has an accelerator
+      mode shot (It's not hitscan though, and is bound to the same 1 second firing
+      delay as the normal mode)
+  - balance: Laser cannons of all types require 2 hands to shoot
+  - code_imp: Laser cannons now share a base type. This base type is the OG laser
+      cannon from 2016 before it got changed into being an accerlator cannon. Maybe
+      if you ask the admins nicely enough you can experience soul?
+  chumtoadmonke:
+  - rscadd: Added character headshots
+2026-12-09:
+  Absolucy:
+  - bugfix: tgui/ntos crash reports should have more useful information now.
+  EOBGames, Gboster:
+  - rscadd: '(EOBGames) No longer content to speak purely in Galactic Common, the
+      Space Russians have begun to use their own language: Spinwarder Russian. Best
+      of luck in understanding them; we sure don''t!'
+  - bugfix: fixed russian revolvers being called russian despite not speaking russian
+      language, they now speak russian
+  EnterTheJake:
+  - balance: Tackles and thrown bodies now roll against energy sword and desword wielders
+      instead of a flat block chance. A bad enough roll costs the tackler a limb,
+      or their head.
+  - balance: energy and Double bladed energy swords now grant the wielder tackle defense
+      when they are on.
+  - balance: Clumsy and cursed tacklers always get decapitated when tackling someone
+      holding a lit energy blade.
+  - balance: A second energy sword held with the dual wield implant adds to the tackle
+      defense.
+  - balance: Energy blades now block pounces and charges 50% of the time, up from
+      25%.
+  - balance: The desword reflects energy projectiles 75% of the time instead of always,
+      and blocks bullets 50% of the time instead of 75%
+  - balance: Desword now deals 40 force instead of 34.
+  - balance: The desword can now once again be held with an anti-drop implant.
+  - balance: The MOD shock absorber module now makes the wearer harder to tackle.
+  - balance: Energy sword costs 6 TC and desword costs 13 TC, and neither has a progression
+      requirement anymore.
+  - balance: Tossed bodies now count as tackles against energy sword users, if it
+      fails their legs get chopped off.
+  - bugfix: Toy double-bladed energy swords are no longer sharp.
+  - balance: The cargo teleporter can now be printed by cargo from roundstart and
+      no longer needs to be researched.
+  - balance: The cargo teleporter no longer requires uranium or plastic to craft.
+2026-12-10:
+  LettuceGuardian:
+  - rscadd: You can now reskin the SWAT pig mask with alt+click.
+  Longestarmlonglaw:
+  - qol: Ghosts who are about to join as a paradox clone are now told who they will
+      be impersonating
+2026-12-11:
+  Absolucy:
+  - bugfix: soulcatcher souls no longer count as being "alive" for objectives.
+  EnterTheJake:
+  - bugfix: Failing a tackle against an energy blade no longer chains you into tackling
+      them over and over.
+  LettuceGuardian:
+  - image: Cleans up the alt sec MOD mob sprites.
+  MrMelbert, SmArtKar, SyncIt21, grungussuss, Jacquerel:
+  - rscadd: Any normal or bulky sized item can be used as a prosthetic arm, instead
+      of just chainsaws. Secure it with sutures or tape or it might fall off.
+  - rscadd: Chainsaws can cut the head off a corpse if you turn them on, aim for the
+      head and take your time.
+  - bugfix: Chainsaws can now be sharpened.
+  - bugfix: Chainsaws aren't invisible in hand when turned off and the mounted chainsaw
+      has an animated sprite.
+  - bugfix: Chainsaws, boxes, paperwork, flashbangs and reflected smites no longer
+      act like they removed a limb that can't be removed.
+  Needicla:
+  - bugfix: APC cells can no longer be charged into negative charge when their power
+      network has negative power.
+  ashallaryn:
+  - rscadd: 'hairstyle: Recluse'
+  - rscadd: 'hairstyle: Bartender'
+  - rscadd: 'hairstyle: Brigmed'
+  - rscadd: 'hairstyle: Trickster'
+  - rscadd: 'hairstyle: Drunkard'
+  - rscadd: 'hairstyle: Musician'
+  - rscadd: 'loadout clothing: Dress of the Drunkard'
+  - rscadd: 'loadout clothing: Dress of the Musician'
+  - rscadd: 'loadout clothing: Sweater Vest'
+  - image: add sprites for hair_short_bedhead_amaris (Recluse)
+  - image: add sprites for hair_long4_lyze (Bartender)
+  - image: add sprites for hair_feather_lucian (Brigmed)
+  - image: add sprites for hair_hairfre_trista (Trickster)
+  - image: add sprites for hair_long_bedhead_iris (Drunkard)
+  - image: add sprites for hair_long_bedhead_raine (Musician)
+  - image: add sprites for Dress of the Drunkard
+  - image: add sprites for Dress of the Musician
+  - image: add sprites for Sweater Vest
+  - image: 'updated sprites: hair_long4 (long4)'
+  - image: 'updated sprites: hair_feather (feather)'
+  - image: 'updated sprites: hair_hairfre (hairfre)'
+  mqiib:
+  - rscadd: new ling weapon
+2026-12-12:
+  Absolucy, mc-oofert:
+  - code_imp: slightly cleans up dance machine code
+  - bugfix: disco dances are less comparable to having a seizure
+  - qol: disco dances are now synchronized
+  DrDiasyl (DrTuxedo), SmArtKar, QuiteLiterallyAnything, 00-Steven, Hatterhat, SirNightKnight:
+  - refactor: Refactored the folder/biscuit interaction chain. Please report any issues.
+  - bugfix: Picking up paper into a folder/biscuit by clicking on the paper with it
+      is now less prone to inventory jank.
+  - qol: Picking up paper into a folder/biscuit now plays the pickup animation, consistent
+      with inserting it otherwise.
+  - qol: Folders and biscuit cards now have screentips.
+  - sound: Inserting paper into a folder now plays the pickup/drop sounds, consistent
+      with taking it out.
+  - rscadd: added white and black clipboards to the crafting menu.
+  - bugfix: Clipboards should no longer retain pens that got removed via Instant Recall
+  - bugfix: Paper on clipboards uses its own colour rather than that of the clipboard.
+  - image: Penlights got a new cleaner sprite to replace its ancient one
+  - rscadd: Penlights now emit purple light.
+  - image: fixed security pens having a jank sprite when clicked.
+  - bugfix: fixed monkey/banana pens not working correctly.
+  - spellcheck: fixed some spelling with penlight UV interactions with burn wounds.
+  - qol: You can now cut folders apart back into cardboard with wirecutters or a knife.
+  - qol: clipboards can pick up papers similar to folders.
+  - qol: paper renaming takes the initial name of the paper into account.
+  Longestarmlonglaw:
+  - code_imp: Redid the code of cannonballs. they now no longer have a hidden 10 damage
+      penalty
+  - balance: 'As a consequence, cannonball damage has been increased across the board
+      by 10
+
+      :cl:
+
+      ## Pre-Merge Checklist
+
+      - [x] You tested this on a local server.
+
+      - [x] This code did not runtime during testing.
+
+      - [x] You documented all of your changes.'
+  - qol: shotgun boxes now keep loading one shell at a time until the gun is full
+      or the box is empty. Less spamclicking yay!
+  - bugfix: shotgun shell boxes can now load guns that still have spent shells inside,
+      such as double-barreled shotguns.
+  - bugfix: Checking a gun's or magazine's ammo info no longer shuffles its rounds
+      or rotates it's cylinder.
+  - bugfix: Spent shells that fire multiple pellets no longer look unused.
+  - bugfix: 'Abandoned IPCs get mechanical toolboxes so they can actually escape maint
+      if their doorjack is not good enough. (surrounded by walls)
+
+      :cl:
+
+      ## Pre-Merge Checklist
+
+      - [x] You tested this on a local server.
+
+      - [x] This code did not runtime during testing.
+
+      - [x] You documented all of your changes.'
+2026-12-13:
+  EnterTheJake:
+  - bugfix: Traitors and spies can roll steal objectives for station items again,
+      such as the nuke core and SM sliver.
+  - bugfix: Examining someone in an active infiltrator suit (or wearing lock robes)
+      no longer reveals their species.
+  - balance: Lone Operative now requires 30 or more players, and Junior Lone Operative
+      can only spawn between 10 and 29 players.
+  - balance: Neither Lone Operative can spawn below 10 players.
+  - balance: The engineering and atmospherics MODsuits now start with an ion jetpack
+      module installed.
+  - balance: The engineering and atmospherics MODsuits have 1 extra point of max complexity.
+  - balance: Electrolyzers now spawn with a cell.
+  - balance: Mansus grasp no longer applies stamina damage, instead it now applies
+      a static slowdown.
+  - balance: Ash mark detonation now deals 200 stamina damage, and 40 to secondary
+      targets, decreasing with each detonation.
+  Jukeblock:
+  - map: Modifies centcom admin office hallway and adds a new room to it
+  Longestarmlonglaw:
+  - bugfix: Toggling internals no longer pulls down your welding gas mask.
+2026-12-14:
+  Absolucy:
+  - rscadd: Monster hunters can now pick The Ordinary Rabbit, a bare-handed martial
+      art, instead of a trick weapon.
+  - rscadd: The Ordinary Rabbit gets heavy strikes, a knockback kick, a throw-mode
+      guard, a touch spell counter, and the Throat Lunge ability.
+  - image: New worn sprite for the MH rabbit mask, sprited by BucketOKirbys.
+  EnterTheJake:
+  - rscadd: Thermal pistols can be reloaded by spinning them while wearing a holster.
+  - balance: Thermal pistol rounds deal 20 damage, up from 18.
+  - balance: Thermal pistols have a tighter dual wield spread.
+  Longestarmlonglaw:
+  - bugfix: 'Advanced DNA injectors can be made now
+
+      :cl:
+
+      ## Pre-Merge Checklist
+
+      - [x] You tested this on a local server.
+
+      - [x] This code did not runtime during testing.
+
+      - [x] You documented all of your changes.'
+  Mantlecrawler:
+  - sound: Mothroaches now share the same scream noise as moths
+2026-12-15:
+  Longestarmlonglaw:
+  - qol: 'Added autocrafting.
+
+      :cl:
+
+      ## Pre-Merge Checklist
+
+      - [x] You tested this on a local server.
+
+      - [x] This code did not runtime during testing.
+
+      - [x] You documented all of your changes.'
+2026-12-16:
+  EnterTheJake:
+  - rscadd: Joining at the start of the shift now yields 100 extra Monkeecoins.
+  - bugfix: Fixed a roundstart runtime when Pun Pun is a crewmember.
+  - admin: Right-click "Jump To" now puts you on the clicked tile instead of inside
+      the clicked object.
+  Longestarmlonglaw:
+  - rscadd: Added back design disks and the ability to export things to autolathes.
+  - bugfix: fixed a few bugs related to design disks before they got removed
+  - balance: omnilathes and hacked autolathes can print special makarov magazines
+  - balance: 'omnilathes can make some tech shells, anything except frag-12 or pulse
+      slugs
+
+      :cl:
+
+      <!-- Both :cl:''s are required for the changelog to work! You can put your name
+      to the right of the first :cl: if you want to overwrite your GitHub username
+      as author ingame. -->
+
+      <!-- You can use multiple of the same prefix (they''re only used for the icon
+      ingame) and delete the unneeded ones. Despite some of the tags, changelogs should
+      generally represent how a player might be affected by the changes rather than
+      a summary of the PR''s contents. -->
+
+      ## Pre-Merge Checklist
+
+      <!-- Don''t bother filling these in while creating your Pull Request, just click
+      the checkboxes after the Pull Request is opened and you are redirected to the
+      page. -->
+
+      - [x] You tested this on a local server.
+
+      - [x] This code did not runtime during testing.
+
+      - [x] You documented all of your changes.
+
+      <!-- Neither the compiler nor workflow checks are perfect at detecting runtimes
+      and errors. It is important to test your code/feature/fix locally. -->'
+2026-12-17:
+  Absolucy:
+  - bugfix: Assorted random code fixes.
+  - image: The Shion plushie now looks like a slime instead of human. Thanks to paperpoppy
+      for the sprite recolor!
+  EnterTheJake:
+  - balance: The contractor baton holster module works while the MODsuit is off or
+      out of charge, and no longer uses power.
+  - bugfix: Taking off a MODsuit with the baton out retracts it, and the holster no
+      longer activates without a baton inserted.
+  - rscadd: Syndicate ghost ruins and the space hotel  are now unbreachable if they
+      are not staffed.
+  - balance: Syndicate ghost ruins can no longer have duplicates.
+  - bugfix: Headset high volume now works when you have a radio implant.
+  - bugfix: Department radio (:h) uses your headset's department instead of the radio
+      implant's channel.
+  Jukeblock:
+  - map: adds new vacant offices to centcom, changes some items in personal office
+  - map: removes SpeebusDaGeebus's office (they did it themself while fixing an error)
+  LettuceGuardian:
+  - rscadd: Lowered the time needed to force a grenade onto someone's inventory, to
+      one second.
+  Longestarmlonglaw:
+  - bugfix: 'Marksman revolver can now fire coins
+
+      :cl:
+
+      ## Pre-Merge Checklist
+
+      - [x] You tested this on a local server.
+
+      - [x] This code did not runtime during testing.
+
+      - [x] You documented all of your changes.'
+  - rscadd: Slasher objectives are now tracked
+  - bugfix: 'Slasher objectives are no longer unable to greentext
+
+      :cl:
+
+      ## Pre-Merge Checklist
+
+      - [x] You tested this on a local server.
+
+      - [x] This code did not runtime during testing.
+
+      - [x] You documented all of your changes.'
+  - bugfix: 'Sabers can be used to chop vegetables and pizzas.
+
+      :cl:
+
+      ## Pre-Merge Checklist
+
+      - [x] You tested this on a local server.
+
+      - [x] This code did not runtime during testing.
+
+      - [x] You documented all of your changes.'
+  - bugfix: Fixed the S.M.A.R.T. ammo logistics implant. It no longer causes runtimes,
+      and works with the gun in the hand that has the implant.
+  - bugfix: The implant's counter is compatible with with microfusion, wands, chem
+      guns , grenade launcher and syringe guns, and makes sure to  count revolver
+      and open-bolt chambered rounds correctly.
+  - bugfix: Lighting something with an energy or microfusion gun now updates the gun's
+      charge sprite
+  - bugfix: 'The microfusion gun menu can scroll now
+
+      :cl:
+
+      ## Pre-Merge Checklist
+
+      - [x] You tested this on a local server.
+
+      - [x] This code did not runtime during testing.
+
+      - [x] You documented all of your changes.'
+  - balance: The budget for syndicates stationed at outposts have increased. they
+      now have access to omnilathes and more agent id cards
+  - balance: 'also the lavaland syndicate base has fungal tb and the cure for it
+
+      :cl:
+
+      ## Pre-Merge Checklist
+
+      - [x] You tested this on a local server.
+
+      - [x] This code did not runtime during testing.
+
+      - [x] You documented all of your changes.'
+  - spellcheck: 'Whispering jester gun no longer says you can "remove" it''s "inbuilt"
+      suppressor
+
+      :cl:
+
+      <!-- Both :cl:''s are required for the changelog to work! You can put your name
+      to the right of the first :cl: if you want to overwrite your GitHub username
+      as author ingame. -->
+
+      <!-- You can use multiple of the same prefix (they''re only used for the icon
+      ingame) and delete the unneeded ones. Despite some of the tags, changelogs should
+      generally represent how a player might be affected by the changes rather than
+      a summary of the PR''s contents. -->
+
+      ## Pre-Merge Checklist
+
+      <!-- Don''t bother filling these in while creating your Pull Request, just click
+      the checkboxes after the Pull Request is opened and you are redirected to the
+      page. -->
+
+      - [x] You tested this on a local server.
+
+      - [x] This code did not runtime during testing.
+
+      - [x] You documented all of your changes.
+
+      <!-- Neither the compiler nor workflow checks are perfect at detecting runtimes
+      and errors. It is important to test your code/feature/fix locally. -->'
+  V2LenKagamine:
+  - code_imp: Slime-person cooldowns now use `SECONDS` proc so you don't have to convert
+      deci-seconds.
+  - balance: Sepia slime-people cooldown for major from 90 seconds to 120.
+  - balance: Sepia Timestop reaction duration 14 seconds -> 7 seconds.
+  - balance: Sepia-Chilled extract timestop 30 Seconds -> 9 Seconds
+  bonnedav:
+  - balance: Network Admin now spawns with the monitor decryption key.
+  - balance: Network Admin and RD can download any NTNET app.
+  - balance: Network Admin and RD can moderate the Newscaster along with Curator.
+  - balance: Newscaster PDA app can be downloaded by anyone.
+  - balance: Tcomms admin access is required to delete telecoms server message logs.
+  - bugfix: Request Console messages are now logged.
+2026-12-22:
+  EnterTheJake:
+  - bugfix: Level 3 cosmic fields now reflect point-blank shots and shots fired from
+      inside the field.
+  - bugfix: Cosmic fields no longer reflect their creator's own projectiles.
+2026-12-23:
+  SirNightKnight:
+  - rscadd: added a red HoS beret as a playtime/xp reward. given at 100 hours.

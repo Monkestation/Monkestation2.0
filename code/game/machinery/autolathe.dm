@@ -129,7 +129,7 @@
  *
  * * list/designs - the list of techweb designs we are trying to send to the UI
  */
-/obj/machinery/autolathe/proc/handle_designs(list/designs)
+/obj/machinery/autolathe/proc/handle_designs(list/designs, imported = FALSE)
 	PRIVATE_PROC(TRUE)
 
 	var/list/output = list()
@@ -164,7 +164,7 @@
 			"desc" = design.get_description(),
 			"cost" = cost,
 			"id" = design.id,
-			"categories" = design.category,
+			"categories" = imported ? (design.category | RND_CATEGORY_IMPORTED) : design.category,
 			"icon" = "[icon_size == size32x32 ? "" : "[icon_size] "][design.id]",
 			"customMaterials" = customMaterials
 		)
@@ -178,7 +178,7 @@
 
 	data["designs"] = handle_designs(stored_research.researched_designs)
 	if(imported_designs.len)
-		data["designs"] += handle_designs(imported_designs)
+		data["designs"] += handle_designs(imported_designs, imported = TRUE)
 	if(hacked)
 		data["designs"] += handle_designs(stored_research.hacked_designs)
 
@@ -230,7 +230,7 @@
 	if(isnull(design))
 		stack_trace("got passed an invalid design id: [design_id] and somehow made it past all checks")
 		return
-	if(!(design.build_type & AUTOLATHE))
+	if(!(design.build_type & AUTOLATHE) && !imported_designs[design_id])
 		say("This fabricator does not have the necessary keys to decrypt this design.")
 		return
 
@@ -449,7 +449,7 @@
 	for(var/datum/design/blueprint as anything in disky.blueprints)
 		if(!blueprint)
 			continue
-		if(blueprint.build_type & AUTOLATHE)
+		if(blueprint.can_import_to_autolathe())
 			imported_designs[blueprint.id] = TRUE
 		else
 			LAZYADD(not_imported, blueprint.name)

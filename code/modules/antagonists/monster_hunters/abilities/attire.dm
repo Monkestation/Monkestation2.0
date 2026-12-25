@@ -63,11 +63,16 @@
 
 /datum/action/cooldown/spell/huntsman_attire/cast(mob/living/carbon/human/cast_on)
 	. = ..()
+	playsound(cast_on, 'sound/effects/magic/phase_in_magick.ogg', vol = 75, vary = FALSE, extrarange = SHORT_RANGE_SOUND_EXTRARANGE, pressure_affected = FALSE)
+	addtimer(CALLBACK(src, PROC_REF(swap_attire), cast_on), 0.5 SECONDS) // syncs it to the sound
+
+/datum/action/cooldown/spell/huntsman_attire/proc/swap_attire(mob/living/carbon/human/cast_on)
+	if(QDELETED(cast_on) || cast_on != owner || cast_on.stat == DEAD)
+		return
 	if(length(pieces & cast_on.contents))
 		dismiss(cast_on)
 	else
 		manifest(cast_on)
-	playsound(cast_on, 'sound/effects/magic/paradoxskip.ogg', vol = 50, vary = FALSE, extrarange = SHORT_RANGE_SOUND_EXTRARANGE, pressure_affected = FALSE)
 	var/atom/movable/warp_effect/ripple = new(get_turf(cast_on))
 	ripple.transform = matrix().Scale(0.1)
 	animate(ripple, transform = matrix().Scale(1), alpha = 0, time = 0.6 SECONDS, easing = CUBIC_EASING | EASE_OUT)

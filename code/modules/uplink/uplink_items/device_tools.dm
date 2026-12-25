@@ -388,5 +388,5 @@
 	name = "Omnilathe"
 	desc = "A compact, deployable Omnilathe disguised as an emergency toolbox. Features an autolathe, ammo workbench, and can be upgraded with departmental techfab boards."
 	item = /obj/item/storage/toolbox/emergency/omnilathe
-	cost = 4
-	purchasable_from = ~(UPLINK_NUKE_OPS | UPLINK_CLOWN_OPS)
+	cost = 2
+	purchasable_from = ~UPLINK_CLOWN_OPS

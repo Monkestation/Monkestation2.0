@@ -32,7 +32,7 @@ ADMIN_VERB(flip_ghost_spawn, R_FUN, FALSE, "Toggle Centcom Spawning", "Toggles w
 	src.old_human_ref = WEAKREF(old_human)
 
 /mob/living/carbon/human/ghost/Initialize(mapload)
-	. = ..()
+	. = ..(mapload)
 	var/datum/action/cooldown/mob_cooldown/return_to_ghost/created_ability = new /datum/action/cooldown/mob_cooldown/return_to_ghost(src)
 	created_ability.Grant(src)
 	add_traits(innate_traits, INNATE_TRAIT)

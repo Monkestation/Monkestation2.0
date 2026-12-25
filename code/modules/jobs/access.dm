@@ -25,11 +25,18 @@
 
 	if(HAS_SILICON_ACCESS(accessor) && !ispAI(accessor))
 		if(!(ROLE_SYNDICATE in accessor.faction))
-			if((ACCESS_SYNDICATE in req_access) || (ACCESS_SYNDICATE_LEADER in req_access) || (ACCESS_SYNDICATE in req_one_access) || (ACCESS_SYNDICATE_LEADER in req_one_access))
+			if(requires_syndicate_access())
 				return FALSE
 			if(onSyndieBase() && loc != accessor)
 				return FALSE
 		return TRUE //AI can do whatever it wants
+	return FALSE
+
+/// Returns TRUE if using this needs any Syndicate access, which non-syndicate silicons can't bypass
+/atom/movable/proc/requires_syndicate_access()
+	for(var/syndicate_access in SSid_access.get_flag_access_list(ACCESS_FLAG_SYNDICATE))
+		if((syndicate_access in req_access) || (syndicate_access in req_one_access))
+			return TRUE
 	return FALSE
 
 // Check if an item has access to this object

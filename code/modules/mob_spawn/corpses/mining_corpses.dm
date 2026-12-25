@@ -24,6 +24,33 @@
 	outfit = select_outfit()
 	return ..()
 
+/obj/effect/mob_spawn/corpse/human/legioninfested/get_mob_species(mob/mob_possessor, apply_prefs)
+	if(ispath(outfit, /datum/outfit/consumed_miner))
+		return pick_weight(list(
+			/datum/species/human = 70,
+			/datum/species/lizard = 26,
+			/datum/species/fly = 2,
+			/datum/species/plasmaman = 2,
+		))
+	if(ispath(outfit, /datum/outfit/consumed_ashwalker))
+		return /datum/species/lizard/ashwalker
+	if(ispath(outfit, /datum/outfit/consumed_golem))
+		return pick(
+			/datum/species/golem/adamantine,
+			/datum/species/golem/diamond,
+			/datum/species/golem/gold,
+			/datum/species/golem/plasma,
+			/datum/species/golem/plasteel,
+			/datum/species/golem/plastitanium,
+			/datum/species/golem/silver,
+			/datum/species/golem/titanium,
+		)
+	if(ispath(outfit, /datum/outfit/consumed_shadowperson))
+		return /datum/species/shadow
+	if(ispath(outfit, /datum/outfit/consumed_heremoth))
+		return /datum/species/moth
+	return ..()
+
 /obj/effect/mob_spawn/corpse/human/legioninfested/special(mob/living/carbon/human/spawned_human)
 	. = ..()
 	var/obj/item/organ/internal/legion_tumour/cancer = new()
@@ -141,13 +168,7 @@
 	if(visualsOnly)
 		regular_uniform = TRUE //assume human
 	else
-		var/new_species_type = pick_weight(list(
-			/datum/species/human = 70,
-			/datum/species/lizard = 26,
-			/datum/species/fly = 2,
-			/datum/species/plasmaman = 2,
-		))
-		miner.set_species(new_species_type)
+		var/new_species_type = miner.dna.species.type
 		if(new_species_type != /datum/species/plasmaman)
 			regular_uniform = TRUE
 		else
@@ -197,8 +218,6 @@
 	uniform = /obj/item/clothing/under/costume/gladiator/ash_walker
 
 /datum/outfit/consumed_ashwalker/pre_equip(mob/living/carbon/human/ashwalker, visualsOnly = FALSE)
-	if(!visualsOnly)
-		ashwalker.set_species(/datum/species/lizard/ashwalker)
 	if(prob(95))
 		head = /obj/item/clothing/head/helmet/gladiator
 	else
@@ -271,17 +290,6 @@
 	//Oops! All randomized!
 
 /datum/outfit/consumed_golem/pre_equip(mob/living/carbon/human/golem, visualsOnly = FALSE)
-	if(!visualsOnly)
-		golem.set_species(pick(
-			/datum/species/golem/adamantine,
-			/datum/species/golem/diamond,
-			/datum/species/golem/gold,
-			/datum/species/golem/plasma,
-			/datum/species/golem/plasteel,
-			/datum/species/golem/plastitanium,
-			/datum/species/golem/silver,
-			/datum/species/golem/titanium,
-		))
 	if(prob(30))
 		glasses = pick_weight(list(
 			/obj/item/clothing/glasses/hud/diagnostic = 2,
@@ -336,11 +344,6 @@
 
 	accessory = /obj/item/clothing/accessory/medal/plasma/nobel_science
 
-/datum/outfit/consumed_shadowperson/pre_equip(mob/living/carbon/human/shadowperson, visualsOnly = FALSE)
-	if(visualsOnly)
-		return
-	shadowperson.set_species(/datum/species/shadow)
-
 /datum/outfit/consumed_cultist
 	name = "Legion-Consumed Cultist"
 	uniform = /obj/item/clothing/under/costume/roman
@@ -361,8 +364,6 @@
 	head = /obj/item/clothing/head/hooded/cult_hoodie/eldritch
 
 /datum/outfit/consumed_heremoth/pre_equip(mob/living/carbon/human/moth, visualsOnly = FALSE)
-	if(!visualsOnly)
-		moth.set_species(/datum/species/moth)
 	if(prob(70))
 		glasses = /obj/item/clothing/glasses/blindfold
 	if(prob(90))

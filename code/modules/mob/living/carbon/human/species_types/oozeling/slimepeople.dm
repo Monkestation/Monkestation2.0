@@ -39,7 +39,7 @@ GLOBAL_DATUM_INIT(slimeperson_managers, /alist, alist())
 
 	/// The manager instance used to link all of someone's slimeperson bodies.
 	var/datum/slimeperson_manager/manager
-	/// If TRUE, then the next `spec_life` will ensure that the slime body is added to the manager, if there is one.
+	/// If TRUE, then the next `on_life` will ensure that the slime body is added to the manager, if there is one.
 	/// Mostly a simple workaround for ensuring cloned/recreated bodies are properly linked.
 	var/needs_manager_update = FALSE
 
@@ -71,7 +71,9 @@ GLOBAL_DATUM_INIT(slimeperson_managers, /alist, alist())
 	manager = old_species.manager
 	needs_manager_update = TRUE
 
-/datum/species/oozeling/slime/spec_life(mob/living/carbon/human/slime, seconds_per_tick, times_fired)
+/datum/species/oozeling/slime/on_life(mob/living/carbon/human/slime, seconds_per_tick, times_fired)
+	if(HAS_TRAIT(slime, TRAIT_STASIS))
+		return
 	if(IS_BLOODSUCKER(slime))
 		return ..()
 	if(needs_manager_update && manager)

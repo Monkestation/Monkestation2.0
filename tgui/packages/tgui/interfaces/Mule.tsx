@@ -6,8 +6,8 @@ import {
   Section,
   Stack,
 } from 'tgui-core/components';
-import { capitalize } from 'tgui-core/string';
 import type { BooleanLike } from 'tgui-core/react';
+import { capitalize } from 'tgui-core/string';
 
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
@@ -17,7 +17,7 @@ type Data = {
   powerStatus: BooleanLike;
   cellPercent: number | null;
   load: BooleanLike;
-  loadName : string | null;
+  loadName: string | null;
   locked: BooleanLike;
   siliconUser: BooleanLike;
   mode: string;

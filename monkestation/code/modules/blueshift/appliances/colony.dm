@@ -227,6 +227,7 @@ GLOBAL_LIST_INIT(cracker_reactions, cracker_reactions_list())
 		into breathable oxygen. Handy for places where CO2 is all too common, and oxygen is all too hard to find."
 	icon = 'monkestation/code/modules/blueshift/icons/portable_machines.dmi'
 	circuit = null
+	cell = null
 	working_power = 1
 	/// Soundloop for while the thermomachine is turned on
 	var/datum/looping_sound/conditioner_running/soundloop

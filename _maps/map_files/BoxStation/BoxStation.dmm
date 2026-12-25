@@ -1,4 +1,24 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"aaa" = (
+/obj/machinery/vending/robotics,
+/turf/open/floor/iron,
+/area/station/science/robotics/mechbay)
+"aab" = (
+/obj/structure/closet/crate/mod,
+/turf/open/floor/iron/recharge_floor,
+/area/station/science/robotics/mechbay)
+"aac" = (
+/obj/effect/turf_decal/trimline/purple/filled/line{
+	dir = 8
+	},
+/obj/machinery/light/directional/west,
+/obj/structure/table,
+/obj/item/storage/belt/utility,
+/obj/item/borg/upgrade/rename,
+/obj/item/reagent_containers/cup/beaker/large,
+/obj/machinery/posialert/directional/west,
+/turf/open/floor/iron,
+/area/station/science/robotics/lab)
 "aag" = (
 /obj/machinery/light/small/directional/east,
 /turf/open/floor/iron/dark/airless,
@@ -37925,17 +37945,6 @@
 	},
 /turf/open/floor/iron/dark/textured,
 /area/station/command/heads_quarters/nt_rep)
-"mjR" = (
-/obj/effect/turf_decal/trimline/purple/filled/line{
-	dir = 8
-	},
-/obj/machinery/light/directional/west,
-/obj/structure/table,
-/obj/item/storage/belt/utility,
-/obj/item/borg/upgrade/rename,
-/obj/item/reagent_containers/cup/beaker/large,
-/turf/open/floor/iron,
-/area/station/science/robotics/lab)
 "mkf" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/structure/cable,
@@ -70272,10 +70281,6 @@
 /obj/structure/cable,
 /turf/open/floor/iron/white,
 /area/station/medical/medbay/central)
-"wxl" = (
-/obj/structure/closet/crate/mod,
-/turf/open/floor/iron,
-/area/station/science/robotics/mechbay)
 "wxo" = (
 /obj/machinery/atmospherics/pipe/heat_exchanging/simple{
 	dir = 4
@@ -115649,7 +115654,7 @@ hVF
 gSn
 ean
 fVX
-mjR
+aac
 rvW
 npm
 rDg
@@ -117705,11 +117710,11 @@ auK
 mxF
 iaT
 vvu
-blQ
+aab
 hBK
 sVO
 kuJ
-wxl
+aaa
 sSc
 vvQ
 oBr

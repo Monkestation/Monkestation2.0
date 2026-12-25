@@ -233,6 +233,7 @@ GLOBAL_DATUM_INIT(token_manager, /datum/token_manager, new)
 	src.requester_ckey = requester?.ckey
 	src.requester_client = requester.client
 	src.holder_ref = holder
+	RegisterSignal(holder, COMSIG_QDELETING, PROC_REF(on_holder_deleted))
 	src.details = details
 	src.tier = tier
 	src.is_donor_token = is_donor
@@ -257,6 +258,10 @@ GLOBAL_DATUM_INIT(token_manager, /datum/token_manager, new)
 	holder_ref = null
 	requester_client = null
 	return ..()
+
+/datum/token_request/proc/on_holder_deleted()
+	SIGNAL_HANDLER
+	qdel(src)
 
 /datum/token_request/proc/approve(mob/admin)
 	if(QDELETED(holder_ref))

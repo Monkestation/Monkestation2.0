@@ -284,6 +284,45 @@
 	)
 	departmental_flags = DEPARTMENT_BITFLAG_SECURITY
 
+/datum/design/mag_makarov
+	name = "Makarov Magazine (9mm) (Lethal)"
+	desc = "A 12 round magazine for the Makarov pistol."
+	id = "mag_makarov"
+	build_type = AUTOLATHE
+	materials = list(/datum/material/iron = SMALL_MATERIAL_AMOUNT * 25)
+	build_path = /obj/item/ammo_box/magazine/m9mm
+	category = list(
+		RND_CATEGORY_HACKED,
+		RND_CATEGORY_WEAPONS + RND_SUBCATEGORY_WEAPONS_AMMO,
+	)
+	departmental_flags = DEPARTMENT_BITFLAG_SECURITY
+
+/datum/design/mag_makarov/ap
+	name = "Makarov Armour Piercing Magazine (9mm AP) (Lethal)"
+	desc = "A 12 round armour piercing magazine for the Makarov pistol."
+	id = "mag_makarov_ap"
+	materials = list(
+		/datum/material/iron = SMALL_MATERIAL_AMOUNT * 20,
+		/datum/material/titanium = SMALL_MATERIAL_AMOUNT * 5,
+	)
+	build_path = /obj/item/ammo_box/magazine/m9mm/ap
+
+/datum/design/mag_makarov/hp
+	name = "Makarov Hollow Point Magazine (9mm HP) (Lethal)"
+	desc = "A 12 round hollow point magazine for the Makarov pistol."
+	id = "mag_makarov_hp"
+	build_path = /obj/item/ammo_box/magazine/m9mm/hp
+
+/datum/design/mag_makarov/fire
+	name = "Makarov Incendiary Magazine (9mm IC) (Lethal/Highly Destructive)"
+	desc = "A 12 round incendiary magazine for the Makarov pistol."
+	id = "mag_makarov_fire"
+	materials = list(
+		/datum/material/iron = SMALL_MATERIAL_AMOUNT * 20,
+		/datum/material/plasma = SMALL_MATERIAL_AMOUNT * 5,
+	)
+	build_path = /obj/item/ammo_box/magazine/m9mm/fire
+
 /datum/design/a40MM
 	name = "Light 40mm HE Grenade"
 	id = "a40mm"

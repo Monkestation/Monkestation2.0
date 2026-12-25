@@ -25,7 +25,10 @@
 	var/boom_warning = FALSE
 	var/datum/action/innate/ignite/ignite
 
-/datum/species/golem/plasma/spec_life(mob/living/carbon/human/H, seconds_per_tick, times_fired)
+/datum/species/golem/plasma/proc/on_life(mob/living/carbon/human/H, seconds_per_tick, times_fired)
+	SIGNAL_HANDLER
+	if(HAS_TRAIT(H, TRAIT_STASIS))
+		return
 	if(H.bodytemperature > 750)
 		if(!boom_warning && H.on_fire)
 			to_chat(H, span_userdanger("You feel like you could blow up at any moment!"))
@@ -42,15 +45,16 @@
 			H.gib()
 	if(H.fire_stacks < 2) //flammable
 		H.adjust_fire_stacks(0.5 * seconds_per_tick)
-	..()
 
 /datum/species/golem/plasma/on_species_gain(mob/living/carbon/C, datum/species/old_species)
 	..()
+	RegisterSignal(C, COMSIG_LIVING_LIFE, PROC_REF(on_life))
 	if(ishuman(C))
 		ignite = new
 		ignite.Grant(C)
 
 /datum/species/golem/plasma/on_species_loss(mob/living/carbon/C)
+	UnregisterSignal(C, COMSIG_LIVING_LIFE)
 	if(ignite)
 		ignite.Remove(C)
 	..()

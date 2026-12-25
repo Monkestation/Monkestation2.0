@@ -503,7 +503,7 @@ const ModParts = (props) => {
         return (
           <LabeledList.Item
             key={part.slot}
-            label={part.slot + ' Slot'}
+            label={`${part.slot} Slot`}
             buttons={
               <Button
                 selected={part.deployed}

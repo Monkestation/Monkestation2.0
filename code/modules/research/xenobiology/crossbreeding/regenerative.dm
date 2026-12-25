@@ -100,7 +100,7 @@ Regenerative extracts:
 			batteries += C
 	if(batteries.len)
 		var/obj/item/stock_parts/power_store/cell/ToCharge = pick(batteries)
-		ToCharge.charge = ToCharge.maxcharge
+		ToCharge.give(ToCharge.maxcharge)
 		to_chat(target, span_notice("You feel a strange electrical pulse, and one of your electrical items was recharged."))
 
 /obj/item/slimecross/regenerative/darkpurple

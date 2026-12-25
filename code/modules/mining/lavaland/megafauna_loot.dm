@@ -477,16 +477,16 @@
 			var/datum/color_palette/generic_colors/located = consumer.dna.color_palettes[/datum/color_palette/generic_colors]
 			located.mutant_color = "#A02720"
 			consumer.dna.features = list(
-				"tail_lizard" = "Dark Tiger",
-				"tail_human" = "None",
-				"snout" = "Sharp",
-				"horns" = "Curled",
-				"ears" = "None",
-				"wings" = "None",
-				"frills" = "None",
-				"spines" = "Long",
-				"body_markings" = "Dark Tiger Body",
-				"legs" = DIGITIGRADE_LEGS,
+				FEATURE_TAIL_LIZARD = "Dark Tiger",
+				FEATURE_TAIL_CAT = "None",
+				FEATURE_SNOUT = "Sharp",
+				FEATURE_HORNS = "Curled",
+				FEATURE_EARS = "None",
+				FEATURE_WINGS = "None",
+				FEATURE_FRILLS = "None",
+				FEATURE_SPINES = "Long",
+				FEATURE_LIZARD_MARKINGS = "Dark Tiger Body",
+				FEATURE_LEGS = DIGITIGRADE_LEGS,
 			)
 			consumer.set_eye_color("#FEE5A3")
 			consumer.set_species(/datum/species/lizard)

@@ -245,13 +245,13 @@
 		/obj/item/organ/external/horns = /datum/sprite_accessory/horns/angler::name,
 		/obj/item/organ/external/frills = /datum/sprite_accessory/frills/aquatic::name,
 	)
-	siren.dna.features["fish_tail_color"] = sanitize_hexcolor(rgb(
-		min(255, hex2num(copytext(copytext(siren.dna.features["fish_tail_color"], 2), 1, 3)) * COLOR_AMP_DARKER),
-		min(255, hex2num(copytext(copytext(siren.dna.features["fish_tail_color"], 2), 3, 5)) * COLOR_AMP_DARKER),
-		min(255, hex2num(copytext(copytext(siren.dna.features["fish_tail_color"], 2), 5, 7)) * COLOR_AMP_DARKER),
+	siren.dna.features[FEATURE_TAIL_FISH_COLOR] = sanitize_hexcolor(rgb(
+		min(255, hex2num(copytext(copytext(siren.dna.features[FEATURE_TAIL_FISH_COLOR], 2), 1, 3)) * COLOR_AMP_DARKER),
+		min(255, hex2num(copytext(copytext(siren.dna.features[FEATURE_TAIL_FISH_COLOR], 2), 3, 5)) * COLOR_AMP_DARKER),
+		min(255, hex2num(copytext(copytext(siren.dna.features[FEATURE_TAIL_FISH_COLOR], 2), 5, 7)) * COLOR_AMP_DARKER),
 	))
-	siren.dna.features["horns"] = siren.dna.species.external_organs[/obj/item/organ/external/horns]
-	siren.dna.features["frills"] = siren.dna.species.external_organs[/obj/item/organ/external/frills]
+	siren.dna.features[FEATURE_HORNS] = siren.dna.species.external_organs[/obj/item/organ/external/horns]
+	siren.dna.features[FEATURE_FRILLS] = siren.dna.species.external_organs[/obj/item/organ/external/frills]
 	for(var/obj/item/organ/special_organ as anything in list(
 		/obj/item/organ/internal/heart/carp,
 		/obj/item/organ/internal/lungs/fish/amphibious,
@@ -278,15 +278,15 @@
 		//more when i think of it
 	)))
 	siren.set_haircolor(sanitize_hexcolor(rgb(
-		min(255, hex2num(copytext(copytext(siren.dna.features["fish_tail_color"], 2), 1, 3)) * COLOR_AMP_BRIGHTER),
-		min(255, hex2num(copytext(copytext(siren.dna.features["fish_tail_color"], 2), 3, 5)) * COLOR_AMP_BRIGHTER),
-		min(255, hex2num(copytext(copytext(siren.dna.features["fish_tail_color"], 2), 5, 7)) * COLOR_AMP_BRIGHTER),
+		min(255, hex2num(copytext(copytext(siren.dna.features[FEATURE_TAIL_FISH_COLOR], 2), 1, 3)) * COLOR_AMP_BRIGHTER),
+		min(255, hex2num(copytext(copytext(siren.dna.features[FEATURE_TAIL_FISH_COLOR], 2), 3, 5)) * COLOR_AMP_BRIGHTER),
+		min(255, hex2num(copytext(copytext(siren.dna.features[FEATURE_TAIL_FISH_COLOR], 2), 5, 7)) * COLOR_AMP_BRIGHTER),
 	)))
 	siren.set_hair_gradient_style(/datum/sprite_accessory/gradient/reflected_inverse::name)
 	siren.set_hair_gradient_color(sanitize_hexcolor(rgb(
-		min(255, hex2num(copytext(copytext(siren.dna.features["fish_tail_color"], 2), 1, 3)) * COLOR_AMP_BRIGHT),
-		min(255, hex2num(copytext(copytext(siren.dna.features["fish_tail_color"], 2), 3, 5)) * COLOR_AMP_BRIGHT),
-		min(255, hex2num(copytext(copytext(siren.dna.features["fish_tail_color"], 2), 5, 7)) * COLOR_AMP_BRIGHT),
+		min(255, hex2num(copytext(copytext(siren.dna.features[FEATURE_TAIL_FISH_COLOR], 2), 1, 3)) * COLOR_AMP_BRIGHT),
+		min(255, hex2num(copytext(copytext(siren.dna.features[FEATURE_TAIL_FISH_COLOR], 2), 3, 5)) * COLOR_AMP_BRIGHT),
+		min(255, hex2num(copytext(copytext(siren.dna.features[FEATURE_TAIL_FISH_COLOR], 2), 5, 7)) * COLOR_AMP_BRIGHT),
 	)))
 	var/list/eyecolors = list("#ff0000", "#04ff58", "#ffe600", "#d400ff")
 	siren.set_eye_color(pick(eyecolors), pick(eyecolors))

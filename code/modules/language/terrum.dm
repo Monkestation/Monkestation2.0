@@ -15,5 +15,6 @@
 		"cho", "ar", "kas", "kal", "ra", "lom", "im", "'", "'", "'", "'", "bok",
 		"erev", "shlo", "lo", "ta", "im", "yom"
 	)
+	special_characters = list("'")
 	icon_state = "golem"
 	default_priority = 90

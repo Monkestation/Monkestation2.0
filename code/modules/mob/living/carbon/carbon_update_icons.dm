@@ -601,7 +601,7 @@
 	for(var/datum/bodypart_overlay/overlay as anything in bodypart_overlays)
 		if(!overlay.can_draw_on_bodypart(src, owner))
 			continue
-		. += "-[jointext(overlay.generate_icon_cache(), "-")]"
+		. += "-[jointext(overlay.icon_render_key(src), "-")]"
 	for(var/datum/bodypart_texture/texture as anything in bodypart_textures)
 		if(texture.can_texture_bodypart(src))
 			. += "-[texture.icon_render_key()]"
@@ -618,6 +618,9 @@
 	. += "[husk_type]"
 	. += "-husk"
 	. += "-[body_zone]"
+	for(var/datum/bodypart_overlay/overlay as anything in bodypart_overlays)
+		if(overlay.can_draw_on_bodypart(src, owner))
+			. += "-[jointext(overlay.icon_render_key(src), "-")]"
 	if(ishuman(owner))
 		var/mob/living/carbon/human/human_owner = owner
 		. += "-[human_owner.mob_height]"

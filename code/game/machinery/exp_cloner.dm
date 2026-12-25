@@ -165,7 +165,7 @@
 	RETURN_TYPE(/image)
 	if(!istype(clone_dna) || QDELING(clone_dna))
 		return
-	var/key = copytext_char(md5("[clone_dna.unique_identity][clone_dna.unique_features][clone_dna.species.type][clone_dna.body_height]"), 1, 8)
+	var/key = copytext_char(md5("[clone_dna.unique_identity][clone_dna.unique_features][clone_dna.species.type]"), 1, 8)
 	var/image/preview = LAZYACCESS(cached_clone_images, key)
 	if(!isnull(preview))
 		return preview

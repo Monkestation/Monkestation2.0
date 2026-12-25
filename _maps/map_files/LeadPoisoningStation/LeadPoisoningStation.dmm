@@ -1,4 +1,24 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"aaa" = (
+/obj/machinery/vending/robotics,
+/turf/open/floor/iron,
+/area/station/science/robotics/lab)
+"aab" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/vending/wardrobe/robo_wardrobe,
+/turf/open/floor/iron,
+/area/station/science/robotics/lab)
+"aac" = (
+/obj/structure/table/reinforced,
+/obj/item/pai_card,
+/obj/item/pai_card,
+/obj/item/pai_card,
+/obj/effect/turf_decal/tile/purple/half/contrasted{
+	dir = 1
+	},
+/obj/machinery/posialert/directional/north,
+/turf/open/floor/iron/white,
+/area/station/science/robotics/lab)
 "aah" = (
 /obj/machinery/atmospherics/pipe/smart/simple/scrubbers/visible,
 /turf/closed/wall/r_wall,
@@ -29752,10 +29772,6 @@
 /obj/effect/decal/cleanable/blood,
 /turf/open/floor/iron/diagonal,
 /area/station/hallway/primary/central)
-"olu" = (
-/obj/effect/decal/cleanable/dirt,
-/turf/open/floor/iron,
-/area/station/science/robotics/lab)
 "olz" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
@@ -48013,16 +48029,6 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/plating,
 /area/station/maintenance/port/central)
-"xbj" = (
-/obj/structure/table/reinforced,
-/obj/item/pai_card,
-/obj/item/pai_card,
-/obj/item/pai_card,
-/obj/effect/turf_decal/tile/purple/half/contrasted{
-	dir = 1
-	},
-/turf/open/floor/iron/white,
-/area/station/science/robotics/lab)
 "xbE" = (
 /obj/structure/table/reinforced/plasmarglass,
 /obj/item/toy/mecha/darkhonk,
@@ -133751,7 +133757,7 @@ tkG
 jaG
 jGX
 ctS
-wEI
+aaa
 qrf
 nSe
 uOJ
@@ -134258,14 +134264,14 @@ fJO
 uEt
 iuj
 nSe
-xbj
+aac
 lVE
 ldm
 xWP
 cdJ
 fDa
 iMi
-olu
+aab
 kdi
 nSe
 doS

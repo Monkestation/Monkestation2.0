@@ -35,6 +35,7 @@ type JournalEntry = {
 
 type Info = {
   weapon_claimed: BooleanLike;
+  claimed_martial_art: BooleanLike;
   rabbits_spotted: number;
   rabbits_remaining: number;
   all_completed: BooleanLike;
@@ -260,25 +261,41 @@ const WeaponPicker = () => {
 
 const HuntersGuide = () => {
   const {
-    data: { rabbits_spotted, rabbits_remaining },
+    data: { rabbits_spotted, rabbits_remaining, claimed_martial_art },
   } = useBackend<Info>();
   return (
     <>
       <Section title="Your Duty">
         <Box className="AntagInfoMonsterHunter__yapping">
           <p>
-            You are my pawn, and a pawn has exactly one road. First, a weapon:
-            claim one at the bottom of the <b>Hunt</b> tab. It will come up
-            through a rabbit hole. Should you lose it, <b>Mind Your Things</b>{' '}
-            fetches it back. Do try not to lose it.
+            {claimed_martial_art ? (
+              <>
+                You are my pawn, and a pawn has exactly one road. You chose no
+                blade at all - only your bare hands and <b>Throat Lunge</b> in
+                place of a tool. Keep both hands empty when you fight, and do
+                try not to make a mess of the carpet.
+              </>
+            ) : (
+              <>
+                You are my pawn, and a pawn has exactly one road. First, a
+                weapon: claim one at the bottom of the <b>Hunt</b> tab. A trick
+                weapon will come up through a rabbit hole, and{' '}
+                <b>Mind Your Things</b> fetches it back should you lose it. If
+                you take <b>The Ordinary Rabbit</b> instead, you go bare-handed
+                and get <b>Throat Lunge</b> in its place.
+              </>
+            )}
           </p>
           <p>
             There are <b>{rabbits_spotted + rabbits_remaining} rifts</b> under
             my floors. Use the <b>Red Queen card</b> in your hand and it will
             tell you how warm you are, and how many floors up or down. When you
-            find one, strike it with your weapon and hold perfectly still until
-            it <b>opens</b>. It takes a while. People will watch you do it. Let
-            them.
+            find one,{' '}
+            {claimed_martial_art
+              ? 'tear at it with your bare hands'
+              : 'strike it with your weapon (or tear at it bare-handed)'}{' '}
+            and hold perfectly still until it <b>opens</b>. It takes a while.
+            People will watch you do it. Let them.
           </p>
           <p>
             Every rift names one of your prey in the <b>Journal</b>, puts a{' '}
@@ -319,9 +336,19 @@ const HuntersGuide = () => {
             moment.
           </p>
           <p>
-            Set your weapon on the <b>forge in Wonderland</b>, then offer the
-            forge a rabbit eye. Three eyes, three improvements. A fourth would
-            be greedy.
+            {claimed_martial_art ? (
+              <>
+                Offer a rabbit eye directly to the empty{' '}
+                <b>forge in Wonderland</b> to sharpen your hands. Three eyes,
+                three improvements. A fourth would be greedy.
+              </>
+            ) : (
+              <>
+                Set your weapon on the <b>forge in Wonderland</b> (or leave it
+                empty, if you chose bare hands), then offer the forge a rabbit
+                eye. Three eyes, three improvements. A fourth would be greedy.
+              </>
+            )}
           </p>
         </Box>
       </Section>

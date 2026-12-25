@@ -52,9 +52,6 @@
 /// All armors, preferable in the order as seen above
 #define ARMOR_LIST_ALL(...) list(ACID, BIO, BOMB, BULLET, CONSUME, ENERGY, FIRE, LASER, MELEE, WOUND)
 
-/// Blacklist for certain objects being used with anti-drop implants or superglue - currently only d-swords.
-#define ANTI_DROP_BLACKLIST(...) list(/obj/item/dualsaber)
-
 //bitflag damage defines used for suicide_act
 #define BRUTELOSS (1<<0)
 #define FIRELOSS (1<<1)
@@ -151,6 +148,11 @@ DEFINE_BITFIELD(status_flags, list(
 #define THROWN_PROJECTILE_ATTACK 4
 /// We're being tackled or leaped at.
 #define LEAP_ATTACK 5
+
+/// Chance for an energy blade to block a leap, such as a pounce or a charge
+#define ENERGY_BLADE_LEAP_BLOCK_CHANCE 50
+/// Tackle skill of a body thrown at someone holding an energy blade, same as rocket gloves
+#define TACKLE_IMPACT 7
 
 /// Used in check block to get what mob is attacking the blocker.
 #define GET_ASSAILANT(weapon) (get(weapon, /mob/living))

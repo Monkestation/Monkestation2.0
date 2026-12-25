@@ -96,6 +96,9 @@
 /datum/client_interface/proc/check_drag_proximity(atom/dragging, atom/over, src_location, over_location, src_control, over_control, params)
 	return FALSE
 
+/datum/client_interface/proc/update_parallax_prefs()
+	return
+
 /datum/client_interface/proc/punish_log(whom, punishment)
 	var/msg = "[key_name_admin(src)] punished [key_name_admin(whom)] with [punishment]."
 	message_admins(msg)

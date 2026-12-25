@@ -51,6 +51,7 @@
 	var/payment_department = ACCOUNT_SEC
 	///what sound we play when stunning
 	var/stun_sound = 'sound/items/weapons/egloves.ogg'
+	var/stun_stamina_damage = 60
 	///The type of cuffs we use on criminals after making arrests
 	var/cuff_type = /obj/item/restraints/handcuffs/cable/zipties/used
 
@@ -257,6 +258,7 @@
 /mob/living/basic/bot/secbot/proc/add_arrest_component()
 	AddComponent(/datum/component/stun_n_cuff,\
 		stun_sound = stun_sound,\
+		stamina_damage = stun_stamina_damage,\
 		post_stun_callback = CALLBACK(src, PROC_REF(post_stun)),\
 		post_arrest_callback = CALLBACK(src, PROC_REF(post_arrest)),\
 		handcuff_type = cuff_type,\

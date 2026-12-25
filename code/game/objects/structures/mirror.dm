@@ -106,7 +106,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/mirror, 28)
 
 /obj/structure/mirror/proc/change_beard(mob/living/carbon/human/beard_dresser)
 	if(beard_dresser.physique != FEMALE && !magical_mirror)
-		var/new_style = tgui_input_list(beard_dresser, "Select a facial hairstyle", "Grooming", GLOB.facial_hairstyles_list)
+		var/new_style = tgui_input_list(beard_dresser, "Select a facial hairstyle", "Grooming", SSaccessories.facial_hairstyles_list)
 		if(isnull(new_style))
 			return TRUE
 		if(HAS_TRAIT(beard_dresser, TRAIT_SHAVED))
@@ -121,7 +121,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/mirror, 28)
 		beard_dresser.set_facial_hairstyle("Shaved", update = TRUE)
 
 /obj/structure/mirror/proc/change_hair(mob/living/carbon/human/hairdresser)
-	var/new_style = tgui_input_list(hairdresser, "Select a hairstyle", "Grooming", GLOB.hairstyles_list)
+	var/new_style = tgui_input_list(hairdresser, "Select a hairstyle", "Grooming", SSaccessories.hairstyles_list)
 	if(isnull(new_style))
 		return TRUE
 	if(HAS_TRAIT(hairdresser, TRAIT_BALD))
@@ -156,15 +156,14 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/mirror, 28)
 		var/new_s_tone = tgui_input_list(race_changer, "Choose your skin tone", "Race change", GLOB.skin_tones)
 		if(new_s_tone)
 			race_changer.skin_tone = new_s_tone
-			race_changer.dna.update_ui_block(DNA_SKIN_TONE_BLOCK)
+			race_changer.dna.update_ui_block(/datum/dna_block/identity/skin_tone)
 	else if(HAS_TRAIT(race_changer, TRAIT_MUTANT_COLORS) && !HAS_TRAIT(race_changer, TRAIT_FIXED_MUTANT_COLORS))
-		var/new_mutantcolor = tgui_color_picker(race_changer, "Choose your skin color:", "Race change", race_changer.dna.features["mcolor"])
+		var/new_mutantcolor = tgui_color_picker(race_changer, "Choose your skin color:", "Race change", race_changer.dna.features[FEATURE_MUTANT_COLOR])
 		if(new_mutantcolor)
 			var/list/mutant_hsv = rgb2hsv(new_mutantcolor)
 
 			if(mutant_hsv[3] >= 50) // mutantcolors must be bright
-				race_changer.dna.features["mcolor"] = sanitize_hexcolor(new_mutantcolor)
-				race_changer.dna.update_uf_block(DNA_MUTANT_COLOR_BLOCK)
+				race_changer.dna.features[FEATURE_MUTANT_COLOR] = sanitize_hexcolor(new_mutantcolor)
 
 			else
 				to_chat(race_changer, span_notice("Invalid color. Your color is not bright enough."))
@@ -199,7 +198,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/mirror, 28)
 	if(chosen_physique && chosen_physique != "Wizards Don't Need Gender")
 		user.physique = (chosen_physique == "Warlock Physique") ? MALE : FEMALE
 
-	user.dna.update_ui_block(DNA_GENDER_BLOCK)
+	user.dna.update_ui_block(/datum/dna_block/identity/gender)
 	user.update_body(is_creating = TRUE) // or else physique won't change properly
 	user.update_mutations_overlay() //(hulk male/female)
 	user.update_clothing(ITEM_SLOT_ICLOTHING) // update gender shaped clothing
@@ -209,8 +208,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/mirror, 28)
 	if(isnull(new_eye_color))
 		return TRUE
 	user.set_eye_color(sanitize_hexcolor(new_eye_color))
-	user.dna.update_ui_block(DNA_EYE_COLOR_LEFT_BLOCK)
-	user.dna.update_ui_block(DNA_EYE_COLOR_RIGHT_BLOCK)
+	user.dna.update_ui_block(/datum/dna_block/identity/eye_colors)
 	user.update_body()
 	to_chat(user, span_notice("You gaze at your new eyes with your new eyes. Perfect!"))
 
@@ -323,12 +321,12 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/mirror, 28)
 
 	if(new_hair_color)
 		user.set_haircolor(sanitize_hexcolor(new_hair_color), update = FALSE)
-		user.dna.update_ui_block(DNA_HAIR_COLOR_BLOCK)
+		user.dna.update_ui_block(/datum/dna_block/identity/hair_color)
 	if(user.physique == MALE)
 		var/new_face_color = tgui_color_picker(user, "Choose your facial hair color", "Hair Color", user.facial_hair_color)
 		if(new_face_color)
 			user.set_facial_haircolor(sanitize_hexcolor(new_face_color), update = FALSE)
-			user.dna.update_ui_block(DNA_FACIAL_HAIR_COLOR_BLOCK)
+			user.dna.update_ui_block(/datum/dna_block/identity/facial_color)
 	user.update_body_parts()
 
 /obj/structure/mirror/magic/lesser/Initialize(mapload)

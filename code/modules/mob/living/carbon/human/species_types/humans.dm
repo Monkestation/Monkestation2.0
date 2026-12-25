@@ -1,7 +1,7 @@
 /datum/species/human
 	name = "\improper Human"
 	id = SPECIES_HUMAN
-	mutant_bodyparts = list("wings" = "None")
+	mutant_bodyparts = list(FEATURE_WINGS = "None")
 	inherent_traits = list(
 		TRAIT_USES_SKINTONES,
 	)

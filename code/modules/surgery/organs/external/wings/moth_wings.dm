@@ -5,7 +5,7 @@
 
 	preference = "feature_moth_wings"
 
-	dna_block = DNA_MOTH_WINGS_BLOCK
+	dna_block = /datum/dna_block/feature/accessory/moth_wing
 
 	bodypart_overlay = /datum/bodypart_overlay/mutant/wings/moth
 
@@ -79,7 +79,7 @@
 
 ///Moth wing bodypart overlay, including burn functionality!
 /datum/bodypart_overlay/mutant/wings/moth
-	feature_key = "moth_wings"
+	feature_key = FEATURE_MOTH_WINGS
 	layers = list(
 		EXTERNAL_BEHIND = BODY_BEHIND_LAYER,
 		EXTERNAL_FRONT = BODY_FRONT_LAYER,
@@ -96,10 +96,9 @@
 
 	burn_datum = fetch_sprite_datum(burn_datum)
 
-/datum/bodypart_overlay/mutant/wings/moth/get_global_feature_list()
-	return GLOB.moth_wings_list
-
-/datum/bodypart_overlay/mutant/wings/moth/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner)
+/datum/bodypart_overlay/mutant/wings/moth/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner, mob/living/carbon/owner)
+	if(!..())
+		return FALSE
 	var/mob/living/carbon/human/human = bodypart_owner.owner
 	if(!istype(human))
 		return TRUE

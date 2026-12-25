@@ -647,7 +647,7 @@ export const BigManipulator = () => {
                 onClick={() => act('disk_eject')}
               >
                 {data.disk_inserted
-                  ? 'floppy drive (tasks: ' + data.disk_task_count + ')'
+                  ? `floppy drive (tasks: ${data.disk_task_count})`
                   : 'No drives inserted'}
               </Button>
             </Stack.Item>

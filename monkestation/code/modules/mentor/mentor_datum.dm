@@ -121,7 +121,7 @@ GLOBAL_PROTECT(mentor_href_token)
 		log_admin("[key_name(usr)][msg]")
 		return
 	if(owner)
-		GLOB.admins -= owner
+		GLOB.mentors -= owner
 		owner.remove_mentor_verbs()
 		owner.mentor_datum = null
 		owner = null

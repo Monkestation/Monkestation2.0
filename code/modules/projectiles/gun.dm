@@ -412,6 +412,9 @@
 #undef AKIMBO_PENALTY_SCALING
 #undef AKIMBO_MAX_BONUS_SPREAD
 
+/obj/item/gun/proc/get_shots_ready()
+	return null
+
 /obj/item/gun/proc/check_botched(mob/living/user, atom/target)
 	if(clumsy_check)
 		if(istype(user))

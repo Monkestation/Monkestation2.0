@@ -14,8 +14,7 @@
 				"behavior": "/datum/bt_node/ai_behavior/move_to_target",
 				"vars": {
 					"target_key": "BB_BASIC_MOB_REINFORCEMENT_TARGET",
-					"required_dist": 0,
-					"finish_on_arrival": false
+					"required_dist": 0
 				}
 			},
 			{

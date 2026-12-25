@@ -86,6 +86,9 @@
 		return
 	. = ..()
 
+/obj/item/gun/magic/get_shots_ready()
+	return charges
+
 /obj/item/gun/magic/can_shoot()
 	return charges
 
@@ -125,6 +128,7 @@
 	charges++
 	if(charges == 1)
 		recharge_newshot()
+	update_appearance()
 	return 1
 
 

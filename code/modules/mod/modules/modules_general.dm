@@ -892,7 +892,7 @@
 
 /obj/item/mod/module/shock_absorber
 	name = "MOD shock absorption module"
-	desc = "A module that makes the user resistant to stun batons and tasers."
+	desc = "A module that makes the user resistant to stun batons and tasers, and harder to tackle."
 	icon_state = "no_baton"
 	complexity = 1
 	use_energy_cost = DEFAULT_CHARGE_DRAIN
@@ -900,13 +900,11 @@
 	required_slots = list(ITEM_SLOT_BACK|ITEM_SLOT_BELT)
 
 /obj/item/mod/module/shock_absorber/on_part_activation()
-	ADD_TRAIT(mod.wearer, TRAIT_BATON_RESISTANCE, REF(src))
-	ADD_TRAIT(mod.wearer, TRAIT_TASER_RESISTANCE, REF(src))
+	mod.wearer.add_traits(list(TRAIT_BATON_RESISTANCE, TRAIT_TASER_RESISTANCE, TRAIT_TACKLING_STURDY_DEFENDER), REF(src))
 	RegisterSignal(mod.wearer, COMSIG_LIVING_MINOR_SHOCK, PROC_REF(mob_batoned))
 
 /obj/item/mod/module/shock_absorber/on_part_deactivation(deleting)
-	REMOVE_TRAIT(mod.wearer, TRAIT_BATON_RESISTANCE, REF(src))
-	REMOVE_TRAIT(mod.wearer, TRAIT_TASER_RESISTANCE, REF(src))
+	mod.wearer.remove_traits(list(TRAIT_BATON_RESISTANCE, TRAIT_TASER_RESISTANCE, TRAIT_TACKLING_STURDY_DEFENDER), REF(src))
 	UnregisterSignal(mod.wearer, COMSIG_LIVING_MINOR_SHOCK)
 
 /obj/item/mod/module/shock_absorber/proc/mob_batoned(datum/source)

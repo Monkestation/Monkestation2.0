@@ -4,12 +4,12 @@
 	/// the list of external organs covered
 	var/list/external_slots = list()
 
-/datum/sprite_accessory/body_markings
+/datum/sprite_accessory/lizard_markings
 	palette = /datum/color_palette/generic_colors
 	palette_key = MUTANT_COLOR_SECONDARY
 	fallback_key = MUTANT_COLOR
 
-/datum/sprite_accessory/body_markings/light_belly
+/datum/sprite_accessory/lizard_markings/light_belly
 	name = "Light Belly"
 	body_slots = list(BODY_ZONE_HEAD)
 	external_slots = list(ORGAN_SLOT_EXTERNAL_TAIL)
@@ -17,7 +17,7 @@
 	icon_state = "lbelly"
 	gender_specific = TRUE
 
-/datum/sprite_accessory/body_markings/glow_belly
+/datum/sprite_accessory/lizard_markings/glow_belly
 	name = "Glow Belly"
 	body_slots = list(BODY_ZONE_HEAD)
 	external_slots = list(ORGAN_SLOT_EXTERNAL_TAIL)

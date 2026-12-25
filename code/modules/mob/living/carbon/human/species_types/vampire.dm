@@ -17,7 +17,7 @@
 		TRAIT_USES_SKINTONES
 	)
 	inherent_biotypes = MOB_UNDEAD|MOB_HUMANOID
-	mutant_bodyparts = list("wings" = "None")
+	mutant_bodyparts = list(FEATURE_WINGS = "None")
 	changesource_flags = MIRROR_BADMIN | WABBAJACK | ERT_SPAWN
 	exotic_bloodtype = BLOOD_TYPE_VAMPIRE
 	blood_deficiency_drain_rate = BLOOD_DEFICIENCY_MODIFIER // vampires already passively lose blood, so this just makes them lose it slightly more quickly when they have blood deficiency.
@@ -41,6 +41,7 @@
 	to_chat(new_vampire, "[info_text]")
 	new_vampire.update_body(0)
 	RegisterSignal(new_vampire, COMSIG_MOB_APPLY_DAMAGE_MODIFIERS, PROC_REF(damage_weakness))
+	RegisterSignal(new_vampire, COMSIG_LIVING_LIFE, PROC_REF(on_life))
 	if(new_vampire.hud_used)
 		on_hud_created(new_vampire)
 	else
@@ -48,11 +49,17 @@
 
 /datum/species/vampire/on_species_loss(mob/living/carbon/human/C, datum/species/new_species, pref_load)
 	. = ..()
-	UnregisterSignal(C, COMSIG_MOB_APPLY_DAMAGE_MODIFIERS)
+	UnregisterSignal(C, list(
+		COMSIG_MOB_APPLY_DAMAGE_MODIFIERS,
+		COMSIG_MOB_HUD_CREATED,
+		COMSIG_LIVING_LIFE,
+	))
 	QDEL_NULL(blood_display)
 
-/datum/species/vampire/spec_life(mob/living/carbon/human/vampire, seconds_per_tick, times_fired)
-	. = ..()
+/datum/species/vampire/proc/on_life(mob/living/carbon/human/vampire, seconds_per_tick, times_fired)
+	SIGNAL_HANDLER
+	if(HAS_TRAIT(vampire, TRAIT_STASIS))
+		return
 	if(istype(vampire.loc, /obj/structure/closet/crate/coffin))
 		vampire.heal_overall_damage(brute = 2 * seconds_per_tick, burn = 2 * seconds_per_tick, required_bodytype = BODYTYPE_ORGANIC)
 		vampire.adjustToxLoss(-2 * seconds_per_tick)

@@ -27,7 +27,7 @@
 
 
 /**
- * Moves to BB_CURRENT_HOME and inhabits it (ai_interact). Clears BB_CURRENT_HOME on failure.
+ * Inhabits the adjacent hive in BB_TARGET_HOME and makes it BB_CURRENT_HOME. Clears BB_TARGET_HOME on failure.
  * Must be in range (adjacent) to work. Returns FAILURE if home is gone or full.
  */
 /datum/bt_node/ai_behavior/inhabit_hive
@@ -35,20 +35,23 @@
 
 /datum/bt_node/ai_behavior/inhabit_hive/perform(seconds_per_tick, datum/ai_controller/controller)
 	var/mob/living/basic/bee/bee_pawn = controller.pawn
-	var/obj/structure/beebox/home = controller.blackboard[BB_CURRENT_HOME]
+	var/obj/structure/beebox/home = controller.blackboard[BB_TARGET_HOME]
 	if(QDELETED(home))
 		return AI_BEHAVIOR_DELAY | AI_BEHAVIOR_FAILED
 	if(!home.habitable(bee_pawn))
 		return AI_BEHAVIOR_DELAY | AI_BEHAVIOR_FAILED
 	if(!bee_pawn.Adjacent(home))
 		return AI_BEHAVIOR_DELAY | AI_BEHAVIOR_FAILED
-	INVOKE_ASYNC(controller, TYPE_PROC_REF(/datum/ai_controller, ai_interact), home, FALSE)
+	bee_pawn.handle_habitation(home)
+	if(bee_pawn.beehome != home)
+		return AI_BEHAVIOR_DELAY | AI_BEHAVIOR_FAILED
+	controller.set_blackboard_key(BB_CURRENT_HOME, home)
 	return AI_BEHAVIOR_DELAY | AI_BEHAVIOR_SUCCEEDED
 
 /datum/bt_node/ai_behavior/inhabit_hive/finish_action(datum/ai_controller/controller, succeeded, ...)
 	. = ..()
 	if(!succeeded)
-		controller.clear_blackboard_key(BB_CURRENT_HOME)
+		controller.clear_blackboard_key(BB_TARGET_HOME)
 
 ///Chance to leave or enter hive
 /datum/bt_node/ai_behavior/enter_exit_hive

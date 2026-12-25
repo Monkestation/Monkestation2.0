@@ -13,17 +13,52 @@
 	AddElement(/datum/element/manufacturer_examine, COMPANY_ALLSTAR)
 
 /obj/item/gun/energy/laser/cannon
-	name = "\improper Allstar SC-1B laser cannon"
-	desc = "An advanced energy-based laser cannon that fires heavily concentrated beams of light which pass through glass and thin metal."
+	name = "laser cannon"
+	desc = "A heavy duty laser cannon." //OG laser cannon from 2016. 40 damage lasers per shot... welcome back. Sadly it's admin only
 	icon_state = "lasercannon"
 	inhand_icon_state = null
 	worn_icon_state = null
-	ammo_type = list(/obj/item/ammo_casing/energy/laser/hitscan)
-	fire_delay = 10
-	ammo_x_offset = 3
+	force = 10
 	weapon_weight = WEAPON_HEAVY
+	slot_flags = ITEM_SLOT_BACK | ITEM_SLOT_SUITSTORE
+	ammo_type = list(/obj/item/ammo_casing/energy/laser/heavy)
+	ammo_x_offset = 3
 	shaded_charge = FALSE
-	slot_flags = ITEM_SLOT_BACK
+
+/obj/item/gun/energy/laser/cannon/Initialize(mapload)
+	. = ..()
+	AddComponent(/datum/component/scope, range_modifier = 3)
+
+/obj/item/gun/energy/laser/cannon/hitscan
+	name = "\improper Allstar SC-1B laser cannon"
+	desc = "An advanced energy-based laser cannon that fires heavily concentrated beams of light which pass through glass and thin metal."
+	ammo_type = list(/obj/item/ammo_casing/energy/laser/hitscan, /obj/item/ammo_casing/energy/laser/accelerator)
+
+/obj/item/gun/energy/laser/cannon/accelerator
+	name = "accelerator laser cannon"
+	desc = "An advanced laser cannon that does more damage the farther away the target is." //Findable in space ruins
+	ammo_type = list(/obj/item/ammo_casing/energy/laser/accelerator)
+	pin = null
+
+/obj/item/ammo_casing/energy/laser/accelerator
+	projectile_type = /obj/projectile/beam/laser/accelerator
+	e_cost = LASER_SHOTS(4, STANDARD_CELL_CHARGE) // triple cost
+	delay = 2 SECONDS
+	select_name = "accelerator"
+	fire_sound = 'sound/items/weapons/lasercannonfire.ogg'
+	firing_effect_type = null
+
+/obj/projectile/beam/laser/accelerator
+	name = "accelerator laser"
+	icon_state = null
+	hitscan = TRUE
+	range = 255
+	damage = 6
+	var/damage_cap = 75
+
+/obj/projectile/beam/laser/accelerator/reduce_range()
+	..()
+	damage = min(damage + 7, damage_cap)
 
 /obj/item/gun/energy/laser/lasrifle
 	name = "laser rifle"
@@ -152,44 +187,6 @@
 	. = ..()
 	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(playsound), src, 'sound/items/weapons/gun/shotgun/rack.ogg', 30, TRUE), 0.2 SECONDS)
 
-///Laser Cannon
-
-/obj/item/gun/energy/lasercannon
-	name = "accelerator laser cannon"
-	desc = "An advanced laser cannon that does more damage the farther away the target is."
-	icon_state = "lasercannon"
-	inhand_icon_state = null
-	worn_icon_state = null
-	w_class = WEIGHT_CLASS_BULKY
-	force = 10
-	flags_1 = CONDUCT_1
-	slot_flags = ITEM_SLOT_BACK
-	ammo_type = list(/obj/item/ammo_casing/energy/laser/accelerator)
-	pin = null
-	ammo_x_offset = 3
-
-/obj/item/gun/energy/lasercannon/give_manufacturer_examine()
-	AddElement(/datum/element/manufacturer_examine, COMPANY_ALLSTAR)
-
-/obj/item/ammo_casing/energy/laser/accelerator
-	projectile_type = /obj/projectile/beam/laser/accelerator
-	select_name = "accelerator"
-	fire_sound = 'sound/items/weapons/lasercannonfire.ogg'
-
-/obj/projectile/beam/laser/accelerator
-	name = "accelerator laser"
-	icon_state = "scatterlaser"
-	range = 255
-	damage = 6
-	var/size_per_tile = 0.1
-	var/max_scale = 4
-
-/obj/projectile/beam/laser/accelerator/reduce_range()
-	..()
-	damage += 7
-	transform = matrix()
-	transform *= min(1 + (maximum_range - range) * size_per_tile, max_scale)
-
 ///X-ray gun
 
 /obj/item/gun/energy/xray
@@ -249,7 +246,7 @@
 	ammo_x_offset = 1
 	obj_flags = UNIQUE_RENAME
 	w_class = WEIGHT_CLASS_NORMAL
-	dual_wield_spread = 10 //as intended by the coders
+	dual_wield_spread = 5 //as intended by the coders
 
 /obj/item/gun/energy/laser/thermal/add_bayonet_point()
 	AddComponent(/datum/component/bayonet_attachable, offset_x = 19, offset_y = 13)
@@ -257,6 +254,15 @@
 /obj/item/gun/energy/laser/thermal/Initialize(mapload)
 	. = ..()
 	AddElement(/datum/element/empprotection, EMP_PROTECT_SELF|EMP_PROTECT_CONTENTS)
+	AddComponent( \
+		/datum/component/gun_crank, \
+		charging_cell = get_cell(), \
+		spin_to_win = TRUE, \
+		charge_amount = LASER_SHOTS(8, STANDARD_CELL_CHARGE), \
+		cooldown_time = 0.8 SECONDS, \
+		charge_sound = 'sound/items/weapons/kinetic_reload.ogg', \
+		charge_sound_cooldown_time = 0.8 SECONDS, \
+	)
 
 /obj/item/gun/energy/laser/thermal/add_seclight_point()
 	AddComponent(/datum/component/seclite_attachable, \
@@ -268,15 +274,19 @@
 /obj/item/gun/energy/laser/thermal/inferno //the magma gun
 	name = "inferno pistol"
 	desc = "A modified handcannon with a metamorphic reserve of decommissioned weaponized nanites. Spit globs of molten angry robots into the bad guys. \
-		While it doesn't manipulate temperature in and of itself, it does cause an violent eruption in anyone who is severely cold."
+		While it doesn't manipulate temperature in and of itself, it does cause an violent eruption in anyone who is severely cold. Able to generate \
+		ammunition by manually spinning the weapon's nanite canister."
 	icon_state = "infernopistol"
+	light_color = COLOR_RED
 	ammo_type = list(/obj/item/ammo_casing/energy/nanite/inferno)
 
 /obj/item/gun/energy/laser/thermal/cryo //the ice gun
 	name = "cryo pistol"
 	desc = "A modified handcannon with a metamorphic reserve of decommissioned weaponized nanites. Spit shards of frozen angry robots into the bad guys. \
-		While it doesn't manipulate temperature in and of itself, it does cause an internal explosion in anyone who is severely hot."
+		While it doesn't manipulate temperature in and of itself, it does cause an internal explosion in anyone who is severely hot. Able to generate \
+		ammunition by manually spinning the weapon's nanite canister."
 	icon_state = "cryopistol"
+	light_color = COLOR_BLUE
 	ammo_type = list(/obj/item/ammo_casing/energy/nanite/cryo)
 
 // luxury shuttle funnies

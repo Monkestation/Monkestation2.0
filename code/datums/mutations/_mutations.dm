@@ -74,9 +74,8 @@
 	var/energy_coeff = MUTATION_COEFFICIENT_UNMODIFIABLE
 	/// List of strings of valid chromosomes this mutation can accept.
 	var/list/valid_chrom_list = list()
-
-/datum/mutation/New()
-	. = ..()
+	/// if TRUE admins get alerted when someone force-injects someone else with this mutation
+	var/warn_admins_on_inject = FALSE
 
 /datum/mutation/Destroy()
 	power_path = null
@@ -115,11 +114,10 @@
 	for(var/datum/mutation/mewtayshun as anything in acquirer.dna.mutations) //check for conflicting powers
 		if(!(mewtayshun.type in conflicts) && !(type in mewtayshun.conflicts))
 			continue
-		to_chat(acquirer, span_warning("You feel your genes resisting something."))
 		return FALSE
 	owner = acquirer
 	dna = acquirer.dna
-	dna.mutations += src
+	LAZYADD(dna.mutations, src)
 	SEND_SIGNAL(src, COMSIG_MUTATION_GAINED, acquirer)
 	if(text_gain_indication)
 		to_chat(owner, text_gain_indication)
@@ -141,7 +139,7 @@
 	return
 
 /datum/mutation/proc/on_losing(mob/living/carbon/human/owner)
-	if(!istype(owner) || !(owner.dna.mutations.Remove(src)))
+	if(!istype(owner) || !(owner.dna.mutations?.Remove(src)))
 		return TRUE
 	. = FALSE
 	SEND_SIGNAL(src, COMSIG_MUTATION_LOST, owner)

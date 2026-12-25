@@ -295,7 +295,7 @@
 	name = "penlight"
 	desc = "A high-powered UV penlight intended to help stave off infection in the field on seriously burned patients. Probably really bad to look into. It can also be used to create a hologram to alert people of incoming medical assistance."
 	dir = EAST
-	icon_state = "penlight"
+	icon_state = "penlight_surgical"
 	inhand_icon_state = ""
 	worn_icon_state = "pen"
 	slot_flags = ITEM_SLOT_BELT | ITEM_SLOT_EARS
@@ -303,9 +303,10 @@
 	flags_1 = CONDUCT_1
 	light_outer_range = 2
 	COOLDOWN_DECLARE(holosign_cooldown)
+	light_color = LIGHT_COLOR_LAVENDER
 	/// How much sanitization to apply to the burn wound
 	var/uv_power = 1 // see: [/datum/wound/burn/flesh/proc/uv()]
-	/// Are we curring sanitizing with UV
+	/// Are we currently sanitizing with UV
 	var/uv_ing = FALSE
 
 /obj/item/flashlight/pen/ranged_interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)

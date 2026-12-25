@@ -28,9 +28,20 @@
 	inherent_factions = list(FACTION_PLANTS, FACTION_VINES)
 	examine_limb_id = SPECIES_GOLEM
 
-/datum/species/golem/wood/spec_life(mob/living/carbon/human/H, seconds_per_tick, times_fired)
-	SHOULD_CALL_PARENT(FALSE)
-	if(H.stat == DEAD)
+/datum/species/golem/wood/on_species_gain(mob/living/carbon/human/human_who_gained_species, datum/species/old_species, pref_load)
+	. = ..()
+	RegisterSignal(human_who_gained_species, COMSIG_LIVING_LIFE, PROC_REF(on_life))
+	// never took the no-breath crit damage before it moved into human Life()
+	ADD_TRAIT(human_who_gained_species, TRAIT_NOCRITDAMAGE, SPECIES_TRAIT)
+
+/datum/species/golem/wood/on_species_loss(mob/living/carbon/human/human, datum/species/new_species, pref_load)
+	. = ..()
+	UnregisterSignal(human, COMSIG_LIVING_LIFE)
+	REMOVE_TRAIT(human, TRAIT_NOCRITDAMAGE, SPECIES_TRAIT)
+
+/datum/species/golem/wood/proc/on_life(mob/living/carbon/human/H, seconds_per_tick, times_fired)
+	SIGNAL_HANDLER
+	if(H.stat == DEAD || HAS_TRAIT(H, TRAIT_STASIS))
 		return
 	var/light_amount = 0 //how much light there is in the place, affects receiving nutrition and healing
 	if(isturf(H.loc)) //else, there's considered to be no light

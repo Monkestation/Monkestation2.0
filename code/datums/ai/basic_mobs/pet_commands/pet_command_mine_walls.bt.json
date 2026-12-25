@@ -17,8 +17,7 @@
 						"behavior": "/datum/bt_node/ai_behavior/move_to_target",
 						"vars": {
 							"target_key": "BB_CURRENT_PET_TARGET",
-							"required_dist": 1,
-							"finish_on_arrival": false
+							"required_dist": 1
 						}
 					},
 					{

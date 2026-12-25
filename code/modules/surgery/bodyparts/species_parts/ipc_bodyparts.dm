@@ -103,7 +103,7 @@
 		if(!antennae_style || antennae_style == SPRITE_ACCESSORY_NONE)
 			antennae_style = "Angled"
 			antennae_overlay?.set_appearance_from_name(antennae_style)
-		receiver.dna.features["ipc_antenna"] = antennae_style
+		receiver.dna.features[FEATURE_IPC_ANTENNA] = antennae_style
 		if(!antennae.Insert(receiver, TRUE, FALSE))
 			. = FALSE
 	antennae = null

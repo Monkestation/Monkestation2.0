@@ -4,13 +4,13 @@
 	name = "avian tail"
 	desc = "This tail belongs to an ornithid. Used to."
 	preference = "feature_avian_tail"
-	dna_block = DNA_AVIAN_TAIL_BLOCK
+	dna_block = /datum/dna_block/feature/accessory/tail_avian
 	bodypart_overlay = /datum/bodypart_overlay/mutant/tail/avian
 	// I will NOT be adding wagging. for a variety of reasons, chief of which being I am NOT animating all of the sprites
 	// and because with how bird tails work, this would basically just be twerking. Fuck you.
 
 /datum/bodypart_overlay/mutant/tail/avian
-	feature_key = "tail_avian"
+	feature_key = FEATURE_TAIL_AVIAN
 	layers = list(
 		EXTERNAL_BEHIND = BODY_BEHIND_LAYER,
 		EXTERNAL_FRONT = BODY_FRONT_LAYER,
@@ -19,9 +19,6 @@
 	palette = /datum/color_palette/ornithids
 	palette_key = "tail"
 	fallback_key = "feather_main"
-
-/datum/bodypart_overlay/mutant/tail/avian/get_global_feature_list()
-	return GLOB.tails_list_avian
 
 /datum/sprite_accessory/tails/avian
 	icon = 'monkestation/code/modules/the_bird_inside_of_me/icons/ornithidfeatures.dmi'

@@ -763,6 +763,7 @@
 	throw_speed = 3
 	throw_range = 5
 	two_hand_force = 0
+	sharpness = NONE
 	attack_verb_continuous = list("attacks", "strikes", "hits")
 	attack_verb_simple = list("attack", "strike", "hit")
 

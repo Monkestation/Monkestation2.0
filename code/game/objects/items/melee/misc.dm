@@ -80,6 +80,7 @@
 	custom_materials = list(/datum/material/iron = HALF_SHEET_MATERIAL_AMOUNT)
 	wound_bonus = 5 // MONKESTATION EDIT ORG 10
 	bare_wound_bonus = 20 // MONKESTATION EDIT ORG 25
+	tool_behaviour = TOOL_KNIFE // what is a sword but a big knife
 
 /obj/item/melee/sabre/Initialize(mapload)
 	. = ..()

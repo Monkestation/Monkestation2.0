@@ -12,11 +12,26 @@
 
 /mob/living/carbon/human/examine_title(mob/user, thats = FALSE)
 	. = ..()
+	if(HAS_TRAIT(src, TRAIT_UNKNOWN))
+		return
 
 	. += ", \a <em>[dna.species.name]</em>"
 
 /mob/living/carbon/human/get_examine_icon(mob/user)
 	return null
+
+/mob/living/carbon/human/proc/get_examine_headshot(mob/user)
+	if(user?.client && !user.client.prefs.read_preference(/datum/preference/toggle/see_headshots))
+		return ""
+
+	var/headshot_url = dna?.features?[FEATURE_HEADSHOT]
+	if(!length(headshot_url) || !get_face_name(""))
+		return ""
+
+	var/encoded_url = html_encode(headshot_url)
+	var/headshot_name = html_encode(name)
+
+	return "<div class='examine-headshot'><a class='examine-headshot__image' href='[encoded_url]' target='_blank'><img src='[encoded_url]' alt='[headshot_name] headshot'/></a></div>"
 
 /mob/living/carbon/examine(mob/user)
 	if(HAS_TRAIT(src, TRAIT_UNKNOWN))
@@ -33,6 +48,12 @@
 	. += get_clothing_examine_info(user)
 	// give us some space between clothing examine and the rest
 	ADD_NEWLINE_IF_NECESSARY(.)
+	if(ishuman(src))
+		var/mob/living/carbon/human/human_target = src
+		var/headshot_html = human_target.get_examine_headshot(user)
+		if(length(headshot_html))
+			. += headshot_html
+			ADD_NEWLINE_IF_NECESSARY(.)
 
 	var/appears_dead = FALSE
 	var/just_sleeping = FALSE
@@ -401,6 +422,11 @@
 		if((held_thing.item_flags & (ABSTRACT|HAND_ITEM)) || HAS_TRAIT(held_thing, TRAIT_EXAMINE_SKIP))
 			continue
 		. += "[t_He] [t_is] holding [held_thing.examine_title(user)] in [t_his] [get_held_index_name(get_held_index_of_item(held_thing))]."
+	for(var/obj/item/bodypart/arm/part in bodyparts)
+		if(!(part.bodypart_flags & BODYPART_PSEUDOPART))
+			continue
+		var/obj/item/corresponding_item = get_item_for_held_index(part.held_index) || part
+		. += "[t_He] [t_has] a [corresponding_item.examine_title(user)] in place of [t_his] [initial(part.plaintext_zone)]."
 	//gloves
 	if(gloves && !(obscured_slots & HIDEGLOVES) && !HAS_TRAIT(gloves, TRAIT_EXAMINE_SKIP))
 		. += "[t_He] [t_has] [gloves.examine_title(user)] on [t_his] hands."
@@ -508,6 +534,11 @@
 		if((held_thing.item_flags & (ABSTRACT|HAND_ITEM)) || HAS_TRAIT(held_thing, TRAIT_EXAMINE_SKIP))
 			continue
 		. += "[t_He] [t_is] holding [held_thing.examine_title(user)] in [t_his] [get_held_index_name(get_held_index_of_item(held_thing))]."
+	for(var/obj/item/bodypart/arm/part in bodyparts)
+		if(!(part.bodypart_flags & BODYPART_PSEUDOPART))
+			continue
+		var/obj/item/corresponding_item = get_item_for_held_index(part.held_index) || part
+		. += "[t_He] [t_has] [corresponding_item.examine_title(user)] in place of [t_his] [initial(part.plaintext_zone)]."
 	//gloves
 	if(gloves && !(obscured_slots & HIDEGLOVES) && !HAS_TRAIT(gloves, TRAIT_EXAMINE_SKIP))
 		. += "[t_He] [t_has] [gloves.examine_title(user)] on [t_his] hands."

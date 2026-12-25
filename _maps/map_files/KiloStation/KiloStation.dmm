@@ -2,6 +2,17 @@
 "aaa" = (
 /turf/open/space/basic,
 /area/space)
+"aab" = (
+/obj/machinery/recharge_station,
+/obj/effect/turf_decal/bot,
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/firealarm/directional/south,
+/obj/effect/turf_decal/tile/neutral/half/contrasted{
+	dir = 8
+	},
+/obj/machinery/posialert/directional/east,
+/turf/open/floor/iron/dark,
+/area/station/science/robotics/mechbay)
 "aac" = (
 /obj/structure/cable,
 /obj/machinery/power/smes/super/full,
@@ -34866,16 +34877,6 @@
 /obj/machinery/door/firedoor,
 /turf/open/floor/iron/dark,
 /area/station/service/library)
-"kKn" = (
-/obj/machinery/recharge_station,
-/obj/effect/turf_decal/bot,
-/obj/effect/decal/cleanable/dirt,
-/obj/machinery/firealarm/directional/south,
-/obj/effect/turf_decal/tile/neutral/half/contrasted{
-	dir = 8
-	},
-/turf/open/floor/iron/dark,
-/area/station/science/robotics/mechbay)
 "kKE" = (
 /obj/machinery/door/airlock/maintenance,
 /obj/effect/mapping_helpers/airlock/abandoned,
@@ -112430,7 +112431,7 @@ uFl
 qZl
 wwv
 jMZ
-kKn
+aab
 lby
 ooH
 umq
@@ -112687,7 +112688,7 @@ bBF
 qdk
 yjj
 qdk
-qdk
+bBF
 bBF
 dpJ
 hLS

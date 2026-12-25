@@ -284,6 +284,7 @@
 /obj/effect/turf_decal/trimline/brown/filled/line{
 	dir = 1
 	},
+/obj/machinery/mining_weather_monitor/directional/north,
 /turf/open/floor/iron/dark/smooth_edge,
 /area/mine/production)
 "cb" = (
@@ -1852,6 +1853,7 @@
 /obj/effect/turf_decal/tile/bar/opposingcorners{
 	dir = 1
 	},
+/obj/machinery/mining_weather_monitor/directional/west,
 /turf/open/floor/iron/checker,
 /area/mine/cafeteria)
 "kV" = (
@@ -2566,6 +2568,7 @@
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 10
 	},
+/obj/machinery/mining_weather_monitor/directional/south,
 /turf/open/floor/iron/dark,
 /area/mine/laborcamp/security)
 "nA" = (
@@ -5955,6 +5958,10 @@
 /obj/machinery/portable_atmospherics/canister/air,
 /turf/open/floor/plating,
 /area/mine/maintenance/labor)
+"Ii" = (
+/obj/structure/lattice/catwalk,
+/turf/open/misc/asteroid/basalt/lava_land_surface,
+/area/lavaland/surface/outdoors)
 "Ij" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
@@ -7083,6 +7090,12 @@
 	pixel_x = -8;
 	pixel_y = 6
 	},
+/turf/open/misc/asteroid/basalt/lava_land_surface,
+/area/lavaland/surface/outdoors)
+"OJ" = (
+/obj/structure/lattice/catwalk,
+/obj/structure/cable,
+/obj/machinery/power/weather_tower,
 /turf/open/misc/asteroid/basalt/lava_land_surface,
 /area/lavaland/surface/outdoors)
 "OK" = (
@@ -35948,7 +35961,7 @@ pU
 pU
 pU
 pU
-pU
+OJ
 pU
 pU
 pU
@@ -36202,12 +36215,12 @@ ZY
 ZY
 pU
 pU
-pU
-pU
-pU
-pU
-pU
-pU
+aD
+aD
+aD
+aD
+Ii
+Ii
 pU
 pU
 pU
@@ -36459,7 +36472,7 @@ ZY
 ZY
 pU
 pU
-pU
+aD
 qT
 AJ
 AJ
@@ -36716,7 +36729,7 @@ ZY
 pU
 pU
 pU
-pU
+aD
 TR
 Fs
 JM
@@ -36973,7 +36986,7 @@ ZY
 pU
 pU
 pU
-pU
+aD
 mA
 su
 xG
@@ -39281,8 +39294,8 @@ ZY
 ZY
 pU
 pU
-pU
-pU
+OJ
+aD
 Qz
 Pr
 ON
@@ -40052,9 +40065,9 @@ ZY
 ZY
 pU
 pU
-pU
-pU
-pU
+OJ
+aD
+aD
 Pr
 ON
 ON

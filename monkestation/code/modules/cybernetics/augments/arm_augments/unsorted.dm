@@ -183,91 +183,75 @@
 	implant_overlay = "hand_implant_overlay"
 	implant_color = "#750137"
 
-	var/atom/movable/screen/cybernetics/ammo_counter/counter_ref
-	var/obj/item/gun/our_gun
+	actions_types = list()
 
-/obj/item/organ/internal/cyberimp/arm/ammo_counter/Insert(mob/living/carbon/M, special, drop_if_replaced)
+	/// How much ammo do we have left?
+	var/atom/movable/screen/cybernetics/ammo_counter/counter
+	/// The gun that is being held by the arm that has this implant installed
+	var/obj/item/gun/linked_gun
+	/// The cell that is linked, really only found in energy guns because ballistic guns use magazines.
+	var/obj/item/stock_parts/power_store/cell/linked_cell
+
+/obj/item/organ/internal/cyberimp/arm/ammo_counter/Destroy()
+	unlink_gun()
+	QDEL_NULL(counter)
+	return ..()
+
+/obj/item/organ/internal/cyberimp/arm/ammo_counter/on_insert(mob/living/carbon/arm_owner)
 	. = ..()
-	RegisterSignal(M,COMSIG_CARBON_ITEM_PICKED_UP, PROC_REF(add_to_hand))
-	RegisterSignal(M,COMSIG_MOB_DROPPED_ITEM, PROC_REF(remove_from_hand))
+	RegisterSignals(arm_owner, list(COMSIG_MOB_EQUIPPED_ITEM, COMSIG_MOB_DROPPED_ITEM), PROC_REF(refresh))
+	refresh()
 
-/obj/item/organ/internal/cyberimp/arm/ammo_counter/Remove(mob/living/carbon/M, special)
+/obj/item/organ/internal/cyberimp/arm/ammo_counter/on_remove(mob/living/carbon/arm_owner)
 	. = ..()
-	UnregisterSignal(M,COMSIG_CARBON_ITEM_PICKED_UP)
-	UnregisterSignal(M,COMSIG_MOB_DROPPED_ITEM)
-	our_gun = null
-	update_hud_elements()
+	UnregisterSignal(arm_owner, list(COMSIG_MOB_EQUIPPED_ITEM, COMSIG_MOB_DROPPED_ITEM))
+	unlink_gun()
+	QDEL_NULL(counter)
 
-/obj/item/organ/internal/cyberimp/arm/ammo_counter/proc/update_hud_elements()
+/obj/item/organ/internal/cyberimp/arm/ammo_counter/proc/refresh(datum/source)
 	SIGNAL_HANDLER
-	if(!owner || !owner?.hud_used)
+	var/obj/item/bodypart/arm = hand
+	var/obj/item/gun/gun
+	if(owner && arm && !QDELETED(arm) && arm.held_index)
+		gun = owner.get_item_for_held_index(arm.held_index)
+	var/shots = istype(gun) ? gun.get_shots_ready() : null
+	if(isnull(shots))
+		unlink_gun()
+		QDEL_NULL(counter)
 		return
+	link_gun(gun)
+	draw_counter(arm.held_index, shots)
 
-
-	var/datum/hud/H = owner.hud_used
-
-	if(!our_gun)
-		if(!H.cybernetics_ammo[zone])
-			return
-		H.cybernetics_ammo[zone] = null
-
-		H.infodisplay -= counter_ref
-		H.mymob.client.screen -= counter_ref
-		QDEL_NULL(counter_ref)
+/// Watch the gun (and cell if it has one) for any changes, stop watching if we switch to a new one.
+/obj/item/organ/internal/cyberimp/arm/ammo_counter/proc/link_gun(obj/item/gun/gun)
+	if(linked_gun != gun)
+		unlink_gun()
+		linked_gun = gun
+		RegisterSignals(gun, list(COMSIG_GUN_CHAMBER_PROCESSED, COMSIG_ATOM_UPDATE_APPEARANCE), PROC_REF(refresh))
+	var/obj/item/stock_parts/power_store/cell/cell = gun.get_cell()
+	if(cell == linked_cell)
 		return
+	if(linked_cell)
+		UnregisterSignal(linked_cell, COMSIG_CELL_CHANGE_POWER)
+	linked_cell = cell
+	if(cell)
+		RegisterSignal(cell, COMSIG_CELL_CHANGE_POWER, PROC_REF(refresh))
 
-	if(!H.cybernetics_ammo[zone])
-		counter_ref = new(null, H)
-		counter_ref.screen_loc =  zone == BODY_ZONE_L_ARM ? ui_hand_position(1,1,9) : ui_hand_position(2,1,9)
-		H.cybernetics_ammo[zone] = counter_ref
-		H.infodisplay += counter_ref
-		H.mymob.client.screen += counter_ref
+/obj/item/organ/internal/cyberimp/arm/ammo_counter/proc/unlink_gun()
+	if(linked_cell)
+		UnregisterSignal(linked_cell, COMSIG_CELL_CHANGE_POWER)
+		linked_cell = null
+	if(linked_gun)
+		UnregisterSignal(linked_gun, list(COMSIG_GUN_CHAMBER_PROCESSED, COMSIG_ATOM_UPDATE_APPEARANCE))
+		linked_gun = null
 
-	var/display
-	if(istype(our_gun,/obj/item/gun/ballistic))
-		var/obj/item/gun/ballistic/balgun = our_gun
-		display = balgun.magazine.ammo_count(FALSE)
-	else
-		var/obj/item/gun/energy/egun = our_gun
-		var/obj/item/ammo_casing/energy/shot = egun.ammo_type[egun.select]
-		display = FLOOR(egun.cell.charge / shot.e_cost,1)
-	counter_ref.maptext = MAPTEXT("<div align='center' valign='middle' style='position:relative; top:0px; left:6px'><font color='white'>[display]</font></div>")
-
-/obj/item/organ/internal/cyberimp/arm/ammo_counter/proc/add_to_hand(datum/source,obj/item/maybegun)
-	SIGNAL_HANDLER
-
-	var/obj/item/bodypart/bp = owner.get_active_hand()
-
-	if(bp.body_zone != zone)
+/obj/item/organ/internal/cyberimp/arm/ammo_counter/proc/draw_counter(held_index, shots)
+	var/datum/hud/hud = owner.hud_used
+	if(!hud)
 		return
-
-	if(istype(maybegun,/obj/item/gun/ballistic))
-		our_gun = maybegun
-		RegisterSignal(owner,COMSIG_MOB_FIRED_GUN, PROC_REF(update_hud_elements))
-
-	if(istype(maybegun,/obj/item/gun/energy))
-		var/obj/item/gun/energy/egun = maybegun
-		our_gun = egun
-		RegisterSignal(egun.cell,COMSIG_CELL_CHANGE_POWER, PROC_REF(update_hud_elements))
-
-	update_hud_elements()
-
-/obj/item/organ/internal/cyberimp/arm/ammo_counter/proc/remove_from_hand(datum/source,obj/item/maybegun)
-	SIGNAL_HANDLER
-
-	if(our_gun != maybegun)
-		return
-
-	if(istype(maybegun,/obj/item/gun/ballistic))
-		UnregisterSignal(owner,COMSIG_MOB_FIRED_GUN)
-
-	if(istype(maybegun,/obj/item/gun/energy))
-		var/obj/item/gun/energy/egun = maybegun
-		UnregisterSignal(egun.cell,COMSIG_CELL_CHANGE_POWER)
-
-
-	our_gun = null
-	update_hud_elements()
+	if(QDELETED(counter))
+		counter = hud.add_screen_object(/atom/movable/screen/cybernetics/ammo_counter, ui_loc = ui_hand_position(held_index, 1, 9), update_screen = TRUE)
+	counter.maptext = MAPTEXT("<div align='center' valign='middle' style='position:relative; top:0px; left:6px'><font color='white'>[shots]</font></div>")
 
 /obj/item/organ/internal/cyberimp/arm/ammo_counter/syndicate
 	organ_flags = parent_type::organ_flags | ORGAN_HIDDEN

@@ -224,7 +224,7 @@ ADMIN_VERB(respawn_character, R_ADMIN, FALSE, "Respawn Character", "Respawn a pl
 		new_character.gender = LOWER_TEXT(record_found.gender)
 		new_character.age = record_found.age
 		var/datum/dna/found_dna = record_found.locked_dna
-		new_character.hardset_dna(found_dna.unique_identity, found_dna.mutation_index, null, record_found.name, record_found.blood_type, new record_found.species_type, found_dna.features)
+		new_character.hardset_dna(found_dna.unique_identity, found_dna.mutation_index, null, record_found.name, get_blood_type(record_found.blood_type), new record_found.species_type, found_dna.features)
 	else
 		new_character.randomize_human_appearance()
 		new_character.dna.update_dna_identity()

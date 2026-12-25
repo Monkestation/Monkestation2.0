@@ -229,6 +229,22 @@
 		var/delta_time = DELTA_WORLD_TIME(SSclient_mobs) * 0.5 // SSmobs.wait is 2 secs, so this should be halved.
 		owner.stamina?.adjust(15 * delta_time/* , updating_stamina = FALSE */)
 
+/datum/status_effect/heretic_passive/cosmic/heretic_level_final()
+	. = ..()
+	RegisterSignal(owner, COMSIG_ATOM_PRE_BULLET_ACT, PROC_REF(on_pre_bullet_act), override = TRUE)
+
+/datum/status_effect/heretic_passive/cosmic/on_remove()
+	UnregisterSignal(owner, COMSIG_ATOM_PRE_BULLET_ACT)
+	return ..()
+
+/datum/status_effect/heretic_passive/cosmic/proc/on_pre_bullet_act(mob/living/source, obj/projectile/hitting_projectile, def_zone)
+	SIGNAL_HANDLER
+
+	for(var/turf/field_turf in list(get_turf(source), hitting_projectile.starting))
+		for(var/obj/effect/forcefield/cosmic_field/field in field_turf)
+			if(field.reflects_projectiles && field.try_reflect_projectile(hitting_projectile))
+				return COMPONENT_BULLET_PIERCED
+
 /**
  * Creates a cosmic field at a given loc
  *
@@ -243,6 +259,7 @@
 
 	if(!creator || !ismob(creator))
 		return
+	new_field.summoner = WEAKREF(creator)
 	if(isstargazer(creator))
 		new_field.reflects_projectiles()
 		new_field.prevents_explosions()

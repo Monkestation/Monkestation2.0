@@ -2,6 +2,17 @@
 "aaa" = (
 /turf/open/space/basic,
 /area/space)
+"aab" = (
+/obj/effect/turf_decal/delivery,
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/obj/machinery/mecha_part_fabricator{
+	dir = 4
+	},
+/obj/machinery/posialert/directional/west,
+/turf/open/floor/iron,
+/area/station/science/robotics/lab)
 "aac" = (
 /obj/effect/landmark/carpspawn,
 /turf/open/space,
@@ -98741,7 +98752,7 @@ fma
 xgi
 sck
 iwA
-sck
+aab
 lPx
 wOS
 orv
