@@ -41,7 +41,7 @@
 	min_players = 35
 	roundstart = TRUE
 	earliest_start = 0 SECONDS
-	weight = 3
+	weight = 5
 	max_occurrences = 3
 	event_icon_state = "nukeops"
 
