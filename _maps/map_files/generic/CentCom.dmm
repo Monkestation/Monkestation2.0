@@ -19328,14 +19328,7 @@
 /turf/open/floor/grass,
 /area/centcom/central_command_areas/retirement_yard)
 "bjR" = (
-/obj/effect/turf_decal/siding/dark{
-	dir = 10
-	},
-/obj/effect/turf_decal/siding/dark/corner{
-	dir = 4
-	},
-/obj/machinery/vending/wardrobe/medi_wardrobe,
-/obj/machinery/light/cold/directional/west,
+/obj/machinery/vending/wardrobe/jani_wardrobe,
 /turf/open/floor/iron/smooth_edge,
 /area/centcom/syndicate_mothership/golden_eye)
 "bjS" = (
@@ -19686,8 +19679,7 @@
 /turf/closed/indestructible/wood,
 /area/centcom/central_command_areas/admin)
 "bHf" = (
-/obj/machinery/vending/wardrobe/chem_wardrobe,
-/obj/effect/turf_decal/siding/dark,
+/obj/machinery/vending/wardrobe/curator_wardrobe,
 /obj/effect/turf_decal/siding/dark{
 	dir = 1
 	},
@@ -20163,7 +20155,7 @@
 /turf/open/floor/wood/large,
 /area/centcom/central_command_areas/adminroom)
 "cth" = (
-/obj/machinery/vending/access/engi_wardrobe,
+/obj/machinery/vending/wardrobe/chap_wardrobe,
 /turf/open/floor/iron/smooth_edge,
 /area/centcom/syndicate_mothership/golden_eye)
 "ctK" = (
@@ -20922,11 +20914,7 @@
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
 "dxI" = (
-/obj/effect/turf_decal/siding/dark{
-	dir = 9
-	},
-/obj/effect/turf_decal/siding/dark/corner,
-/obj/machinery/vending/wardrobe/bar_wardrobe,
+/obj/machinery/vending/wardrobe/robo_wardrobe,
 /turf/open/floor/iron/smooth_edge,
 /area/centcom/syndicate_mothership/golden_eye)
 "dxL" = (
@@ -21687,12 +21675,6 @@
 /area/centcom/central_command_areas/adminroom)
 "eNG" = (
 /obj/machinery/vending/wardrobe/viro_wardrobe,
-/obj/effect/turf_decal/siding/dark{
-	dir = 4
-	},
-/obj/effect/turf_decal/siding/dark{
-	dir = 8
-	},
 /turf/open/floor/iron/smooth_edge,
 /area/centcom/syndicate_mothership/golden_eye)
 "eNY" = (
@@ -22414,11 +22396,7 @@
 /turf/open/floor/iron/dark/herringbone,
 /area/centcom/central_command_areas/admin)
 "fXn" = (
-/obj/effect/turf_decal/siding/dark,
-/obj/effect/turf_decal/siding/dark{
-	dir = 1
-	},
-/obj/machinery/vending/wardrobe/robo_wardrobe,
+/obj/machinery/vending/wardrobe/hydro_wardrobe,
 /turf/open/floor/iron/smooth_edge,
 /area/centcom/syndicate_mothership/golden_eye)
 "fXF" = (
@@ -25686,11 +25664,7 @@
 /turf/open/floor/iron/dark/textured_large,
 /area/centcom/syndicate_mothership/golden_eye)
 "kyp" = (
-/obj/effect/turf_decal/siding/dark,
-/obj/effect/turf_decal/siding/dark{
-	dir = 1
-	},
-/obj/machinery/vending/wardrobe/gene_wardrobe,
+/obj/machinery/vending/wardrobe/medi_wardrobe,
 /obj/machinery/light/cold/directional/east,
 /turf/open/floor/iron/smooth_edge,
 /area/centcom/syndicate_mothership/golden_eye)
@@ -27454,13 +27428,10 @@
 /turf/open/water/arena,
 /area/centcom/central_command_areas/admin)
 "nAM" = (
-/obj/effect/turf_decal/siding/dark{
-	dir = 6
-	},
 /obj/effect/turf_decal/siding/dark/corner{
-	dir = 1
+	dir = 4
 	},
-/obj/machinery/vending/wardrobe/hydro_wardrobe,
+/obj/machinery/vending/wardrobe/law_wardrobe,
 /turf/open/floor/iron/smooth_edge,
 /area/centcom/syndicate_mothership/golden_eye)
 "nBv" = (
@@ -28218,10 +28189,9 @@
 /turf/open/floor/iron/dark/textured_large,
 /area/centcom/syndicate_mothership/golden_eye)
 "oIU" = (
-/obj/machinery/vending/wardrobe/curator_wardrobe,
-/obj/effect/turf_decal/siding/dark,
-/obj/effect/turf_decal/siding/dark{
-	dir = 1
+/obj/machinery/vending/wardrobe/atmos_wardrobe,
+/obj/effect/turf_decal/siding/dark/corner{
+	dir = 4
 	},
 /turf/open/floor/iron/smooth_edge,
 /area/centcom/syndicate_mothership/golden_eye)
@@ -28533,10 +28503,7 @@
 /turf/open/floor/iron/smooth,
 /area/centcom/syndicate_mothership/golden_eye)
 "plU" = (
-/obj/machinery/vending/wardrobe/chap_wardrobe,
-/obj/effect/turf_decal/siding/dark/end{
-	dir = 4
-	},
+/obj/machinery/vending/wardrobe/gene_wardrobe,
 /turf/open/floor/iron/smooth_edge,
 /area/centcom/syndicate_mothership/golden_eye)
 "pmQ" = (
@@ -29145,13 +29112,7 @@
 /turf/open/floor/sandy_dirt,
 /area/centcom/central_command_areas/admin)
 "qiG" = (
-/obj/effect/turf_decal/siding/dark{
-	dir = 8
-	},
-/obj/effect/turf_decal/siding/dark{
-	dir = 4
-	},
-/obj/machinery/vending/wardrobe/jani_wardrobe,
+/obj/machinery/vending/access/engi_wardrobe,
 /obj/machinery/light/cold/directional/east,
 /turf/open/floor/iron/smooth_edge,
 /area/centcom/syndicate_mothership/golden_eye)
@@ -31560,11 +31521,7 @@
 /turf/open/floor/mineral/plastitanium,
 /area/centcom/syndicate_mothership/firebase_trident)
 "tWg" = (
-/obj/machinery/vending/wardrobe/sec_wardrobe,
-/obj/effect/turf_decal/siding/dark{
-	dir = 9
-	},
-/obj/effect/turf_decal/siding/dark/corner,
+/obj/machinery/vending/wardrobe/bar_wardrobe,
 /turf/open/floor/iron/smooth_edge,
 /area/centcom/syndicate_mothership/golden_eye)
 "tWG" = (
@@ -31969,10 +31926,7 @@
 /turf/open/floor/plating/rust,
 /area/centcom/central_command_areas/adminroom)
 "uHW" = (
-/obj/machinery/vending/access/wardrobe_cargo,
-/obj/effect/turf_decal/siding/dark/end{
-	dir = 4
-	},
+/obj/machinery/vending/wardrobe/chem_wardrobe,
 /turf/open/floor/iron/smooth_edge,
 /area/centcom/syndicate_mothership/golden_eye)
 "uIG" = (
@@ -33724,13 +33678,7 @@
 /turf/open/floor/iron/dark,
 /area/centcom/central_command_areas/botany)
 "xrp" = (
-/obj/effect/turf_decal/siding/dark{
-	dir = 10
-	},
-/obj/effect/turf_decal/siding/dark/corner{
-	dir = 4
-	},
-/obj/machinery/vending/wardrobe/law_wardrobe,
+/obj/machinery/vending/access/wardrobe_cargo,
 /turf/open/floor/iron/smooth_edge,
 /area/centcom/syndicate_mothership/golden_eye)
 "xrS" = (
@@ -33868,13 +33816,9 @@
 /turf/open/floor/grass,
 /area/centcom/central_command_areas/retirement_yard)
 "xEr" = (
-/obj/machinery/vending/wardrobe/atmos_wardrobe,
-/obj/effect/turf_decal/siding/dark{
-	dir = 10
-	},
-/obj/effect/turf_decal/siding/dark/corner{
-	dir = 4
-	},
+/obj/machinery/vending/wardrobe/sec_wardrobe,
+/obj/effect/turf_decal/siding/dark/corner,
+/obj/machinery/light/cold/directional/west,
 /turf/open/floor/iron/smooth_edge,
 /area/centcom/syndicate_mothership/golden_eye)
 "xFZ" = (
@@ -87767,7 +87711,7 @@ anV
 anV
 anV
 anV
-axV
+anV
 axV
 axV
 axV
@@ -87781,7 +87725,7 @@ axV
 axV
 axV
 axV
-axV
+anV
 aBs
 anV
 anV
@@ -88023,11 +87967,11 @@ anV
 anV
 anV
 anV
+anV
 axV
 axV
-cth
 dxI
-bjR
+lXe
 plU
 axV
 sAG
@@ -88035,11 +87979,11 @@ iDX
 lWT
 axV
 nAM
-lXe
+xEr
 bHf
-tWg
 axV
 axV
+anV
 anV
 anV
 anV
@@ -88280,9 +88224,9 @@ anV
 anV
 anV
 anV
+anV
 axV
-sAG
-sAG
+fXn
 sAG
 sAG
 sAG
@@ -88294,9 +88238,9 @@ sAG
 sAG
 sAG
 sAG
-sAG
-sAG
+tWg
 axV
+anV
 anV
 anV
 anV
@@ -88537,6 +88481,7 @@ anV
 anV
 anV
 anV
+anV
 axV
 tZV
 sAG
@@ -88545,15 +88490,14 @@ sAG
 sAG
 sAG
 sAG
-iDX
 lWT
-sAG
 sAG
 sAG
 sAG
 sAG
 uTE
 axV
+anV
 anV
 anV
 anV
@@ -88794,23 +88738,23 @@ anV
 anV
 anV
 anV
+anV
 axV
+bjR
 sAG
 sAG
 sAG
 sAG
 sAG
-sAG
-sAG
-sAG
-lWT
-sAG
+iDX
 sAG
 sAG
 sAG
 sAG
 sAG
+cth
 axV
+anV
 anV
 anV
 anV
@@ -89051,9 +88995,9 @@ anV
 anV
 anV
 anV
+anV
 axV
 axV
-fXn
 uHW
 kyp
 eNG
@@ -89065,9 +89009,9 @@ axV
 oIU
 qiG
 xrp
-xEr
 axV
 axV
+anV
 anV
 anV
 anV
@@ -89309,7 +89253,7 @@ aaa
 anV
 anV
 anV
-axV
+anV
 axV
 axV
 axV
@@ -89323,7 +89267,7 @@ axV
 axV
 axV
 axV
-axV
+anV
 anV
 anV
 anV
