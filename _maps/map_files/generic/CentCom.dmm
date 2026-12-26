@@ -19328,7 +19328,9 @@
 /turf/open/floor/grass,
 /area/centcom/central_command_areas/retirement_yard)
 "bjR" = (
-/obj/machinery/vending/wardrobe/hydro_wardrobe,
+/obj/machinery/vending/wardrobe/sec_wardrobe,
+/obj/effect/turf_decal/siding/dark/corner,
+/obj/machinery/light/cold/directional/west,
 /turf/open/floor/iron/smooth_edge,
 /area/centcom/syndicate_mothership/golden_eye)
 "bjS" = (
@@ -20155,9 +20157,7 @@
 /turf/open/floor/wood/large,
 /area/centcom/central_command_areas/adminroom)
 "cth" = (
-/obj/machinery/vending/wardrobe/sec_wardrobe,
-/obj/effect/turf_decal/siding/dark/corner,
-/obj/machinery/light/cold/directional/west,
+/obj/machinery/vending/wardrobe/chap_wardrobe,
 /turf/open/floor/iron/smooth_edge,
 /area/centcom/syndicate_mothership/golden_eye)
 "ctK" = (
@@ -31523,7 +31523,7 @@
 /turf/open/floor/mineral/plastitanium,
 /area/centcom/syndicate_mothership/firebase_trident)
 "tWg" = (
-/obj/machinery/vending/wardrobe/chap_wardrobe,
+/obj/machinery/vending/wardrobe/bar_wardrobe,
 /turf/open/floor/iron/smooth_edge,
 /area/centcom/syndicate_mothership/golden_eye)
 "tWG" = (
@@ -33818,7 +33818,7 @@
 /turf/open/floor/grass,
 /area/centcom/central_command_areas/retirement_yard)
 "xEr" = (
-/obj/machinery/vending/wardrobe/bar_wardrobe,
+/obj/machinery/vending/wardrobe/hydro_wardrobe,
 /turf/open/floor/iron/smooth_edge,
 /area/centcom/syndicate_mothership/golden_eye)
 "xFZ" = (
@@ -87979,7 +87979,7 @@ iDX
 lWT
 axV
 nAM
-cth
+bjR
 bHf
 axV
 axV
@@ -88226,7 +88226,7 @@ anV
 anV
 anV
 axV
-bjR
+xEr
 sAG
 sAG
 sAG
@@ -88238,7 +88238,7 @@ sAG
 sAG
 sAG
 sAG
-xEr
+tWg
 axV
 anV
 anV
@@ -88489,7 +88489,7 @@ sAG
 sAG
 sAG
 sAG
-sAG
+iDX
 lWT
 sAG
 sAG
@@ -88752,7 +88752,7 @@ sAG
 sAG
 sAG
 sAG
-tWg
+cth
 axV
 anV
 anV
