@@ -599,3 +599,14 @@
 2026-12-23:
   SirNightKnight:
   - rscadd: added a red HoS beret as a playtime/xp reward. given at 100 hours.
+2026-12-26:
+  EnterTheJake:
+  - balance: Roundstart nuclear operatives are slightly more common.
+  Longestarmlonglaw:
+  - bugfix: Fixed getting pressure warnings when you are immune to it from being fully
+      augmented to be consistent with other forms of pressure immunity.
+  byondsucks, EnterTheJake:
+  - balance: Unreadied players now count as half a ready player when the storyteller
+      picks roundstart antagonists.
+  notghosti:
+  - bugfix: Fixed typo in borer inhabit host abliity

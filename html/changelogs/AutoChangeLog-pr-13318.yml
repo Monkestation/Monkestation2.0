@@ -1,4 +1,0 @@
-author: "Longestarmlonglaw"
-delete-after: True
-changes:
-  - bugfix: "Fixed getting pressure warnings when you are immune to it from being fully augmented to be consistent with other forms of pressure immunity."
