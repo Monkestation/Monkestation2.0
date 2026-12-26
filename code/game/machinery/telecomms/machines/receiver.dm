@@ -20,6 +20,8 @@
 		return
 	if(!is_freq_listening(signal))
 		return
+	if(HAS_TRAIT(SSstation, STATION_TRAIT_NO_COMMON) && MIN_FREQ < signal.frequency && signal.frequency < MAX_FREQ)
+		return
 
 	// send the signal to the hub if possible, or a bus otherwise
 	if(!relay_information(signal, /obj/machinery/telecomms/hub))
