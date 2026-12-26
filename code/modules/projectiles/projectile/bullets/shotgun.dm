@@ -153,7 +153,7 @@
 	ricochet_decay_chance = 1
 	var/burn_damage = 4
 	var/burning_burn_multiplier = 1.5
-	var/heat_per_hit = 20
+	var/heat_per_hit = 100
 
 /obj/projectile/bullet/incendiary/shotgun/dragonsbreath/on_hit(atom/target, blocked = 0, pierce_hit)
 	var/was_burning = FALSE
