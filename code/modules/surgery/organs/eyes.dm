@@ -337,6 +337,10 @@
 	desc = "An upgraded model of X-ray vision eyes, courtesy of Cybersun. All the vision, none of the drawbacks."
 	flash_protect = FLASH_PROTECTION_NONE
 
+/obj/item/organ/internal/eyes/robotic/xray/syndicate/Initialize(mapload)
+	. = ..()
+	AddElement(/datum/element/empprotection, EMP_PROTECT_ALL)
+
 /obj/item/organ/internal/eyes/robotic/thermals
 	name = "thermal eyes"
 	desc = "These cybernetic eye implants will give you thermal vision. Vertical slit pupil included."
@@ -351,6 +355,10 @@
 	name = "syndicate thermal eyes"
 	desc = "An upgraded model of thermal vision eyes, courtesy of Cybersun. All the same vision, without the same vulnerability to overloading."
 	flash_protect = FLASH_PROTECTION_NONE
+
+/obj/item/organ/internal/eyes/robotic/thermals/syndicate/Initialize(mapload)
+	. = ..()
+	AddElement(/datum/element/empprotection, EMP_PROTECT_ALL)
 
 /obj/item/organ/internal/eyes/robotic/flashlight
 	name = "flashlight eyes"

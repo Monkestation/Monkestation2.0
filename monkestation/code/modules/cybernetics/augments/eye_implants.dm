@@ -88,6 +88,10 @@
 	icon_state = "eye_implant_syndicate"
 	organ_flags = parent_type::organ_flags | ORGAN_HIDDEN
 
+/obj/item/organ/internal/cyberimp/eyes/hud/security/syndicate/Initialize(mapload)
+	. = ..()
+	AddElement(/datum/element/empprotection, EMP_PROTECT_ALL)
+
 /obj/item/organ/internal/cyberimp/eyes/hud/pathology //Patho goggles dont use actual huds so we have to use HUD_trait_toggle
 	name = "Pathology HUD implant"
 	desc = "These cybernetic eye implants will reveal any pathogens in the area and their chemical regrants."
