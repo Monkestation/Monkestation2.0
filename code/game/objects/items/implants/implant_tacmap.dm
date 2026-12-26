@@ -8,6 +8,8 @@
 	var/minimap_fixed_z_trait
 	/// Whether this implant allows drawing/labeling on the personal minimap HUD.
 	var/can_draw_on_personal_minimap = FALSE
+	/// Optional blip tags this implant can display on the personal minimap HUD.
+	var/list/minimap_blip_tags = list()
 	/// Signals on the wearer that make us refresh their minimap blip
 	var/static/list/minimap_refresh_signals = list(
 		COMSIG_MOB_STATCHANGE,
@@ -29,6 +31,10 @@
 
 ///Remove all action of type minimap from the wearer, and make him disappear from the minimap
 /obj/item/implant/tacmap/proc/remove_minimap(mob/user)
+	if(istype(src, /obj/item/implant/tacmap/heads_of_staff))
+		remove_minimap_blip(MINIMAP_NUKEOP_BLIP, user)
+		sync_head_of_staff_blips()
+		return
 	remove_minimap_blip(MINIMAP_NUKEOP_BLIP, user)
 
 /// Signal handler that refreshes the blip of whoever has this implant
@@ -52,6 +58,7 @@
 		return
 	minimap_action.fixed_z_level = resolve_fixed_minimap_z_level()
 	minimap_action.can_draw = can_draw_on_personal_minimap
+	minimap_action.minimap_blip_tags = minimap_blip_tags.Copy()
 
 /// Returns the blip icon state the wearer should show as on the minimap
 /obj/item/implant/tacmap/proc/get_minimap_icon_state(mob/living/wearer)
@@ -60,6 +67,11 @@
 ///Updates the wearer's minimap icon
 /obj/item/implant/tacmap/proc/update_minimap_icon(mob/wearer)
 	SIGNAL_HANDLER
+	if(istype(src, /obj/item/implant/tacmap/heads_of_staff))
+		remove_minimap_blip(MINIMAP_NUKEOP_BLIP, wearer)
+		add_minimap_blip(wearer, MINIMAP_NUKEOP_BLIP, "syndicate")
+		sync_head_of_staff_blips()
+		return
 	remove_minimap_blip(MINIMAP_NUKEOP_BLIP, wearer)
 	add_minimap_blip(wearer, MINIMAP_NUKEOP_BLIP, get_minimap_icon_state(wearer))
 
@@ -113,6 +125,98 @@
 /obj/item/implant/tacmap/nuclear/offbase/deny_nukie_base_open(mob/living/user)
 	return
 
+/// Shows only heads of staff. Usable anywhere, locked to the station z.
+/obj/item/implant/tacmap/heads_of_staff
+	name = "heads of staff tactical map implant"
+	desc = "A tactical map implant that tracks heads of staff."
+	minimap_fixed_z_trait = ZTRAIT_STATION
+	can_draw_on_personal_minimap = TRUE //let them coordinate!
+	wearer_icon_state = "syndicate"
+	minimap_blip_tags = list(MINIMAP_NUKEOP_BLIP, MINIMAP_HEAD_OF_STAFF_BLIP)
+
+/obj/item/implant/tacmap/heads_of_staff/implant(mob/living/target, mob/user, silent, force)
+	. = ..()
+	if(.)
+		sync_head_of_staff_blips()
+
+/obj/item/implant/tacmap/heads_of_staff/removed(mob/living/source, silent, special)
+	. = ..()
+	sync_head_of_staff_blips()
+
+/proc/sync_head_of_staff_blips()
+	var/list/current_blips = GLOB.minimap_blip_tags[MINIMAP_HEAD_OF_STAFF_BLIP]
+	if(length(current_blips))
+		for(var/atom/movable/screen/minimap_element/blip/blip as anything in current_blips.Copy())
+			remove_minimap_blip(MINIMAP_HEAD_OF_STAFF_BLIP, blip.track_target)
+
+	var/has_heads_of_staff_implant = FALSE
+	for(var/obj/item/implant/tacmap/heads_of_staff/implant as anything in GLOB.tracked_implants)
+		if(implant.imp_in)
+			has_heads_of_staff_implant = TRUE
+			break
+	if(!has_heads_of_staff_implant)
+		return
+
+	var/static/list/head_of_staff_jobs = list(
+		JOB_CAPTAIN,
+		JOB_CHIEF_MEDICAL_OFFICER,
+		JOB_CHIEF_ENGINEER,
+		JOB_RESEARCH_DIRECTOR,
+		JOB_HEAD_OF_SECURITY,
+		JOB_QUARTERMASTER,
+		JOB_HEAD_OF_PERSONNEL,
+		JOB_BLUESHIELD,
+		JOB_NANOTRASEN_REPRESENTATIVE,
+	)
+
+	for(var/datum/mind/head as anything in get_crewmember_minds())
+		if(isnull(head.assigned_role) || !(head.assigned_role.title in head_of_staff_jobs))
+			continue
+		var/mob/living/head_mob = head.current
+		if(isnull(head_mob) || head_mob.stat == DEAD)
+			continue
+		var/icon_state = get_head_of_staff_minimap_icon_state(head.assigned_role.title)
+		var/datum/universal_icon/job_icon
+		if(icon_state != SECHUD_UNKNOWN)
+			job_icon = uni_icon('icons/mob/huds/hud.dmi', icon_state)
+			job_icon.crop(1, 17, 8, 24)
+		add_minimap_blip(
+			head_mob,
+			MINIMAP_HEAD_OF_STAFF_BLIP,
+			icon_state == SECHUD_UNKNOWN ? "locator" : icon_state,
+			job_icon?.to_icon(),
+		)
+
+/proc/get_head_of_staff_minimap_icon_state(job_title)
+	switch(job_title)
+		if(JOB_CAPTAIN)
+			return SECHUD_CAPTAIN
+		if(JOB_CHIEF_MEDICAL_OFFICER)
+			return SECHUD_CHIEF_MEDICAL_OFFICER
+		if(JOB_CHIEF_ENGINEER)
+			return SECHUD_CHIEF_ENGINEER
+		if(JOB_RESEARCH_DIRECTOR)
+			return SECHUD_RESEARCH_DIRECTOR
+		if(JOB_HEAD_OF_SECURITY)
+			return SECHUD_HEAD_OF_SECURITY
+		if(JOB_QUARTERMASTER)
+			return SECHUD_QUARTERMASTER
+		if(JOB_HEAD_OF_PERSONNEL)
+			return SECHUD_HEAD_OF_PERSONNEL
+		if(JOB_BLUESHIELD)
+			return SECHUD_BLUESHIELD
+		if(JOB_NANOTRASEN_REPRESENTATIVE)
+			return SECHUD_CENTCOM
+	return SECHUD_UNKNOWN
+
+/obj/item/implanter/tacmap/heads_of_staff
+	name = "implanter (heads of staff minimap)"
+	imp_type = /obj/item/implant/tacmap/heads_of_staff
+
+/obj/item/implantcase/tacmap/heads_of_staff
+	name = "implant case - 'Heads of Staff Tactical Map'"
+	desc = "A glass case containing an implant with a virtual map of heads of staff."
+	imp_type = /obj/item/implant/tacmap/heads_of_staff
 /obj/item/implanter/tacmap
 	name = "implanter (minimap)"
 	imp_type = /obj/item/implant/tacmap

@@ -19327,6 +19327,12 @@
 /obj/machinery/light/street_lamp,
 /turf/open/floor/grass,
 /area/centcom/central_command_areas/retirement_yard)
+"bjR" = (
+/obj/machinery/vending/wardrobe/sec_wardrobe,
+/obj/effect/turf_decal/siding/dark/corner,
+/obj/machinery/light/cold/directional/west,
+/turf/open/floor/iron/smooth_edge,
+/area/centcom/syndicate_mothership/golden_eye)
 "bjS" = (
 /obj/structure/sink/directional/south,
 /obj/effect/turf_decal/siding{
@@ -19674,6 +19680,13 @@
 /obj/structure/sign/painting/parting,
 /turf/closed/indestructible/wood,
 /area/centcom/central_command_areas/admin)
+"bHf" = (
+/obj/machinery/vending/wardrobe/curator_wardrobe,
+/obj/effect/turf_decal/siding/dark{
+	dir = 1
+	},
+/turf/open/floor/iron/smooth_edge,
+/area/centcom/syndicate_mothership/golden_eye)
 "bHk" = (
 /obj/machinery/light/directional/east{
 	dir = 8
@@ -20143,6 +20156,10 @@
 	},
 /turf/open/floor/wood/large,
 /area/centcom/central_command_areas/adminroom)
+"cth" = (
+/obj/machinery/vending/wardrobe/chap_wardrobe,
+/turf/open/floor/iron/smooth_edge,
+/area/centcom/syndicate_mothership/golden_eye)
 "ctK" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 1
@@ -20419,7 +20436,7 @@
 /area/centcom/central_command_areas/admin)
 "cKy" = (
 /obj/effect/turf_decal/delivery/white,
-/obj/machinery/door/puzzle/keycard/assault_ops_chemistry,
+/obj/machinery/door/puzzle/keycard/syndicate_chem,
 /turf/open/floor/iron/dark/textured_large,
 /area/centcom/syndicate_mothership/golden_eye)
 "cLJ" = (
@@ -20898,6 +20915,10 @@
 /obj/effect/mapping_helpers/airlock/access/any/admin/captain,
 /turf/open/floor/wood/tile,
 /area/centcom/central_command_areas/adminroom)
+"dxI" = (
+/obj/machinery/vending/wardrobe/robo_wardrobe,
+/turf/open/floor/iron/smooth_edge,
+/area/centcom/syndicate_mothership/golden_eye)
 "dxL" = (
 /obj/machinery/vending/cigarette/syndicate,
 /obj/effect/turf_decal/bot_white,
@@ -21654,6 +21675,10 @@
 	},
 /turf/open/floor/carpet/green,
 /area/centcom/central_command_areas/adminroom)
+"eNG" = (
+/obj/machinery/vending/wardrobe/viro_wardrobe,
+/turf/open/floor/iron/smooth_edge,
+/area/centcom/syndicate_mothership/golden_eye)
 "eNY" = (
 /turf/open/floor/lowered/iron/pool/cobble/side{
 	dir = 8
@@ -22372,6 +22397,10 @@
 /obj/item/kirbyplants/organic/plant16,
 /turf/open/floor/iron/dark/herringbone,
 /area/centcom/central_command_areas/admin)
+"fXn" = (
+/obj/machinery/vending/wardrobe/jani_wardrobe,
+/turf/open/floor/iron/smooth_edge,
+/area/centcom/syndicate_mothership/golden_eye)
 "fXF" = (
 /obj/machinery/computer/upload/ai{
 	signal = 0
@@ -25636,6 +25665,11 @@
 /obj/machinery/vending/tool,
 /turf/open/floor/iron/dark/textured_large,
 /area/centcom/syndicate_mothership/golden_eye)
+"kyp" = (
+/obj/machinery/vending/wardrobe/medi_wardrobe,
+/obj/machinery/light/cold/directional/east,
+/turf/open/floor/iron/smooth_edge,
+/area/centcom/syndicate_mothership/golden_eye)
 "kyZ" = (
 /obj/structure/chair/sofa/right{
 	dir = 8
@@ -26431,13 +26465,6 @@
 /obj/machinery/chem_dispenser/fullupgrade,
 /turf/open/floor/iron/dark/textured_large,
 /area/centcom/syndicate_mothership/golden_eye)
-"lNO" = (
-/obj/structure/signboard{
-	locked = 1;
-	sign_text = "Your armament points is effectively your uplink, use it in-hand!"
-	},
-/turf/open/floor/iron/smooth_large,
-/area/centcom/syndicate_mothership/golden_eye)
 "lOv" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 9
@@ -26491,6 +26518,11 @@
 /turf/open/floor/iron/smooth_edge{
 	dir = 1
 	},
+/area/centcom/syndicate_mothership/golden_eye)
+"lXe" = (
+/obj/machinery/vending/wardrobe/science_wardrobe,
+/obj/machinery/light/cold/directional/west,
+/turf/open/floor/iron/smooth_edge,
 /area/centcom/syndicate_mothership/golden_eye)
 "lXp" = (
 /obj/machinery/computer/monitor{
@@ -27397,6 +27429,13 @@
 	},
 /turf/open/water/arena,
 /area/centcom/central_command_areas/admin)
+"nAM" = (
+/obj/effect/turf_decal/siding/dark/corner{
+	dir = 4
+	},
+/obj/machinery/vending/wardrobe/law_wardrobe,
+/turf/open/floor/iron/smooth_edge,
+/area/centcom/syndicate_mothership/golden_eye)
 "nBv" = (
 /obj/structure/curtain/cloth,
 /obj/machinery/door/poddoor/shutters/indestructible/preopen{
@@ -28151,6 +28190,13 @@
 /obj/effect/turf_decal/siding/thinplating_new/dark,
 /turf/open/floor/iron/dark/textured_large,
 /area/centcom/syndicate_mothership/golden_eye)
+"oIU" = (
+/obj/machinery/vending/wardrobe/atmos_wardrobe,
+/obj/effect/turf_decal/siding/dark/corner{
+	dir = 4
+	},
+/turf/open/floor/iron/smooth_edge,
+/area/centcom/syndicate_mothership/golden_eye)
 "oJi" = (
 /obj/structure/mirror/magic{
 	pixel_y = 28
@@ -28419,10 +28465,6 @@
 	},
 /turf/open/floor/iron/dark,
 /area/centcom/central_command_areas/admin)
-"pfR" = (
-/obj/effect/turf_decal/siding/thinplating_new/dark,
-/turf/open/misc/asteroid,
-/area/centcom/syndicate_mothership/golden_eye)
 "pgc" = (
 /obj/structure/marker_beacon/burgundy,
 /obj/effect/turf_decal/stripes/line{
@@ -28461,6 +28503,10 @@
 /area/centcom/central_command_areas/admin)
 "plB" = (
 /turf/open/floor/iron/smooth,
+/area/centcom/syndicate_mothership/golden_eye)
+"plU" = (
+/obj/machinery/vending/wardrobe/gene_wardrobe,
+/turf/open/floor/iron/smooth_edge,
 /area/centcom/syndicate_mothership/golden_eye)
 "pmQ" = (
 /obj/structure/table/reinforced/plasmarglass,
@@ -29067,6 +29113,11 @@
 	},
 /turf/open/floor/sandy_dirt,
 /area/centcom/central_command_areas/admin)
+"qiG" = (
+/obj/machinery/vending/access/engi_wardrobe,
+/obj/machinery/light/cold/directional/east,
+/turf/open/floor/iron/smooth_edge,
+/area/centcom/syndicate_mothership/golden_eye)
 "qiU" = (
 /obj/effect/turf_decal/bot_white,
 /obj/effect/turf_decal/vg_decals/numbers/five,
@@ -30106,11 +30157,6 @@
 	dir = 10
 	},
 /turf/open/floor/iron/smooth_large,
-/area/centcom/syndicate_mothership/golden_eye)
-"rQH" = (
-/obj/effect/turf_decal/siding/thinplating_new/dark,
-/obj/machinery/light/cold/directional/east,
-/turf/open/misc/asteroid,
 /area/centcom/syndicate_mothership/golden_eye)
 "rQR" = (
 /obj/machinery/door/airlock/centcom{
@@ -31339,13 +31385,6 @@
 "tGA" = (
 /turf/open/floor/mineral/silver,
 /area/centcom/central_command_areas/adminroom)
-"tGB" = (
-/obj/effect/turf_decal/siding/thinplating_new/dark{
-	dir = 1
-	},
-/obj/machinery/light/cold/directional/east,
-/turf/open/misc/asteroid,
-/area/centcom/syndicate_mothership/golden_eye)
 "tGO" = (
 /obj/effect/turf_decal/siding/thinplating_new/dark{
 	dir = 1
@@ -31483,6 +31522,10 @@
 /obj/structure/extinguisher_cabinet/directional/west,
 /turf/open/floor/mineral/plastitanium,
 /area/centcom/syndicate_mothership/firebase_trident)
+"tWg" = (
+/obj/machinery/vending/wardrobe/bar_wardrobe,
+/turf/open/floor/iron/smooth_edge,
+/area/centcom/syndicate_mothership/golden_eye)
 "tWG" = (
 /obj/effect/decal/cleanable/blood/ethereal,
 /turf/closed/indestructible/riveted,
@@ -31527,13 +31570,6 @@
 	},
 /turf/open/floor/glass/plasma,
 /area/centcom/central_command_areas/adminroom)
-"tYX" = (
-/obj/effect/turf_decal/siding/thinplating_new/dark{
-	dir = 1
-	},
-/obj/machinery/light/cold/directional/west,
-/turf/open/misc/asteroid,
-/area/centcom/syndicate_mothership/golden_eye)
 "tZn" = (
 /obj/item/storage/box/donkpockets,
 /obj/item/storage/box/donkpockets,
@@ -31555,6 +31591,11 @@
 	},
 /turf/open/floor/engine,
 /area/centcom/syndicate_mothership/expansion_bioterrorism)
+"tZV" = (
+/obj/machinery/vending/clothing,
+/obj/machinery/light/cold/directional/north,
+/turf/open/floor/iron/smooth_edge,
+/area/centcom/syndicate_mothership/golden_eye)
 "ubA" = (
 /obj/structure/table/wood,
 /obj/item/encryptionkey/headset_cent{
@@ -31886,6 +31927,10 @@
 	},
 /turf/open/floor/plating/rust,
 /area/centcom/central_command_areas/adminroom)
+"uHW" = (
+/obj/machinery/vending/wardrobe/chem_wardrobe,
+/turf/open/floor/iron/smooth_edge,
+/area/centcom/syndicate_mothership/golden_eye)
 "uIG" = (
 /obj/machinery/door/airlock/centcom{
 	name = "NT Helpdesk"
@@ -32011,6 +32056,11 @@
 /obj/structure/flora/grass/jungle/a/style_random,
 /turf/open/floor/sandy_dirt,
 /area/centcom/central_command_areas/adminroom)
+"uTE" = (
+/obj/machinery/vending/autodrobe/all_access,
+/obj/machinery/light/cold/directional/south,
+/turf/open/floor/iron/smooth_edge,
+/area/centcom/syndicate_mothership/golden_eye)
 "uTO" = (
 /obj/structure/stone_tile/slab/burnt,
 /turf/open/floor/lowered/iron/pool/cobble,
@@ -33630,9 +33680,8 @@
 /turf/open/floor/iron/dark,
 /area/centcom/central_command_areas/botany)
 "xrp" = (
-/obj/effect/turf_decal/siding/thinplating_new/dark,
-/obj/machinery/light/cold/directional/west,
-/turf/open/misc/asteroid,
+/obj/machinery/vending/access/wardrobe_cargo,
+/turf/open/floor/iron/smooth_edge,
 /area/centcom/syndicate_mothership/golden_eye)
 "xrS" = (
 /obj/structure/chair/sofa/corp/left{
@@ -33768,6 +33817,10 @@
 /obj/structure/flora/bush/large/style_3,
 /turf/open/floor/grass,
 /area/centcom/central_command_areas/retirement_yard)
+"xEr" = (
+/obj/machinery/vending/wardrobe/hydro_wardrobe,
+/turf/open/floor/iron/smooth_edge,
+/area/centcom/syndicate_mothership/golden_eye)
 "xFZ" = (
 /obj/machinery/power/floodlight,
 /obj/structure/cable,
@@ -87659,21 +87712,21 @@ anV
 anV
 anV
 anV
-anV
-anV
-anV
-anV
+axV
+axV
+axV
+axV
 axV
 qfa
 wAD
 uYh
 axV
+axV
+axV
+axV
+axV
 anV
-anV
-anV
-anV
-anV
-anV
+aBs
 anV
 anV
 anV
@@ -87915,21 +87968,21 @@ anV
 anV
 anV
 anV
-anV
-anV
-anV
-anV
-anV
-xrp
+axV
+axV
+dxI
+lXe
+plU
+axV
 sAG
 iDX
 lWT
-tYX
-anV
-anV
-anV
-anV
-anV
+axV
+nAM
+bjR
+bHf
+axV
+axV
 anV
 anV
 anV
@@ -88172,21 +88225,21 @@ anV
 anV
 anV
 anV
-anV
-anV
-anV
-anV
-aBs
-pfR
+axV
+xEr
+sAG
+sAG
+sAG
+sAG
 sAG
 iDX
 lWT
-nYE
-aBs
-anV
-anV
-anV
-anV
+sAG
+sAG
+sAG
+sAG
+tWg
+axV
 anV
 anV
 anV
@@ -88429,21 +88482,21 @@ anV
 anV
 anV
 anV
-anV
-anV
-anV
-anV
-aBs
-pfR
+axV
+tZV
+sAG
+sAG
+sAG
+sAG
 sAG
 iDX
 lWT
-nYE
-aBs
-anV
-anV
-anV
-anV
+sAG
+sAG
+sAG
+sAG
+uTE
+axV
 anV
 anV
 anV
@@ -88686,21 +88739,21 @@ anV
 anV
 anV
 anV
-anV
-anV
-anV
-anV
-anV
-pfR
+axV
+fXn
+sAG
+sAG
+sAG
+sAG
 sAG
 iDX
-lWT
-nYE
-aBs
-anV
-anV
-anV
-anV
+sAG
+sAG
+sAG
+sAG
+sAG
+cth
+axV
 anV
 anV
 anV
@@ -88943,21 +88996,21 @@ anV
 anV
 anV
 anV
-anV
-anV
-anV
-anV
-anV
-rQH
+axV
+axV
+uHW
+kyp
+eNG
+axV
 sAG
 iDX
 lWT
-tGB
-anV
-anV
-anV
-anV
-anV
+axV
+oIU
+qiG
+xrp
+axV
+axV
 anV
 anV
 anV
@@ -89201,19 +89254,19 @@ anV
 anV
 anV
 anV
-anV
-anV
-anV
-anV
+axV
+axV
+axV
+axV
 axV
 nWh
 lbs
 kqc
 axV
-anV
-anV
-anV
-anV
+axV
+axV
+axV
+axV
 anV
 anV
 anV
@@ -90492,7 +90545,7 @@ axV
 vJI
 xPB
 sAG
-lNO
+iDX
 lWT
 xPB
 vJI

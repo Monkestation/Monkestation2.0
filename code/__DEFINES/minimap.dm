@@ -55,6 +55,7 @@
 #define MINIMAP_NUKEDISK_BLIP "nuke_disk"
 #define MINIMAP_NUKEOP_BLIP "nukeop"
 #define MINIMAP_NUKEOP_BORG_BLIP "nukeop_borg"
+#define MINIMAP_HEAD_OF_STAFF_BLIP "head_of_staff"
 #define MINIMAP_SYNDICATE_MECH_BLIP "syndicate_mech"
 #define MINIMAP_SYNDIE_TURRET_BLIP "syndie_turret"
 #define MINIMAP_LADDER_BLIP "ladder"
