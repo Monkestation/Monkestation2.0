@@ -528,7 +528,7 @@
 		slipper.Immobilize(1 SECONDS)
 		slipper.incapacitate(1 SECONDS)
 	else
-		slipper.bananeer(total_time = knockdown_amount * 0.1, stun_duration = knockdown_amount, height = (knockdown_amount * 0.5), flip_count = round(knockdown_amount * 0.1))
+		slipper.bananeer(total_time = knockdown_amount * 0.1, stun_duration = knockdown_amount, height = (knockdown_amount * 0.5))
 		slipper.Paralyze(paralyze_amount)
 		slipper.stop_pulling()
 
