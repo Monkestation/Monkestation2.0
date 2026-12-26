@@ -192,7 +192,7 @@
 
 		if(flash_result)
 			flashed.set_confusion_if_lower(confusion_duration * CONFUSION_STACK_MAX_MULTIPLIER)
-			visible_message(span_danger("[user] blinds [flashed] with the [name]!"), span_userdanger("[user] blinds you with the flash!"))
+			flashed.visible_message(span_danger("[user] blinds [flashed] with the [name]!"), span_userdanger("[user] blinds you with the flash!"), visible_message_flags = ALWAYS_SHOW_SELF_MESSAGE)
 			if (deviation == DEVIATION_PARTIAL)
 				flashed.stamina.adjust(-60)
 			else if (deviation == DEVIATION_NONE)
@@ -203,7 +203,7 @@
 				flashed.Disorient(STAGGERED_SLOWDOWN_LENGTH)
 			SEND_SIGNAL(user, COMSIG_MOB_SUCCESSFUL_FLASHED_CARBON, flashed, src, deviation)
 		else if(user)
-			visible_message(span_warning("[user] fails to blind [flashed] with the flash!"), span_danger("[user] fails to blind you with the flash!"))
+			flashed.visible_message(span_warning("[user] fails to blind [flashed] with the flash!"), span_danger("[user] fails to blind you with the flash!"), visible_message_flags = ALWAYS_SHOW_SELF_MESSAGE)
 			return FALSE
 		else
 			to_chat(flashed, span_danger("[src] fails to blind you!"))

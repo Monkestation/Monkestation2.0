@@ -102,9 +102,22 @@
 		return "Our legal team has determined the offensive nature of these [span_warning(caliber)] rounds to be esoteric."
 	// No dividing by 0
 	if(initial_damage)
-		readout += "Most monkeys our legal team subjected to these [span_warning(caliber)] rounds succumbed to their wounds after [span_warning("[HITS_TO_CRIT((initial(exam_proj.damage) * proj_damage_mult) * pellets)] shot\s")] at point-blank, taking [span_warning("[pellets] shot\s")] per round."
+		readout += "Most monkeys our legal team subjected to these [span_warning(caliber)] rounds succumbed to their wounds after [span_warning("[HITS_TO_CRIT((initial(exam_proj.damage) * proj_damage_mult) * pellets)] round\s")] at point-blank, taking [span_warning("[pellets] projectile\s")] per round."
 	if(initial_stamina)
-		readout += "[!readout.len ? "Most monkeys" : "More fortunate monkeys"] collapsed from exhaustion after [span_warning("[HITS_TO_CRIT((initial(exam_proj.stamina) * proj_damage_mult) * pellets)] impact\s")] of these [span_warning("[caliber]")] rounds."
+		readout += "[!readout.len ? "Most monkeys" : "More fortunate monkeys"] collapsed from exhaustion after [span_warning("[HITS_TO_CRIT((initial(exam_proj.stamina) * proj_damage_mult) * pellets)]")] of these [span_warning("[caliber]")] rounds."
+	if(pellets > 1)
+		var/list/pellet_totals = list()
+		if(initial_damage)
+			pellet_totals += "[span_warning("[round(initial_damage * proj_damage_mult * pellets, 0.01)] damage")] ([round(initial_damage * proj_damage_mult, 0.01)] per pellet)"
+		if(initial_stamina)
+			pellet_totals += "[span_warning("[round(initial_stamina * proj_damage_mult * pellets, 0.01)] stamina")] ([round(initial_stamina * proj_damage_mult, 0.01)] per pellet)"
+		readout += "Each round fires [span_warning("[pellets] pellets")], dealing [english_list(pellet_totals)] in total if every pellet lands."
+	if(initial(exam_proj.armour_penetration) > 0)
+		readout += "These [span_warning("[caliber]")] rounds [span_warning("ignore [initial(exam_proj.armour_penetration)]% of armor")]."
+	else if(initial(exam_proj.armour_penetration) < 0)
+		readout += "Armor is [span_warning("[abs(initial(exam_proj.armour_penetration))]% more effective")] against these [span_warning("[caliber]")] rounds."
+	if(initial(exam_proj.weak_against_armour))
+		readout += "These [span_warning("[caliber]")] rounds are [span_warning("weak against armor")], so armor is [ARMOR_WEAKENED_MULTIPLIER]x as effective."
 	return readout.Join("\n") // Sending over a single string, rather than the whole list
 
 /obj/item/ammo_casing/update_icon_state()

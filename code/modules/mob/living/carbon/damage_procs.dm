@@ -220,6 +220,13 @@
 			parts += BP
 	return parts
 
+/// Return true if the mob has at least one organic body part. This is so anyone fully augmented returns FALSE.
+/mob/living/carbon/proc/has_organic_bodypart()
+	for(var/obj/item/bodypart/part as anything in bodyparts)
+		if(IS_ORGANIC_LIMB(part))
+			return TRUE
+	return FALSE
+
 ///Returns a list of damageable bodyparts
 /mob/living/carbon/proc/get_damageable_bodyparts(required_bodytype)
 	var/list/obj/item/bodypart/parts = list()
