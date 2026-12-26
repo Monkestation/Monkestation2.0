@@ -1,0 +1,4 @@
+author: "byondsucks, EnterTheJake"
+delete-after: True
+changes:
+  - balance: "Unreadied players now count as half a ready player when the storyteller picks roundstart antagonists."
