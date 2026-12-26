@@ -441,7 +441,8 @@
 	user.visible_message(
 		span_warning("[user] holds up [user.p_their()] hand, which explodes in a flash of red light!"),
 		span_cult_italic("You attempt to stun [target] with the spell!"),
-	) // visible_message_flags = ALWAYS_SHOW_SELF_MESSAGE, TODO visible message flags port
+		visible_message_flags = ALWAYS_SHOW_SELF_MESSAGE,
+	)
 	user.mob_light(range = 1.1, power = 2, color = LIGHT_COLOR_BLOOD_MAGIC, duration = 0.2 SECONDS)
 	if(!snowflake_martial_arts_handler(target, user))
 		if(IS_HERETIC(target))
