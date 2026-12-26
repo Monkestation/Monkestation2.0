@@ -96,7 +96,6 @@ GLOBAL_LIST_INIT(royale_utility_loot, list(
 		/obj/item/book/granter/action/spell/charge = 1,
 		/obj/item/book/granter/action/spell/knock = 2,
 		/obj/item/book/granter/action/spell/summonitem = 2,
-		/obj/item/card/emag/doorjack = 2,
 		/obj/item/card/emag = 3,
 		/obj/item/chameleon = 1,
 		/obj/item/clothing/accessory/pandora_hope = 2, //gives a mood boost

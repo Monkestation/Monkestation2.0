@@ -49,12 +49,7 @@
 /datum/opposing_force_equipment/gadget_stealth/emag
 	name = "Cryptographic Sequencer"
 	item_type = /obj/item/card/emag
-	description = "An electromagnetic ID card used to break machinery and disable safeties. Notoriously used by Syndicate agents, now commonly traded hardware at blackmarkets."
-
-/datum/opposing_force_equipment/gadget_stealth/doormag
-	name = "Airlock Override Card"
-	item_type = /obj/item/card/emag/doorjack
-	description = "Identifies commonly as a \"doorjack\", this illegally modified ID card can disrupt airlock electronics. Has a self recharging cell."
+	description = "An electromagnetic ID card used to break machinery and disable safeties. Notoriously used by Syndicate agents, now commonly traded hardware at blackmarkets. Can also hack airlocks with its self-recharging cell."
 
 /datum/opposing_force_equipment/gadget_stealth/stoolbelt
 	name = "Syndicate Toolbelt"

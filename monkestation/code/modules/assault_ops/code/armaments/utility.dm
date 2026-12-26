@@ -14,17 +14,11 @@
 	item_type = /obj/item/keycard/assault_ops_chemistry
 	cost = 3
 
-/datum/armament_entry/assault_operatives/utility/doorjack
-	item_type = /obj/item/card/emag/doorjack
-	name = "Doorjack"
-	description = "Hacks open doors permanently."
-	cost = 3
-
 /datum/armament_entry/assault_operatives/utility/emag
 	item_type = /obj/item/card/emag
 	name = "Cryptographic Sequencer"
-	description = "Subverts electronics."
-	cost = 3
+	description = "Subverts electronics. Can also hack open a few doors before it needs time to recharge."
+	cost = 5
 
 /datum/armament_entry/assault_operatives/utility/pouch
 	item_type = /obj/item/storage/pouch/ammo

@@ -86,7 +86,7 @@
 			new /obj/item/ammo_box/a357(src) // 4tc
 			new /obj/item/ammo_box/a357(src)
 			new /obj/item/storage/belt/holster/chameleon(src) // 1 tc
-			new /obj/item/card/emag/doorjack(src) // 3 tc replaced the emag with the doorjack
+			new /obj/item/card/emag(src) // 5 tc
 			new /obj/item/grenade/c4(src) // 1 tc
 			new /obj/item/clothing/gloves/latex/nitrile(src) // ~1 tc for whole outfit
 			new /obj/item/clothing/mask/gas/clown_hat(src)
@@ -105,7 +105,7 @@
 		if(KIT_MURDER)
 			new /obj/item/melee/energy/sword/saber(src) // 8 tc
 			new /obj/item/clothing/glasses/thermal/chameleon(src) // 4 tc
-			new /obj/item/card/emag/doorjack(src) // 3 tc
+			new /obj/item/card/emag(src) // 5 tc
 			new /obj/item/clothing/shoes/chameleon/noslip(src) // 2 tc
 			new /obj/item/encryptionkey/syndicate(src) // 2 tc
 			new /obj/item/grenade/syndieminibomb(src) // 6 tc
@@ -119,8 +119,7 @@
 
 		if(KIT_HACKER) //L-L--LOOK AT YOU, HACKER
 			new /obj/item/ai_module/syndicate(src) // 4 tc
-			new /obj/item/card/emag(src) // 4 tc
-			new /obj/item/card/emag/doorjack(src) // 3 tc
+			new /obj/item/card/emag(src) // 5 tc
 			new /obj/item/encryptionkey/binary(src) // 5 tc
 			new /obj/item/ai_module/toy_ai(src) // ~6 tc
 			new /obj/item/multitool/ai_detect(src) // 1 tc
@@ -135,7 +134,7 @@
 			new spess_suit(src) // Above allows me to get the helmet from a variable on the object
 			var/obj/item/clothing/head/helmet/space/syndicate/spess_helmet = GLOB.syndicate_space_suits_to_helmets[spess_suit]
 			new spess_helmet(src) // 4 TC for the space gear
-			new /obj/item/card/emag(src) // 4 tc
+			new /obj/item/card/emag(src) // 5 tc
 			new /obj/item/storage/toolbox/syndicate(src) // 1 tc
 			new /obj/item/card/id/advanced/mining(src)
 			new /obj/item/stack/spacecash/c10000(src) // this is technically 10 tc but not really
@@ -170,8 +169,7 @@
 			new /obj/item/ammo_box/magazine/m12g(src) // 2 tc
 			new /obj/item/grenade/c4 (src) // 1 tc
 			new /obj/item/grenade/c4 (src) // 1 tc
-			new /obj/item/card/emag(src) // 4 tc
-			new /obj/item/card/emag/doorjack(src) // 3 tc
+			new /obj/item/card/emag(src) // 5 tc
 
 		if(KIT_REVOLUTIONARY)
 			new /obj/item/healthanalyzer/rad_laser(src) // 3 TC
@@ -221,7 +219,7 @@
 			new /obj/item/storage/belt/chameleon(src) // worth some fraction of a tc
 			new /obj/item/chameleon(src) // 7 tc
 			new /obj/item/card/id/advanced/chameleon(src) // 2 tc
-			new /obj/item/card/emag/doorjack(src) // 3 tc
+			new /obj/item/card/emag(src) // 5 tc
 			new /obj/item/book/granter/action/spell/smoke(src) // ninja smoke bomb. 1 tc
 			new /obj/item/clothing/shoes/bhop(src) // mining item, lets you jump at people, at least 2 tc
 
@@ -301,7 +299,7 @@
 
 		if(KIT_PROP_HUNT)
 			new /obj/item/chameleon(src) // 7 TC
-			new /obj/item/card/emag/doorjack(src) // 3 TC
+			new /obj/item/card/emag(src) // 5 TC
 			new /obj/item/storage/box/syndie_kit/imp_stealth(src) //8 TC
 			new /obj/item/gun/ballistic/automatic/pistol(src) // 7 TC
 			new /obj/item/clothing/glasses/thermal(src) // 4 TC
@@ -309,8 +307,7 @@
 /obj/item/storage/toolbox/emergency/old/ancientbundle/ //So the subtype works
 
 /obj/item/storage/toolbox/emergency/old/ancientbundle/PopulateContents()
-	new /obj/item/card/emag(src) // 4 tc
-	new /obj/item/card/emag/doorjack(src) //emag used to do both. 3 tc
+	new /obj/item/card/emag(src) // 5 tc
 	new /obj/item/pen/sleepy(src) // 4 tc
 	new /obj/item/reagent_containers/pill/cyanide(src)
 	new /obj/item/chameleon(src) //its not the original cloaking device, but it will do. 8 tc
@@ -326,7 +323,7 @@
 	new /obj/item/ammo_box/magazine/m10mm(src) // 1 TC
 	new /obj/item/ammo_box/magazine/m10mm(src)
 	new /obj/item/gun/energy/recharge/fisher(src) // Acquirable through black market, shit utility item 1 TC
-	new /obj/item/card/emag/doorjack(src) // 3 TC
+	new /obj/item/card/emag(src) // 5 TC
 	new /obj/item/knife/combat(src) //comparable to the e-dagger, 2 TC
 
 /obj/item/storage/box/syndie_kit/mini_kit
@@ -1007,7 +1004,6 @@
 			/obj/item/clothing/glasses/thermal/chameleon,
 			/obj/item/storage/box/syndie_kit/imp_freedom,
 			/obj/item/reagent_containers/medipen/stimulants,
-			/obj/item/card/emag/doorjack,
 		),
 
 		KIT_ITEM_CATEGORY_WEAPONS = list(
@@ -1057,7 +1053,6 @@
 			/obj/item/clothing/glasses/thermal/chameleon,
 			/obj/item/storage/box/syndie_kit/imp_freedom,
 			/obj/item/reagent_containers/medipen/stimulants,
-			/obj/item/card/emag/doorjack,
 		),
 
 		KIT_ITEM_CATEGORY_WEAPONS = list(
