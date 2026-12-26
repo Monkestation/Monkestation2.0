@@ -5,7 +5,7 @@
 
 /obj/item/organ/internal/heart/cybernetic/anomalock
 	name = "Voltaic Combat Cyberheart"
-	desc = "A cutting-edge cyberheart, originally designed for Nanotrasen killsquad usage but later declassified for normal research. Voltaic technology allows the heart to keep the body upright in dire circumstances, alongside redirecting anomalous flux energy to fully shield the user from shocks and electro-magnetic pulses. Requires a refined Flux core as a power source."
+	desc = "A cutting-edge cyberheart, originally designed for Nanotrasen killsquad usage but later declassified for normal research. Voltaic technology allows the heart to keep the body upright in dire circumstances alongside redirecting anomalous flux energy to fully shield the user from shocks. Requires a refined Flux core as a power source. Provides EMP immunity when not on cooldown."
 	icon_state = "anomalock_heart"
 
 	COOLDOWN_DECLARE(survival_cooldown)
@@ -32,16 +32,15 @@
 		return
 	add_lightning_overlay(30 SECONDS)
 	playsound(organ_owner, 'sound/items/eshield_recharge.ogg', 40)
-	organ_owner.AddElement(/datum/element/empprotection, EMP_PROTECT_SELF|EMP_PROTECT_CONTENTS)
 	RegisterSignal(organ_owner, SIGNAL_ADDTRAIT(TRAIT_CRITICAL_CONDITION), PROC_REF(activate_survival))
-	RegisterSignal(organ_owner, COMSIG_ATOM_EMP_ACT, PROC_REF(on_emp_act))
+	RegisterSignal(organ_owner, COMSIG_ATOM_PRE_EMP_ACT, PROC_REF(pre_emp_act))
 
 /obj/item/organ/internal/heart/cybernetic/anomalock/Remove(mob/living/carbon/organ_owner, special)
 	. = ..()
 	if(!core)
 		return
 	UnregisterSignal(organ_owner, SIGNAL_ADDTRAIT(TRAIT_CRITICAL_CONDITION))
-	organ_owner.RemoveElement(/datum/element/empprotection, EMP_PROTECT_SELF|EMP_PROTECT_CONTENTS)
+	UnregisterSignal(organ_owner, COMSIG_ATOM_PRE_EMP_ACT)
 	tesla_zap(source = organ_owner, zap_range = 20, power = 2.5e5) // MONKE EDIT: No cutoff
 	qdel(src)
 
@@ -62,9 +61,14 @@
 	user.emote("scream")
 	return TRUE
 
-/obj/item/organ/internal/heart/cybernetic/anomalock/proc/on_emp_act(severity)
+/obj/item/organ/internal/heart/cybernetic/anomalock/proc/pre_emp_act(severity)
 	SIGNAL_HANDLER
-	add_lightning_overlay(10 SECONDS)
+	activate_survival(owner)
+	if(owner.has_status_effect(/datum/status_effect/voltaic_overdrive))
+		return EMP_PROTECT_SELF | EMP_PROTECT_CONTENTS
+	else
+		add_lightning_overlay(10 SECONDS) //so they don't stack but we still see the heart is there. I suppose that was the vision originally?
+		return
 
 /obj/item/organ/internal/heart/cybernetic/anomalock/proc/add_lightning_overlay(time_to_last = 10 SECONDS)
 	if(lightning_overlay)
@@ -145,6 +149,7 @@
 	balloon_alert(user, "core installed")
 	playsound(src, 'sound/machines/click.ogg', 30, TRUE)
 	add_organ_trait(TRAIT_SHOCKIMMUNE)
+	AddElement(/datum/element/empprotection, EMP_PROTECT_SELF)
 	update_icon_state()
 	return ITEM_INTERACT_SUCCESS
 
@@ -166,6 +171,7 @@
 		user.put_in_hands(core)
 	core = null
 	remove_organ_trait(TRAIT_SHOCKIMMUNE)
+	RemoveElement(/datum/element/empprotection, EMP_PROTECT_SELF)
 	update_icon_state()
 
 /obj/item/organ/internal/heart/cybernetic/anomalock/update_icon_state()
@@ -176,6 +182,7 @@
 	. = ..()
 	core = new /obj/item/assembly/signaler/anomaly/flux(src)
 	add_organ_trait(TRAIT_SHOCKIMMUNE)
+	AddElement(/datum/element/empprotection, EMP_PROTECT_SELF)
 	update_icon_state()
 
 /datum/status_effect/voltaic_overdrive
