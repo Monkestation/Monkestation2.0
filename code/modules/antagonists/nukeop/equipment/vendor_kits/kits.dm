@@ -97,7 +97,7 @@
 	name = "Infiltrator (Hard)"
 	description = "Infiltrate the station using the provided tools, track down the disk, and sabotage the station for the coming assault. \
 		Weapons: .357 revolver, sleepy pen, and chemical kit. \
-		Utility: Chameleon kit, chameleon projector, mulligan syringe, freedom implant, storage implant, infiltrator modsuit, cryptographic sequencer, airlock authentication override card, and disk pinpointer."
+		Utility: Chameleon kit, chameleon projector, mulligan syringe, freedom implant, storage implant, infiltrator modsuit, cryptographic sequencer, and disk pinpointer."
 	icon = 'icons/obj/clothing/head/spacehelm.dmi'
 	icon_state = "syndicate-helm-blue"
 	set_items = list(
@@ -117,7 +117,6 @@
 		/obj/item/clothing/shoes/chameleon/noslip = 1,
 		/obj/item/chameleon = 1,
 		/obj/item/card/emag = 1,
-		/obj/item/card/emag/doorjack = 1,
 		/obj/item/pinpointer/nuke = 1,
 		/obj/item/implanter/freedom = 1,
 		/obj/item/implanter/storage = 1,
@@ -128,7 +127,7 @@
 	name = "Scout (Medium)"
 	description = "Use your cloak to get around the station and access areas harder to reach by the rest of the team without going unnoticed. \
 		Weapons: PP-96 SMG and energy sword. \
-		Utility: Suppressor, cryptographic sequencer, airlock authentication override card, disk pinpointer, experimental Syndicate teleporter, cloaker belt, and security HUD night vision goggles."
+		Utility: Suppressor, cryptographic sequencer, disk pinpointer, experimental Syndicate teleporter, cloaker belt, and security HUD night vision goggles."
 	icon = 'icons/obj/clothing/head/spacehelm.dmi'
 	icon_state = "syndicate-helm-black-blue"
 	set_items = list(
@@ -143,7 +142,6 @@
 		/obj/item/ammo_box/magazine/plastikov9mm/red = 2,
 		/obj/item/melee/energy/sword/saber = 1,
 		/obj/item/card/emag = 1,
-		/obj/item/card/emag/doorjack = 1,
 		/obj/item/pinpointer/nuke = 1,
 		/obj/item/storage/box/syndie_kit/syndicate_teleporter = 1,
 		/obj/item/storage/belt/military/assault/cloak = 1,
