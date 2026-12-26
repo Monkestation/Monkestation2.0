@@ -59,6 +59,9 @@
 	reqs = list(
 		/obj/item/ammo_casing/shotgun/techshell = 1,
 		/datum/reagent/phosphorus = 5,
+		/datum/reagent/thermite = 5,
+		/datum/reagent/napalm = 5,
+		/obj/item/stack/sheet/mineral/plasma = 1,
 	)
 	tool_behaviors = list(TOOL_SCREWDRIVER)
 	time = 0.5 SECONDS
