@@ -4,7 +4,7 @@
 	cooldown_time = 10 SECONDS
 	button_icon_state = "host"
 	ability_explanation = "\
-	Using this ability we can eighter enter or exit a host.\n\
+	Using this ability we can enter or exit a host.\n\
 	Whilst leaving a host, they cannot have sugar within them and we require to be carefull in order to not immediatelly get squished.\n\
 	Going inside of a host will usually take 6 seconds if we are not a hivelord, we must take causion for the host to not move.\n\
 	Whilst going inside of a host we require the following:\n\
