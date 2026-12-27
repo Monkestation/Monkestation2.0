@@ -49693,7 +49693,6 @@
 /turf/open/floor/plating,
 /area/station/engineering/supermatter/room)
 "tlU" = (
-/obj/machinery/atmospherics/pipe/smart/manifold/scrubbers/visible,
 /obj/structure/table/reinforced,
 /obj/item/stack/cable_coil{
 	pixel_x = -3;
