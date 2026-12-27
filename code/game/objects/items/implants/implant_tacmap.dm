@@ -31,10 +31,6 @@
 
 ///Remove all action of type minimap from the wearer, and make him disappear from the minimap
 /obj/item/implant/tacmap/proc/remove_minimap(mob/user)
-	if(istype(src, /obj/item/implant/tacmap/heads_of_staff))
-		remove_minimap_blip(MINIMAP_NUKEOP_BLIP, user)
-		sync_head_of_staff_blips()
-		return
 	remove_minimap_blip(MINIMAP_NUKEOP_BLIP, user)
 
 /// Signal handler that refreshes the blip of whoever has this implant
@@ -67,11 +63,6 @@
 ///Updates the wearer's minimap icon
 /obj/item/implant/tacmap/proc/update_minimap_icon(mob/wearer)
 	SIGNAL_HANDLER
-	if(istype(src, /obj/item/implant/tacmap/heads_of_staff))
-		remove_minimap_blip(MINIMAP_NUKEOP_BLIP, wearer)
-		add_minimap_blip(wearer, MINIMAP_NUKEOP_BLIP, "syndicate")
-		sync_head_of_staff_blips()
-		return
 	remove_minimap_blip(MINIMAP_NUKEOP_BLIP, wearer)
 	add_minimap_blip(wearer, MINIMAP_NUKEOP_BLIP, get_minimap_icon_state(wearer))
 
@@ -134,6 +125,16 @@
 	wearer_icon_state = "syndicate"
 	minimap_blip_tags = list(MINIMAP_NUKEOP_BLIP, MINIMAP_HEAD_OF_STAFF_BLIP)
 
+/obj/item/implant/tacmap/heads_of_staff/proc/remove_minimap(mob/user)
+	remove_minimap_blip(MINIMAP_NUKEOP_BLIP, user)
+	sync_head_of_staff_blips()
+
+/obj/item/implant/tacmap/heads_of_staff/proc/update_minimap_icon(mob/wearer)
+	SIGNAL_HANDLER
+	remove_minimap_blip(MINIMAP_NUKEOP_BLIP, wearer)
+	add_minimap_blip(wearer, MINIMAP_NUKEOP_BLIP, "syndicate")
+	sync_head_of_staff_blips()
+
 /obj/item/implant/tacmap/heads_of_staff/implant(mob/living/target, mob/user, silent, force)
 	. = ..()
 	if(.)
@@ -141,9 +142,8 @@
 
 /obj/item/implant/tacmap/heads_of_staff/removed(mob/living/source, silent, special)
 	. = ..()
-	sync_head_of_staff_blips()
 
-/proc/sync_head_of_staff_blips()
+/obj/item/implant/tacmap/heads_of_staff/proc/sync_head_of_staff_blips()
 	var/list/current_blips = GLOB.minimap_blip_tags[MINIMAP_HEAD_OF_STAFF_BLIP]
 	if(length(current_blips))
 		for(var/atom/movable/screen/minimap_element/blip/blip as anything in current_blips.Copy())
@@ -187,7 +187,7 @@
 			job_icon?.to_icon(),
 		)
 
-/proc/get_head_of_staff_minimap_icon_state(job_title)
+/obj/item/implant/tacmap/heads_of_staff/proc/get_head_of_staff_minimap_icon_state(job_title)
 	switch(job_title)
 		if(JOB_CAPTAIN)
 			return SECHUD_CAPTAIN
