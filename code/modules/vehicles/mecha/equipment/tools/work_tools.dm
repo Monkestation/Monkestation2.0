@@ -44,7 +44,7 @@
 		if(M.stat == DEAD)
 			return
 
-		if(!(source.istate && ISTATE_HARM)) //monkestation edit
+		if(!(source.istate & ISTATE_HARM)) //monkestation edit
 			step_away(M,chassis)
 			if(killer_clamp)
 				target.visible_message(span_danger("[chassis] tosses [target] like a piece of paper!"), \
@@ -54,7 +54,7 @@
 				chassis.visible_message(span_notice("[chassis] pushes [target] out of the way."), \
 				span_notice("[chassis] pushes you aside."))
 			return ..()
-		if((source.istate && ISTATE_HARM) && ishuman(M))//meme clamp here:  monkestation edit that comment was here before
+		if((source.istate & ISTATE_HARM) && ishuman(M))//meme clamp here:  monkestation edit that comment was here before
 			if(!killer_clamp)
 				to_chat(source, span_notice("You longingly wish to tear [M]'s arms off."))
 				return
@@ -92,7 +92,7 @@
 	if(ismecha(target))
 		var/obj/vehicle/sealed/mecha/M = target
 		//MONKESTATION EDIT START
-		if(source.istate && ISTATE_HARM && killer_clamp)
+		if((source.istate & ISTATE_HARM) && killer_clamp)
 			playsound(src, clampsound, 40, TRUE) //monkestation addition
 			M.take_damage(300, BRUTE)
 			target.visible_message(span_danger("[chassis] squeezes [target]!"), \
