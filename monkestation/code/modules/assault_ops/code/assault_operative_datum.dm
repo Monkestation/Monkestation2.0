@@ -20,7 +20,7 @@
 	ui_name = "AntagInfoAssaultops"
 	/// The default outfit given BEFORE they choose their equipment.
 	var/assault_operative_default_outfit = /datum/outfit/assaultops
-	/// The team linked to this antagonist datum.
+	/// The team linked to this antagonist datum
 	var/datum/team/assault_operatives/assault_team
 	/// Should we move the operative to a designated spawn point?
 	var/send_to_spawnpoint = TRUE
