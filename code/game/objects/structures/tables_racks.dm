@@ -843,7 +843,11 @@
 			. |= CONTEXTUAL_SCREENTIP_SET
 
 /obj/structure/table/optable/deconstruct(disassembled, wrench_disassembly) // This should be atom_deconstruct()
-	. = ..()
+	set_patient(null)
+	drop_attachments()
+	return ..()
+
+/obj/structure/table/optable/proc/drop_attachments()
 	var/atom/drop_loc = drop_location()
 	if (!drop_loc)
 		return
