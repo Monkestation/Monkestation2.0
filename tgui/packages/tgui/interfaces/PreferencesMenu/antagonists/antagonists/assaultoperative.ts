@@ -1,7 +1,7 @@
 import { multiline } from 'common/string';
 import { type Antagonist, Category } from '../base';
 
-export const SPECIAL_OPERATIVE_MECHANICAL_DESCRIPTION = multiline`
+export const ASSAULT_OPERATIVE_MECHANICAL_DESCRIPTION = multiline`
   Kidnap three heads of staff and bring them back to your ship.
   Use the in-terror-gator on your ship to extract GoldenEye Keycards.
   Activate the GoldenEye Defense Network with the keycards.
