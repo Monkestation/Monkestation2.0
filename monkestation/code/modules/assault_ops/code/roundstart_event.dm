@@ -24,14 +24,20 @@
 	maximum_antags = 5
 	enemy_roles = list(
 		JOB_AI,
-		JOB_CYBORG,
 		JOB_CAPTAIN,
+		JOB_CHIEF_ENGINEER,
+		JOB_CHIEF_MEDICAL_OFFICER,
+		JOB_CYBORG,
 		JOB_DETECTIVE,
+		JOB_HEAD_OF_PERSONNEL,
 		JOB_HEAD_OF_SECURITY,
+		JOB_RESEARCH_DIRECTOR,
 		JOB_SECURITY_OFFICER,
+		JOB_WARDEN,
+		JOB_BRIG_PHYSICIAN,
 		JOB_SECURITY_ASSISTANT,
 		JOB_BRIG_PHYSICIAN,
-		JOB_WARDEN,
+		JOB_CYBORG,
 	)
 	required_enemies = 5
 	// I give up, just there should be enough heads with 35 players...
