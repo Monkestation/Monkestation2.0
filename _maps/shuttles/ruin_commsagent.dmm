@@ -11,6 +11,7 @@
 /area/shuttle/ruin/commsagent/eva)
 "aA" = (
 /obj/effect/turf_decal/delivery/red,
+/obj/structure/cable,
 /turf/open/floor/plating,
 /area/shuttle/ruin/commsagent/munitions)
 "aD" = (
@@ -20,6 +21,7 @@
 /turf/open/floor/catwalk_floor/iron_dark,
 /area/shuttle/ruin/commsagent/engine)
 "aM" = (
+/obj/structure/cable,
 /turf/open/floor/iron/dark/smooth_large,
 /area/shuttle/ruin/commsagent/med)
 "aO" = (
@@ -97,6 +99,7 @@
 	dir = 4
 	},
 /obj/machinery/power/apc/auto_name/directional/south,
+/obj/structure/cable,
 /turf/open/floor/iron/dark,
 /area/shuttle/ruin/commsagent/munitions)
 "ew" = (
@@ -105,6 +108,7 @@
 /turf/open/floor/catwalk_floor/iron_dark,
 /area/shuttle/ruin/commsagent/engine)
 "eK" = (
+/obj/structure/cable,
 /turf/open/floor/iron/dark,
 /area/shuttle/ruin/commsagent/eva)
 "fj" = (
@@ -119,6 +123,7 @@
 /turf/open/floor/iron/dark,
 /area/shuttle/ruin/commsagent/eva)
 "fQ" = (
+/obj/structure/cable,
 /turf/open/floor/iron/dark/smooth_large,
 /area/shuttle/ruin/commsagent/armoury)
 "fW" = (
@@ -193,13 +198,17 @@
 /turf/open/floor/iron/dark/smooth_large,
 /area/shuttle/ruin/commsagent/hallway)
 "iK" = (
+/obj/structure/cable,
 /turf/open/floor/catwalk_floor/iron_dark,
 /area/shuttle/ruin/commsagent/armoury)
 "jt" = (
+/obj/structure/cable,
 /turf/open/floor/iron,
 /area/shuttle/ruin/commsagent/med)
 "jJ" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
+/obj/machinery/power/apc/auto_name/directional/east,
+/obj/structure/cable,
 /turf/open/floor/iron/dark,
 /area/shuttle/ruin/commsagent/engine)
 "jV" = (
@@ -232,6 +241,7 @@
 	name = "Command Deck"
 	},
 /obj/effect/mapping_helpers/airlock/access/all/syndicate/general,
+/obj/structure/cable,
 /turf/open/floor/iron/dark/smooth_large,
 /area/shuttle/ruin/commsagent/command)
 "ld" = (
@@ -242,6 +252,7 @@
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
+/obj/structure/cable,
 /turf/open/floor/mineral/plastitanium/red,
 /area/shuttle/ruin/commsagent/command)
 "lo" = (
@@ -249,7 +260,12 @@
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
+/obj/structure/cable,
 /turf/open/floor/mineral/plastitanium/red,
+/area/shuttle/ruin/commsagent/command)
+"lO" = (
+/obj/structure/cable,
+/turf/open/floor/iron/dark,
 /area/shuttle/ruin/commsagent/command)
 "lY" = (
 /obj/machinery/atmospherics/components/tank/carbon_dioxide,
@@ -264,6 +280,10 @@
 	},
 /turf/closed/wall/r_wall/syndicate/hull,
 /area/shuttle/ruin/commsagent/command)
+"mv" = (
+/obj/structure/cable,
+/turf/open/floor/plating/rust,
+/area/shuttle/ruin/commsagent/munitions)
 "mL" = (
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
 /area/shuttle/ruin/commsagent/munitions)
@@ -293,6 +313,11 @@
 	},
 /turf/open/floor/pod/dark,
 /area/shuttle/ruin/commsagent/command)
+"oc" = (
+/obj/machinery/power/apc/auto_name/directional/south,
+/obj/structure/cable,
+/turf/open/floor/plating/rust,
+/area/shuttle/ruin/commsagent/cargo)
 "oL" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
@@ -311,6 +336,7 @@
 /obj/effect/mapping_helpers/apc/full_charge,
 /obj/effect/mapping_helpers/apc/syndicate_access,
 /obj/effect/mapping_helpers/apc/unlocked,
+/obj/structure/cable,
 /turf/open/floor/plating,
 /area/shuttle/ruin/commsagent/hallway)
 "pl" = (
@@ -389,6 +415,8 @@
 /area/shuttle/ruin/commsagent/engine)
 "qW" = (
 /obj/effect/turf_decal/tile/blue/half/contrasted,
+/obj/machinery/power/apc/auto_name/directional/south,
+/obj/structure/cable,
 /turf/open/floor/iron,
 /area/shuttle/ruin/commsagent/med)
 "qY" = (
@@ -432,6 +460,7 @@
 /turf/open/floor/wood/large,
 /area/shuttle/ruin/commsagent/crew)
 "rP" = (
+/obj/structure/cable,
 /turf/open/floor/carpet/red,
 /area/shuttle/ruin/commsagent/crew)
 "rW" = (
@@ -439,6 +468,7 @@
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
+/obj/structure/cable,
 /turf/open/floor/mineral/plastitanium/red,
 /area/shuttle/ruin/commsagent/command)
 "sB" = (
@@ -450,6 +480,7 @@
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
+/obj/structure/cable,
 /turf/open/floor/mineral/plastitanium/red,
 /area/shuttle/ruin/commsagent/command)
 "sP" = (
@@ -461,6 +492,7 @@
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
+/obj/structure/cable,
 /turf/open/floor/mineral/plastitanium/red,
 /area/shuttle/ruin/commsagent/command)
 "te" = (
@@ -537,6 +569,10 @@
 /obj/machinery/portable_atmospherics/canister/oxygen,
 /turf/open/floor/plating,
 /area/shuttle/ruin/commsagent/eva)
+"wY" = (
+/obj/structure/cable,
+/turf/open/floor/iron/dark/smooth_large,
+/area/shuttle/ruin/commsagent/crew)
 "xI" = (
 /obj/structure/table/reinforced/plastitaniumglass,
 /obj/item/binoculars{
@@ -585,6 +621,7 @@
 	dir = 1;
 	piping_layer = 2
 	},
+/obj/structure/cable,
 /turf/open/floor/catwalk_floor/iron_dark,
 /area/shuttle/ruin/commsagent/engine)
 "Av" = (
@@ -598,6 +635,7 @@
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
+/obj/structure/cable,
 /turf/open/floor/mineral/plastitanium/red,
 /area/shuttle/ruin/commsagent/command)
 "Cv" = (
@@ -628,6 +666,7 @@
 /obj/effect/turf_decal/tile/blue/half/contrasted{
 	dir = 1
 	},
+/obj/structure/cable,
 /turf/open/floor/iron,
 /area/shuttle/ruin/commsagent/med)
 "Dw" = (
@@ -647,6 +686,10 @@
 /obj/structure/cargo_shelf,
 /turf/open/floor/iron/dark/smooth_large,
 /area/shuttle/ruin/commsagent/cargo)
+"EW" = (
+/obj/structure/cable,
+/turf/open/floor/plating,
+/area/shuttle/ruin/commsagent/munitions)
 "EZ" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 8
@@ -727,8 +770,13 @@
 "HQ" = (
 /turf/closed/wall/r_wall/syndicate/hull/nodiagonal,
 /area/shuttle/ruin/commsagent/med)
+"Is" = (
+/obj/structure/cable,
+/turf/open/floor/catwalk_floor/iron_dark,
+/area/shuttle/ruin/commsagent/cargo)
 "IF" = (
 /obj/effect/turf_decal/siding/wood,
+/obj/structure/cable,
 /turf/open/floor/wood/large,
 /area/shuttle/ruin/commsagent/crew)
 "IH" = (
@@ -738,6 +786,8 @@
 /obj/effect/turf_decal/siding/wood{
 	dir = 1
 	},
+/obj/machinery/power/apc/auto_name/directional/north,
+/obj/structure/cable,
 /turf/open/floor/wood/large,
 /area/shuttle/ruin/commsagent/crew)
 "IS" = (
@@ -773,6 +823,7 @@
 /area/shuttle/ruin/commsagent/command)
 "JC" = (
 /obj/machinery/power/apc/auto_name/directional/west,
+/obj/structure/cable,
 /turf/open/floor/iron/dark,
 /area/shuttle/ruin/commsagent/command)
 "JN" = (
@@ -786,6 +837,7 @@
 /turf/open/floor/catwalk_floor/iron_dark,
 /area/shuttle/ruin/commsagent/engine)
 "Kg" = (
+/obj/structure/cable,
 /turf/open/floor/iron/dark/smooth_large,
 /area/shuttle/ruin/commsagent/munitions)
 "Lp" = (
@@ -799,6 +851,9 @@
 /obj/item/bedsheet/syndie{
 	pixel_x = 0;
 	pixel_y = 3
+	},
+/obj/effect/mapping_helpers/syndicate_base_shield{
+	protected_areas = list(/area/shuttle/ruin/commsagent)
 	},
 /turf/open/floor/wood/large,
 /area/shuttle/ruin/commsagent/crew)
@@ -830,9 +885,11 @@
 /area/shuttle/ruin/commsagent/command)
 "LD" = (
 /obj/effect/decal/cleanable/dirt,
+/obj/structure/cable,
 /turf/open/floor/mineral/plastitanium/red,
 /area/shuttle/ruin/commsagent/command)
 "Mr" = (
+/obj/structure/cable,
 /turf/open/floor/iron/dark/smooth_large,
 /area/shuttle/ruin/commsagent/cargo)
 "Ms" = (
@@ -883,6 +940,7 @@
 	name = "Bridge"
 	},
 /obj/effect/mapping_helpers/airlock/access/all/syndicate/general,
+/obj/structure/cable,
 /turf/open/floor/iron/dark/smooth_large,
 /area/shuttle/ruin/commsagent/command)
 "ON" = (
@@ -942,6 +1000,7 @@
 /area/shuttle/ruin/commsagent/engine)
 "QF" = (
 /obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
+/obj/structure/cable,
 /turf/open/floor/plating,
 /area/shuttle/ruin/commsagent/command)
 "QK" = (
@@ -1047,6 +1106,11 @@
 "TN" = (
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
 /area/shuttle/ruin/commsagent/med)
+"TU" = (
+/obj/machinery/power/apc/auto_name/directional/south,
+/obj/structure/cable,
+/turf/open/floor/catwalk_floor/iron_dark,
+/area/shuttle/ruin/commsagent/armoury)
 "Un" = (
 /obj/structure/bed/medical/anchored,
 /obj/machinery/iv_drip,
@@ -1086,6 +1150,7 @@
 /turf/open/floor/pod/dark,
 /area/shuttle/ruin/commsagent/command)
 "VO" = (
+/obj/structure/cable,
 /turf/open/floor/iron/dark/smooth_large,
 /area/shuttle/ruin/commsagent/eva)
 "VT" = (
@@ -1143,6 +1208,7 @@
 "YL" = (
 /obj/structure/table/reinforced/plastitaniumglass,
 /obj/machinery/power/apc/auto_name/directional/north,
+/obj/structure/cable,
 /turf/open/floor/iron/dark,
 /area/shuttle/ruin/commsagent/eva)
 "YR" = (
@@ -1313,9 +1379,9 @@ MM
 pG
 zt
 zt
-zt
+Is
 Mr
-Yf
+sP
 sP
 QZ
 Yf
@@ -1332,17 +1398,17 @@ MM
 pG
 FM
 FM
-aO
+oc
 il
 Yf
 Yf
-Yf
-Yf
-Yf
+sP
+sP
+sP
 fQ
 iK
 iK
-iK
+TU
 GK
 MM
 "}
@@ -1355,7 +1421,7 @@ EZ
 il
 Yf
 Yf
-Yf
+sP
 Yf
 Yf
 TN
@@ -1374,7 +1440,7 @@ CR
 CR
 Yf
 Yf
-Yf
+sP
 Yf
 Yf
 TN
@@ -1393,7 +1459,7 @@ Du
 CR
 Yf
 Yf
-Yf
+sP
 Yf
 Yf
 Ms
@@ -1409,12 +1475,12 @@ cA
 II
 rP
 IF
-VT
-Yf
-Yf
-Yf
-Yf
-Yf
+wY
+sP
+sP
+sP
+sP
+sP
 aM
 Dv
 jt
@@ -1431,7 +1497,7 @@ Lp
 CR
 Yf
 Yf
-Yf
+sP
 Yf
 Yf
 Ms
@@ -1450,7 +1516,7 @@ CR
 zI
 Yf
 Yf
-Yf
+sP
 Yf
 Yf
 lZ
@@ -1466,16 +1532,16 @@ cA
 IH
 IH
 CR
-Yf
-Yf
-Yf
-Yf
-Yf
-Yf
-Yf
-Yf
-Yf
-Yf
+sP
+sP
+sP
+sP
+sP
+sP
+sP
+sP
+sP
+sP
 ld
 MM
 "}
@@ -1485,16 +1551,16 @@ cA
 CR
 CR
 zI
-Yf
+sP
 Yf
 Yf
 pa
 Yf
 Yf
+sP
 Yf
 Yf
-Yf
-Yf
+sP
 ld
 IV
 "}
@@ -1504,16 +1570,16 @@ iD
 Fz
 Yf
 Yf
-Yf
+sP
 Yf
 mN
 JN
 mN
 Yf
+sP
 Yf
 Yf
-Yf
-Yf
+sP
 Yf
 ld
 "}
@@ -1521,18 +1587,18 @@ ld
 wd
 Yz
 kA
-Yf
-Yf
-Yf
+sP
+sP
+sP
 Gf
 Gf
 Oj
 Gf
 Gf
+sP
 Yf
 Yf
-Yf
-Yf
+sP
 Yf
 ld
 "}
@@ -1542,13 +1608,13 @@ mL
 mL
 Kg
 mN
-Yf
+sP
 Gf
 hZ
 vJ
 ce
 Gf
-Yf
+sP
 mN
 yP
 VO
@@ -1559,7 +1625,7 @@ Rs
 vG
 jV
 jV
-Nn
+mv
 qa
 kH
 Gf
@@ -1580,13 +1646,13 @@ dv
 ho
 ee
 qa
-fW
-fW
-fW
-fW
+lO
+lO
+lO
+lO
 JC
-fW
-fW
+lO
+lO
 qa
 YL
 eK
@@ -1597,13 +1663,13 @@ Rs
 vG
 pA
 pA
-pA
+EW
 qa
 fW
 fW
+lO
 fW
-fW
-fW
+lO
 fW
 fW
 qa
@@ -1616,7 +1682,7 @@ Rs
 vG
 Nn
 aA
-pA
+EW
 qa
 Gf
 Gf
