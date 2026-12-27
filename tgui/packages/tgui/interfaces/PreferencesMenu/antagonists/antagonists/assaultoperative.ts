@@ -16,7 +16,7 @@ const AssaultOperative: Antagonist = {
       to accept it, is to kidnap three heads of staff from Nanotrasen's most advanced research facility!
       That's right, you're going to Space Station 13. Sneaky beaky like.
     `,
-    SPECIAL_OPERATIVE_MECHANICAL_DESCRIPTION,
+    ASSAULT_OPERATIVE_MECHANICAL_DESCRIPTION,
   ],
   category: Category.Roundstart,
 };
