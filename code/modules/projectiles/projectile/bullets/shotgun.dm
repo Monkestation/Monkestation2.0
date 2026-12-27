@@ -151,7 +151,9 @@
 	ricochets_max = 2
 	ricochet_chance = 120
 	ricochet_decay_chance = 1
+	/// bonus burn damage added to each pellet. damages the body part the pellet hit. this is reduced by fire armor.
 	var/burn_damage = 2
+	/// how much kelvin is added to the target's body temperature per pellet hit. this is reduced by fire armor.
 	var/heat_per_hit = 100
 
 /obj/projectile/bullet/incendiary/shotgun/dragonsbreath/on_hit(atom/target, blocked = 0, pierce_hit)
@@ -165,7 +167,7 @@
 	var/mob/living/victim = target
 	var/fire_armor = victim.run_armor_check(def_zone, FIRE, silent = TRUE)
 	victim.apply_damage(burn_damage, BURN, def_zone, fire_armor, wound_bonus = wound_bonus, bare_wound_bonus = bare_wound_bonus)
-	victim.adjust_bodytemperature(heat_per_hit * (100 - fire_armor) * 0.01)
+	victim.adjust_bodytemperature(heat_per_hit * max(100 - fire_armor, 0) * 0.01)
 
 /obj/projectile/bullet/shotgun_stunslug
 	name = "stunslug"
