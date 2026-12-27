@@ -1,0 +1,4 @@
+author: "EnterTheJake"
+delete-after: True
+changes:
+  - code_imp: "Deleted antag teams now clear themselves from their objectives."
