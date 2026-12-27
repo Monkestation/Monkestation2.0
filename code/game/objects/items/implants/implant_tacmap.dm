@@ -32,11 +32,6 @@
 ///Remove all action of type minimap from the wearer, and make him disappear from the minimap
 /obj/item/implant/tacmap/proc/remove_minimap(mob/user)
 	remove_minimap_blip(MINIMAP_NUKEOP_BLIP, user)
-	on_minimap_removed(user)
-
-/// Called after a minimap blip is removed.
-/obj/item/implant/tacmap/proc/on_minimap_removed(mob/user)
-	return
 
 /// Signal handler that refreshes the blip of whoever has this implant
 /obj/item/implant/tacmap/proc/refresh_minimap_icon()
@@ -70,11 +65,6 @@
 	SIGNAL_HANDLER
 	remove_minimap_blip(MINIMAP_NUKEOP_BLIP, wearer)
 	add_minimap_blip(wearer, MINIMAP_NUKEOP_BLIP, get_minimap_icon_state(wearer))
-	on_minimap_updated(wearer)
-
-/// Called after a minimap blip is updated.
-/obj/item/implant/tacmap/proc/on_minimap_updated(mob/wearer)
-	return
 
 /obj/item/implant/tacmap/nuclear // Nukie subtype, map shows you nuke disk, operatives, cayenne and the nuke
 	actions_types = list(/datum/action/minimap/nuclear)
@@ -135,12 +125,6 @@
 	wearer_icon_state = "syndicate"
 	minimap_blip_tags = list(MINIMAP_NUKEOP_BLIP, MINIMAP_HEAD_OF_STAFF_BLIP)
 
-/obj/item/implant/tacmap/heads_of_staff/on_minimap_removed(mob/user)
-	sync_head_of_staff_blips()
-
-/obj/item/implant/tacmap/heads_of_staff/on_minimap_updated(mob/wearer)
-	sync_head_of_staff_blips()
-
 /obj/item/implant/tacmap/heads_of_staff/implant(mob/living/target, mob/user, silent, force)
 	. = ..()
 	if(.)
@@ -148,6 +132,7 @@
 
 /obj/item/implant/tacmap/heads_of_staff/removed(mob/living/source, silent, special)
 	. = ..()
+	sync_head_of_staff_blips()
 
 /obj/item/implant/tacmap/heads_of_staff/proc/sync_head_of_staff_blips()
 	var/list/current_blips = GLOB.minimap_blip_tags[MINIMAP_HEAD_OF_STAFF_BLIP]
