@@ -1,0 +1,5 @@
+author: "Longestarmlonglaw"
+delete-after: True
+changes:
+  - qol: "updates combat information on guns."
+  - bugfix: "fixed combat information not properly displaying stats on some guns like microfusions and disablers\n:cl:"

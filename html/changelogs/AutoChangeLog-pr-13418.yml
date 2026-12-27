@@ -1,0 +1,4 @@
+author: "EnterTheJake"
+delete-after: True
+changes:
+  - bugfix: "Atmos thermal goggles and the advanced T-ray scanner's thermal mode now show floor temperatures again."

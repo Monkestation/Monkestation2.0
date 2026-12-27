@@ -22,7 +22,7 @@
 #define MARTIALART_ORDINARY_RABBIT "the ordinary rabbit"
 
 /// The number of hits required to crit a target
-#define HITS_TO_CRIT(damage) round(100 / damage, 0.1)
+#define HITS_TO_CRIT(damage) round(100 / (damage), 0.1)
 
 ///swing speed for swing combat (weapon stat define)
 #define SWING_SPEED			"swing_speed"
