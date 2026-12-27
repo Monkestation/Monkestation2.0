@@ -7,7 +7,7 @@
 	back = /obj/item/storage/backpack/chameleon
 	ears = /obj/item/radio/headset/syndicate/alt
 	glasses = /obj/item/clothing/glasses/sunglasses
-	mask = /obj/item/clothing/mask/gas/sechailer/syndicate
+	mask = /obj/item/clothing/mask/chameleon
 
 	l_pocket = /obj/item/switchblade
 
@@ -18,7 +18,7 @@
 	box = /obj/item/storage/box/survival/operative
 
 /datum/outfit/assaultops/post_equip(mob/living/carbon/human/equipping_human)
-	var/obj/item/uplink/nuclear/uplink = new(equipping_human, equipping_human.key, 25)
+	var/obj/item/uplink/nuclear/uplink = new(equipping_human, equipping_human.key, 40)
 	equipping_human.equip_to_slot_or_del(uplink, ITEM_SLOT_RPOCKET)
 
 	var/obj/item/radio/radio = equipping_human.ears
@@ -51,4 +51,4 @@
 	gloves =  /obj/item/clothing/gloves/combat
 	ears = /obj/item/radio/headset/syndicate/alt
 	glasses = /obj/item/clothing/glasses/sunglasses
-	mask = /obj/item/clothing/mask/gas/sechailer/syndicate
+	mask = /obj/item/clothing/mask/chameleon

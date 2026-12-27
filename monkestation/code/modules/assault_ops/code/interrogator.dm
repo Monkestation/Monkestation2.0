@@ -79,6 +79,20 @@
 		open_machine()
 		return TRUE
 
+/obj/machinery/interrogator/mouse_drop_receive(atom/target, mob/user, params)
+	if(!ishuman(target) || !state_open || occupant || processing || locked)
+		return
+
+	target.visible_message(
+		span_warning("[user] starts pushing [target] into [src]!"),
+		span_userdanger("[user] starts pushing you into [src]!"),
+	)
+
+	if(!do_after(user, 1 SECONDS, target))
+		return
+
+	close_machine(target)
+
 /obj/machinery/interrogator/update_icon_state()
 	if(occupant)
 		icon_state = processing ? "interrogator_on" : "interrogator_off"
