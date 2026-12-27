@@ -570,8 +570,8 @@
 	var/mutable_appearance/filling = mutable_appearance(icon, "rawcutlet_coloration")
 	filling.color = original_slab.slab_color
 	add_overlay(filling)
-	name = "raw [original_atom.name] cutlet"
-	meat_type = original_atom.name
+	meat_type = replacetext(original_atom.name, "raw ", "")
+	name = "raw [meat_type] cutlet"
 
 /obj/item/food/meat/rawcutlet/plain
 	foodtypes = MEAT
