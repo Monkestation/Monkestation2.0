@@ -1,12 +1,12 @@
 /**
- * SPECIAL OPERATIVE ANTAG DATUM
+ * ASSAULT OPERATIVE ANTAG DATUM
  */
 
 /datum/antagonist/assault_operative
 	name = ROLE_ASSAULT_OPERATIVE
 	job_rank = ROLE_ASSAULT_OPERATIVE
-	roundend_category = "special operatives"
-	antagpanel_category = "Special Operatives"
+	roundend_category = "assault operatives"
+	antagpanel_category = "Assault Operatives"
 	antag_hud_name = "synd"
 	antag_moodlet = /datum/mood_event/focused
 	show_to_ghosts = TRUE
@@ -62,7 +62,7 @@
 
 /datum/antagonist/assault_operative/greet()
 	owner.current.playsound_local(get_turf(owner.current), 'monkestation/code/modules/assault_ops/sound/assault_operatives_greet.ogg', 30, 0, use_reverb = FALSE)
-	to_chat(owner, span_big("You are a special operative!"))
+	to_chat(owner, span_big("You are an assault operative!"))
 	to_chat(owner, span_red(spawn_text))
 	owner.announce_objectives()
 
@@ -224,7 +224,7 @@
 	return finish_preview_icon(final_icon)
 
 /**
- * SPECIAL OPERATIVE TEAM DATUM
+ * ASSAULT OPERATIVE TEAM DATUM
  */
 
 /datum/team/assault_operatives
@@ -253,30 +253,30 @@
 
 /datum/team/assault_operatives/roundend_report()
 	var/list/parts = list()
-	parts += "<span class='header'>Special Operatives:</span>"
+	parts += "<span class='header'>Assault Operatives:</span>"
 
 	switch(get_result())
 		if(ASSAULT_RESULT_WIN)
-			parts += span_greentext("Special Operatives Major Victory!")
-			parts += "<B>The Special Operatives have successfully subverted and activated GoldenEye, and they all survived!</B>"
+			parts += span_greentext("Assault Operatives Major Victory!")
+			parts += "<B>The Assault Operatives have successfully subverted and activated GoldenEye, and they all survived!</B>"
 		if(ASSAULT_RESULT_PARTIAL_WIN)
-			parts += span_greentext("Special Operatives Minor Victory!")
-			parts += "<B>The Special Operatives have successfully subverted and activated GoldenEye, but only some survived!</B>"
+			parts += span_greentext("Assault Operatives Minor Victory!")
+			parts += "<B>The Assault Operatives have successfully subverted and activated GoldenEye, but only some survived!</B>"
 		if(ASSAULT_RESULT_HEARTY_WIN)
-			parts += span_greentext("Special Operatives Hearty Victory!")
-			parts += "<B>The Special Operatives have successfully subverted and activated GoldenEye, but they all died!</B>"
+			parts += span_greentext("Assault Operatives Hearty Victory!")
+			parts += "<B>The Assault Operatives have successfully subverted and activated GoldenEye, but they all died!</B>"
 		if(ASSAULT_RESULT_LOSS)
 			parts += span_redtext("Crew Victory!")
-			parts += "<B>The Research Staff of [station_name()] have killed all of the special operatives and stopped them activating GoldenEye!</B>"
+			parts += "<B>The Research Staff of [station_name()] have killed all of the assault operatives and stopped them activating GoldenEye!</B>"
 		if(ASSAULT_RESULT_STALEMATE)
 			parts += "<span class='neutraltext big'>Stalemate!</span>"
-			parts += "<B>The special operatives have failed to activate GoldenEye and are still alive!</B>"
+			parts += "<B>The Assault Operatives have failed to activate GoldenEye and are still alive!</B>"
 		else
 			parts += "<span class='neutraltext big'>Neutral Victory</span>"
 			parts += "<B>Mission aborted!</B>"
 	parts += span_redtext("GoldenEye keys uploaded: [GLOB.goldeneye.uploaded_keys]/[GLOB.goldeneye.required_keys]")
 
-	var/text = "<br><span class='header'>The special operatives were:</span>"
+	var/text = "<br><span class='header'>The Assault Operatives were:</span>"
 	text += printplayerlist(members)
 	text += "<br>"
 
@@ -300,7 +300,7 @@
 		return ASSAULT_RESULT_STALEMATE
 
 /**
- * SPECIAL OPERATIVE JOB TYPE
+ * ASSAULT OPERATIVE JOB TYPE
  */
 /datum/job/assault_operative
 	title = ROLE_ASSAULT_OPERATIVE

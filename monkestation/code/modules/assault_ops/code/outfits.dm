@@ -1,5 +1,5 @@
 /datum/outfit/assaultops
-	name = "Special Ops - Default"
+	name = "Assault Ops - Default"
 
 	uniform = /obj/item/clothing/under/syndicate/sniper
 	shoes = /obj/item/clothing/shoes/jackboots

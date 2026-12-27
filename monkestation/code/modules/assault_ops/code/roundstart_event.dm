@@ -1,5 +1,5 @@
 /datum/round_event_control/antagonist/assault_operative
-	name = "Roundstart Special Operatives"
+	name = "Roundstart Assault Operatives"
 	tags = list(TAG_DESTRUCTIVE, TAG_COMBAT, TAG_TEAM_ANTAG, TAG_EXTERNAL, TAG_OUTSIDER_ANTAG, TAG_MUNDANE)
 	antag_flag = ROLE_ASSAULT_OPERATIVE
 	antag_datum = /datum/antagonist/assault_operative
