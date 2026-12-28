@@ -644,7 +644,7 @@ GLOBAL_LIST_INIT(sand_recipes, list(\
 		return ITEM_INTERACT_BLOCKING
 	var/obj/machinery/door/airlock/target_airlock = interacting_with
 	to_chat(user, span_warning("You insert [src] into the airlock."))
-	target_airlock.emag_act(user, src)
+	target_airlock.emag_act(user)
 	qdel(src)
 	return ITEM_INTERACT_SUCCESS
 

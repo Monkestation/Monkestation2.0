@@ -90,13 +90,6 @@
 	surplus = 90
 	purchasable_from = ~(UPLINK_NUKE_OPS | UPLINK_CLOWN_OPS)
 
-/datum/uplink_item/device_tools/doorjack
-	name = "Airlock Authentication Override Card"
-	desc = "A specialized cryptographic sequencer specifically designed to override station airlock access codes. \
-			After hacking a certain number of airlocks, the device will require some time to recharge."
-	item = /obj/item/card/emag/doorjack
-	cost = 3
-
 /datum/uplink_item/device_tools/frame
 	name = "F.R.A.M.E. disk"
 	desc = "When inserted into a tablet, this cartridge gives you five messenger viruses which \
@@ -182,9 +175,9 @@
 /datum/uplink_item/device_tools/emag
 	name = "Cryptographic Sequencer"
 	desc = "The cryptographic sequencer, electromagnetic card, or emag, is a small card that unlocks hidden functions \
-			in electronic devices, subverts intended functions, and easily breaks security mechanisms. Cannot be used to open airlocks."
+			in electronic devices, subverts intended functions, and easily breaks security mechanisms. Can also override airlock access codes, but only a few times before it needs time to recharge."
 	item = /obj/item/card/emag
-	cost = 4
+	cost = 5
 
 /datum/uplink_item/device_tools/stimpack
 	name = "Stimpack Autoinjector"

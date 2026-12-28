@@ -1617,9 +1617,7 @@
 
 /obj/machinery/door/airlock/emag_act(mob/user, obj/item/card/emag/emag_card)
 	if(!operating && density && hasPower() && !(obj_flags & EMAGGED))
-		if(istype(emag_card, /obj/item/card/emag/doorjack))
-			var/obj/item/card/emag/doorjack/doorjack_card = emag_card
-			doorjack_card.use_charge(user)
+		emag_card?.use_charge(user)
 		operating = TRUE
 		update_icon(ALL, AIRLOCK_EMAG, 1)
 		addtimer(CALLBACK(src, PROC_REF(finish_emag_act)), 0.6 SECONDS)
