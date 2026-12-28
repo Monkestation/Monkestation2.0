@@ -599,3 +599,30 @@
 2026-12-23:
   SirNightKnight:
   - rscadd: added a red HoS beret as a playtime/xp reward. given at 100 hours.
+2026-12-26:
+  EnterTheJake:
+  - balance: Roundstart nuclear operatives are slightly more common.
+  Longestarmlonglaw:
+  - bugfix: Fixed getting pressure warnings when you are immune to it from being fully
+      augmented to be consistent with other forms of pressure immunity.
+  byondsucks, EnterTheJake:
+  - balance: Unreadied players now count as half a ready player when the storyteller
+      picks roundstart antagonists.
+  notghosti:
+  - bugfix: Fixed typo in borer inhabit host abliity
+2026-12-27:
+  EnterTheJake:
+  - bugfix: Blind cultists now see their own message when using the stun spell.
+  - bugfix: Getting flashed now shows you who did it, and people nearby can see it.
+  - bugfix: Bola victims now get their own warning message when they're ensnared.
+  - bugfix: People nearby can now see when a cult bola ensnares someone who picked
+      it up.
+  - bugfix: Atmos thermal goggles and the advanced T-ray scanner's thermal mode now
+      show floor temperatures again.
+  Longestarmlonglaw:
+  - qol: updates combat information on guns.
+  - bugfix: 'fixed combat information not properly displaying stats on some guns like
+      microfusions and disablers
+
+      :cl:'
+  - bugfix: fixed bolas not working

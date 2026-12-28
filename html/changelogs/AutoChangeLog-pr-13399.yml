@@ -1,0 +1,5 @@
+author: "Longestarmlonglaw"
+delete-after: True
+changes:
+  - bugfix: "Tactical tutels can reload shotguns with empty shells in them... like a fired  DB shotguns"
+  - qol: "They also repeat their do-after when reloading like shotgun boxes. (This is for consistency)"
