@@ -1,0 +1,7 @@
+author: "EnterTheJake"
+delete-after: True
+changes:
+  - rscdel: "The Airlock Authentication Override Card has been removed. Anything that came with one now comes with a cryptographic sequencer, and kits that had both now only have the sequencer."
+  - balance: "The cryptographic sequencer can open doors again. Each airlock, windoor or firelock uses one of its 3 charges, which refill over time."
+  - balance: "The cryptographic sequencer costs 5 TC, up from 4. Assault operatives pay 5 points for it, up from 3."
+  - balance: "The fake cryptographic sequencer now shows charges on examine."
