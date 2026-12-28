@@ -1,4 +1,0 @@
-author: "EnterTheJake"
-delete-after: True
-changes:
-  - bugfix: "Hostile mobs no longer try to attack lightning and supermatter bolts that shock them."

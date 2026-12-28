@@ -626,3 +626,13 @@
 
       :cl:'
   - bugfix: fixed bolas not working
+2026-12-28:
+  EnterTheJake:
+  - code_imp: Deleted antag teams now clear themselves from their objectives.
+  - bugfix: Hostile mobs no longer try to attack lightning and supermatter bolts that
+      shock them.
+  Longestarmlonglaw:
+  - bugfix: Tactical tutels can reload shotguns with empty shells in them... like
+      a fired  DB shotguns
+  - qol: They also repeat their do-after when reloading like shotgun boxes. (This
+      is for consistency)
