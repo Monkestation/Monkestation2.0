@@ -334,7 +334,10 @@
 		spark_system.start()
 		visible_message(span_danger("[ninja] electrocutes [src] with [ninja.p_their()] touch!"), span_userdanger("[ninja] electrocutes you with [ninja.p_their()] touch!"))
 		stamina.adjust(-49)
-		set_jitter_if_lower(3 SECONDS)
+		set_jitter_if_lower(10 SECONDS)
+		set_dizzy_if_lower(10 SECONDS)
+		adjust_confusion(10 SECONDS)
+		adjust_temp_blindness(5 SECONDS)
 	return NONE
 
 //CAMERAS//
