@@ -61,7 +61,7 @@
 	if(!iscarbon(atomtarget))
 		return
 	var/mob/living/carbon/target = atomtarget
-	if(!patient_insertion_check(target))
+	if(!patient_insertion_check(target, source))
 		return
 	to_chat(source, "[icon2html(src, source)][span_notice("You start putting [target] into [src]...")]")
 	chassis.visible_message(span_warning("[chassis] starts putting [target] into \the [src]."))

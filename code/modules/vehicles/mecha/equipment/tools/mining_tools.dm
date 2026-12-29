@@ -177,6 +177,7 @@
 	mech_flags = EXOSUIT_MODULE_WORKING
 	movedelay = 0.2
 	var/scanning_time = 0
+	COOLDOWN_DECLARE(area_scan_cooldown)
 
 /obj/item/mecha_parts/mecha_equipment/mining_scanner/Initialize(mapload)
 	. = ..()
@@ -194,6 +195,23 @@
 		return
 	scanning_time = world.time + equip_cooldown
 	mineral_scan_pulse(get_turf(src), scanner = src)
+
+/obj/item/mecha_parts/mecha_equipment/mining_scanner/get_snowflake_data()
+	return list(
+		"snowflake_id" = MECHA_SNOWFLAKE_ID_ORE_SCANNER,
+		"cooldown" = COOLDOWN_TIMELEFT(src, area_scan_cooldown),
+	)
+
+/obj/item/mecha_parts/mecha_equipment/mining_scanner/handle_ui_act(action, list/params)
+	switch(action)
+		if("area_scan")
+			if(!COOLDOWN_FINISHED(src, area_scan_cooldown))
+				return FALSE
+			COOLDOWN_START(src, area_scan_cooldown, 15 SECONDS)
+			for(var/mob/living/driver in chassis.return_drivers())
+				for(var/obj/structure/ore_vent/vent in range(5, chassis))
+					vent.scan_and_confirm(driver)
+			return TRUE
 
 /obj/item/mecha_parts/mecha_equipment/drill/makeshift
 	name = "Makeshift exosuit drill"
