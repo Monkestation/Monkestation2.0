@@ -36,6 +36,7 @@
 #define POLL_IGNORE_SPLITPERSONALITY "splitpersonality"
 #define POLL_IGNORE_STALKER "stalker"
 #define POLL_IGNORE_VENUSHUMANTRAP "venus"
+#define POLL_IGNORE_RECOVERED_CREW "recovered_crew"
 #define POLL_IGNORE_SPECTRAL_BLADE "spectralblade"
 #define POLL_IGNORE_SHUTTLE_DENIZENS "shuttledenizen"
 #define POLL_IGNORE_DEFECTIVECLONE "defectiveclone"
@@ -96,6 +97,7 @@ GLOBAL_LIST_INIT(poll_ignore_desc, list(
 	POLL_IGNORE_ACADEMY_WIZARD = "Academy Wizard Defender",
 	POLL_IGNORE_PAI = JOB_PERSONAL_AI,
 	POLL_IGNORE_VENUSHUMANTRAP = "Venus Human Traps",
+	POLL_IGNORE_RECOVERED_CREW = "recovered_crew",
 	POLL_IGNORE_REGAL_RAT = "Regal rat",
 	POLL_IGNORE_MONKEY_HELMET = "Mind magnified monkey",
 	POLL_IGNORE_LAVALAND_ELITE = "Lavaland elite",

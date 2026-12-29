@@ -278,6 +278,12 @@
 /// From /mob/living/proc/refresh_gravity() : (new_gravity, old_gravity)
 #define COMSIG_LIVING_GRAVITY_CHANGED "living_gravity_changed"
 
+/// Sent to a mob when its player DNRs
+#define COMSIG_LIVING_DNR "living_dnr"
+
+/// From /datum/spawners_menu/ui_static_data(mob/user) : (list/string_info)
+#define COMSIG_LIVING_GHOSTROLE_INFO "living_ghostrole_info"
+
 ///from mob/living/befriend()
 #define COMSIG_LIVING_MADE_NEW_FRIEND "living_made_new_friend"
 
