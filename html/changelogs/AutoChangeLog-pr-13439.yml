@@ -1,0 +1,5 @@
+author: "EnterTheJake, MrMelbert"
+delete-after: True
+changes:
+  - balance: "Lizards now get hungry 20% faster than other species, instead of twice as fast."
+  - balance: "Lizards can get hotter before taking heat damage (100°C, up from 82°C)."
