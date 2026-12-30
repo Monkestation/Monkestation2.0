@@ -1,0 +1,4 @@
+author: "EnterTheJake, MrMelbert"
+delete-after: True
+changes:
+  - bugfix: "Spray bottles can be put in chem dispensers again."
