@@ -1,0 +1,5 @@
+author: "EnterTheJake"
+delete-after: True
+changes:
+  - bugfix: "Masks no longer shift out of place or lag behind when a lizard turns."
+  - bugfix: "Items held in a moth's chest arms no longer lag behind when the moth turns."
