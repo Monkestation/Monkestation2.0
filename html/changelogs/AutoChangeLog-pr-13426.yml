@@ -1,0 +1,4 @@
+author: "EnterTheJake"
+delete-after: True
+changes:
+  - balance: "Werewolves are now slightly faster than humans, instead of being much slower."
