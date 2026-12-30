@@ -22,4 +22,3 @@
 /datum/corpse_damage/cause_of_death/projectile/bullet
 	projectile = /obj/projectile/bullet/c45
 	cause_of_death = "when I got shot with bullets!"
-

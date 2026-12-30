@@ -8,7 +8,7 @@
 		they may experience memory loss or a change in personality."
 	quirk_flags = QUIRK_NO_TRANSFER
 
-	// Used the the spawners menu to describe the quirk
+	// Used by the spawners menu to describe the quirk
 	var/you_are_text = "You are a deceased crewmember, afflicted with Thanatorenasia - \
 		a condition which alters personality and causes memory loss upon death and revival."
 	var/flavor_text = "Something feels... different. \

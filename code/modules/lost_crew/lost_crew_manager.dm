@@ -24,7 +24,7 @@ GLOBAL_DATUM_INIT(lost_crew_manager, /datum/lost_crew_manager, new)
 /datum/lost_crew_manager/proc/create_lost_crew(revivable = TRUE, datum/corpse_damage_class/forced_class, list/recovered_items, list/protected_items, list/body_data = list())
 	var/mob/living/carbon/human/new_body = new()
 	new_body.death()
-	if(revivable)
+	if(revivable && recovered_items)
 		new_body.add_traits(list(TRAIT_NO_SELF_REVIVAL, TRAIT_CANNOT_CRYSTALIZE), LOST_CREW_TRAIT)
 
 	var/static/list/scenarios = list()
@@ -64,6 +64,7 @@ GLOBAL_DATUM_INIT(lost_crew_manager, /datum/lost_crew_manager, new)
 		//in people actually wanting to play the job in an interesting manner
 		//instead of just taking the easiest way out and learning nothing
 		//(no one abused it yet but I am already getting pinged by people who think they've broken the system when really I just expected better of them)
+		// Im keeping this rant here cuz it's funne and interesting
 		boombrain?.AddElement(/datum/element/dangerous_organ_removal)
 	else
 		paper.name = "BODYSWAPPING PERMITTED"

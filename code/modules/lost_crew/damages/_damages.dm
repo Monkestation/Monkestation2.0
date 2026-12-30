@@ -52,7 +52,10 @@
 
 /// Set up injuries
 /datum/corpse_damage_class/proc/apply_injuries(mob/living/carbon/human/victim, list/saved_objects, list/datum/callback/on_revive_and_player_occupancy, list/body_data)
-	var/obj/item/bodypart/head/protected_head = victim.get_bodypart(BODY_ZONE_HEAD) // If we dont include this, it's possible for recovered crew bodies to have no head, and thus no brain, meaning they cant be revived and the crate is "wasted". Dont worry this ONLY protects the head during corpse generation. Body can still have it's head removed through surgery/amputation shears
+	// Without this, a recovered crew body can lose its head, and thus its brain, while injuries are applied.
+	// Then it can't be revived and the crate is wasted.
+	// This only protects the head during corpse generation. It can still be removed afterwards, through surgery, amputation shears, etc.
+	var/obj/item/bodypart/head/protected_head = victim.get_bodypart(BODY_ZONE_HEAD)
 	if(protected_head && !(protected_head.bodypart_flags & BODYPART_UNREMOVABLE))
 		protected_head.bodypart_flags |= BODYPART_UNREMOVABLE
 	else
