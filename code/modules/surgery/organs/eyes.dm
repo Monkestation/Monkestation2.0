@@ -657,7 +657,6 @@
  * Arguments:
  * * mob/living/carbon/eye_owner - the mob to add the overlay to
  */
-
 /obj/item/organ/internal/eyes/robotic/glow/proc/update_mob_eyes_overlay(mob/living/carbon/eye_owner = owner)
 	if(QDELETED(eye_owner))
 		return
