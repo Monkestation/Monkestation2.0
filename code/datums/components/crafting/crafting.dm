@@ -82,6 +82,8 @@
 			// Right path and not blacklisted
 			if(!ispath(content_item_path, requirement_path) || R.blacklist.Find(content_item_path))
 				continue
+			if(R.exact_reagents && ispath(requirement_path, /datum/reagent) && content_item_path != requirement_path)
+				continue
 
 			needed_amount -= contents[content_item_path]
 			if(needed_amount <= 0)
@@ -260,6 +262,12 @@
 				while(amt > 0)
 					var/obj/item/reagent_containers/RC = locate() in surroundings
 					RG = RC.reagents.get_reagent(path_key)
+					if(RG && R.exact_reagents && RG.type != path_key)
+						RG = null
+						for(var/datum/reagent/exact_match as anything in RC.reagents.reagent_list)
+							if(exact_match.type == path_key)
+								RG = exact_match
+								break
 					if(RG)
 						if(!locate(RG.type) in Deletion)
 							Deletion += new RG.type()

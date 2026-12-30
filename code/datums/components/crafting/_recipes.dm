@@ -9,6 +9,8 @@
 	var/list/reqs = list()
 	///type paths of items explicitly not allowed as an ingredient
 	var/list/blacklist = list()
+	///if true, accept no other reagent subtypes for the crafting other than the ones explicitly listed in requirements.
+	var/exact_reagents = FALSE
 	///type path of item resulting from this craft
 	var/result
 	/// String defines of items needed but not consumed. Lazy list.

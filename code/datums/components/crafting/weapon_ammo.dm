@@ -73,6 +73,7 @@
 		/datum/reagent/toxin/acid = 5,
 		/datum/reagent/toxin/acid/fluacid = 5,
 	)
+	exact_reagents = TRUE
 	tool_behaviors = list(TOOL_SCREWDRIVER)
 	time = 0.5 SECONDS
 	category = CAT_WEAPON_AMMO
