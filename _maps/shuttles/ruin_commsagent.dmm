@@ -1641,10 +1641,6 @@
 	pixel_x = 0;
 	pixel_y = 3
 	},
-/obj/effect/mapping_helpers/syndicate_base_shield{
-	protected_areas = list(/area/shuttle/ruin/commsagent);
-	field_on_perimeter = 1
-	},
 /turf/open/floor/wood/large,
 /area/shuttle/ruin/commsagent/crew)
 "Lv" = (

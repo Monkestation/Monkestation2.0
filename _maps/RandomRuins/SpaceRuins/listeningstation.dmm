@@ -14,8 +14,19 @@
 	},
 /turf/template_noop,
 /area/template_noop)
+"Qk" = (
+/turf/closed/mineral/random/high_chance,
+/area/ruin/space/has_grav)
+"Xb" = (
+/turf/open/misc/asteroid/airless,
+/area/ruin/space/has_grav)
 
 (1,1,1) = {"
+AV
+AV
+AV
+AV
+AV
 AV
 AV
 AV
@@ -44,6 +55,11 @@ AV
 AV
 AV
 AV
+Qk
+Xb
+AV
+AV
+AV
 AV
 AV
 AV
@@ -63,6 +79,11 @@ AV
 AV
 AV
 AV
+Xb
+Qk
+Qk
+Qk
+Qk
 AV
 AV
 AV
@@ -84,6 +105,11 @@ AV
 (4,1,1) = {"
 AV
 AV
+Xb
+Qk
+Qk
+Qk
+Qk
 AV
 AV
 AV
@@ -106,6 +132,11 @@ AV
 (5,1,1) = {"
 AV
 AV
+Qk
+Qk
+Qk
+Qk
+AV
 AV
 AV
 AV
@@ -126,6 +157,11 @@ AV
 AV
 "}
 (6,1,1) = {"
+AV
+Xb
+Qk
+Qk
+Qk
 AV
 AV
 AV
@@ -148,6 +184,11 @@ AV
 AV
 "}
 (7,1,1) = {"
+AV
+Xb
+Qk
+Qk
+AV
 AV
 AV
 AV
@@ -172,6 +213,11 @@ AV
 (8,1,1) = {"
 AV
 AV
+Xb
+Qk
+AV
+AV
+AV
 AV
 AV
 AV
@@ -192,6 +238,11 @@ AV
 AV
 "}
 (9,1,1) = {"
+AV
+AV
+Xb
+AV
+AV
 AV
 AV
 AV
@@ -234,8 +285,18 @@ AV
 AV
 AV
 AV
+AV
+AV
+AV
+AV
+AV
 "}
 (11,1,1) = {"
+AV
+AV
+AV
+AV
+AV
 AV
 AV
 AV
@@ -278,8 +339,18 @@ AV
 AV
 AV
 AV
+AV
+AV
+AV
+AV
+AV
 "}
 (13,1,1) = {"
+AV
+AV
+AV
+AV
+AV
 AV
 AV
 AV
@@ -322,8 +393,18 @@ AV
 AV
 AV
 AV
+AV
+AV
+AV
+AV
+AV
 "}
 (15,1,1) = {"
+AV
+AV
+AV
+AV
+AV
 AV
 AV
 AV
@@ -366,8 +447,18 @@ AV
 AV
 AV
 AV
+AV
+AV
+AV
+AV
+AV
 "}
 (17,1,1) = {"
+AV
+AV
+AV
+AV
+AV
 AV
 AV
 AV
@@ -410,8 +501,18 @@ AV
 AV
 AV
 AV
+AV
+AV
+AV
+AV
+AV
 "}
 (19,1,1) = {"
+AV
+AV
+AV
+AV
+AV
 AV
 AV
 AV
@@ -454,8 +555,18 @@ AV
 AV
 AV
 AV
+AV
+AV
+AV
+AV
+AV
 "}
 (21,1,1) = {"
+AV
+AV
+AV
+AV
+AV
 AV
 AV
 AV
@@ -498,11 +609,21 @@ AV
 AV
 AV
 AV
+AV
+AV
+AV
+AV
+AV
 "}
 (23,1,1) = {"
 AV
 AV
-Ev
+AV
+AV
+AV
+AV
+AV
+AV
 AV
 AV
 AV
@@ -542,8 +663,18 @@ AV
 AV
 AV
 AV
+AV
+AV
+AV
+AV
+AV
 "}
 (25,1,1) = {"
+AV
+AV
+AV
+AV
+Ev
 AV
 AV
 AV
@@ -586,8 +717,18 @@ AV
 AV
 AV
 AV
+AV
+AV
+AV
+AV
+AV
 "}
 (27,1,1) = {"
+AV
+AV
+AV
+AV
+AV
 AV
 AV
 AV
@@ -630,8 +771,18 @@ AV
 AV
 AV
 AV
+AV
+AV
+AV
+AV
+AV
 "}
 (29,1,1) = {"
+AV
+AV
+AV
+AV
+AV
 AV
 AV
 AV
@@ -674,6 +825,11 @@ AV
 AV
 AV
 AV
+AV
+AV
+AV
+Xb
+AV
 "}
 (31,1,1) = {"
 AV
@@ -695,6 +851,11 @@ AV
 AV
 AV
 AV
+AV
+AV
+AV
+AV
+Qk
 AV
 "}
 (32,1,1) = {"
@@ -718,6 +879,11 @@ AV
 AV
 AV
 AV
+AV
+AV
+Xb
+Qk
+Xb
 "}
 (33,1,1) = {"
 AV
@@ -740,6 +906,11 @@ AV
 AV
 AV
 AV
+AV
+AV
+Qk
+Qk
+Qk
 "}
 (34,1,1) = {"
 AV
@@ -760,6 +931,119 @@ AV
 AV
 AV
 AV
+AV
+AV
+AV
+Xb
+Qk
+Qk
+Xb
+"}
+(35,1,1) = {"
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+Xb
+Qk
+Qk
+AV
+"}
+(36,1,1) = {"
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+Xb
+Qk
+Qk
+Qk
+AV
+"}
+(37,1,1) = {"
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+Xb
+Qk
+Qk
+Qk
+Xb
+AV
+"}
+(38,1,1) = {"
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+AV
+Qk
+Qk
+Xb
 AV
 AV
 "}
