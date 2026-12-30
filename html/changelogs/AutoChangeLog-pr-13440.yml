@@ -1,0 +1,4 @@
+author: "EnterTheJake"
+delete-after: True
+changes:
+  - bugfix: "Throwing a sledgehammer now tells you why you're slowed down, instead of telling your target."
