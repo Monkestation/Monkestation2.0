@@ -371,8 +371,8 @@
 	else
 		level_to_upgrade_to = user.mind.get_skill_level(/datum/skill/smithing)
 
-	if((forge_level == level_to_upgrade_to) && !forced)
-		to_chat(user, span_notice("[src] was already upgraded by your level of expertise!"))
+	if((forge_level >= level_to_upgrade_to) && !forced)
+		to_chat(user, span_notice("[src] is already upgraded to your level of expertise or beyond!"))
 		return
 
 	switch(level_to_upgrade_to) // Remember to carry things over from past levels in case someone skips levels in upgrading
@@ -413,6 +413,13 @@
 			temperature_loss_reduction = MAX_TEMPERATURE_LOSS_DECREASE
 			minimum_target_temperature = 25
 			forge_level = FORGE_LEVEL_MASTER
+
+		if(SKILL_LEVEL_LEGENDARY)
+			if(!forced)
+				to_chat(user, span_notice("Your legendary skill leaves nothing to improve, [src] is as good as a forge can get."))
+			temperature_loss_reduction = MAX_TEMPERATURE_LOSS_DECREASE
+			minimum_target_temperature = 25
+			forge_level = FORGE_LEVEL_LEGENDARY
 
 	playsound(src, 'sound/items/weapons/parry.ogg', 50, TRUE) // Play a feedback sound to really let players know we just did an upgrade
 
