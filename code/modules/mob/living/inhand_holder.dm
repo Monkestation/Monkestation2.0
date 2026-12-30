@@ -37,10 +37,15 @@
 	L.setDir(SOUTH)
 	update_visuals(L)
 	held_mob = L
+	RegisterSignal(held_mob, COMSIG_LIVING_UNSHAPESHIFTED, PROC_REF(on_unshapeshifted))
 	L.forceMove(src)
 	name = L.name
 	desc = L.desc
 	return TRUE
+
+/obj/item/clothing/head/mob_holder/proc/on_unshapeshifted(datum/source, mob/living/caster)
+	SIGNAL_HANDLER
+	caster.forceMove(drop_location())
 
 /obj/item/clothing/head/mob_holder/proc/update_visuals(mob/living/L)
 	appearance = L.appearance
