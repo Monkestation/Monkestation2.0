@@ -20,6 +20,7 @@
 /obj/item/experi_scanner/LateInitialize(mapload_arg)
 	. = ..()
 	var/static/list/handheld_signals = list(
+		COMSIG_ITEM_INTERACTING_WITH_ATOM = TYPE_PROC_REF(/datum/component/experiment_handler, try_run_handheld_interaction),
 		COMSIG_ITEM_PRE_ATTACK = TYPE_PROC_REF(/datum/component/experiment_handler, try_run_handheld_experiment),
 		COMSIG_ITEM_AFTERATTACK = TYPE_PROC_REF(/datum/component/experiment_handler, ignored_handheld_experiment_attempt),
 	)
