@@ -214,8 +214,8 @@
 	has_helmet_strap = TRUE
 	var/laser_hit_reflect_chance = 6 //6 pixels of incredibly shiny Nanotrasen might
 	var/helmet_pop_damage_threshold = 25
-	var/helmet_pop_gore_damage_threshold = 40
-	var/helmet_pop_gore_ap_threshold = 40
+	var/helmet_pop_gore_damage_threshold = 35
+	var/helmet_pop_gore_ap_threshold = 35
 
 /obj/item/clothing/head/helmet/hos/Initialize(mapload)
 	. = ..()
