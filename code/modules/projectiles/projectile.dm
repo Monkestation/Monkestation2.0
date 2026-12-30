@@ -767,6 +767,7 @@
 
 /obj/projectile/proc/check_ricochet_flag(atom/target)
 	if((armor_flag in list(ENERGY, LASER)) && (target.flags_ricochet & RICOCHET_SHINY))
+		playsound(target, 'sound/effects/laser_reflect.ogg', 25, TRUE)
 		return TRUE
 	if((armor_flag in list(BOMB, BULLET)) && (target.flags_ricochet & RICOCHET_HARD))
 		return TRUE

@@ -59,6 +59,7 @@
 				span_danger("The [bullet.name] gets reflected by [src]!"),
 				span_userdanger("The [bullet.name] gets reflected by [src]!"),
 			)
+			playsound(src, 'sound/effects/laser_reflect.ogg', 25, TRUE)
 			// Find a turf near or on the original location to bounce to
 			if(!isturf(loc)) //Open canopy mech (ripley) check. if we're inside something and still got hit
 				return loc.projectile_hit(bullet, def_zone, piercing_hit)

@@ -62,7 +62,7 @@
 	new /obj/item/clothing/head/hats/hos/cap(src)
 	new /obj/item/clothing/mask/gas/sechailer/swat(src)
 	new /obj/item/clothing/neck/cloak/hos(src)
-	new /obj/item/clothing/head/helmet/sec(src)
+	new /obj/item/clothing/head/helmet/hos(src)
 
 /obj/item/storage/bag/garment/warden
 	name = "warden's garment bag"
