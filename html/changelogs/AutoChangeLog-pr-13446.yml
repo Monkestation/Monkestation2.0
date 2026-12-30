@@ -1,0 +1,4 @@
+author: "Runian"
+delete-after: True
+changes:
+  - map: "Deletes an unconnected scrubber pipe in PubbyStation's HFR room."
