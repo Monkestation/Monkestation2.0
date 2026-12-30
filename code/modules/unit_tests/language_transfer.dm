@@ -40,7 +40,7 @@
 
 	var/datum/language_holder/holder = dummy.get_language_holder()
 
-	dummy.set_species(/datum/species/lizard/silverscale)
+	dummy.set_species(/datum/species/monkey)
 
 	TEST_ASSERT(!dummy.has_language(/datum/language/common, SPOKEN_LANGUAGE), \
 		"Changing a mob's species from one which speaks common to one which does not should remove the language!")
@@ -48,11 +48,11 @@
 	TEST_ASSERT(dummy.has_language(/datum/language/common, UNDERSTOOD_LANGUAGE), \
 		"Changing a mob's species from one which understands common another which does should not remove the language!")
 
-	TEST_ASSERT(length(holder.spoken_languages) == 2, \
-		"Dummy should speak two languages - Uncommon and Draconic! Instead, it knew the following: [print_language_list(holder.spoken_languages)]")
+	TEST_ASSERT(length(holder.spoken_languages) == 1, \
+		"Dummy should speak one language - Monkey! Instead, it knew the following: [print_language_list(holder.spoken_languages)]")
 
-	TEST_ASSERT(length(holder.understood_languages) == 3, \
-		"Dummy should understand two languages - Common, Uncommon and Draconic! Instead, it knew the following: [print_language_list(holder.understood_languages)]")
+	TEST_ASSERT(length(holder.understood_languages) == 2, \
+		"Dummy should understand two languages - Common and Monkey! Instead, it knew the following: [print_language_list(holder.understood_languages)]")
 
 /// Test that other random languages known are not lost on species change
 /datum/unit_test/language_species_change_other_known
