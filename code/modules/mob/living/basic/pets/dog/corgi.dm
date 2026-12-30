@@ -77,6 +77,10 @@
 		update_appearance(UPDATE_OVERLAYS)
 
 /mob/living/basic/pet/dog/corgi/gib(no_brain, no_organs, no_bodyparts, safe_gib = TRUE)
+	unequip_everything()
+	return ..()
+
+/mob/living/basic/pet/dog/corgi/unequip_everything()
 	undress_dog()
 	if(access_card)
 		access_card.forceMove(drop_location())

@@ -87,9 +87,12 @@
 
 /obj/item/clothing/head/mob_holder/proc/on_eaten(datum/source)
 	SIGNAL_HANDLER
+	if(!isanimal_or_basicmob(held_mob))
+		return
+
 	var/mob/living/eaten_mob = held_mob
 	release(del_on_release = FALSE, display_messages = FALSE)
-	eaten_mob?.gib()
+	eaten_mob.be_eaten()
 
 /obj/item/clothing/head/mob_holder/relaymove(mob/living/user, direction)
 	release()
