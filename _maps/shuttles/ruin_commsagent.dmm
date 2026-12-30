@@ -1389,11 +1389,9 @@
 "GQ" = (
 /obj/machinery/light/small/directional/east,
 /obj/structure/sink/directional/south{
-	pixel_x = 10;
 	pixel_y = 14
 	},
 /obj/structure/mirror/directional/north{
-	pixel_x = 9;
 	pixel_y = 28
 	},
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
@@ -1405,8 +1403,8 @@
 	normaldoorcontrol = 1;
 	name = "Bathroom Bolts";
 	req_access = list("syndicate");
-	pixel_x = -7;
-	pixel_y = 23;
+	pixel_x = -14;
+	pixel_y = 25;
 	specialfunctions = 4
 	},
 /turf/open/floor/iron/showroomfloor,
@@ -1593,7 +1591,8 @@
 	pixel_y = 3
 	},
 /obj/effect/mapping_helpers/syndicate_base_shield{
-	protected_areas = list(/area/shuttle/ruin/commsagent)
+	protected_areas = list(/area/shuttle/ruin/commsagent);
+	field_on_perimeter = 1
 	},
 /turf/open/floor/wood/large,
 /area/shuttle/ruin/commsagent/crew)

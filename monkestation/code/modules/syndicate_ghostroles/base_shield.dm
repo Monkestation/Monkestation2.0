@@ -1,6 +1,6 @@
 /obj/effect/forcefield/syndicate_base
-	name = "syndicate security field"
-	desc = "A Syndicate security barrier. It stays up until the outpost's crew wakes up."
+	name = "energy shield"
+	desc = "A nigh-unbreakable energy shield frequently used to secure outposts containing valuables where the crew are in cryostasis. It's best you leave this alone."
 	icon_state = "shield-red"
 	initial_duration = 0
 	explosion_block = 50
