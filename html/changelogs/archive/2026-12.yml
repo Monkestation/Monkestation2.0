@@ -646,3 +646,8 @@
   - balance: The cryptographic sequencer costs 5 TC, up from 4. Assault operatives
       pay 5 points for it, up from 3.
   - balance: The fake cryptographic sequencer now shows charges on examine.
+2026-12-30:
+  EnterTheJake:
+  - bugfix: You can check yourself for injuries again if you have no quirks.
+  Runian:
+  - map: Deletes an unconnected scrubber pipe in PubbyStation's HFR room.
