@@ -204,11 +204,47 @@
 
 /obj/item/clothing/head/helmet/hos
 	name = "shielded helmet"
-	desc = "An extremely robust helmet with a golden Nanotrasen logo emblazoned on the top."
+	desc = "An extremely robust helmet with an ostentatiously shiny golden Nanotrasen logo emblazoned on the top."
 	icon_state = "hos"
 	hud_attachable = TRUE
 	flags_cover = HEADCOVERSEYES | HEADCOVERSMOUTH | PEPPERPROOF
 	armor_type = /datum/armor/helmet_swat // everyone targets head, c'est la vie
+	var/laser_hit_reflect_chance = 5
+
+/obj/item/clothing/head/helmet/hos/Initialize(mapload)
+	. = ..()
+	AddComponent(/datum/component/seclite_attachable, light_icon_state = "flight")
+
+/obj/item/clothing/head/helmet/hos/hit_reaction(mob/living/carbon/human/owner, atom/movable/hitby, attack_text = "the attack", final_block_chance = 0, damage = 0, attack_type = MELEE_ATTACK)
+	. = ..()
+
+
+/obj/item/clothing/head/helmet/hos/IsReflect(def_zone)
+	if(def_zone != BODY_ZONE_HEAD) //has to hit you in the had first
+		return FALSE
+	if(!prob(laser_hit_reflect_chance))
+		return FALSE
+	return TRUE
+
+/obj/item/clothing/head/helmet/hos/proc/helmet_pop()
+	var/mob/living/carbon/human/user = get(loc, /mob/living)
+	if(!istype(user))
+		return
+	user.dropItemToGround(src)
+	update_appearance()
+	var/turf/our_turf = get_turf(src)
+	if(!our_turf)
+		return
+	SpinAnimation(speed = 10, loops = 1)
+	AddComponent(/datum/component/movable_physics, \
+		physics_flags = MPHYSICS_QDEL_WHEN_NO_MOVEMENT, \
+		angle = rand(10,45), \
+		horizontal_velocity = rand(4.5 * 100, 5.5 * 100) *  0.01, \
+		vertical_velocity = -rand(4 * 100, 4.5 * 100) * 0.01, \
+		horizontal_friction = rand(0.2 * 100, 0.24 * 100) *  0.01, \
+		vertical_friction = 10 * 0.05, \
+		z_floor = 0, \
+	)
 
 /obj/item/clothing/head/helmet/surplus
 	name = "surplus helmet"
