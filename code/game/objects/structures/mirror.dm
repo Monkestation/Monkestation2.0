@@ -117,7 +117,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/mirror, 28)
 	else
 		if(beard_dresser.facial_hairstyle == "Shaved")
 			to_chat(beard_dresser, span_notice("You realize you don't have any facial hair."))
-			return
+			return TRUE
 		beard_dresser.set_facial_hairstyle("Shaved", update = TRUE)
 
 /obj/structure/mirror/proc/change_hair(mob/living/carbon/human/hairdresser)
@@ -167,7 +167,6 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/mirror, 28)
 
 			else
 				to_chat(race_changer, span_notice("Invalid color. Your color is not bright enough."))
-				return TRUE
 
 	race_changer.update_body(is_creating = TRUE)
 	race_changer.update_mutations_overlay() // no hulk lizard
@@ -197,6 +196,8 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/mirror, 28)
 
 	if(chosen_physique && chosen_physique != "Wizards Don't Need Gender")
 		user.physique = (chosen_physique == "Warlock Physique") ? MALE : FEMALE
+	else if(!chosen_gender)
+		return TRUE
 
 	user.dna.update_ui_block(/datum/dna_block/identity/gender)
 	user.update_body(is_creating = TRUE) // or else physique won't change properly
@@ -350,20 +351,23 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/mirror, 28)
 	if(!pick)
 		return TRUE //get out
 
-	changed = TRUE
+	var/cancelled = FALSE
 	switch(pick)
 		if(CHANGE_HAIR)
-			change_hair(user)
+			cancelled = change_hair(user)
 		if(CHANGE_BEARD)
-			change_beard(user)
+			cancelled = change_beard(user)
 		if(CHANGE_RACE)
-			change_race(user)
+			cancelled = change_race(user)
 		if(CHANGE_GENDER)
-			change_gender(user)
+			cancelled = change_gender(user)
 		if(CHANGE_NAME)
-			change_name(user)
+			cancelled = change_name(user)
 		if(CHANGE_EYES)
-			change_eyes(user)
+			cancelled = change_eyes(user)
+
+	if(!cancelled)
+		changed = TRUE
 
 	return display_radial_menu(user)
 
