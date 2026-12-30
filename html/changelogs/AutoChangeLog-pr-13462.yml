@@ -1,0 +1,4 @@
+author: "EnterTheJake"
+delete-after: True
+changes:
+  - bugfix: "The Experi-Scanner can scan tables and bags without combat mode when your selected experiment needs them."
