@@ -1,0 +1,5 @@
+author: "EnterTheJake, Ghom"
+delete-after: True
+changes:
+  - bugfix: "Broken suit sensors can be repaired with cable on bunny suits and other uniforms with pockets."
+  - bugfix: "Accessories can be attached to bunny suits with a left click."
