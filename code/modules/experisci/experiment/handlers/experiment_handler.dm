@@ -89,6 +89,11 @@
 	INVOKE_ASYNC(src, PROC_REF(try_run_handheld_experiment_async), source, target, user)
 	return COMPONENT_CANCEL_ATTACK_CHAIN
 
+/datum/component/experiment_handler/proc/try_run_handheld_interaction(datum/source, mob/living/user, atom/target, list/modifiers)
+	SIGNAL_HANDLER
+	if (try_run_handheld_experiment(source, target, user))
+		return ITEM_INTERACT_SUCCESS
+
 /**
  * Provides feedback when an item isn't related to an experiment, and has fully passed the attack chain
  */
