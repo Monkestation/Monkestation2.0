@@ -30,6 +30,7 @@
 	name = "Cranial Fissure"
 	desc = "Patient's crown is agape, revealing severe damage to the skull."
 	treat_text = "Immediate surgical reconstruction of the skull."
+	treat_text_short = "Reconstruct the skull surgically, immediately."
 	examine_desc = "is split open"
 	occur_text = "is split into two separated chunks"
 

@@ -55,7 +55,7 @@
 	weight = 0
 	possible_character_types = list(
 		/datum/corpse_character/lustrous = 6,
-		/datum/corpse_character/silverscale = 3,
+		/datum/corpse_character/silverscale = 6,
 		/datum/corpse_character/android = 3,
-		/datum/corpse_character/high_functioning_zombie = 2,
+		/datum/corpse_character/high_functioning_zombie = 1,
 	)

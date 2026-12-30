@@ -117,6 +117,7 @@
 	name = "Muscle Tear"
 	desc = "Patient's muscle has torn, causing serious pain and reduced limb functionality."
 	treat_text = "A tight splint on the affected limb, as well as plenty of rest and sleep."
+	treat_text_short = "Apply a splint or gauze, and let the patient rest."
 	examine_desc = "appears unnaturallly red and swollen"
 	occur_text = "swells up, it's skin turning red"
 	severity = WOUND_SEVERITY_MODERATE
@@ -142,6 +143,7 @@
 	sound_effect = 'sound/effects/wounds/blood2.ogg'
 	desc = "Patient's tendon has been severed, causing significant pain and near uselessness of limb."
 	treat_text = "A tight splint on the affected limb, as well as plenty of rest and sleep."
+	treat_text_short = "Apply a splint or gauze, and let the patient rest."
 	examine_desc = "is limp and awkwardly twitching, skin swollen and red"
 	occur_text = "twists in pain and goes limp, it's tendon ruptured"
 	severity = WOUND_SEVERITY_SEVERE
@@ -181,6 +183,7 @@
 	name = "Overworked Servo"
 	desc = "A servo has been overworked, and will operate with reduced efficiency until rested."
 	treat_text = "A tight splint on the affected limb, as well as plenty of rest and sleep."
+	treat_text_short = "Apply a splint or gauze, and let the patient rest."
 	examine_desc = "appears to be moving sluggishly"
 	occur_text = "jitters for a moment before moving sluggishly"
 	severity = WOUND_SEVERITY_MODERATE
@@ -201,6 +204,7 @@
 	sound_effect = 'sound/effects/wounds/blood2.ogg'
 	desc = "An important hydraulic piston has been critically overused, resulting in total dysfunction until it recovers."
 	treat_text = "A tight splint on the affected limb, as well as plenty of rest and sleep."
+	treat_text_short = "Apply a splint or gauze, and let the patient rest."
 	examine_desc = "is stiffly limp, the extremities splayed out widely"
 	occur_text = "goes completely stiff, seeming to lock into position"
 	severity = WOUND_SEVERITY_SEVERE

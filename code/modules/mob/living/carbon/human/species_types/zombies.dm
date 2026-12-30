@@ -6,7 +6,6 @@
 	id = SPECIES_ZOMBIE
 	sexes = FALSE
 	meat = /obj/item/food/meat/slab/human/mutant/zombie
-	mutanttongue = /obj/item/organ/internal/tongue/zombie
 	inherent_traits = list(
 		// SHARED WITH ALL ZOMBIES
 		TRAIT_NO_ZOMBIFY,
@@ -19,6 +18,7 @@
 		TRAIT_NODEATH,
 		TRAIT_NOHUNGER,
 		TRAIT_LIVERLESS_METABOLISM,
+		TRAIT_SPLEENLESS_METABOLISM,
 		TRAIT_RADIMMUNE,
 		TRAIT_RESISTCOLD,
 		TRAIT_RESISTHIGHPRESSURE,
@@ -37,6 +37,7 @@
 	mutantheart = null
 	mutantliver = null
 	mutantlungs = null
+	mutantspleen = null
 	inherent_biotypes = MOB_UNDEAD|MOB_HUMANOID
 	changesource_flags = MIRROR_BADMIN | WABBAJACK | MIRROR_PRIDE | ERT_SPAWN
 	bodytemp_normal = T0C // They have no natural body heat, the environment regulates body temp
@@ -80,6 +81,7 @@
 /datum/species/zombie/fragile
 	name = "Shambler"
 	id = SPECIES_ZOMBIE_SHAMBLER
+	mutanttongue = /obj/item/organ/internal/tongue/zombie
 	inherent_traits = list(
 		// SHARED WITH ALL ZOMBIES
 		TRAIT_NO_ZOMBIFY,
@@ -92,6 +94,7 @@
 		TRAIT_NODEATH,
 		TRAIT_NOHUNGER,
 		TRAIT_LIVERLESS_METABOLISM,
+		TRAIT_SPLEENLESS_METABOLISM,
 		TRAIT_RADIMMUNE,
 		TRAIT_RESISTCOLD,
 		TRAIT_RESISTHIGHPRESSURE,
@@ -135,6 +138,7 @@
 		TRAIT_NODEATH,
 		TRAIT_NOHUNGER,
 		TRAIT_LIVERLESS_METABOLISM,
+		TRAIT_SPLEENLESS_METABOLISM,
 		TRAIT_RADIMMUNE,
 		TRAIT_RESISTCOLD,
 		TRAIT_RESISTHIGHPRESSURE,

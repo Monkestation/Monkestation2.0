@@ -418,10 +418,11 @@ GLOBAL_LIST_INIT(prototype_language_holders, init_language_holder_prototypes())
 		/datum/language/draconic = list(LANGUAGE_ATOM),
 	)
 	spoken_languages = list(
+		/datum/language/common = list(LANGUAGE_ATOM),
 		/datum/language/uncommon = list(LANGUAGE_ATOM),
 		/datum/language/draconic = list(LANGUAGE_ATOM),
 	)
-	selected_language = /datum/language/uncommon
+	selected_language = /datum/language/common
 
 /datum/language_holder/spinwarder
 	understood_languages = list(
