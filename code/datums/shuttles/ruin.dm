@@ -34,6 +34,6 @@
 
 /datum/map_template/shuttle/ruin/commsagent
 	suffix = "commsagent"
-	name = "Syndicate Listening Cruiser"
+	name = "Iguana-class Syndicate Listening Cruiser"
 	description = "A hefty Syndicate patrol ship retrofitted from frontline service to act as a long-range reconnaisance vessel under the watchful eye of a comms agent and their mechanic."
 	admin_notes = "The comms agent and mechanic onboard aren't allowed to fly to the station by default, and are supposed to explicitly ask admins for permission (and assumedly a spaceship navigation beacon on the station level) if they want to. If they do this without admin permission, please unleash untold horrorterrors onto them."

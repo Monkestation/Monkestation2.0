@@ -4566,6 +4566,7 @@
 /obj/item/flatpacked_machine/organics_printer,
 /obj/item/flatpacked_machine/gps_beacon,
 /obj/item/flatpacked_machine/organics_ration_printer,
+/obj/item/folded_navigation_gigabeacon,
 /turf/open/floor/iron,
 /area/ruin/space/has_grav/deepstorage/storage)
 "VU" = (
