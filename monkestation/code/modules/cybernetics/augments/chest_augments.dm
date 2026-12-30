@@ -324,7 +324,7 @@
 
 
 /obj/item/organ/internal/cyberimp/chest/reviver/proc/revive_dead()
-	if(!COOLDOWN_FINISHED(src, defib_cooldown) || owner.stat != DEAD || owner.can_defib() != DEFIB_POSSIBLE)
+	if(!COOLDOWN_FINISHED(src, defib_cooldown) || owner.stat != DEAD || owner.can_defib() != DEFIB_POSSIBLE || HAS_TRAIT(owner, TRAIT_NO_SELF_REVIVAL))
 		return
 	owner.notify_ghost_cloning("You are being revived by [src]!")
 	revive_cost += 10 MINUTES // Additional 10 minutes cooldown after revival.
