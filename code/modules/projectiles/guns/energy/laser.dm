@@ -54,6 +54,12 @@
 	hitscan = TRUE
 	range = 255
 	damage = 6
+	tracer_type = /obj/effect/projectile/tracer/solar
+	muzzle_type = /obj/effect/projectile/muzzle/solar
+	impact_type = /obj/effect/projectile/impact/solar
+	impact_effect_type = /obj/effect/temp_visual/impact_effect/yellow_laser
+	hitscan_light_color_override = LIGHT_COLOR_FIRE
+	impact_light_color_override = LIGHT_COLOR_FIRE
 	var/damage_cap = 75
 
 /obj/projectile/beam/laser/accelerator/reduce_range()
