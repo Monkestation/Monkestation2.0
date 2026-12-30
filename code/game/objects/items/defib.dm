@@ -560,7 +560,7 @@ GAME_VERB_PROC(/obj/item/defibrillator, toggle_paddles, "Toggle Paddles", "Objec
 	do_cancel()
 
 /obj/item/shockpaddles/proc/do_help(mob/living/carbon/H, mob/living/user)
-	var/target_synthetic = (H.mob_biotypes & MOB_ROBOTIC) // SKYRAT EDIT ADDITION BEGIN - SYNTH REVIVAL
+	var/target_synthetic = (H.mob_biotypes & MOB_ROBOTIC) && !is_species(H, /datum/species/android) // ALL androids are exempt from getting fucked by defibs because of recovered crew. Also it's not a very common race so i don't care too much about balance
 	if (target_synthetic)
 		to_chat(user, span_boldwarning("[H] is a synthetic lifeform! This defibrillator probably isn't calibrated to revive [H.p_them()] properly and could have some serious consequences! \
 		[span_warning("You might want to [span_blue("surgically revive [H.p_them()]")]...")]"))
