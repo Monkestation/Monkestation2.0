@@ -26,7 +26,7 @@
 		after_images |= added_image
 
 	RegisterSignal(parent, COMSIG_MOVABLE_MOVED, PROC_REF(move))
-	RegisterSignal(parent, COMSIG_ATOM_DIR_CHANGE, PROC_REF(change_dir))
+	RegisterSignal(parent, COMSIG_ATOM_POST_DIR_CHANGE, PROC_REF(change_dir))
 	RegisterSignal(parent, COMSIG_MOVABLE_THROW_LANDED, PROC_REF(throw_landed))
 
 /datum/component/after_image/RegisterWithParent()
@@ -35,7 +35,7 @@
 	src.sync_after_images()
 
 /datum/component/after_image/UnregisterFromParent()
-	UnregisterSignal(parent, list(COMSIG_MOVABLE_MOVED, COMSIG_ATOM_DIR_CHANGE, COMSIG_MOVABLE_THROW_LANDED))
+	UnregisterSignal(parent, list(COMSIG_MOVABLE_MOVED, COMSIG_ATOM_POST_DIR_CHANGE, COMSIG_MOVABLE_THROW_LANDED))
 	for(var/obj/effect/after_image/listed_image in src.after_images)
 		listed_image.active = FALSE
 		qdel(listed_image)
@@ -49,7 +49,7 @@
 		src.after_images = null
 	. = ..()
 
-/datum/component/after_image/proc/change_dir(atom/movable/AM, new_dir, old_dir)
+/datum/component/after_image/proc/change_dir(atom/movable/AM, old_dir, new_dir)
 	src.sync_after_images(new_dir)
 
 /datum/component/after_image/proc/set_loc(atom/movable/AM, atom/last_loc)

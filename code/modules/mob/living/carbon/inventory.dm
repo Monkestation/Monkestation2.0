@@ -255,6 +255,7 @@
 	update_clothing(hidden_slots_to_inventory_slots(added_slots|removed_slots))
 	if((added_slots|removed_slots) & HIDESNOUT)
 		synchronize_bodyshapes()
+		update_worn_mask()
 	if((added_slots|removed_slots) & (HIDEJUMPSUIT|HIDEEARS|HIDEEYES|HIDEHAIR|HIDEFACIALHAIR|HIDESNOUT|HIDEMUTWINGS|HIDEANTENNAE))
 		update_body()
 

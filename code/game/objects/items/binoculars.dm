@@ -23,7 +23,7 @@
 
 /obj/item/binoculars/proc/on_wield(obj/item/source, mob/user)
 	RegisterSignal(user, COMSIG_MOVABLE_MOVED, PROC_REF(on_walk))
-	RegisterSignal(user, COMSIG_ATOM_DIR_CHANGE, PROC_REF(rotate))
+	RegisterSignal(user, COMSIG_ATOM_POST_DIR_CHANGE, PROC_REF(rotate))
 	listeningTo = user
 	user.visible_message(span_notice("[user] holds [src] up to [user.p_their()] eyes."), span_notice("You hold [src] up to your eyes."))
 	inhand_icon_state = "binoculars_wielded"
@@ -46,7 +46,7 @@
 /obj/item/binoculars/proc/on_unwield(obj/item/source, mob/user)
 	if(listeningTo)
 		UnregisterSignal(user, COMSIG_MOVABLE_MOVED)
-		UnregisterSignal(user, COMSIG_ATOM_DIR_CHANGE)
+		UnregisterSignal(user, COMSIG_ATOM_POST_DIR_CHANGE)
 		listeningTo = null
 	user.visible_message(span_notice("[user] lowers [src]."), span_notice("You lower [src]."))
 	inhand_icon_state = "binoculars"
