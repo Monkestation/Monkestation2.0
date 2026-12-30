@@ -2,6 +2,7 @@
 	name = "energy shield"
 	desc = "A nigh-unbreakable energy shield frequently used to secure outposts containing valuables where the crew are in cryostasis. It's best you leave this alone."
 	icon_state = "shield-red"
+	layer = 5 //above blast doors and anything else
 	initial_duration = 0
 	explosion_block = 50
 	var/added_nojaunt = FALSE
