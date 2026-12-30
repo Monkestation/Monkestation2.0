@@ -7,7 +7,7 @@
 	fashionable_corpse.set_species(species_type)
 	fashionable_corpse.fully_replace_character_name(fashionable_corpse.real_name, fashionable_corpse.dna.species.random_name(fashionable_corpse.gender, TRUE, TRUE))
 
-/// Not really all roundstart species, but plasmaman is a bit too flamboyant and felinids aren't interesting
+/// Not really all roundstart species, but plasmaman is a bit too flamboyant and felinids don't exist on monke cuz of the anime trait
 /datum/corpse_character/mostly_roundstart
 	var/list/possible_species = list(
 		/datum/species/human = 10,
@@ -22,6 +22,18 @@
 
 /datum/corpse_character/human
 	species_type = /datum/species/human
+
+/datum/corpse_character/lustrous
+	species_type = /datum/species/ethereal/lustrous
+
+/datum/corpse_character/silverscale
+	species_type = /datum/species/lizard/silverscale
+
+/datum/corpse_character/android
+	species_type = /datum/species/android
+
+/datum/corpse_character/high_functioning_zombie
+	species_type = /datum/species/zombie
 
 /datum/corpse_character/pod
 	species_type = /datum/species/pod

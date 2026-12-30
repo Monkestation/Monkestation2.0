@@ -52,12 +52,14 @@
 	if(istype(parent, /obj/item/organ/internal/brain))
 		RegisterSignal(to_prepare, COMSIG_CARBON_LOSE_ORGAN, PROC_REF(on_remove))
 	ADD_TRAIT(to_prepare, TRAIT_GHOSTROLE_ON_REVIVE, REF(src))
+	to_prepare.add_traits(list(TRAIT_NO_SELF_REVIVAL, TRAIT_CANNOT_CRYSTALIZE), REF(src))
 
 	add_orbit_twitching(to_prepare)
 	to_prepare.med_hud_set_status()
 
 /datum/component/ghostrole_on_revive/proc/unprepare_mob(mob/living/to_unprepare)
 	REMOVE_TRAIT(to_unprepare, TRAIT_GHOSTROLE_ON_REVIVE, REF(src))
+	to_unprepare.remove_traits(list(TRAIT_NO_SELF_REVIVAL, TRAIT_CANNOT_CRYSTALIZE), REF(src))
 	UnregisterSignal(to_unprepare, list(
 		COMSIG_LIVING_REVIVE,
 		COMSIG_MOB_REAGENT_TICK,

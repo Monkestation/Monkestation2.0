@@ -34,7 +34,7 @@
 
 	var/mob/living/carbon/human/user_human = brain_owner
 	if(HAS_TRAIT(user_human, TRAIT_REVIVES_BY_HEALING) && user_human.health > SYNTH_BRAIN_WAKE_THRESHOLD)
-		if(!HAS_TRAIT(user_human, TRAIT_DEFIB_BLACKLISTED))
+		if(!HAS_TRAIT(user_human, TRAIT_DEFIB_BLACKLISTED) && !HAS_TRAIT(user_human, TRAIT_NO_SELF_REVIVAL))
 			user_human.revive(FALSE)
 
 /obj/item/organ/internal/brain/synth/check_for_repair(obj/item/item, mob/user)

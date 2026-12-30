@@ -166,3 +166,11 @@ End Monkestation Removal*/
 	contains = list(/obj/structure/closet/body_bag/lost_crew/with_body)
 	crate_name = "body freezer"
 	crate_type = /obj/structure/closet/crate/secure/freezer
+
+/datum/supply_pack/medical/lost_crew/non_standard
+	name = "Recovered NT Employee corpse (non-standard physiology)"
+	desc = "A recovered employee of non-standard physiology. There is little on file about their species, but they should outperform standard crew on most space stations. \
+	The price is a downpayment. We will refund the medical budget once they have been alive again for a bit, though the refund will not cover the full cost of this crate."
+	cost = CARGO_CRATE_VALUE * 15
+	contains = list(/obj/structure/closet/body_bag/lost_crew/with_body/non_standard)
+	crate_name = "non-standard body freezer"

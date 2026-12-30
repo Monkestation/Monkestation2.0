@@ -50,3 +50,13 @@
 	possible_character_types = list(/datum/corpse_character/pod = 1)
 	weight = 1
 
+///  Weight of 0 so it never rolls naturally in standard recovered crew spawns. Only obtainable from the non-standard recovered crew crate
+/datum/corpse_damage_class/station/non_standard
+	weight = 0
+	possible_character_types = list(
+		/datum/corpse_character/lustrous = 6,
+		/datum/corpse_character/silverscale = 3,
+		/datum/corpse_character/android = 3,
+		/datum/corpse_character/high_functioning_zombie = 2,
+	)
+

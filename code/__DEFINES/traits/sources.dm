@@ -324,6 +324,8 @@
 #define UNCLONEABLE_TRAIT "made-uncloneable"
 /// Traits given by cloning pods.
 #define CLONING_POD_TRAIT "cloning-pod"
+/// Traits that are given to recovered crew bodies. They are removed when a ghost takes the body
+#define LOST_CREW_TRAIT "lost-crew"
 /// Traits given to abductor victims with the ventcrawling gland, while ventcrawling.
 #define ABDUCTOR_GLAND_VENTCRAWLING_TRAIT "abductor_gland_ventcrawling"
 /// Traits given by an anti-drop implant.

@@ -468,7 +468,7 @@ GLOBAL_VAR(posibrain_notify_cooldown)
 		return
 
 	var/mob/living/carbon/human/user_human = brain_owner
-	if(!HAS_TRAIT(user_human, TRAIT_REVIVES_BY_HEALING) || user_human.health <= SYNTH_BRAIN_WAKE_THRESHOLD || HAS_TRAIT(user_human, TRAIT_DEFIB_BLACKLISTED))
+	if(!HAS_TRAIT(user_human, TRAIT_REVIVES_BY_HEALING) || user_human.health <= SYNTH_BRAIN_WAKE_THRESHOLD || HAS_TRAIT(user_human, TRAIT_DEFIB_BLACKLISTED) || HAS_TRAIT(user_human, TRAIT_NO_SELF_REVIVAL))
 		return
 	user_human.revive(FALSE)
 

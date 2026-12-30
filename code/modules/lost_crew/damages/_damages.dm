@@ -52,6 +52,12 @@
 
 /// Set up injuries
 /datum/corpse_damage_class/proc/apply_injuries(mob/living/carbon/human/victim, list/saved_objects, list/datum/callback/on_revive_and_player_occupancy, list/body_data)
+	var/obj/item/bodypart/head/protected_head = victim.get_bodypart(BODY_ZONE_HEAD) // If we dont include this, it's possible for recovered crew bodies to have no head, and thus no brain, meaning they cant be revived and the crate is "wasted". Dont worry this ONLY protects the head during corpse generation. Body can still have it's head removed through surgery/amputation shears
+	if(protected_head && !(protected_head.bodypart_flags & BODYPART_UNREMOVABLE))
+		protected_head.bodypart_flags |= BODYPART_UNREMOVABLE
+	else
+		protected_head = null
+
 	var/bonus_roll = prob(80) //do an extra turn for cause of death or post mortum effect
 	var/bonus_roll_used = FALSE
 	var/list/used_damage_types = list()
@@ -90,6 +96,9 @@
 	// Simulate bloodloss by dragging/moving
 	victim.blood_volume = max(victim.blood_volume - victim.bleed_drag_amount() * rand(20, 100), 0)
 	set_death_date(victim)
+
+	if(protected_head)
+		protected_head.bodypart_flags &= ~BODYPART_UNREMOVABLE
 
 	death_lore += area_lore + " " + cause_of_death.cause_of_death
 

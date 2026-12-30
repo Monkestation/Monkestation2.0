@@ -24,6 +24,8 @@ GLOBAL_DATUM_INIT(lost_crew_manager, /datum/lost_crew_manager, new)
 /datum/lost_crew_manager/proc/create_lost_crew(revivable = TRUE, datum/corpse_damage_class/forced_class, list/recovered_items, list/protected_items, list/body_data = list())
 	var/mob/living/carbon/human/new_body = new()
 	new_body.death()
+	if(revivable)
+		new_body.add_traits(list(TRAIT_NO_SELF_REVIVAL, TRAIT_CANNOT_CRYSTALIZE), LOST_CREW_TRAIT)
 
 	var/static/list/scenarios = list()
 	if(!scenarios.len)
@@ -77,6 +79,7 @@ GLOBAL_DATUM_INIT(lost_crew_manager, /datum/lost_crew_manager, new)
 /// Set a timer for awarding succes and drop some awesome deathlore
 /datum/lost_crew_manager/proc/on_succesful_revive(obj/item/organ/internal/brain/brain, list/death_lore, list/datum/callback/on_revive_and_player_occupancy)
 	var/mob/living/carbon/human/owner = brain.owner
+	owner.remove_traits(list(TRAIT_NO_SELF_REVIVAL, TRAIT_CANNOT_CRYSTALIZE), LOST_CREW_TRAIT)
 
 	owner.mind.add_antag_datum(/datum/antagonist/recovered_crew) //for tracking mostly
 
