@@ -672,7 +672,7 @@
 	else if (HAS_TRAIT_FROM(src, TRAIT_HARD_OF_HEARING, EAR_DAMAGE))
 		combined_msg += span_warning("Your ears hurt and everything sounds quiet.")
 
-	if(quirks.len)
+	if(LAZYLEN(quirks))
 		combined_msg += span_notice("You have these quirks: [get_quirk_string(FALSE, CAT_QUIRK_ALL)].")
 
 	to_chat(src, boxed_message(combined_msg.Join("\n")))
