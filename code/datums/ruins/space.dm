@@ -261,9 +261,9 @@
 	id = "listeningstation"
 	suffix = "listeningstation.dmm"
 	allow_duplicates = FALSE
-	name = "Syndicate Listening Station"
-	description = "Listening stations form the backbone of the syndicate's information-gathering operations. \
-	Assignment to these stations is dreaded by most agents, as it entails long and lonely shifts listening to nearby stations chatter incessantly about the most meaningless things."
+	name = "Syndicate Surveillance Ship"
+	description = "A patrolling Syndicate corvette dating back to the earliest days of the eternal cold war with Nanotrasen, tasked with long-range surveillance. \
+	While less dreaded an assignment than the even older stationary asteroid posts, as a separate mechanic is always posted to provide engineering support, these old warships prove temperamental in their age."
 	undesirable_ruins = list(
 		"oldstation",
 		"thederelict",

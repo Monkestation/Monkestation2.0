@@ -63,9 +63,9 @@
 	shuttleId = "commsagent"
 	shuttlePortId = "commsagent_custom"
 	jump_to_ports = list("commsagent_start" = 1, "syndicate_depot" = 1, "whiteship_z4" = 1,  "whiteship_away" = 1, "whiteship_waystation" = 1)
-	view_range = 5.5
-	x_offset = -7
-	y_offset = -1
+	view_range = 9
+	x_offset = -3
+	y_offset = -8
 	whitelist_turfs = list(/turf/open/space, /turf/open/floor/plating, /turf/open/lava, /turf/closed/mineral, /turf/open/openspace, /turf/open/misc)
 	see_hidden = TRUE
 	circuit = /obj/item/circuitboard/computer/commsagent_navigation

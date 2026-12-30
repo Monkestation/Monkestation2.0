@@ -262,6 +262,7 @@
 
 /// Comms agent ship
 /area/shuttle/ruin/commsagent
+	requires_power = TRUE
 	name = "Syndicate Listening Ship"
 
 /area/shuttle/ruin/commsagent/command

@@ -120,6 +120,9 @@
 	light_color = COLOR_SOFT_RED
 	mapped_start_area = /area/space/shipbreak/syndicate_depot
 
+/area/ruin/space/has_grav/depot_docking_bay
+	name = "Syndicate Depot Docking Bay" //NOT covered by the anti-tider shield so comms agents can park and stretch their legs while also not entering a sleeping depot
+
 /area/space/shipbreak/syndicate_depot
 	name = "Syndicate Depot Shipbreaking Zone"
 
