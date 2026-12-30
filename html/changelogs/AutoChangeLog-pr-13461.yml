@@ -1,0 +1,5 @@
+author: "EnterTheJake"
+delete-after: True
+changes:
+  - bugfix: "Trash tanks no longer become indestructible when they run out of health."
+  - bugfix: "Trash tank armor plating now actually protects the tank."
