@@ -1,4 +1,0 @@
-author: "SirNightKnight"
-delete-after: True
-changes:
-  - image: "fixed the high luminosity eyes throwing an error texture when turned on."

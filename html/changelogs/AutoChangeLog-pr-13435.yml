@@ -1,5 +1,0 @@
-author: "Longestarmlonglaw"
-delete-after: True
-changes:
-  - bugfix: "Fixed crafting frag-12 bullets using more acid than normal"
-  - code_imp: "Also added a new var called \"exact_reagents\" in the crafting menu. making a crafting recipe only accept listed reagents and no other subtypes."
