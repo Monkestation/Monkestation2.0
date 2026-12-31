@@ -1,0 +1,4 @@
+author: "Aliceee2ch"
+delete-after: True
+changes:
+  - bugfix: "Using a wrench or crowbar on the ectoscopic sniffer no longer damages it outside of combat mode."
