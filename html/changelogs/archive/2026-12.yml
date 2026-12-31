@@ -651,3 +651,49 @@
   - bugfix: You can check yourself for injuries again if you have no quirks.
   Runian:
   - map: Deletes an unconnected scrubber pipe in PubbyStation's HFR room.
+2026-12-31:
+  EnterTheJake:
+  - bugfix: Pride's mirror no longer drops you into a chasm if you cancel without
+      changing anything.
+  - bugfix: Deep-fried pets no longer come back alive after being eaten.
+  - balance: Werewolves are now slightly faster than humans, instead of being much
+      slower.
+  - spellcheck: Fixed some typos in the nuclear operative roundend report.
+  - bugfix: Throwing a sledgehammer now tells you why you're slowed down, instead
+      of telling your target.
+  - bugfix: Masks no longer shift out of place or lag behind when a lizard turns.
+  - bugfix: Items held in a moth's chest arms no longer lag behind when the moth turns.
+  - bugfix: Trash tanks no longer become indestructible when they run out of health.
+  - bugfix: Trash tank armor plating now actually protects the tank.
+  - bugfix: The Experi-Scanner can scan tables and bags without combat mode when your
+      selected experiment needs them.
+  EnterTheJake, Ghom:
+  - bugfix: Broken suit sensors can be repaired with cable on bunny suits and other
+      uniforms with pockets.
+  - bugfix: Accessories can be attached to bunny suits with a left click.
+  EnterTheJake, MrMelbert:
+  - bugfix: Spray bottles can be put in chem dispensers again.
+  - balance: Lizards now get hungry 20% faster than other species, instead of twice
+      as fast.
+  - balance: "Lizards can get hotter before taking heat damage (100\xB0C, up from\
+      \ 82\xB0C)."
+  Longestarmlonglaw:
+  - image: 'accelerlator laser cannon shots are now orange/yellow to prevent confusion
+
+      :cl:
+
+      ## Pre-Merge Checklist
+
+      - [x] You tested this on a local server.
+
+      - [x] This code did not runtime during testing.
+
+      - [x] You documented all of your changes.'
+  - bugfix: Fixed crafting frag-12 bullets using more acid than normal
+  - code_imp: Also added a new var called "exact_reagents" in the crafting menu. making
+      a crafting recipe only accept listed reagents and no other subtypes.
+  SirNightKnight:
+  - image: fixed the high luminosity eyes throwing an error texture when turned on.
+  SyncIt21, EnterTheJake:
+  - bugfix: The destructive analyzer now accepts radio jammers and other items that
+      used to interact with it instead.

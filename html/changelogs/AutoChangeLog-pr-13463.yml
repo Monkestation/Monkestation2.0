@@ -1,4 +1,0 @@
-author: "EnterTheJake"
-delete-after: True
-changes:
-  - bugfix: "Pride's mirror no longer drops you into a chasm if you cancel without changing anything."
