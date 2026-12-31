@@ -534,11 +534,10 @@
 #define BIGSHOT 5
 #define CLOWNSHOT 6
 #define PULSE 7
-#define TIDESHOT 8
-#define ION 9
+#define ION 8
 
 /**
- * This gun replaces the TG's HoS gun, it has 9 modes and instead of specializing its a swiss army knife of guns
+ * This gun replaces the TG's HoS gun, it has 8 modes and instead of specializing its a swiss army knife of guns
  * to anyone reading this code, im sorry for you - Gboster
  */
 
@@ -560,7 +559,6 @@
 		/obj/item/ammo_casing/energy/lawbringer/bigshot, \
 		/obj/item/ammo_casing/energy/lawbringer/clownshot, \
 		/obj/item/ammo_casing/energy/lawbringer/pulse, \
-		/obj/item/ammo_casing/energy/lawbringer/tideshot, \
 		/obj/item/ammo_casing/energy/lawbringer/ion )
 	pin = /obj/item/firing_pin/lawbringer
 	ammo_x_offset = 3
@@ -618,9 +616,6 @@
 	if(findtext(fixed_message, regex("(?:pulse|throw|push)")))
 		selectammo(PULSE, speaker)
 		return TRUE
-	if(findtext(fixed_message, regex("(?:grey|tide)")))
-		selectammo(TIDESHOT, speaker)
-		return TRUE
 	if(findtext(fixed_message, regex("(?:ion)")))
 		selectammo(ION, speaker)
 		return TRUE
@@ -655,9 +650,6 @@
 		if(PULSE)
 			say("Compressing air")
 			playsound(src, 'monkestation/code/modules/security/sound/lawbringer/pulse.ogg', 50, FALSE, -2)
-		if(TIDESHOT)
-			say("Greytide inversion active")
-			playsound(src, 'monkestation/code/modules/security/sound/lawbringer/tideshot.ogg', 50, FALSE, -2)
 		if(ION)
 			say("Generating ionized gas")
 			playsound(src, 'monkestation/code/modules/security/sound/lawbringer/ion.ogg', 50, FALSE, -2)
@@ -770,7 +762,7 @@
 	if(anger > 20)
 		if(prob(anger-20))
 			playsound(src, 'sound/machines/buzz/buzz-two.ogg', 50, FALSE, -2)
-			selectammo(roll(9), null, TRUE)
+			selectammo(rand(1, length(ammo_type)), null, TRUE)
 	if(anger > 50)
 		if(prob(anger-40))
 			var/powercost = 10+roll(15) //in precentage
@@ -1080,50 +1072,6 @@
 		new_target.throw_at(throw_target, 4, 1)
 
 /**
- * lawbringer tideshot mode:
- * taser that only effects assistants
- */
-/obj/item/ammo_casing/energy/lawbringer/tideshot
-	projectile_type = /obj/projectile/lawbringer/tideshot
-	fire_sound = 'sound/items/weapons/gun/energy/Laser1.ogg'
-	select_name = "tideshot"
-	e_cost = 250 //8%, 12 shots
-	harmful = FALSE
-
-/obj/projectile/lawbringer/tideshot
-	name = "grey disabler beam"
-	icon_state = "greyscale_bolt"
-	pass_flags = PASSTABLE | PASSGLASS | PASSGRILLE
-	damage = 0
-	damage_type = STAMINA
-	stamina = 10 // not for use on the employed
-	paralyze_timer = 5 SECONDS
-	armor_flag = ENERGY
-	hitsound = 'sound/items/weapons/tap.ogg'
-	impact_effect_type = /obj/effect/temp_visual/impact_effect/blue_laser
-	reflectable = TRUE
-	light_system = OVERLAY_LIGHT
-	light_outer_range = 1
-	light_power = 1
-	light_color = LIGHT_COLOR_HALOGEN
-
-/obj/projectile/lawbringer/tideshot/on_hit(atom/target, blocked = 0, pierce_hit)
-	. = ..()
-	if(ishuman(target))
-		var/mob/living/carbon/human/new_target = target
-		if(new_target.mind)
-			if(is_assistant_job(new_target.mind.assigned_role))
-				var/mob/living/carbon/C = target
-				C.add_mood_event("tased", /datum/mood_event/tased)
-				to_chat(target, span_warning("As the beam hits you, body seems to crumple under its uselessness."))
-				SEND_SIGNAL(C, COMSIG_LIVING_MINOR_SHOCK)
-				playsound(src, 'sound/items/weapons/taserhit.ogg', 80, TRUE, -1)
-				C.stamina.adjust(-50)
-				C.Paralyze(10 SECONDS)
-				C.set_jitter_if_lower(40 SECONDS)
-				C.set_stutter(40 SECONDS)
-
-/**
  * lawbringer ion mode:
  * creates a weak emp on impact
  */
@@ -1197,10 +1145,6 @@ It is only activated by saying "Clown".
 <br><B>Pulse</B>
 <br>This mode causes the gun to release a blast of air from its emitter, air seems to be mostly n2, with around 0.03% being antinoblium. The blast of air is enough to launch someone back.   Fun fact: This mode was discovered when attempting to replicate a pulse rifle with the lawbringer.
 Its activation codes are "Pulse", "Throw", and "Push".
-<br><B>Tideshot</B>
-<br>This mode fires an anomalous disabler shot. At first thought to be simply an inferior and colorless disabler, it was discovered to rapidly immobilize the unemployed.
-The exact mechanism behind this is unknown, however what is known is that it triggers an electrical impulse that travels along the skin of the target, which would then travel into motor nerves, immobilizing all surface muscles.
-Its activation codes are "Grey", and "Tide".
 <br><B>Ion</B>
 <br>This mode fires a pocket of ionized gas, releasing on contact. This causes a small emp around the target.
 Its activation code is "Ion"
@@ -1219,6 +1163,5 @@ This can be done via swiping an authentication disk, (which can be set by you af
 #undef BIGSHOT
 #undef CLOWNSHOT
 #undef PULSE
-#undef TIDESHOT
 #undef ION
 
