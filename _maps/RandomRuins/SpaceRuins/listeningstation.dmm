@@ -1190,7 +1190,7 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
-/obj/effect/mob_spawn/ghost_role/human/lavaland_syndicate/comms/space/anderson{
+/obj/machinery/sleeper/self_control{
 	dir = 4
 	},
 /obj/machinery/firealarm/directional/north,
