@@ -1341,4 +1341,4 @@ for further reading, please see: https://github.com/tgstation/tgstation/pull/301
 		var/mob/living/carbon/C = thrower
 		C.add_movespeed_modifier(/datum/movespeed_modifier/status_effect/sledgehammer_thrown_stagger, update=TRUE)
 		addtimer(CALLBACK(C, TYPE_PROC_REF(/mob, remove_movespeed_modifier), /datum/movespeed_modifier/status_effect/sledgehammer_thrown_stagger), 4 SECONDS, TIMER_UNIQUE|TIMER_OVERRIDE)
-		to_chat(target, span_danger("You are staggered from throwing such a heavy object!"))
+		to_chat(thrower, span_danger("You are staggered from throwing such a heavy object!"))

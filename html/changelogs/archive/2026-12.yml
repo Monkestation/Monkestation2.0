@@ -591,3 +591,109 @@
   - balance: Newscaster PDA app can be downloaded by anyone.
   - balance: Tcomms admin access is required to delete telecoms server message logs.
   - bugfix: Request Console messages are now logged.
+2026-12-22:
+  EnterTheJake:
+  - bugfix: Level 3 cosmic fields now reflect point-blank shots and shots fired from
+      inside the field.
+  - bugfix: Cosmic fields no longer reflect their creator's own projectiles.
+2026-12-23:
+  SirNightKnight:
+  - rscadd: added a red HoS beret as a playtime/xp reward. given at 100 hours.
+2026-12-26:
+  EnterTheJake:
+  - balance: Roundstart nuclear operatives are slightly more common.
+  Longestarmlonglaw:
+  - bugfix: Fixed getting pressure warnings when you are immune to it from being fully
+      augmented to be consistent with other forms of pressure immunity.
+  byondsucks, EnterTheJake:
+  - balance: Unreadied players now count as half a ready player when the storyteller
+      picks roundstart antagonists.
+  notghosti:
+  - bugfix: Fixed typo in borer inhabit host abliity
+2026-12-27:
+  EnterTheJake:
+  - bugfix: Blind cultists now see their own message when using the stun spell.
+  - bugfix: Getting flashed now shows you who did it, and people nearby can see it.
+  - bugfix: Bola victims now get their own warning message when they're ensnared.
+  - bugfix: People nearby can now see when a cult bola ensnares someone who picked
+      it up.
+  - bugfix: Atmos thermal goggles and the advanced T-ray scanner's thermal mode now
+      show floor temperatures again.
+  Longestarmlonglaw:
+  - qol: updates combat information on guns.
+  - bugfix: 'fixed combat information not properly displaying stats on some guns like
+      microfusions and disablers
+
+      :cl:'
+  - bugfix: fixed bolas not working
+2026-12-28:
+  EnterTheJake:
+  - code_imp: Deleted antag teams now clear themselves from their objectives.
+  - bugfix: Hostile mobs no longer try to attack lightning and supermatter bolts that
+      shock them.
+  Longestarmlonglaw:
+  - bugfix: Tactical tutels can reload shotguns with empty shells in them... like
+      a fired  DB shotguns
+  - qol: They also repeat their do-after when reloading like shotgun boxes. (This
+      is for consistency)
+2026-12-29:
+  EnterTheJake:
+  - rscdel: The Airlock Authentication Override Card has been removed. Anything that
+      came with one now comes with a cryptographic sequencer, and kits that had both
+      now only have the sequencer.
+  - balance: The cryptographic sequencer can open doors again. Each airlock, windoor
+      or firelock uses one of its 3 charges, which refill over time.
+  - balance: The cryptographic sequencer costs 5 TC, up from 4. Assault operatives
+      pay 5 points for it, up from 3.
+  - balance: The fake cryptographic sequencer now shows charges on examine.
+2026-12-30:
+  EnterTheJake:
+  - bugfix: You can check yourself for injuries again if you have no quirks.
+  Runian:
+  - map: Deletes an unconnected scrubber pipe in PubbyStation's HFR room.
+2026-12-31:
+  EnterTheJake:
+  - bugfix: Pride's mirror no longer drops you into a chasm if you cancel without
+      changing anything.
+  - bugfix: Deep-fried pets no longer come back alive after being eaten.
+  - balance: Werewolves are now slightly faster than humans, instead of being much
+      slower.
+  - spellcheck: Fixed some typos in the nuclear operative roundend report.
+  - bugfix: Throwing a sledgehammer now tells you why you're slowed down, instead
+      of telling your target.
+  - bugfix: Masks no longer shift out of place or lag behind when a lizard turns.
+  - bugfix: Items held in a moth's chest arms no longer lag behind when the moth turns.
+  - bugfix: Trash tanks no longer become indestructible when they run out of health.
+  - bugfix: Trash tank armor plating now actually protects the tank.
+  - bugfix: The Experi-Scanner can scan tables and bags without combat mode when your
+      selected experiment needs them.
+  EnterTheJake, Ghom:
+  - bugfix: Broken suit sensors can be repaired with cable on bunny suits and other
+      uniforms with pockets.
+  - bugfix: Accessories can be attached to bunny suits with a left click.
+  EnterTheJake, MrMelbert:
+  - bugfix: Spray bottles can be put in chem dispensers again.
+  - balance: Lizards now get hungry 20% faster than other species, instead of twice
+      as fast.
+  - balance: "Lizards can get hotter before taking heat damage (100\xB0C, up from\
+      \ 82\xB0C)."
+  Longestarmlonglaw:
+  - image: 'accelerlator laser cannon shots are now orange/yellow to prevent confusion
+
+      :cl:
+
+      ## Pre-Merge Checklist
+
+      - [x] You tested this on a local server.
+
+      - [x] This code did not runtime during testing.
+
+      - [x] You documented all of your changes.'
+  - bugfix: Fixed crafting frag-12 bullets using more acid than normal
+  - code_imp: Also added a new var called "exact_reagents" in the crafting menu. making
+      a crafting recipe only accept listed reagents and no other subtypes.
+  SirNightKnight:
+  - image: fixed the high luminosity eyes throwing an error texture when turned on.
+  SyncIt21, EnterTheJake:
+  - bugfix: The destructive analyzer now accepts radio jammers and other items that
+      used to interact with it instead.

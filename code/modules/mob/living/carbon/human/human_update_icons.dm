@@ -566,7 +566,7 @@ There are several things that need to be remembered:
 				mutant_override = TRUE
 
 		var/mutable_appearance/mask_overlay = wear_mask.build_worn_icon(default_layer = FACEMASK_LAYER, default_icon_file = icon_file, override_file = mutant_override ? icon_file : null, bodyshape = bodyshape)
-		if(!mutant_override)
+		if(!mutant_override && !(obscured_slots & HIDESNOUT))
 			my_head.worn_mask_offset?.apply_offset(mask_overlay)
 		apply_height(mask_overlay, UPPER_BODY)
 		overlays_standing[FACEMASK_LAYER] = mask_overlay

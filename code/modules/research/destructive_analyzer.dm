@@ -43,7 +43,9 @@
 	else
 		. += span_notice("An item can be loaded inside via [EXAMINE_HINT("Left-Click")].")
 
-/obj/machinery/rnd/destructive_analyzer/attackby(obj/item/weapon, mob/living/user, params)
+/obj/machinery/rnd/destructive_analyzer/base_item_interaction(mob/living/user, obj/item/weapon, list/modifiers)
+	if(user.istate & ISTATE_SECONDARY)
+		return ..()
 	if(user.istate & ISTATE_HARM)
 		return ..()
 	if(!is_insertion_ready(user))
@@ -54,13 +56,13 @@
 		return ..()
 	if(!user.transferItemToLoc(weapon, src))
 		to_chat(user, span_warning("\The [weapon] is stuck to your hand, you cannot put it in the [name]!"))
-		return TRUE
+		return ITEM_INTERACT_BLOCKING
 	busy = TRUE
 	loaded_item = weapon
 	to_chat(user, span_notice("You place the [weapon.name] inside the [name]."))
 	flick("[base_icon_state]_la", src)
 	addtimer(CALLBACK(src, PROC_REF(finish_loading)), 1 SECONDS)
-	return TRUE
+	return ITEM_INTERACT_SUCCESS
 
 /obj/machinery/rnd/destructive_analyzer/click_alt(mob/living/user)
 	unload_item()
@@ -124,12 +126,6 @@
 			if(!user_try_decon_id(params["deconstruct_id"]))
 				say("Destructive analysis failed!")
 			return TRUE
-
-//Let emags in on a right click
-/obj/machinery/rnd/destructive_analyzer/item_interaction(mob/living/user, obj/item/tool, list/modifiers, is_right_clicking)
-	if(is_right_clicking && istype(tool, /obj/item/card/emag))
-		return NONE
-	return ..()
 
 //This allows people to put syndicate screwdrivers in the machine. Secondary act still passes.
 /obj/machinery/rnd/destructive_analyzer/screwdriver_act(mob/living/user, obj/item/tool)

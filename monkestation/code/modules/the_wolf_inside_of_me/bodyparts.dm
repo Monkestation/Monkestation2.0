@@ -107,7 +107,7 @@ IMPL_UPDATE_SPECIES_COLOR(arm/right)
 	bodyshape = NONE
 	burn_modifier = 0.75
 	brute_modifier = 0.25
-	speed_modifier = 3
+	speed_modifier = -0.05
 	dmg_overlay_type = null
 	//footstep_type = FOOTSTEP_MOB_CLAW
 	biological_state = BIO_FLESH|BIO_BLOODED
@@ -126,7 +126,7 @@ IMPL_UPDATE_SPECIES_COLOR(leg/left)
 	bodyshape = NONE
 	burn_modifier = 0.75
 	brute_modifier = 0.25
-	speed_modifier = 3
+	speed_modifier = -0.05
 	dmg_overlay_type = null
 	//footstep_type = FOOTSTEP_MOB_CLAW
 	biological_state = BIO_FLESH|BIO_BLOODED

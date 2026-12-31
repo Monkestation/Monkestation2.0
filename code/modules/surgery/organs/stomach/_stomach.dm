@@ -346,9 +346,7 @@
 	name = "lizardperson stomach"
 	desc = "A stomach native to a Lizardperson of Tiziran... or maybe one of its colonies."
 	color = COLOR_VERY_DARK_LIME_GREEN
-	// Lizards don't homeostasize (they're cold blooded) so they get hungrier faster to offset that
-	// Even with this modifier, note they still get hungrier like 1.5x slower than humans
-	hunger_modifier = 2
+	hunger_modifier = 1.2
 
 /obj/item/organ/internal/stomach/lizard/Initialize(mapload)
 	. = ..()

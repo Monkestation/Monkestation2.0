@@ -87,6 +87,14 @@
 	addtimer(CALLBACK(src, PROC_REF(spawn_dust), just_ash), DUST_ANIMATION_TIME - 0.3 SECONDS)
 	ghostize()
 
+/// Kills and deletes the mob without leaving any remains, only what it was wearing or carrying.
+/mob/living/proc/be_eaten()
+	investigate_log("has been eaten.", INVESTIGATE_DEATHS)
+	unequip_everything()
+	death(TRUE)
+	ghostize()
+	qdel(src)
+
 /// Animates turning into dust.
 /// Does not delete src afterwards, BUT it will become invisible (and grey), so ensure you handle that yourself
 /atom/movable/proc/dust_animation(atom/anim_loc = src.loc)

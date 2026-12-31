@@ -1,0 +1,4 @@
+author: "EnterTheJake"
+delete-after: True
+changes:
+  - bugfix: "The rapid construction fabricator accepts material sheets again when it isn't linked to an ore silo."

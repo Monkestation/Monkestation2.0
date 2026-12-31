@@ -22,6 +22,7 @@
 	w_class = M.held_w_class
 	deposit(M)
 	. = ..()
+	RegisterSignal(src, COMSIG_FOOD_CONSUMED, PROC_REF(on_eaten))
 
 /obj/item/clothing/head/mob_holder/proc/release_on_destroy()
 	release(FALSE)
@@ -37,10 +38,15 @@
 	L.setDir(SOUTH)
 	update_visuals(L)
 	held_mob = L
+	RegisterSignal(held_mob, COMSIG_LIVING_UNSHAPESHIFTED, PROC_REF(on_unshapeshifted))
 	L.forceMove(src)
 	name = L.name
 	desc = L.desc
 	return TRUE
+
+/obj/item/clothing/head/mob_holder/proc/on_unshapeshifted(datum/source, mob/living/caster)
+	SIGNAL_HANDLER
+	caster.forceMove(drop_location())
 
 /obj/item/clothing/head/mob_holder/proc/update_visuals(mob/living/L)
 	appearance = L.appearance
@@ -83,6 +89,15 @@
 	if(del_on_release && !QDELING(src))
 		qdel(src)
 	return TRUE
+
+/obj/item/clothing/head/mob_holder/proc/on_eaten(datum/source)
+	SIGNAL_HANDLER
+	if(!isanimal_or_basicmob(held_mob))
+		return
+
+	var/mob/living/eaten_mob = held_mob
+	release(del_on_release = FALSE, display_messages = FALSE)
+	eaten_mob.be_eaten()
 
 /obj/item/clothing/head/mob_holder/relaymove(mob/living/user, direction)
 	release()

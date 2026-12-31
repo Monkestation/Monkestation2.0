@@ -28,6 +28,10 @@
 	if(!mapload)
 		flick("colony_lathe_deploy", src) // Sick ass deployment animation
 
+/obj/machinery/rnd/production/colony_lathe/RefreshParts()
+	. = ..()
+	materials.set_local_size(10000 * SHEET_MATERIAL_AMOUNT)
+
 /obj/machinery/rnd/production/colony_lathe/Destroy()
 	QDEL_NULL(soundloop)
 	return ..()

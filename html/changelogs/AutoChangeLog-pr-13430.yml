@@ -1,0 +1,4 @@
+author: "EnterTheJake"
+delete-after: True
+changes:
+  - bugfix: "Breath masks and tanks attached to operating tables no longer disappear when the table is deconstructed or destroyed."

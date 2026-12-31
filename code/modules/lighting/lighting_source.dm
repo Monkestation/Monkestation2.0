@@ -80,6 +80,8 @@ GLOBAL_LIST_EMPTY(lighting_sheets)
 
 /datum/light_source/Destroy(force)
 	remove_lum()
+	if(source_atom?.light == src)
+		source_atom.light = null
 	if (source_atom)
 		remove_from_light_sources(source_atom)
 

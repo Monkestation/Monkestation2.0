@@ -1,0 +1,5 @@
+author: "EnterTheJake"
+delete-after: True
+changes:
+  - bugfix: "Legendary smiths can now upgrade forges."
+  - bugfix: "Less skilled smiths no longer downgrade a forge by clicking it."
