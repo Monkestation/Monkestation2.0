@@ -366,6 +366,10 @@
 	pixel_x = 6
 	},
 /obj/item/reagent_containers/cup/bottle/epinephrine,
+/obj/item/disk/plantgene/syndicate{
+	pixel_x = -6;
+	pixel_y = 10
+	},
 /turf/open/floor/iron/white/corner{
 	dir = 4
 	},

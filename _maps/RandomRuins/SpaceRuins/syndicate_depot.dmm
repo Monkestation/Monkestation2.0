@@ -1531,6 +1531,10 @@
 	pixel_x = 3;
 	pixel_y = -8
 	},
+/obj/item/disk/plantgene/syndicate{
+	pixel_x = 6;
+	pixel_y = 2
+	},
 /turf/open/floor/iron/dark/smooth_large,
 /area/ruin/space/has_grav/syndicate_depot/manufacturing)
 "pT" = (
