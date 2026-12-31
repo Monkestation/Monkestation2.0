@@ -233,7 +233,7 @@
 		"djstation",
 		"spacerealhotel",
 		"deep-storage",
-		"listeningstation",
+		"listeningship",
 	)
 
 /datum/map_template/ruin/space/abandonedteleporter
@@ -257,9 +257,9 @@
 	description = "The SSCV Atrus was chartered to survey over 600 planets in its maiden voyage. \
 	Hopefully the SSC is content with an indepth analysis of just this asteroid."
 
-/datum/map_template/ruin/space/listeningstation
-	id = "listeningstation"
-	suffix = "listeningstation.dmm"
+/datum/map_template/ruin/space/listeningship
+	id = "listeningship"
+	suffix = "listeningship.dmm"
 	allow_duplicates = FALSE
 	name = "Syndicate Surveillance Ship"
 	description = "A patrolling Syndicate corvette dating back to the earliest days of the eternal cold war with Nanotrasen, tasked with long-range surveillance. \
@@ -307,7 +307,7 @@
 		"djstation",
 		"spacerealhotel",
 		"deep-storage",
-		"listeningstation",
+		"listeningship",
 	)
 
 /datum/map_template/ruin/space/gondoland
