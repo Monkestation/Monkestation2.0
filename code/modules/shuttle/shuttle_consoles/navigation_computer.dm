@@ -381,9 +381,20 @@
 	var/list/image/placed_images = list()
 	/// Helper images from nav_computer_icon shown on top of the landing spot preview
 	var/list/image/extra_images = list()
+	var/moving = FALSE
 
 /mob/eye/camera/remote/shuttle_docker/setLoc(turf/destination, force_update = FALSE)
 	. = ..()
+	if(!moving)
+		check_landing_spot()
+
+/mob/eye/camera/remote/shuttle_docker/relaymove(mob/living/user, direction)
+	moving = TRUE
+	. = ..()
+	moving = FALSE
+	check_landing_spot()
+
+/mob/eye/camera/remote/shuttle_docker/proc/check_landing_spot()
 	var/obj/machinery/computer/camera_advanced/shuttle_docker/console = origin_ref?.resolve()
 	console.checkLandingSpot()
 

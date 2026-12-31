@@ -185,7 +185,10 @@
 		break
 	if(!passing || !istype(BL) || !istype(TR))
 		return FALSE
+	for(var/turf/claimed_turf as anything in final + cordon_turfs)
+		claimed_turf.turf_flags &= ~UNUSED_RESERVATION_TURF
 	for(var/i in final)
+		CHECK_TICK
 		var/turf/T = i
 		reserved_turfs |= T
 		SSmapping.unused_turfs["[T.z]"] -= T
