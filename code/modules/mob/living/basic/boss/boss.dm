@@ -51,6 +51,7 @@
 	add_traits(list(TRAIT_NO_TELEPORT, TRAIT_MARTIAL_ARTS_IMMUNE, TRAIT_LAVA_IMMUNE, TRAIT_ASHSTORM_IMMUNE, TRAIT_NO_FLOATING_ANIM), MEGAFAUNA_TRAIT)
 	AddComponent(/datum/component/seethrough_mob)
 	AddElement(/datum/element/simple_flying)
+	AddElement(/datum/element/block_mining_mob_respawns, 10)
 	if(length(regular_loot))
 		AddElement(/datum/element/death_drops, string_list(regular_loot))
 	handle_crusher_loot()

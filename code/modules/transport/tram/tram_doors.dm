@@ -28,7 +28,7 @@
 	if(!id_tag)
 		id_tag = assign_random_name()
 
-/obj/machinery/door/airlock/tram/open(forced = DEFAULT_DOOR_CHECKS)
+/obj/machinery/door/airlock/tram/open(forced = DEFAULT_DOOR_CHECKS, mob/living/opener)
 	if(operating || welded || locked || seal)
 		return FALSE
 
@@ -39,6 +39,8 @@
 		return FALSE
 
 	SEND_SIGNAL(src, COMSIG_AIRLOCK_OPEN, FALSE)
+	if(opener)
+		SEND_SIGNAL(opener, COMSIG_MOB_OPENED_AIRLOCK, forced)
 	operating = TRUE
 	update_icon(ALL, AIRLOCK_OPENING, TRUE)
 

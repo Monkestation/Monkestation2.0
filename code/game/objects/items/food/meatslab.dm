@@ -174,6 +174,11 @@
 	icon_state = "spidermeat"
 	foodtypes = RAW | MEAT | BUGS
 
+/obj/item/food/meat/slab/bugmeat/Initialize(mapload)
+	. = ..()
+	var/static/list/raptor_food_chances = list(/datum/raptor_color/green = 2)
+	AddElement(/datum/element/raptor_food, health_modifier = 2, color_chances = raptor_food_chances)
+
 /obj/item/food/meat/slab/mouse
 	name = "mouse meat"
 	desc = "A slab of mouse meat. Best not eat it raw."
@@ -295,6 +300,11 @@
 	icon_state = "goliathmeat"
 	tastes = list("meat" = 1)
 	foodtypes = RAW | MEAT | TOXIC
+
+/obj/item/food/meat/slab/goliath/Initialize(mapload)
+	. = ..()
+	var/static/list/raptor_food_chances = list(/datum/raptor_color/red = 5)
+	AddElement(/datum/element/raptor_food, attack_modifier = 0.5, speed_modifier = -0.05, color_chances = raptor_food_chances)
 
 /obj/item/food/meat/slab/goliath/burn()
 	visible_message(span_notice("[src] finishes cooking!"))
@@ -506,6 +516,11 @@
 	trash_type = null
 	tastes = list("meat" = 1, "rock" = 1)
 	foodtypes = MEAT
+
+/obj/item/food/meat/steak/goliath/Initialize(mapload)
+	. = ..()
+	var/static/list/raptor_food_chances = list(/datum/raptor_color/red = 7)
+	AddElement(/datum/element/raptor_food, attack_modifier = 1, speed_modifier = -0.075, color_chances = raptor_food_chances)
 
 /obj/item/food/meat/steak/gondola
 	name = "gondola steak"

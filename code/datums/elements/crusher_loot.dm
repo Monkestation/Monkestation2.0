@@ -16,8 +16,10 @@
 	var/drop_immediately
 	/// Crusher damage percentage at which the drop is guaranteed, if any
 	var/guaranteed_drop
+	/// Should crusher drops replace *all* spawned loot?
+	var/replace_all
 
-/datum/element/crusher_loot/Attach(datum/target, trophy_type, drop_mod = 25, drop_immediately = FALSE, guaranteed_drop = null)
+/datum/element/crusher_loot/Attach(datum/target, trophy_type, drop_mod = 25, drop_immediately = FALSE, guaranteed_drop = null, replace_all = FALSE)
 	. = ..()
 
 	if(!isliving(target))
@@ -29,10 +31,18 @@
 	src.drop_mod = drop_mod
 	src.drop_immediately = drop_immediately
 	src.guaranteed_drop = guaranteed_drop
+	src.replace_all = replace_all
+	if (replace_all)
+		RegisterSignal(target, COMSIG_LIVING_DROP_LOOT, PROC_REF(on_loot_drop))
 
 /datum/element/crusher_loot/Detach(datum/target)
-	UnregisterSignal(target, COMSIG_LIVING_DEATH)
+	UnregisterSignal(target, list(COMSIG_LIVING_DEATH, COMSIG_LIVING_DROP_LOOT))
 	return ..()
+
+/datum/element/crusher_loot/proc/on_loot_drop(mob/living/target, list/spawn_loot, gibbed)
+	SIGNAL_HANDLER
+	// Prevent normal loot from being dropped if we have replace_all enabled
+	return COMPONENT_NO_LOOT_DROP
 
 /datum/element/crusher_loot/proc/on_death(mob/living/target, gibbed)
 	SIGNAL_HANDLER
@@ -47,9 +57,23 @@
 	else if(!prob((damage.total_damage / target.maxHealth) * drop_mod)) //on average, you'll need to kill 4 creatures before getting the item. by default.
 		return
 
+	if (replace_all && isanimal(target))
+		var/mob/living/simple_animal/expiring_code = target
+		if (!islist(trophy_type))
+			expiring_code.loot = list(trophy_type)
+			return
+
+		var/list/trophies = trophy_type
+		expiring_code.loot = trophies.Copy()
+		return
+
 	if(!islist(trophy_type))
 		make_path(target, trophy_type)
 		return
+
+	if (replace_all)
+		target.butcher_results?.Cut()
+		target.guaranteed_butcher_results?.Cut()
 
 	for(var/trophypath in trophy_type)
 		make_path(target, trophypath)

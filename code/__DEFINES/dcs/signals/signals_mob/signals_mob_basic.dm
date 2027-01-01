@@ -16,3 +16,11 @@
 
 /// Called whenever an animal is pet via the /datum/element/pet_bonus element: (mob/living/petter, modifiers)
 #define COMSIG_ANIMAL_PET "animal_pet"
+
+/// from /mob/living/basic/raptor/proc/change_growth_stage() : (new_stage, prev_stage)
+#define COMSIG_RAPTOR_GROWTH_STAGE_CHANGE "raptor_growth_stage_change"
+	/// Cancel raptor growth
+	#define COMPONENT_CANCEL_RAPTOR_GROWTH (1<<0)
+
+/// Called when a proficient_miner mob mines a tile
+#define COMSIG_PROFICIENT_MINER_MINED "proficient_miner_mined"

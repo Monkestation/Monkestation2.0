@@ -13,9 +13,12 @@
 	if(QDELETED(target))
 		return AI_BEHAVIOR_DELAY | AI_BEHAVIOR_FAILED
 
+	var/datum/component/leash/leash = controller.pawn.GetComponent(/datum/component/leash)
 	var/list/possible_turfs = list()
 	for(var/turf/open/potential_turf in oview(range, target))
 		if(potential_turf.is_blocked_turf())
+			continue
+		if(leash && get_dist(potential_turf, leash.owner) > leash.distance)
 			continue
 		if(!can_see(target, potential_turf, range))
 			continue

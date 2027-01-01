@@ -316,8 +316,7 @@
 	if(!do_after(living_user, 4 SECONDS, target = src))
 		return
 	to_chat(living_user, span_warning("[src] leaps from you satisfied and begins to grossly assemble itself!"))
-	var/type = pick(/obj/structure/spawner/lavaland, /obj/structure/spawner/lavaland/goliath, /obj/structure/spawner/lavaland/legion)
-	new type(user.loc)
+	new /mob/living/basic/mining/tendril(user.loc)
 	playsound(get_turf(src), 'sound/effects/magic/demon_attack1.ogg', 50, TRUE)
 	qdel(src)
 

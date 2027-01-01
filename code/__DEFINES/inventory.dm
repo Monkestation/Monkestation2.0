@@ -383,3 +383,14 @@ GLOBAL_LIST_INIT(colonist_suit_allowed, list(
 	/obj/item/t_scanner,
 	/obj/item/analyzer,
 ))
+
+// For [pressure_protected_bodyparts]
+#define PRESSURE_HEAD_PROTECTED_BY_EQUIPMENT (1<<0)
+#define PRESSURE_CHEST_PROTECTED_BY_EQUIPMENT (1<<1)
+
+#define PRESSURE_EQUIPMENT_FLAGS (PRESSURE_HEAD_PROTECTED_BY_EQUIPMENT | PRESSURE_CHEST_PROTECTED_BY_EQUIPMENT)
+
+DEFINE_BITFIELD(pressure_protected_bodyparts, list(
+	"Head (equipment)" = PRESSURE_HEAD_PROTECTED_BY_EQUIPMENT,
+	"Chest (equipment)" = PRESSURE_CHEST_PROTECTED_BY_EQUIPMENT,
+))

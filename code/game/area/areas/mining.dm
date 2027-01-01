@@ -19,6 +19,10 @@
 	name = "Mining Station Public Storage"
 	icon_state = "mining_storage"
 
+/area/mine/lobby/raptor
+	name = "Nanotrasen Raptor Farm"
+	icon_state = "mining_storage"
+
 /area/mine/production
 	name = "Mining Station Production Wing"
 	icon_state = "mining_production"
@@ -136,6 +140,8 @@
 	sound_environment = SOUND_AREA_LAVALAND
 	ambient_buzz = 'sound/ambience/lavaland/magma.ogg'
 	allow_shuttle_docking = TRUE
+	map_generator = /datum/map_generator/cave_generator/lavaland
+	use_mapgen = FALSE
 
 /area/lavaland/surface
 	name = "Lavaland"
@@ -168,7 +174,7 @@
 	icon_state = "unexplored"
 	area_flags = VALID_TERRITORY
 	area_flags_mapping = UNIQUE_AREA | CAVES_ALLOWED | FLORA_ALLOWED | MOB_SPAWN_ALLOWED
-	map_generator = /datum/map_generator/cave_generator/lavaland
+	use_mapgen = TRUE
 
 /area/lavaland/surface/outdoors/unexplored/danger //megafauna will also spawn here
 	icon_state = "danger"

@@ -164,6 +164,7 @@
 	active = TRUE
 	COOLDOWN_START(src, cooldown_timer, cooldown_time)
 	SEND_SIGNAL(src, COMSIG_MODULE_ACTIVATED)
+	SEND_SIGNAL(mod, COMSIG_MOD_MODULE_ACTIVATED, src)
 	on_activation()
 	update_clothing_slots()
 	return TRUE
@@ -183,6 +184,7 @@
 			UnregisterSignal(mod.wearer, used_signal)
 			used_signal = null
 	SEND_SIGNAL(src, COMSIG_MODULE_DEACTIVATED, mod.wearer)
+	SEND_SIGNAL(mod, COMSIG_MOD_MODULE_DEACTIVATED, src)
 	on_deactivation(display_message = TRUE, deleting = FALSE)
 	update_clothing_slots()
 	return TRUE
@@ -227,7 +229,7 @@
 	if(!(allow_flags & MODULE_ALLOW_INCAPACITATED) && mod.wearer.incapacitated(IGNORE_GRAB))
 		return FALSE
 	mod.wearer.face_atom(target)
-	if(!used())
+	if(!used() || (SEND_SIGNAL(target, COMSIG_ATOM_MOD_MODULE_USED, src) & COMPONENT_INTERRUPT_MODULE_USE))
 		return FALSE
 	return TRUE
 

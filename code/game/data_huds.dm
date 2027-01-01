@@ -197,6 +197,7 @@ Medical HUD! Basic mode needs suit sensors on.
 		return
 
 	holder.icon_state = "hud[RoundHealth(src)]"
+	holder.pixel_w = get_hud_x_offset()
 	holder.pixel_z = get_cached_height() - world.icon_size
 
 //for carbon suit sensors
@@ -210,6 +211,7 @@ Medical HUD! Basic mode needs suit sensors on.
 	if (isnull(holder))
 		return
 
+	holder.pixel_w = get_hud_x_offset()
 	holder.pixel_z = get_cached_height() - world.icon_size
 	if(stat == DEAD || (HAS_TRAIT(src, TRAIT_FAKEDEATH)))
 		if(sensors)
@@ -558,6 +560,9 @@ Diagnostic HUDs!
 	return dimensions[CACHED_HEIGHT_INDEX]
 #undef CACHED_WIDTH_INDEX
 #undef CACHED_HEIGHT_INDEX
+
+/atom/proc/get_hud_x_offset()
+	return 0
 
 /***********************************************
 MONKE, crew hud for silicon.

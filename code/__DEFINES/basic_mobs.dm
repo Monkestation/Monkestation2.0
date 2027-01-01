@@ -10,10 +10,8 @@
 #define REMAIN_DENSE_WHILE_DEAD (1<<2)
 /// Mob can be set on fire
 #define FLAMMABLE_MOB (1<<3)
-/// Mob never takes damage from unarmed attacks
-#define IMMUNE_TO_FISTS (1<<4)
 /// People would be sad to see this mob die
-#define SENDS_DEATH_MOODLETS (1<<5)
+#define SENDS_DEATH_MOODLETS (1<<4)
 
 /// Temporary trait applied when an attack forecast animation has completed
 #define TRAIT_BASIC_ATTACK_FORECAST "trait_basic_attack_forecast"
@@ -122,6 +120,8 @@ GLOBAL_LIST_EMPTY(customized_pets)
 #define BB_RAPTOR_TROUGH_TARGET "raptor_trough_target"
 /// HP level at which we'll flee from attackers
 #define BB_RAPTOR_FLEE_THRESHOLD "raptor_flee_threshold"
+//If we have the cowardly trait, alternate hp level we flee at
+#define BB_RAPTOR_FLEE_THRESHOLD_COWARDLY "raptor_flee_threshold_cowardly"
 
 #define MAX_RAPTOR_POP 64
 

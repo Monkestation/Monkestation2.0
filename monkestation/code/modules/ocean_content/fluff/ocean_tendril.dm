@@ -1,13 +1,41 @@
 //Oceanic Tendrils, which spawn lavaland monsters and DONT break into a chasm when killed (chasms cause puddles, so we cant have dat)
-/obj/structure/spawner/lavaland/ocean
+/obj/structure/spawner/ocean
 	name = "oceanic tendril"
 	desc = "A vile tendril of corruption, originating deep under the sea. Terrible monsters are pouring out of it."
+	icon = 'icons/mob/simple/lavaland/nest.dmi'
+	icon_state = "tendril"
+	faction = list(FACTION_MINING)
+	max_mobs = 3
+	max_integrity = 250
+	mob_types = list(/mob/living/basic/mining/watcher)
+	move_resist = INFINITY
+	anchored = TRUE
+	resistance_flags = FIRE_PROOF | LAVA_PROOF
+	scanner_taggable = TRUE
+	mob_gps_id = "WT"
+	spawner_gps_id = "Necropolis Tendril"
+	var/obj/effect/light_emitter/tendril/emitted_light
 
-	deconstruct_override = TRUE
+/obj/structure/spawner/ocean/Initialize(mapload)
+	. = ..()
+	emitted_light = new(loc)
+	for(var/turf/closed/mineral/rock in RANGE_TURFS(1, src))
+		rock.ScrapeAway(null, CHANGETURF_IGNORE_AIR)
+	AddComponent(/datum/component/gps, "Eerie Signal")
 
-/obj/structure/spawner/lavaland/ocean/deconstruct(disassembled)
+/obj/structure/spawner/ocean/Destroy()
+	QDEL_NULL(emitted_light)
+	return ..()
+
+/obj/structure/spawner/ocean/deconstruct(disassembled)
 	new /obj/effect/collapse/ocean(loc)
 	return ..()
+
+/obj/structure/spawner/ocean/examine(mob/user)
+	var/list/examine_messages = ..()
+	examine_messages += span_notice("Once this thing gets hurts enough, it triggers a violent final retaliation.")
+	examine_messages += span_notice("You'll only have a few moments to run up, grab some loot with an open hand, and get out with it.")
+	return examine_messages
 
 
 /obj/effect/collapse/ocean
@@ -28,18 +56,21 @@
 	qdel(src)
 
 
-/obj/structure/spawner/lavaland/ocean/goliath
+/obj/structure/spawner/ocean/goliath
 	mob_types = list(/mob/living/basic/mining/goliath)
+	mob_gps_id = "GL"
 
-/obj/structure/spawner/lavaland/ocean/legion
+/obj/structure/spawner/ocean/legion
 	mob_types = list(/mob/living/basic/mining/legion)
+	mob_gps_id = "LG"
 
-/obj/structure/spawner/lavaland/ocean/fish
+/obj/structure/spawner/ocean/fish
 	max_mobs = 6
 	mob_types = list(
 		/mob/living/basic/aquatic/fish/cod,
 		/mob/living/basic/aquatic/fish/gupper,
 	)
 
-/obj/structure/spawner/lavaland/ocean/icewatcher
+/obj/structure/spawner/ocean/icewatcher
 	mob_types = list(/mob/living/basic/mining/watcher/icewing)
+	mob_gps_id = "WT|I"

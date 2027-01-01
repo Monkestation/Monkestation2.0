@@ -15,6 +15,7 @@
 	description = "Seemingly plucked from a tropical destination, this beach is calm and cool, with the salty waves roaring softly in the background. \
 	Comes with a rustic wooden bar and suicidal bartender."
 	suffix = "lavaland_biodome_beach.dmm"
+	enclosed_for_terrain = TRUE
 
 /datum/map_template/ruin/lavaland/biodome/winter
 	name = "Biodome Winter"
@@ -36,6 +37,7 @@
 	suffix = "lavaland_surface_cube.dmm"
 	cost = 10
 	allow_duplicates = FALSE
+	enclosed_for_terrain = TRUE
 
 /datum/map_template/ruin/lavaland/seed_vault
 	name = "Seed Vault"
@@ -45,6 +47,7 @@
 	suffix = "lavaland_surface_seed_vault.dmm"
 	cost = 10
 	allow_duplicates = FALSE
+	enclosed_for_terrain = TRUE
 
 /datum/map_template/ruin/lavaland/ash_walker
 	name = "Ash Walker Nest"
@@ -55,6 +58,7 @@
 	cost = 1
 	allow_duplicates = FALSE
 	always_place = TRUE
+	enclosed_for_terrain = TRUE
 
 /datum/map_template/ruin/lavaland/ash_walker/New()
 	if(rand(50))
@@ -86,6 +90,7 @@
 	cost = 5
 	suffix = "lavaland_surface_gaia.dmm"
 	allow_duplicates = FALSE
+	enclosed_for_terrain = TRUE
 
 /datum/map_template/ruin/lavaland/sin
 	cost = 10
@@ -123,6 +128,7 @@
 	suffix = "lavaland_surface_sloth.dmm"
 	// Generates nothing but atmos runtimes and salt
 	cost = 0
+	terrain_padding = 2
 
 /datum/map_template/ruin/lavaland/ratvar
 	name = "Dead God"
@@ -139,6 +145,7 @@
 	suffix = "lavaland_surface_hierophant.dmm"
 	always_place = TRUE
 	allow_duplicates = FALSE
+	terrain_padding = 2
 
 /datum/map_template/ruin/lavaland/blood_drunk_miner
 	name = "Blood-Drunk Miner"
@@ -147,14 +154,17 @@
 	suffix = "lavaland_surface_blooddrunk1.dmm"
 	cost = 0
 	allow_duplicates = FALSE //will only spawn one variant of the ruin
+	enclosed_for_terrain = TRUE
 
 /datum/map_template/ruin/lavaland/blood_drunk_miner/guidance
 	name = "Blood-Drunk Miner (Guidance)"
 	suffix = "lavaland_surface_blooddrunk2.dmm"
+	enclosed_for_terrain = TRUE
 
 /datum/map_template/ruin/lavaland/blood_drunk_miner/hunter
 	name = "Blood-Drunk Miner (Hunter)"
 	suffix = "lavaland_surface_blooddrunk3.dmm"
+	enclosed_for_terrain = TRUE
 
 /datum/map_template/ruin/lavaland/blood_drunk_miner/random
 	name = "Blood-Drunk Miner (Random)"
@@ -171,6 +181,7 @@
 	description = "Turns out that keeping your abductees unconscious is really important. Who knew?"
 	suffix = "lavaland_surface_ufo_crash.dmm"
 	cost = 5
+	enclosed_for_terrain = TRUE
 
 /datum/map_template/ruin/lavaland/xeno_nest
 	name = "Xenomorph Nest"
@@ -179,6 +190,7 @@
 	Quality memes."
 	suffix = "lavaland_surface_xeno_nest.dmm"
 	cost = 20
+	enclosed_for_terrain = TRUE
 
 /datum/map_template/ruin/lavaland/fountain
 	name = "Fountain Hall"
@@ -226,6 +238,7 @@
 	suffix = "lavaland_surface_random_ripley.dmm"
 	allow_duplicates = FALSE
 	cost = 5
+	enclosed_for_terrain = TRUE
 
 /datum/map_template/ruin/lavaland/dark_wizards
 	name = "Dark Wizard Altar"
@@ -233,6 +246,7 @@
 	description = "A ruin with dark wizards. What secret do they guard?"
 	suffix = "lavaland_surface_wizard.dmm"
 	cost = 5
+	enclosed_for_terrain = TRUE
 
 /datum/map_template/ruin/lavaland/strong_stone
 	name = "Strong Stone"
@@ -265,6 +279,7 @@
 	suffix = "lavaland_surface_elephant_graveyard.dmm"
 	allow_duplicates = FALSE
 	cost = 10
+	enclosed_for_terrain = TRUE
 
 /datum/map_template/ruin/lavaland/bileworm_nest
 	name = "Bileworm Nest"
@@ -273,6 +288,7 @@
 	cost = 5
 	suffix = "lavaland_surface_bileworm_nest.dmm"
 	allow_duplicates = FALSE
+	enclosed_for_terrain = TRUE
 
 /datum/map_template/ruin/lavaland/lava_phonebooth
 	name = "Phonebooth"

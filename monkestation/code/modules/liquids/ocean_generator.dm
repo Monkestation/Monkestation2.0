@@ -87,6 +87,10 @@
 	name = "Trench Generator"
 	closed_turf_types =  list(/turf/closed/mineral/random/ocean = 1)
 	weighted_closed_turf_types = list(/turf/closed/mineral/random/ocean = 1)
+	var/initial_closed_chance = 45
+	var/smoothing_iterations = 20
+	birth_limit = 4
+	var/death_limit = 3
 
 	feature_spawn_list = null
 	weighted_mob_spawn_list = list(
@@ -98,10 +102,10 @@
 		/mob/living/basic/mining/lobstrosity/lava = 20,
 		/mob/living/basic/mining/brimdemon = 20,
 		/mob/living/basic/mining/goldgrub = 10,
-		/obj/structure/spawner/lavaland/ocean = 2,
-		/obj/structure/spawner/lavaland/ocean/goliath = 3,
-		/obj/structure/spawner/lavaland/ocean/legion = 3,
-		/obj/structure/spawner/lavaland/ocean/fish = 1, // a rare fish challenger approaches!
+		/obj/structure/spawner/ocean = 2,
+		/obj/structure/spawner/ocean/goliath = 3,
+		/obj/structure/spawner/ocean/legion = 3,
+		/obj/structure/spawner/ocean/fish = 1, // a rare fish challenger approaches!
 	)
 
 	flora_spawn_list = null
@@ -224,8 +228,8 @@
 			var/can_spawn = TRUE
 
 			// prevents tendrils spawning in each other's collapse range
-			if(ispath(picked_mob, /obj/structure/spawner/lavaland))
-				for(var/obj/structure/spawner/lavaland/spawn_blocker in range(2, gen_turf))
+			if(ispath(picked_mob, /obj/structure/spawner/ocean))
+				for(var/obj/structure/spawner/ocean/spawn_blocker in range(2, gen_turf))
 					can_spawn = FALSE
 					break
 			// if the random is not a tendril (hopefully meaning it is a mob), avoid spawning if there's another one within 12 tiles

@@ -49,6 +49,7 @@
 		"drill_diamond",
 		"hypermod",
 		"jackhammer",
+		"mod_candela_spool",
 		"plasmacutter_adv",
 	)
 	research_costs = list(TECHWEB_POINT_TYPE_GENERIC = TECHWEB_TIER_3_POINTS)

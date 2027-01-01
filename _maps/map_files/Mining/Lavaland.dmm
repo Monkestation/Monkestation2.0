@@ -3804,6 +3804,11 @@
 /obj/effect/turf_decal/sand/plating/volcanic,
 /turf/open/floor/plating/lavaland_atmos,
 /area/lavaland/surface/outdoors)
+"uF" = (
+/obj/structure/table/wood,
+/obj/item/flashlight/lantern/on,
+/turf/open/misc/asteroid/basalt/lava_land_surface,
+/area/lavaland/surface/outdoors)
 "uH" = (
 /obj/effect/turf_decal/sand/plating/volcanic,
 /obj/effect/turf_decal/stripes/line{
@@ -4897,6 +4902,17 @@
 	},
 /turf/open/floor/iron/dark/textured_large,
 /area/mine/production)
+"Bo" = (
+/obj/structure/table/wood,
+/obj/item/raptor_dex,
+/obj/item/raptor_dex{
+	pixel_y = 7
+	},
+/obj/item/raptor_dex{
+	pixel_y = 13
+	},
+/turf/open/misc/asteroid/basalt/lava_land_surface,
+/area/lavaland/surface/outdoors)
 "Bw" = (
 /obj/machinery/door/airlock/maintenance{
 	name = "Mining Station Maintenance"
@@ -5341,6 +5357,10 @@
 /obj/effect/turf_decal/tile/red/fourcorners,
 /turf/open/floor/iron/dark,
 /area/mine/laborcamp/security)
+"Et" = (
+/obj/item/flashlight/lantern/on,
+/turf/open/misc/asteroid/basalt/lava_land_surface,
+/area/lavaland/surface/outdoors)
 "Ev" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
@@ -7233,6 +7253,10 @@
 /obj/structure/rack,
 /turf/open/floor/plating,
 /area/mine/maintenance/public/south)
+"PE" = (
+/obj/structure/ore_container/food_trough/raptor_trough,
+/turf/open/misc/asteroid/basalt/lava_land_surface,
+/area/lavaland/surface/outdoors)
 "PG" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
@@ -7664,6 +7688,10 @@
 	},
 /turf/open/floor/iron/dark,
 /area/mine/hydroponics)
+"Sp" = (
+/obj/effect/spawner/random/lavaland_mob/raptor/young,
+/turf/open/misc/asteroid/basalt/lava_land_surface,
+/area/lavaland/surface/outdoors)
 "Sq" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer4,
 /obj/structure/cable,
@@ -8046,6 +8074,10 @@
 	},
 /turf/open/floor/iron/freezer,
 /area/mine/living_quarters)
+"UF" = (
+/obj/effect/spawner/random/lavaland_mob/raptor/baby,
+/turf/open/misc/asteroid/basalt/lava_land_surface,
+/area/lavaland/surface/outdoors)
 "UK" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/turf_decal/siding/wideplating_new{
@@ -53722,12 +53754,12 @@ pU
 TP
 pU
 dU
+PE
 pU
 pU
 pU
 pU
-pU
-pU
+PE
 pU
 pU
 TP
@@ -54492,7 +54524,7 @@ pU
 pU
 TP
 pU
-pU
+UF
 pU
 pU
 pU
@@ -54756,7 +54788,7 @@ dU
 dU
 dU
 pU
-pU
+Sp
 pU
 TP
 pU
@@ -55007,7 +55039,7 @@ Ah
 Kb
 dU
 pU
-pU
+Et
 pU
 pU
 pU
@@ -55266,7 +55298,7 @@ pU
 pU
 pU
 pU
-pU
+Sp
 pU
 pU
 pU
@@ -55525,9 +55557,9 @@ pU
 pU
 pU
 pU
+Sp
 pU
-pU
-pU
+Et
 dU
 TP
 pU
@@ -56032,7 +56064,7 @@ pU
 pU
 pU
 TP
-pU
+Bo
 pU
 pU
 pU
@@ -56289,7 +56321,7 @@ pU
 pU
 pU
 TP
-pU
+uF
 dU
 pU
 pU
@@ -56297,7 +56329,7 @@ dU
 dU
 pU
 pU
-pU
+PE
 pU
 Ci
 ZO
@@ -56549,7 +56581,7 @@ Kb
 ts
 Ci
 pU
-pU
+PE
 pU
 pU
 pU

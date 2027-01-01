@@ -65,7 +65,7 @@
 		return T.attackby(C, user) //hand this off to the turf instead (for building plating, catwalks, etc)
 
 /obj/structure/lattice/deconstruct(disassembled = TRUE)
-	if(!(flags_1 & NODECONSTRUCT_1))
+	if(!(flags_1 & NODECONSTRUCT_1) && !isnull(build_material) && number_of_mats >= 1)
 		new build_material(get_turf(src), number_of_mats)
 	qdel(src)
 
@@ -185,3 +185,48 @@
 		else
 			to_chat(user, span_warning("You need one floor tile to build atop [src]."))
 		return
+
+/obj/structure/lattice/catwalk/boulder
+	name = "boulder platform"
+	desc = "A boulder, floating on the molten hot deadly lava. More like a BOATlder."
+	icon = 'icons/obj/smooth_structures/boulder_platform.dmi'
+	icon_state = "boulder_platform-0"
+	base_icon_state = "boulder_platform"
+	smoothing_groups = SMOOTH_GROUP_BOULDER_PLATFORM
+	canSmoothWith = SMOOTH_GROUP_BOULDER_PLATFORM + SMOOTH_GROUP_FLOOR_LAVA
+	build_material = null
+	/// The type of particle to make before the platform collapses.
+	var/warning_particle = /particles/smoke/ash
+
+/obj/structure/lattice/catwalk/boulder/Initialize(mapload)
+	. = ..()
+	fast_emissive_blocker(src)
+	AddElement(/datum/element/elevation, pixel_shift = 8)
+
+/obj/structure/lattice/catwalk/boulder/attackby(obj/item/attacking_item, mob/user, list/modifiers, list/attack_modifiers)
+	if(ismetaltile(attacking_item))
+		balloon_alert(user, "too unstable!")
+		return FALSE
+	return ..()
+
+/obj/structure/lattice/catwalk/boulder/CanAllowThrough(atom/movable/mover, border_dir)
+	if(istype(mover, /obj/structure/ore_box))
+		self_destruct()
+		return TRUE
+	. = ..()
+
+/obj/structure/lattice/catwalk/boulder/proc/pre_self_destruct()
+	var/mutable_appearance/cracks_overlay = mutable_appearance('monkestation/code/modules/factory_type_beat/icons/ore.dmi', istype(loc, /turf/open/lava/plasma) ? "plasma_cracks" : "lava_cracks", src)
+	cracks_overlay.blend_mode = BLEND_INSET_OVERLAY
+	add_overlay(cracks_overlay)
+	animate(src, alpha = 0, time = 2 SECONDS, pixel_y = -16, easing = QUAD_EASING|EASE_IN)
+	addtimer(CALLBACK(src, PROC_REF(self_destruct)), 2 SECONDS)
+
+/**
+ * Handles platforms deleting themselves with a visual effect and message.
+ */
+/obj/structure/lattice/catwalk/boulder/proc/self_destruct()
+	visible_message(span_notice("\The [src] sinks and dissapears!"))
+	playsound(src, 'sound/effects/gas_hissing.ogg', 20)
+	remove_shared_particles(warning_particle)
+	deconstruct()

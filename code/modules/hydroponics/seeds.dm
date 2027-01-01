@@ -60,6 +60,8 @@
 	var/grafted = FALSE
 	///Type-path of trait to be applied when grafting a plant.
 	var/graft_gene
+	/// Bitflags for seed behavior (e.g. NO_PLANTING).
+	var/seed_flags = NONE
 
 	var/blooming_stage = 0
 	///the age at which the plant should be harvested at

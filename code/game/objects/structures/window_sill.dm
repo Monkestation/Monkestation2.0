@@ -99,7 +99,7 @@ GLOBAL_LIST_INIT(sheets_to_window_types, zebra_typecacheof(list(
 //merges adjacent full-tile windows into one
 /obj/structure/window_sill/update_overlays(updates=ALL)
 	. = ..()
-	if((updates & UPDATE_SMOOTHING) && (smoothing_flags & (SMOOTH_CORNERS|SMOOTH_BITMASK)))
+	if((updates & UPDATE_SMOOTHING) && (smoothing_flags & USES_SMOOTHING))
 		QUEUE_SMOOTH(src)
 
 /obj/structure/window_sill/CanAllowThrough(atom/movable/mover, border_dir)
@@ -142,5 +142,5 @@ GLOBAL_LIST_INIT(sheets_to_window_types, zebra_typecacheof(list(
 
 /obj/structure/grille/update_overlays(updates=ALL)
 	. = ..()
-	if((updates & UPDATE_SMOOTHING) && (smoothing_flags & (SMOOTH_CORNERS|SMOOTH_BITMASK)))
+	if((updates & UPDATE_SMOOTHING) && (smoothing_flags & USES_SMOOTHING))
 		QUEUE_SMOOTH(src)

@@ -19,6 +19,8 @@
 	var/boulder_size = BOULDER_SIZE_SMALL
 	/// Used in inheriting the icon_state from our parent vent in update_icon.
 	var/boulder_string = "boulder"
+	/// If the boulder is converted into a platform, how long will it last? Default is 10 seconds unless overwritten by a vent.
+	var/platform_lifespan = PLATFORM_LIFE_DEFAULT
 
 /obj/item/boulder/Initialize(mapload)
 	. = ..()
@@ -81,22 +83,34 @@
 	if(.)
 		return
 	if(HAS_TRAIT(user, TRAIT_BOULDER_BREAKER))
-		manual_process(null, user, INATE_BOULDER_SPEED_MULTIPLIER)
+		if(!manual_process(null, user, INATE_BOULDER_SPEED_MULTIPLIER))
+			return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 		for(var/obj/item/boulder/rock in view(1, get_turf(user)))
-			rock.manual_process(null, user, INATE_BOULDER_SPEED_MULTIPLIER)
+			if(rock == src)
+				continue
+			if(!rock.manual_process(null, user, INATE_BOULDER_SPEED_MULTIPLIER))
+				break
 		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 
 /obj/item/boulder/attackby_secondary(obj/item/weapon, mob/user, params)
 	. = ..()
 	if(HAS_TRAIT(user, TRAIT_BOULDER_BREAKER) || HAS_TRAIT(weapon, TRAIT_BOULDER_BREAKER))
-		manual_process(weapon, user, INATE_BOULDER_SPEED_MULTIPLIER)
+		if(!manual_process(weapon, user, INATE_BOULDER_SPEED_MULTIPLIER))
+			return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 		for(var/obj/item/boulder/rock in view(1, get_turf(user)))
-			rock.manual_process(weapon, user, INATE_BOULDER_SPEED_MULTIPLIER)
+			if(rock == src)
+				continue
+			if(!rock.manual_process(weapon, user, INATE_BOULDER_SPEED_MULTIPLIER))
+				break
 		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 	if(weapon.tool_behaviour == TOOL_MINING)
-		manual_process(weapon, user)
+		if(!manual_process(weapon, user))
+			return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 		for(var/obj/item/boulder/rock in view(1, get_turf(user)))
-			rock.manual_process(weapon, user)
+			if(rock == src)
+				continue
+			if(!rock.manual_process(weapon, user))
+				break
 		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 	return ..()
 
@@ -106,6 +120,36 @@
 		return
 	if(HAS_TRAIT(user, TRAIT_BOULDER_BREAKER))
 		manual_process(null, user, INATE_BOULDER_SPEED_MULTIPLIER) //A little hacky but it works around the speed of the blackboard task selection process for now.
+
+/obj/item/boulder/interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
+	. = ..()
+	if(istype(interacting_with, /turf/open/lava))
+		if(!create_platform(interacting_with, user, null))
+			return ITEM_INTERACT_BLOCKING
+		return ITEM_INTERACT_SUCCESS
+
+/obj/item/boulder/throw_at(atom/target, range, speed, mob/thrower, spin, diagonals_first, datum/callback/callback, force, gentle, quickstart, throw_type_path)
+	. = ..()
+	if(istype(target, /turf/open/lava))
+		if(!create_platform(target, thrower))
+			return FALSE
+
+/obj/item/boulder/proc/create_platform(atom/interacting_with, mob/living/user, timer_override = null)
+	if(locate(/obj/structure/lattice/catwalk/boulder, interacting_with))
+		if(user)
+			to_chat(user, span_warning("There is already a boulder platform here!"))
+		return null
+
+	var/active_platform_lifespan = platform_lifespan //Default to the assigned value.
+	if(timer_override)
+		active_platform_lifespan = timer_override
+
+	var/obj/structure/lattice/catwalk/boulder/platform = new(interacting_with)
+	addtimer(CALLBACK(platform, TYPE_PROC_REF(/obj/structure/lattice/catwalk/boulder, pre_self_destruct)), active_platform_lifespan)
+	// See Lattice.dm for more info
+	visible_message(span_notice("\The [src] floats on \the [interacting_with], forming a temporary platform!"))
+	qdel(src)
+	return platform
 
 /**
  * This is called when a boulder is processed by a mob or tool, and reduces the durability of the boulder.
@@ -126,23 +170,22 @@
 			to_chat(user, span_notice("You swing at \the [src]..."))
 	// Handle user conditions/override conditions.
 	else if (override_speed_multiplier || HAS_TRAIT(user, TRAIT_BOULDER_BREAKER))
-		if(user)
-			if(HAS_TRAIT(user, TRAIT_INSTANTLY_PROCESSES_BOULDERS))
-				durability = 0
-		else if(override_speed_multiplier)
+		if(user && HAS_TRAIT(user, TRAIT_INSTANTLY_PROCESSES_BOULDERS))
+			durability = 0
+		if(override_speed_multiplier)
 			process_speed = override_speed_multiplier
 		else
 			process_speed = INATE_BOULDER_SPEED_MULTIPLIER
 		playsound(src, 'sound/effects/rock/rocktap1.ogg', 50)
 		if(!continued)
-			to_chat(user, span_notice("You scrape away at \the [src]... speed is [process_speed]."))
+			to_chat(user, span_notice("You scrape away at \the [src]..."))
 	else
 		CRASH("No weapon, acceptable user, or override speed multiplier passed to manual_process()")
 	if(durability > 0)
 		if(!do_after(user, (2 * process_speed SECONDS), target = src))
-			return
-		if(!user.Adjacent(src))
-			return
+			return FALSE
+		if(QDELETED(src) || QDELETED(user) || !user.Adjacent(src))
+			return FALSE
 		durability--
 		user.apply_damage(2, STAMINA)
 	if(durability <= 0)
@@ -152,10 +195,10 @@
 		user.mind?.adjust_experience(/datum/skill/mining, MINING_SKILL_BOULDER_SIZE_XP * 0.2)
 		user.mind?.adjust_experience(/datum/skill/athletics, MINING_SKILL_BOULDER_SIZE_XP * 0.2)
 		qdel(src)
-		return
+		return TRUE
 	var/msg = (durability == 1 ? "is crumbling!" : "looks weaker!")
 	to_chat(user, span_notice("\The [src] [msg]"))
-	manual_process(weapon, user, override_speed_multiplier, continued = TRUE)
+	return manual_process(weapon, user, override_speed_multiplier, continued = TRUE)
 
 /**
  * This function is called while breaking boulders manually, and drops ore based on the boulder's mineral content.

@@ -36,7 +36,6 @@
 	RegisterSignal(src, COMSIG_HOSTILE_PRE_ATTACKINGTARGET, PROC_REF(pre_attack))
 	if(greyscale_config)
 		set_greyscale(colors = list(pick(possible_colors)))
-	AddElement(/datum/element/ai_retaliate)
 	if(!can_breed)
 		return
 	AddComponent(\
@@ -54,7 +53,7 @@
 /mob/living/basic/mining/gutlunch/proc/pre_attack(mob/living/puncher, atom/target)
 	SIGNAL_HANDLER
 
-	if(!istype(target, /obj/structure/ore_container/gutlunch_trough))
+	if(!istype(target, /obj/structure/ore_container/food_trough/gutlunch_trough))
 		return
 
 	var/obj/ore_food = locate(/obj/item/stack/ore) in target

@@ -98,7 +98,6 @@
 	if(/datum/fish_trait/territorial in fish_traits)
 		return
 	if(!prob(anger))
-		result.AddElement(/datum/element/ai_retaliate)
 		qdel(result.ai_controller)
 		result.ai_controller = new /datum/ai_controller/basic_controller/lobstrosity/juvenile/calm(result)
 	else if(anger < 30) //not really that mad, just a bit unstable.
@@ -210,6 +209,7 @@
 		sound_on_success = 'sound/items/weapons/parry.ogg',\
 		effect_on_success = /obj/effect/temp_visual/guardian/phase,\
 	)
+	AddElement(/datum/element/raptor_food, attack_modifier = 1.5, growth_modifier = -0.075)
 
 /obj/item/fish/lavaloop/get_fish_taste()
 	return list("chewy fish" = 2)

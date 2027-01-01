@@ -261,7 +261,7 @@
 /area/ruin/powered/beach)
 "gX" = (
 /obj/machinery/atmospherics/components/unary/outlet_injector/layer4,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/lavaland/surface/outdoors/explored)
 "hk" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer4{
@@ -640,7 +640,7 @@
 /turf/closed/wall/mineral/wood/nonmetal,
 /area/ruin/powered/beach)
 "wL" = (
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/lavaland/surface/outdoors/explored)
 "wY" = (
 /turf/open/floor/pod/light,
@@ -781,7 +781,7 @@
 /turf/open/floor/carpet/blue,
 /area/ruin/powered/beach)
 "Bp" = (
-/turf/closed/mineral/random/volcanic,
+/turf/closed/mineral/volcanic/lava_land_surface/biome_replace,
 /area/lavaland/surface/outdoors/explored)
 "Bv" = (
 /obj/effect/turf_decal/sand,
@@ -1466,7 +1466,7 @@
 /turf/open/floor/plating,
 /area/ruin/powered/beach)
 "ZS" = (
-/turf/closed/mineral/random/volcanic,
+/turf/closed/mineral/volcanic/lava_land_surface/biome_replace,
 /area/template_noop)
 "ZZ" = (
 /obj/machinery/light/directional/east,

@@ -58,6 +58,10 @@
 	item_path = /obj/item/stack/marker_beacon/ten
 	cost_per_order = 100
 
+/datum/orderable_item/mining/candela_beacon
+	item_path = /obj/item/stack/candela_beacon/ten
+	cost_per_order = 100
+
 /datum/orderable_item/mining/advanced_gps
 	item_path = /obj/item/gps/advanced
 	cost_per_order = 500
@@ -71,11 +75,11 @@
 	cost_per_order = 300
 
 /datum/orderable_item/mining/fulton_core //i really have to wonder why the fulton core and the fulton were not next to each other from the beginning
-	item_path = /obj/item/fulton_core
+	item_path = /obj/item/fulton_core/networked
 	cost_per_order = 400
 
 /datum/orderable_item/mining/fulton
-	item_path = /obj/item/extraction_pack
+	item_path = /obj/item/extraction_pack/networked
 	cost_per_order = 1000
 
 /datum/orderable_item/mining/jaunter

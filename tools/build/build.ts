@@ -12,6 +12,7 @@ import Bun from 'bun';
 import Juke from './juke/index.js';
 import { bun, bunRoot } from './lib/bun';
 import { DreamDaemon, DreamMaker, NamedVersionFile } from './lib/byond';
+import { downloadFile } from './lib/download';
 import { formatDeps } from './lib/helpers';
 import { prependDefines } from './lib/tgs';
 
@@ -31,6 +32,17 @@ const dependencies: Record<string, any> = await Bun.file('dependencies.sh')
     Juke.logger.error(err);
     throw new Juke.ExitCode(1);
   });
+
+// Canonical path for the cutter exe at this moment
+function getCutterPath() {
+  const ver = dependencies.CUTTER_VERSION;
+  const suffix = process.platform === 'win32' ? '.exe' : '';
+  const file_ver = ver.split('.').join('-');
+
+  return `tools/icon_cutter/cache/hypnagogic${file_ver}${suffix}`;
+}
+
+const cutter_path = getCutterPath();
 
 export const DefineParameter = new Juke.Parameter({
   type: 'string[]',
@@ -53,6 +65,11 @@ export const ForceRecutParameter = new Juke.Parameter({
   name: 'force-recut',
 });
 
+export const SkipIconCutter = new Juke.Parameter({
+  type: 'boolean',
+  name: 'skip-icon-cutter',
+});
+
 export const WarningParameter = new Juke.Parameter({
   type: 'string[]',
   alias: 'W',
@@ -61,6 +78,68 @@ export const WarningParameter = new Juke.Parameter({
 export const NoWarningParameter = new Juke.Parameter({
   type: 'string[]',
   alias: 'I',
+});
+
+export const CutterTarget = new Juke.Target({
+  onlyWhen: () => {
+    const files = Juke.glob(cutter_path);
+    return files.length === 0;
+  },
+  executes: async () => {
+    const repo = dependencies.CUTTER_REPO;
+    const ver = dependencies.CUTTER_VERSION;
+    const suffix = process.platform === 'win32' ? '.exe' : '';
+    const download_from = `https://github.com/${repo}/releases/download/${ver}/hypnagogic${suffix}`;
+    // We're delaying "comitting" to the final filename here in case downloading fails/is interrupted
+    const temp_path = `${cutter_path}_temp`; // yes this means its file extension is .exe_temp I don't really care
+    await downloadFile(download_from, temp_path);
+    fs.copyFileSync(temp_path, cutter_path);
+    fs.rmSync(temp_path);
+    if (process.platform !== 'win32') {
+      await Juke.exec('chmod', ['+x', cutter_path]);
+    }
+  },
+});
+
+export const IconCutterTarget = new Juke.Target({
+  parameters: [ForceRecutParameter],
+  dependsOn: () => [CutterTarget],
+  inputs: () => {
+    const standard_inputs = [
+      `icons/**/*.png.toml`,
+      `icons/**/*.dmi.toml`,
+      `cutter_templates/**/*.toml`,
+      cutter_path,
+    ];
+    // Alright we're gonna search out any existing toml files and convert
+    // them to their matching .dmi or .png file
+    const existing_configs = [
+      ...Juke.glob(`icons/**/*.png.toml`),
+      ...Juke.glob(`icons/**/*.dmi.toml`),
+    ];
+    return [
+      ...standard_inputs,
+      ...existing_configs.map((file) => file.replace('.toml', '')),
+    ];
+  },
+  outputs: ({ get }) => {
+    if (get(ForceRecutParameter)) return [];
+    const folders = [
+      ...Juke.glob(`icons/**/*.png.toml`),
+      ...Juke.glob(`icons/**/*.dmi.toml`),
+    ];
+    return folders
+      .map((file) => file.replace(`.png.toml`, '.dmi'))
+      .map((file) => file.replace(`.dmi.toml`, '.png'));
+  },
+  executes: async () => {
+    await Juke.exec(cutter_path, [
+      '--dont-wait',
+      '--templates',
+      'cutter_templates',
+      'icons',
+    ]);
+  },
 });
 
 export const DmMapsIncludeTarget = new Juke.Target({
@@ -105,9 +184,11 @@ export const DmTarget = new Juke.Target({
     DmVersionParameter,
     WarningParameter,
     NoWarningParameter,
+    SkipIconCutter,
   ],
   dependsOn: ({ get }) => [
     get(DefineParameter).includes('ALL_MAPS') && DmMapsIncludeTarget,
+    !get(SkipIconCutter) && IconCutterTarget,
     BehaviorTreeCompilerTarget,
   ],
   inputs: [
@@ -149,6 +230,7 @@ export const DmTestTarget = new Juke.Target({
   ],
   dependsOn: ({ get }) => [
     get(DefineParameter).includes('ALL_MAPS') && DmMapsIncludeTarget,
+    IconCutterTarget,
   ],
   executes: async ({ get }) => {
     fs.copyFileSync(`${DME_NAME}.dme`, `${DME_NAME}.test.dme`);
@@ -191,6 +273,7 @@ export const AutowikiTarget = new Juke.Target({
   ],
   dependsOn: ({ get }) => [
     get(DefineParameter).includes('ALL_TEMPLATES') && DmMapsIncludeTarget,
+    IconCutterTarget,
   ],
   outputs: ['data/autowiki_edits.txt'],
   executes: async ({ get }) => {

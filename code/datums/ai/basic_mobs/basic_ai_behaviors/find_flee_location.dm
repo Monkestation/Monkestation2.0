@@ -22,9 +22,10 @@
 /datum/bt_node/ai_behavior/find_flee_location/proc/get_flee_step(datum/ai_controller/controller, atom/target)
 	var/mob/living/pawn = controller.pawn
 	var/turf/pawn_turf = get_turf(pawn)
+	var/datum/component/leash/leash = pawn.GetComponent(/datum/component/leash)
 	var/datum/can_pass_info/pass_info = new(pawn, controller.get_access())
 	var/turf/next_step = get_step_away(pawn, target)
-	if(!isnull(next_step) && next_step != pawn_turf && !next_step.density && !pawn_turf.LinkBlockedWithAccess(next_step, pass_info))
+	if(!isnull(next_step) && next_step != pawn_turf && !next_step.density && !pawn_turf.LinkBlockedWithAccess(next_step, pass_info) && (!leash || get_dist(next_step, leash.owner) <= leash.distance))
 		return next_step
 	var/list/all_dirs = GLOB.alldirs.Copy()
 	all_dirs -= get_dir(pawn, next_step)
@@ -32,6 +33,6 @@
 	shuffle_inplace(all_dirs)
 	for(var/dir in all_dirs)
 		next_step = get_step(pawn, dir)
-		if(!isnull(next_step) && !next_step.density && !pawn_turf.LinkBlockedWithAccess(next_step, pass_info))
+		if(!isnull(next_step) && !next_step.density && !pawn_turf.LinkBlockedWithAccess(next_step, pass_info) && (!leash || get_dist(next_step, leash.owner) <= leash.distance))
 			return next_step
 	return null

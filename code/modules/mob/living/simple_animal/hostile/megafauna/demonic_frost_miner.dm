@@ -31,8 +31,9 @@ Difficulty: Extremely Hard
 	speed = 20
 	move_to_delay = 20
 	gps_name = "Bloodchilling Signal"
+	summon_line = "I'M WIDE AWAKE! AND YOU'RE WIIIIIIIDE OPEN!"
 	ranged = TRUE
-	crusher_loot = list(/obj/effect/decal/remains/plasma, /obj/item/crusher_trophy/ice_block_talisman, /obj/item/ice_energy_crystal)
+	crusher_loot = /obj/item/crusher_trophy/ice_block_talisman
 	loot = list(/obj/effect/decal/remains/plasma, /obj/item/ice_energy_crystal)
 	wander = FALSE
 	del_on_death = TRUE
@@ -175,7 +176,7 @@ Difficulty: Extremely Hard
 		return
 	return ..()
 
-/mob/living/simple_animal/hostile/megafauna/demonic_frost_miner/death(gibbed, list/force_grant)
+/mob/living/simple_animal/hostile/megafauna/demonic_frost_miner/death(gibbed)
 	if(health > 0)
 		return
 	var/turf/T = get_turf(src)
@@ -203,7 +204,7 @@ Difficulty: Extremely Hard
 
 /obj/projectile/colossus/frost_orb/on_hit(atom/target, blocked = 0, pierce_hit)
 	. = ..()
-	if(isturf(target) || isobj(target))
+	if((isturf(target) || isobj(target)) && !istype(target, /obj/structure/candela_beacon))
 		EX_ACT(target, EXPLODE_HEAVY)
 
 /obj/projectile/colossus/snowball
@@ -227,7 +228,7 @@ Difficulty: Extremely Hard
 
 /obj/projectile/colossus/ice_blast/on_hit(atom/target, blocked = 0, pierce_hit)
 	. = ..()
-	if(isturf(target) || isobj(target))
+	if((isturf(target) || isobj(target)) && !istype(target, /obj/structure/candela_beacon))
 		EX_ACT(target, EXPLODE_HEAVY)
 
 /obj/item/resurrection_crystal

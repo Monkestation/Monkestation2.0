@@ -8,6 +8,7 @@
 		/mob/living/basic/mining/legion/snow = 50,
 		/mob/living/basic/mining/lobstrosity = 15,
 		/mob/living/basic/mining/wolf = 50,
+		/obj/effect/spawner/random/lavaland_mob/raptor = 15,
 		/mob/living/basic/mining/polarbear = 30,
 		/obj/structure/spawner/ice_moon = 3,
 		/obj/structure/spawner/ice_moon/polarbear = 3,
@@ -26,17 +27,23 @@
 		/obj/structure/geyser/protozine = 10,
 		/obj/structure/geyser/random = 2,
 		/obj/structure/geyser/wittel = 10,
+		/obj/structure/ore_vent/boss/icebox = 1,
 	)
 
 /datum/map_generator/cave_generator/icemoon/surface
 	weighted_open_turf_types = list(/turf/open/misc/asteroid/snow/icemoon = 1)
 	flora_spawn_chance = 60
-	initial_closed_chance = 53
-	birth_limit = 5
-	death_limit = 4
-	smoothing_iterations = 10
+	noise_percent = 65
 
 	feature_spawn_chance = 0.15
+	// Keep boss vents underground so the surface stays quiet.
+	weighted_feature_spawn_list = list(
+		/obj/structure/geyser/hollowwater = 10,
+		/obj/structure/geyser/plasma_oxide = 10,
+		/obj/structure/geyser/protozine = 10,
+		/obj/structure/geyser/random = 2,
+		/obj/structure/geyser/wittel = 10,
+	)
 
 	weighted_flora_spawn_list = list(
 		/obj/structure/flora/ash/chilly = 2,
@@ -57,7 +64,7 @@
 
 /// Surface snow generator variant for forested station trait, WITH FORESTSSSS
 /datum/map_generator/cave_generator/icemoon/surface/forested
-	initial_closed_chance = 10
+	noise_percent = 90
 
 	flora_spawn_chance = 80
 	weighted_flora_spawn_list = list(
@@ -72,14 +79,14 @@
 	)
 
 	mob_spawn_chance = 0.2
-	weighted_mob_spawn_list = list(/mob/living/basic/deer/ice = 99, /mob/living/basic/tree = 1)
+	weighted_mob_spawn_list = list(/mob/living/basic/deer/ice = 99, /mob/living/basic/tree = 1, /obj/effect/spawner/random/lavaland_mob/raptor = 15)
 
 /datum/map_generator/cave_generator/icemoon/surface/rocky
+	noise_percent = 51
 
 /// Open plains for the wilderness levels around the station, with the odd rock here and there
 /datum/map_generator/cave_generator/icemoon/surface/wilderness
-	// the smoothing pass eats most of the noise, so 45 comes out as ~7% rock and 53 as ~29%
-	initial_closed_chance = 45
+	noise_percent = 80
 
 /datum/map_generator/cave_generator/icemoon/surface/noruins //use this for when you don't want ruins to spawn in a certain area
 
@@ -90,6 +97,7 @@
 		/mob/living/basic/mining/ice_demon = 100,
 		/mob/living/basic/mining/ice_whelp = 60,
 		/mob/living/basic/mining/legion/snow = 100,
+		/obj/effect/spawner/random/lavaland_mob/raptor = 25,
 		/obj/structure/spawner/ice_moon/demonic_portal = 6,
 		/obj/structure/spawner/ice_moon/demonic_portal/ice_whelp = 6,
 		/obj/structure/spawner/ice_moon/demonic_portal/snowlegion = 6,

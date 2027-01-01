@@ -91,7 +91,8 @@
 	RegisterSignal(user, COMSIG_MOVABLE_DRIFT_BLOCK_INPUT, PROC_REF(ignore_ending_block))
 	RegisterSignal(user, COMSIG_CARBON_PRE_SPRINT, PROC_REF(pre_sprint_react))
 
-	setup_trail(user)
+	if(effect_type)
+		setup_trail(user)
 
 /datum/component/jetpack/proc/deactivate(datum/source, mob/user)
 	SIGNAL_HANDLER
@@ -140,7 +141,7 @@
 /datum/component/jetpack/proc/thrust()
 	if(!check_on_move.Invoke(TRUE))
 		return FALSE
-	trail.generate_effect()
+	trail?.generate_effect()
 	return TRUE
 
 /// Basically, tell the drift component not to do its starting visuals, because they look dumb for us

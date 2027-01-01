@@ -53,7 +53,7 @@
 #define COMSIG_ATOM_ATTACK_ROBOT_SECONDARY "atom_attack_robot_secondary"
 /// from base of atom/attack_ai(): (mob/user, params)
 #define COMSIG_ATOM_ATTACK_AI "atom_attack_ai"
-///from relay_attackers element: (atom/attacker, attack_flags)
+///from relay_attackers element: (atom/attacker, attack_flags, direction)
 #define COMSIG_ATOM_WAS_ATTACKED "atom_was_attacked"
 ///Called before a atom gets something tilted on them. If [COMPONENT_IMMUNE_TO_TILT_AND_CRUSH] is returned in a signal, the atom will be unaffected.
 #define COMSIG_PRE_TILT_AND_CRUSH "atom_pre_tilt_and_crush"
@@ -67,6 +67,8 @@
 	#define ATTACKER_SHOVING (1<<1)
 	/// The attack is a damaging-type attack
 	#define ATTACKER_DAMAGING_ATTACK (1<<2)
+	/// The attack was ranged
+	#define ATTACK_RANGED (1<<3)
 
 /// Called on the atom being hit, from /datum/component/anti_magic/on_attack() : (obj/item/weapon, mob/user, antimagic_flags)
 #define COMSIG_ATOM_HOLYATTACK "atom_holyattacked"

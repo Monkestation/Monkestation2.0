@@ -48,11 +48,13 @@
 	maptext_width = 96
 	del_on_death = TRUE
 	gps_name = "Angelic Signal"
+	summon_line = "Your trial begins now."
 	achievement_type = /datum/award/achievement/boss/colossus_kill
 	crusher_achievement_type = /datum/award/achievement/boss/colossus_crusher
 	score_achievement_type = /datum/award/score/colussus_score
-	crusher_loot = list(/obj/structure/closet/crate/necropolis/colossus/crusher)
 	loot = list(/obj/structure/closet/crate/necropolis/colossus)
+	crusher_loot = /obj/structure/closet/crate/necropolis/colossus/crusher
+	replace_crusher_drop = TRUE
 	death_message = "disintegrates, leaving a glowing core in its wake."
 	death_sound = 'sound/effects/magic/demon_dies.ogg'
 	hardmode_reward = /obj/item/gem/colossus
@@ -247,7 +249,7 @@
 			dust_mob.investigate_log("has been dusted by a death bolt (colossus).", INVESTIGATE_DEATHS)
 			dust_mob.dust(drop_items = TRUE)
 		return
-	if(!explode_hit_objects || istype(target, /obj/vehicle/sealed))
+	if(!explode_hit_objects || istype(target, /obj/vehicle/sealed) || istype(target, /obj/structure/candela_beacon))
 		return
 	if(isturf(target) || isobj(target))
 		if(isobj(target))

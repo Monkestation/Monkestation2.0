@@ -895,6 +895,7 @@
 	new /obj/item/gun/energy/recharge/kinetic_accelerator(src)
 	new /obj/item/knife/combat/survival(src)
 	new /obj/item/flashlight/seclite(src)
+	new /obj/item/stack/candela_beacon/thirty(src)
 
 /obj/item/storage/backpack/cursed
 	name = "Dirty Duffelbag"

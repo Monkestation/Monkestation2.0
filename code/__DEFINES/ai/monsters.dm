@@ -42,6 +42,11 @@
 
 // bee keys
 ///the bee hive we live inside
+// Tendril AI keys
+#define BB_TENDRIL_LASH "tendril_lash"
+#define BB_TENDRIL_CHASER "tendril_chaser"
+#define BB_TENDRIL_SPIKES "tendril_spikes"
+
 #define BB_CURRENT_HOME "BB_current_home"
 ///the bee hive we want to move into
 #define BB_TARGET_HOME "BB_target_home"

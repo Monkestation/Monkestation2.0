@@ -14,6 +14,10 @@
 	scan_state = "rock_bscrystal"
 	merge_type = /obj/item/stack/ore/bluespace_crystal
 	material_type = /datum/material/bluespace
+	vein_type = ORE_VEIN_SCATTER
+	vein_distance = 5
+	min_vein_size = 1
+	max_vein_size = 2
 	/// The teleport range when crushed/thrown at someone.
 	var/blink_range = 8
 
@@ -27,6 +31,8 @@
 	. = ..()
 	pixel_x = rand(-5, 5)
 	pixel_y = rand(-5, 5)
+	var/static/list/raptor_food_chances = list(/datum/raptor_color/black = 1)
+	AddElement(/datum/element/raptor_food, ability_modifier = 0.05, attack_modifier = 0.5, color_chances = raptor_food_chances)
 
 /obj/item/stack/ore/bluespace_crystal/get_part_rating()
 	return 1

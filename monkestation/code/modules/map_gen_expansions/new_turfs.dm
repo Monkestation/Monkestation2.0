@@ -102,10 +102,11 @@
 	baseturfs = /turf/open/misc/dirt/forest
 	initial_gas_mix = OPENTURF_DEFAULT_ATMOS
 	weak_turf = TRUE
+	mineral_chance = 13
 
-/turf/closed/mineral/random/forest/Change_Ore(ore_type, random = 0)
+/turf/closed/mineral/random/forest/change_ore(ore_type, random = TRUE)
 	. = ..()
-	if(mineralType)
+	if(mineral_type)
 		icon = 'icons/turf/walls/icerock_wall.dmi'
 		icon_state = "icerock_wall-0"
 		base_icon_state = "icerock_wall"

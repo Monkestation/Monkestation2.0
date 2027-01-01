@@ -1,9 +1,9 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
 "aa" = (
-/turf/closed/mineral/volcanic/lava_land_surface,
+/turf/closed/mineral/volcanic/lava_land_surface/biome_replace,
 /area/lavaland/surface/outdoors)
 "ab" = (
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/lavaland/surface/outdoors)
 "ac" = (
 /turf/closed/wall/r_wall,
@@ -218,7 +218,7 @@
 /turf/open/floor/iron/dark,
 /area/ruin/powered/seedvault)
 "aG" = (
-/turf/closed/mineral/volcanic/lava_land_surface,
+/turf/closed/mineral/volcanic/lava_land_surface/biome_replace,
 /area/ruin/powered/seedvault)
 "aH" = (
 /obj/machinery/door/airlock/vault,
@@ -580,7 +580,7 @@
 /area/ruin/powered/seedvault)
 "bx" = (
 /obj/effect/decal/cleanable/glass,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/lavaland/surface/outdoors)
 "by" = (
 /obj/structure/disposalpipe/segment{
@@ -625,7 +625,7 @@
 /area/ruin/powered/seedvault)
 "eq" = (
 /obj/effect/baseturf_helper/lava_land/surface,
-/turf/closed/mineral/volcanic/lava_land_surface,
+/turf/closed/mineral/volcanic/lava_land_surface/biome_replace,
 /area/lavaland/surface/outdoors)
 "nh" = (
 /obj/machinery/composters,
@@ -687,7 +687,7 @@
 /area/ruin/powered/seedvault)
 "Iu" = (
 /obj/machinery/splicer,
-/turf/closed/mineral/volcanic/lava_land_surface,
+/turf/closed/mineral/volcanic/lava_land_surface/biome_replace,
 /area/lavaland/surface/outdoors)
 "KF" = (
 /obj/machinery/door/airlock/titanium,

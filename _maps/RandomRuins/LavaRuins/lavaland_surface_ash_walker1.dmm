@@ -9,11 +9,11 @@
 	pixel_x = 5;
 	pixel_y = -2
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "aK" = (
 /obj/structure/water_source/puddle,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "bc" = (
 /obj/structure/stone_tile/surrounding_tile/cracked,
@@ -30,7 +30,7 @@
 /obj/structure/stone_tile/slab,
 /obj/structure/anvil,
 /obj/item/forging_hammer,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "bH" = (
 /obj/structure/stone_tile/slab,
@@ -44,7 +44,7 @@
 	pixel_y = 0;
 	pixel_x = -4
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "cm" = (
 /obj/item/flashlight/flare/torch{
@@ -54,12 +54,12 @@
 /area/ruin/unpowered/ash_walkers)
 "dw" = (
 /obj/structure/stone_tile/slab,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "et" = (
 /obj/structure/stone_tile/slab,
 /obj/structure/alloy_forge,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "eA" = (
 /obj/structure/closet/crate/wooden,
@@ -70,7 +70,7 @@
 /obj/item/seeds/plump,
 /obj/item/seeds/wheat,
 /obj/item/seeds/wheat,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "eE" = (
 /obj/structure/stone_tile/block/cracked{
@@ -97,11 +97,11 @@
 	pixel_y = 5
 	},
 /obj/structure/stone_tile/slab,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "eU" = (
 /obj/item/cultivator/rake,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "fC" = (
 /obj/structure/headpike/bone,
@@ -110,7 +110,7 @@
 /area/template_noop)
 "fV" = (
 /obj/structure/geyser,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "gn" = (
 /obj/structure/stone_tile/block/burnt{
@@ -129,7 +129,7 @@
 /obj/item/wirecutters/ashwalker,
 /obj/item/hatchet/wooden,
 /obj/item/weldingtool/mini,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "hA" = (
 /obj/structure/stone_tile/slab,
@@ -146,19 +146,19 @@
 	pixel_x = 1
 	},
 /obj/structure/rack/shelf,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "hL" = (
 /obj/structure/curtain/bounty,
 /obj/structure/stone_tile/block{
 	dir = 1
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "hX" = (
 /obj/machinery/iv_drip,
 /obj/structure/stone_tile/slab,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "hY" = (
 /obj/structure/stone_tile/block{
@@ -178,7 +178,7 @@
 	},
 /obj/structure/stone_tile/slab,
 /obj/structure/rack/shelf,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "iI" = (
 /obj/structure/stone_tile/block{
@@ -192,7 +192,7 @@
 /area/ruin/unpowered/ash_walkers)
 "iP" = (
 /obj/item/flashlight/flare/candle/infinite,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "iZ" = (
 /obj/structure/stone_tile/block/burnt{
@@ -219,7 +219,7 @@
 /obj/structure/stone_tile/surrounding_tile{
 	dir = 4
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "ku" = (
 /obj/structure/stone_tile/block/cracked{
@@ -228,7 +228,7 @@
 /obj/structure/chair/stool/bamboo{
 	dir = 8
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "kx" = (
 /obj/structure/stone_tile/block{
@@ -243,7 +243,7 @@
 /area/ruin/unpowered/ash_walkers)
 "ky" = (
 /mob/living/basic/mining/gutlunch/milk,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "lB" = (
 /obj/structure/stone_tile/block{
@@ -256,14 +256,14 @@
 /area/ruin/unpowered/ash_walkers)
 "lH" = (
 /mob/living/basic/mining/gutlunch/grub,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "mc" = (
 /obj/structure/closet/crate/wooden,
 /obj/item/seeds/tobacco,
 /obj/item/seeds/tobacco,
 /obj/item/seeds/cannabis,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "mh" = (
 /obj/structure/closet/crate/wooden,
@@ -276,13 +276,13 @@
 	pixel_y = 3
 	},
 /obj/structure/stone_tile/slab,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "mu" = (
 /obj/structure/bed/maint,
 /obj/structure/curtain/bounty,
 /obj/structure/stone_tile/slab,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "mv" = (
 /turf/template_noop,
@@ -294,10 +294,10 @@
 /obj/structure/stone_tile{
 	dir = 8
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "mZ" = (
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "nb" = (
 /obj/structure/table/wood,
@@ -311,7 +311,7 @@
 	},
 /obj/item/reagent_containers/cup/beaker/large/blowing_glass,
 /obj/structure/stone_tile/slab,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "nj" = (
 /obj/structure/stone_tile/surrounding_tile/cracked{
@@ -371,7 +371,7 @@
 	amount = 5
 	},
 /obj/structure/stone_tile/slab,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "ok" = (
 /obj/structure/stone_tile/block/cracked,
@@ -392,14 +392,14 @@
 /obj/item/hatchet/wooden,
 /obj/item/weldingtool/mini,
 /obj/structure/rack/shelf,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "pn" = (
 /obj/structure/chair/stool/bamboo{
 	dir = 8
 	},
 /obj/structure/stone_tile/slab,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "px" = (
 /obj/structure/stone_tile/block/cracked{
@@ -419,7 +419,7 @@
 /obj/structure/stone_tile/surrounding_tile{
 	dir = 8
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "pE" = (
 /turf/closed/indestructible/riveted/boss,
@@ -428,7 +428,7 @@
 /obj/structure/table/wood,
 /obj/structure/stone_tile/slab,
 /obj/structure/chem_separator,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "qr" = (
 /obj/item/reagent_containers/cup/bowl/mushroom_bowl{
@@ -439,7 +439,7 @@
 	pixel_y = 3
 	},
 /obj/structure/stone_tile/slab,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "qs" = (
 /obj/structure/stone_tile/surrounding/cracked{
@@ -448,18 +448,18 @@
 /obj/structure/stone_tile/surrounding_tile{
 	dir = 8
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "qy" = (
 /obj/structure/stone_tile/block/cracked{
 	dir = 1
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "qW" = (
 /obj/structure/stone_tile/surrounding_tile,
 /obj/item/flashlight/flare/candle/infinite,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "rE" = (
 /obj/structure/stone_tile/surrounding_tile/cracked,
@@ -478,7 +478,7 @@
 	dir = 4
 	},
 /mob/living/basic/mining/gutlunch/warrior,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "rQ" = (
 /obj/structure/stone_tile/surrounding_tile/cracked{
@@ -505,7 +505,7 @@
 	},
 /obj/structure/stone_tile/slab,
 /obj/structure/rack/shelf,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "ss" = (
 /obj/structure/stone_tile/block/cracked,
@@ -515,11 +515,11 @@
 /obj/structure/stone_tile/surrounding/cracked{
 	dir = 1
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "sS" = (
 /obj/structure/chair/stool/bamboo,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "tg" = (
 /obj/item/reagent_containers/cup/bottle/nutrient/rh{
@@ -544,7 +544,7 @@
 /obj/item/reagent_containers/cup/bottle/nutrient/ez,
 /obj/structure/stone_tile/slab,
 /obj/structure/rack/shelf,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "tl" = (
 /obj/item/spear/bonespear,
@@ -558,7 +558,7 @@
 	dir = 8
 	},
 /obj/structure/rack/shelf,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "tR" = (
 /obj/structure/bed/maint,
@@ -569,7 +569,7 @@
 /obj/structure/stone_tile/surrounding_tile{
 	dir = 1
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "ug" = (
 /obj/structure/stone_tile/block{
@@ -595,12 +595,12 @@
 	amount = 35
 	},
 /obj/item/stack/sheet/cloth/ten,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "wc" = (
 /obj/structure/stone_tile/slab,
 /obj/structure/machine/assembly_bench,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "wp" = (
 /obj/structure/stone_tile/block/cracked{
@@ -617,7 +617,7 @@
 	dir = 1
 	},
 /obj/structure/stone_tile/surrounding_tile,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "wM" = (
 /obj/structure/stone_tile,
@@ -631,7 +631,7 @@
 /area/ruin/unpowered/ash_walkers)
 "wR" = (
 /obj/structure/flora/ash/cacti,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "wS" = (
 /obj/structure/stone_tile/surrounding_tile/cracked{
@@ -648,7 +648,7 @@
 /obj/structure/stone_tile/block/cracked{
 	dir = 4
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "xW" = (
 /obj/structure/stone_tile/block{
@@ -670,7 +670,7 @@
 /obj/structure/stone_tile/surrounding_tile{
 	dir = 8
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "zV" = (
 /obj/structure/stone_tile/slab,
@@ -678,7 +678,7 @@
 	dir = 4
 	},
 /obj/machinery/primitive_stove,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Ao" = (
 /obj/structure/stone_tile/surrounding_tile{
@@ -697,7 +697,7 @@
 "Ar" = (
 /obj/structure/flora/ash/leaf_shroom,
 /obj/structure/stone_tile/surrounding_tile,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Az" = (
 /obj/structure/stone_tile/block{
@@ -718,7 +718,7 @@
 /obj/structure/stone_tile/surrounding_tile{
 	dir = 8
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "AZ" = (
 /obj/structure/stone_tile/block{
@@ -734,14 +734,14 @@
 /area/ruin/unpowered/ash_walkers)
 "Bc" = (
 /obj/structure/stone_tile/block/cracked,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Bs" = (
 /obj/structure/stone_tile/surrounding_tile{
 	dir = 4
 	},
 /obj/structure/flora/ash/stem_shroom,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "BJ" = (
 /obj/structure/stone_tile/cracked,
@@ -772,30 +772,30 @@
 	dir = 4
 	},
 /obj/structure/stone_tile/surrounding_tile,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Do" = (
 /obj/structure/millstone,
 /obj/structure/stone_tile/slab,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "DL" = (
 /obj/structure/chair/stool/bamboo{
 	dir = 8
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "DP" = (
 /obj/structure/stone_tile/block,
 /obj/structure/stone_tile{
 	dir = 1
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "DS" = (
 /obj/structure/stone_tile/slab,
 /obj/structure/reagent_forge,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "EH" = (
 /obj/structure/closet/crate/wooden,
@@ -810,13 +810,13 @@
 /obj/item/circular_saw/ashwalker,
 /obj/item/cautery/ashwalker,
 /obj/structure/stone_tile/slab,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "EL" = (
 /obj/structure/stone_tile/slab,
 /obj/effect/decal/cleanable/blood,
 /obj/structure/headpike/bone,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "EQ" = (
 /obj/structure/table/wood,
@@ -829,11 +829,11 @@
 	},
 /obj/item/kitchen/rollingpin,
 /obj/structure/stone_tile/slab,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Fz" = (
 /obj/structure/flora/ash/tall_shroom,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "FA" = (
 /turf/closed/indestructible/riveted/boss/see_through,
@@ -841,14 +841,14 @@
 "FL" = (
 /obj/structure/fermenting_barrel,
 /obj/structure/stone_tile/slab,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Gx" = (
 /obj/structure/table/wood,
 /obj/item/cutting_board,
 /obj/item/knife/hunting,
 /obj/structure/stone_tile/slab,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "GG" = (
 /obj/structure/necropolis_gate,
@@ -873,7 +873,7 @@
 /obj/structure/stone_tile/slab,
 /obj/item/paper_bin/bundlenatural,
 /obj/item/pen/charcoal,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Hx" = (
 /obj/structure/stone_tile/block{
@@ -890,7 +890,7 @@
 /area/ruin/unpowered/ash_walkers)
 "HF" = (
 /obj/structure/stone_tile/surrounding_tile,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Ie" = (
 /obj/structure/stone_tile/surrounding_tile{
@@ -915,7 +915,7 @@
 	desc = "An odd looking gutlunch, this one seems to have feathers and lay eggs, not like you'd complain about that.";
 	unsuitable_atmos_damage = 0
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Jh" = (
 /obj/structure/stone_tile/block{
@@ -927,38 +927,38 @@
 	pixel_y = 6;
 	pixel_x = -3
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "JD" = (
 /obj/structure/flora/ash/leaf_shroom,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "JN" = (
 /obj/structure/stone_tile/slab/burnt,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Kr" = (
 /obj/structure/stone_tile/surrounding_tile/cracked{
 	dir = 8
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "KS" = (
 /obj/structure/stone_tile/slab/cracked,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "KU" = (
 /obj/structure/stone_tile/block{
 	dir = 1
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "La" = (
 /obj/structure/table/wood,
 /obj/structure/large_mortar,
 /obj/item/pestle,
 /obj/structure/stone_tile/slab,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Ly" = (
 /turf/closed/wall/mineral/wood/nonmetal,
@@ -966,13 +966,13 @@
 "Lz" = (
 /obj/structure/stone_tile/surrounding,
 /obj/structure/anvil,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "LC" = (
 /obj/structure/stone_tile/block/cracked{
 	dir = 8
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "LE" = (
 /obj/structure/stone_tile/slab,
@@ -981,12 +981,12 @@
 /obj/item/seeds/ambrosia,
 /obj/item/seeds/aloe,
 /obj/item/seeds/aloe,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "LI" = (
 /obj/structure/stone_tile/surrounding,
 /obj/structure/reagent_forge,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "LO" = (
 /obj/structure/stone_tile/surrounding_tile{
@@ -998,30 +998,30 @@
 /obj/structure/stone_tile/surrounding_tile{
 	dir = 4
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Mk" = (
 /obj/structure/stone_tile/block/burnt{
 	dir = 1
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Mq" = (
 /obj/structure/flora/ash/cap_shroom,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "MD" = (
 /obj/structure/stone_tile/surrounding_tile/cracked,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "MF" = (
 /obj/item/shovel,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "MR" = (
 /obj/machinery/smartfridge/drying_rack,
 /obj/structure/stone_tile/slab,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Ne" = (
 /obj/structure/closet/crate/wooden,
@@ -1033,12 +1033,12 @@
 /obj/item/seeds/kronkus,
 /obj/item/seeds/tea,
 /obj/item/seeds/tea,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Nf" = (
 /obj/structure/stone_tile/slab,
 /obj/structure/rack/shelf,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Nm" = (
 /obj/structure/stone_tile/block/burnt{
@@ -1054,23 +1054,23 @@
 /area/ruin/unpowered/ash_walkers)
 "NM" = (
 /obj/structure/barricade/wooden,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "NP" = (
 /obj/structure/bonfire/dense,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "NR" = (
 /obj/structure/stone_tile/surrounding_tile/cracked{
 	dir = 1
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "NV" = (
 /obj/structure/stone_tile/surrounding_tile{
 	dir = 4
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Oc" = (
 /obj/structure/stone_tile/block{
@@ -1079,37 +1079,37 @@
 /obj/structure/stone_tile{
 	dir = 8
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Og" = (
 /obj/structure/stone_tile/surrounding/cracked,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Ol" = (
 /obj/structure/stone_tile/block,
 /obj/structure/stone_tile/surrounding_tile{
 	dir = 4
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Os" = (
 /obj/structure/curtain/bounty,
 /obj/structure/stone_tile/block{
 	dir = 4
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Ov" = (
 /obj/structure/necropolis_gate,
 /obj/structure/stone_tile/slab,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Ox" = (
 /obj/structure/stone_tile/block{
 	dir = 1
 	},
 /obj/structure/stone_tile,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "OG" = (
 /obj/structure/chair/stool/bamboo{
@@ -1118,20 +1118,20 @@
 /obj/structure/stone_tile/surrounding_tile{
 	dir = 1
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "OJ" = (
 /obj/structure/stone_tile/surrounding_tile{
 	dir = 1
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "OR" = (
 /obj/structure/stone_tile/surrounding_tile,
 /obj/structure/stone_tile/surrounding_tile{
 	dir = 8
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Pr" = (
 /obj/item/bedsheet/black{
@@ -1147,13 +1147,13 @@
 	},
 /obj/structure/stone_tile/slab,
 /obj/structure/rack/shelf,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "PB" = (
 /obj/item/stack/sheet/iron/twenty,
 /obj/structure/stone_tile/slab,
 /obj/structure/rack/shelf,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "PF" = (
 /obj/structure/closet/crate/wooden,
@@ -1165,30 +1165,30 @@
 /obj/item/seeds/korta_nut,
 /obj/item/seeds/korta_nut/sweet,
 /obj/item/seeds/korta_nut/sweet,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "PG" = (
 /obj/item/stack/sheet/mineral/coal/ten,
 /obj/structure/stone_tile/slab,
 /obj/structure/rack/shelf,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "PJ" = (
 /obj/structure/flora/ash/seraka,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "PK" = (
 /obj/structure/stone_tile/surrounding_tile{
 	dir = 4
 	},
 /obj/structure/flora/ash/cacti,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Qe" = (
 /obj/structure/stone_tile/block{
 	dir = 4
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Qw" = (
 /obj/structure/stone_tile/block{
@@ -1197,7 +1197,7 @@
 /obj/structure/stone_tile{
 	dir = 1
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Qx" = (
 /obj/structure/stone_tile/block{
@@ -1211,16 +1211,16 @@
 "QG" = (
 /obj/structure/stone_tile/slab/cracked,
 /obj/structure/headpike/bone,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Ra" = (
 /obj/effect/ash_rune,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "RR" = (
 /obj/machinery/vending/ashclothingvendor,
 /obj/structure/stone_tile/slab,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "St" = (
 /obj/structure/stone_tile/block{
@@ -1229,7 +1229,7 @@
 /obj/structure/stone_tile{
 	dir = 4
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "SE" = (
 /obj/item/secateurs,
@@ -1239,7 +1239,7 @@
 	},
 /obj/structure/stone_tile/slab,
 /obj/structure/rack/shelf,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "SF" = (
 /obj/structure/closet/crate/wooden,
@@ -1253,7 +1253,7 @@
 /obj/structure/stone_tile/surrounding_tile{
 	dir = 1
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "SX" = (
 /obj/structure/table/wood,
@@ -1270,18 +1270,18 @@
 	pixel_y = -1
 	},
 /obj/structure/stone_tile/slab,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Ts" = (
 /obj/structure/stone_tile/block,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Uh" = (
 /obj/structure/stone_tile/block,
 /obj/structure/stone_tile{
 	dir = 4
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Um" = (
 /obj/structure/stone_tile/surrounding_tile{
@@ -1289,42 +1289,42 @@
 	},
 /obj/structure/stone_tile/surrounding_tile,
 /obj/structure/fermenting_barrel,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Uw" = (
 /obj/structure/stone_tile/surrounding/cracked{
 	dir = 4
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "UL" = (
 /obj/structure/stone_tile/block{
 	dir = 8
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "UR" = (
 /obj/structure/stone_tile/slab,
 /obj/machinery/oven/stone,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Vw" = (
 /obj/structure/stone_tile/surrounding/cracked{
 	dir = 8
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "VT" = (
 /obj/structure/stone_tile/block/burnt{
 	dir = 8
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "VX" = (
 /obj/structure/closet/crate/miningcar,
 /obj/item/stack/sheet/mineral/coal/ten,
 /obj/structure/stone_tile/slab,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "WB" = (
 /obj/structure/closet/crate/wooden,
@@ -1338,14 +1338,14 @@
 	},
 /obj/item/stack/sheet/cloth/ten,
 /obj/structure/stone_tile/slab,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "WD" = (
 /obj/structure/stone_tile/surrounding_tile{
 	dir = 8
 	},
 /obj/structure/stone_tile/surrounding_tile,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "WJ" = (
 /obj/structure/stone_tile/surrounding/cracked{
@@ -1355,27 +1355,27 @@
 	dir = 8
 	},
 /obj/structure/stone_tile/center/burnt,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "WK" = (
 /obj/structure/flora/ash/seraka,
 /obj/structure/stone_tile/surrounding_tile{
 	dir = 8
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "WM" = (
 /obj/structure/chair/stool/bamboo{
 	dir = 4
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "WW" = (
 /obj/structure/stone_tile/block{
 	dir = 8
 	},
 /obj/structure/stone_tile,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Xe" = (
 /obj/item/reagent_containers/cup/glass/bottle/small{
@@ -1396,7 +1396,7 @@
 	},
 /obj/structure/stone_tile/slab,
 /obj/structure/rack/shelf,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Xs" = (
 /obj/structure/stone_tile/surrounding,
@@ -1407,7 +1407,7 @@
 /area/ruin/unpowered/ash_walkers)
 "XQ" = (
 /obj/structure/stone_tile/block/burnt,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "XV" = (
 /obj/effect/mapping_helpers/no_lava,
@@ -1415,18 +1415,18 @@
 /area/template_noop)
 "Yq" = (
 /obj/structure/flora/ash/stem_shroom,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "Zn" = (
 /obj/structure/stone_tile/surrounding_tile,
 /obj/structure/flora/ash/cacti,
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 "ZW" = (
 /obj/structure/stone_tile/block/burnt{
 	dir = 4
 	},
-/turf/open/misc/asteroid/basalt/lava_land_surface,
+/turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
 /area/ruin/unpowered/ash_walkers)
 
 (1,1,1) = {"

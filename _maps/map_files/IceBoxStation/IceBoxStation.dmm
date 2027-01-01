@@ -2112,6 +2112,10 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron/dark,
 /area/station/medical/morgue)
+"aJb" = (
+/obj/effect/spawner/random/lavaland_mob/raptor,
+/turf/open/misc/asteroid/snow/icemoon,
+/area/icemoon/underground/explored)
 "aJm" = (
 /obj/structure/cable,
 /obj/machinery/door/window/left/directional/east{
@@ -6946,6 +6950,13 @@
 	},
 /turf/open/floor/iron/smooth,
 /area/station/maintenance/starboard/lesser)
+"cbV" = (
+/obj/structure/marker_beacon/burgundy{
+	name = "landing marker"
+	},
+/obj/effect/mapping_helpers/no_atoms_ontop,
+/turf/open/floor/plating/snowed/smoothed/icemoon,
+/area/icemoon/underground/explored)
 "ccg" = (
 /obj/machinery/light/directional/west,
 /obj/effect/turf_decal/tile/yellow/opposingcorners,
@@ -7347,6 +7358,12 @@
 	},
 /turf/open/floor/plating,
 /area/station/maintenance/starboard/fore)
+"chr" = (
+/obj/structure/railing/wooden_fence{
+	dir = 8
+	},
+/turf/open/floor/plating/snowed/smoothed/icemoon,
+/area/icemoon/underground/explored)
 "chB" = (
 /obj/machinery/door/airlock{
 	id_tag = "Toilet1";
@@ -14600,6 +14617,13 @@
 /obj/item/stock_parts/power_store/cell/high,
 /turf/open/floor/iron,
 /area/station/maintenance/department/electrical)
+"epl" = (
+/obj/structure/railing/wooden_fence{
+	dir = 10
+	},
+/obj/effect/turf_decal/weather/snow/corner,
+/turf/open/misc/hay/icemoon,
+/area/icemoon/underground/explored)
 "epB" = (
 /obj/structure/chair/pew/left{
 	dir = 1
@@ -15501,6 +15525,10 @@
 /obj/machinery/power/apc/auto_name/directional/east,
 /turf/open/floor/iron/dark,
 /area/mine/eva/lower)
+"eDX" = (
+/obj/structure/ore_container/food_trough/raptor_trough,
+/turf/open/misc/hay/icemoon,
+/area/icemoon/underground/explored)
 "eEb" = (
 /obj/machinery/computer/security/telescreen{
 	name = "Test Chamber Monitor";
@@ -15913,6 +15941,15 @@
 /obj/machinery/destructive_scanner,
 /turf/open/floor/iron/textured_large,
 /area/station/hallway/primary/starboard)
+"eKo" = (
+/obj/structure/marker_beacon/burgundy{
+	name = "landing marker"
+	},
+/obj/structure/railing/wooden_fence{
+	dir = 8
+	},
+/turf/open/floor/plating/snowed/smoothed/icemoon,
+/area/icemoon/underground/explored)
 "eKJ" = (
 /obj/structure/chair/stool/directional/west,
 /turf/open/floor/iron,
@@ -16190,6 +16227,10 @@
 /obj/structure/table,
 /turf/open/floor/engine,
 /area/station/science/xenobiology/cell)
+"eOZ" = (
+/obj/structure/railing/wooden_fence,
+/turf/open/floor/plating/snowed/smoothed/icemoon,
+/area/icemoon/underground/explored)
 "ePi" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/effect/turf_decal/trimline/blue/filled/corner{
@@ -21058,6 +21099,11 @@
 	},
 /turf/open/floor/iron,
 /area/station/security/prison/visit)
+"grZ" = (
+/obj/item/stack/sheet/mineral/wood,
+/obj/effect/decal/cleanable/generic,
+/turf/open/misc/asteroid/snow/icemoon,
+/area/icemoon/underground/explored)
 "gsk" = (
 /obj/structure/reflector/single/anchored{
 	dir = 5
@@ -22982,6 +23028,12 @@
 /obj/structure/sign/warning/cold_temp,
 /turf/open/floor/plating,
 /area/station/maintenance/solars/port/fore)
+"gWD" = (
+/obj/structure/railing/wooden_fence{
+	dir = 4
+	},
+/turf/open/misc/hay/icemoon,
+/area/icemoon/underground/explored)
 "gWG" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 5
@@ -26010,6 +26062,12 @@
 /obj/machinery/teleport/hub,
 /turf/open/floor/plating,
 /area/station/ai_monitored/turret_protected/aisat_interior)
+"hWr" = (
+/obj/structure/railing/wooden_fence{
+	dir = 1
+	},
+/turf/open/misc/hay/icemoon,
+/area/icemoon/underground/explored)
 "hWL" = (
 /obj/structure/trash_pile,
 /turf/open/floor/plating,
@@ -33743,6 +33801,13 @@
 /obj/effect/turf_decal/tile/neutral/half/contrasted,
 /turf/open/floor/iron/dark/side,
 /area/station/service/chapel)
+"kms" = (
+/obj/structure/railing/wooden_fence{
+	dir = 6
+	},
+/obj/effect/turf_decal/weather/snow/corner,
+/turf/open/misc/hay/icemoon,
+/area/icemoon/underground/explored)
 "kmA" = (
 /obj/structure/bed,
 /obj/item/bedsheet/medical,
@@ -34074,6 +34139,10 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/pink/hidden,
 /turf/open/floor/plating,
 /area/station/maintenance/port/fore)
+"krK" = (
+/obj/item/flashlight/lantern/on,
+/turf/open/misc/hay/icemoon,
+/area/icemoon/underground/explored)
 "krN" = (
 /obj/structure/sign/poster/official/random/directional/south,
 /obj/structure/window/reinforced/spawner/directional/west,
@@ -35765,6 +35834,11 @@
 /obj/effect/turf_decal/tile/brown/half/contrasted,
 /turf/open/floor/iron/dark/side,
 /area/mine/eva)
+"kTN" = (
+/obj/structure/table/wood,
+/obj/item/flashlight/lantern/on,
+/turf/open/misc/hay/icemoon,
+/area/icemoon/underground/explored)
 "kTQ" = (
 /obj/effect/turf_decal/siding/yellow{
 	dir = 6
@@ -43413,6 +43487,12 @@
 /obj/effect/decal/cleanable/cobweb/cobweb2,
 /turf/closed/wall/r_wall,
 /area/station/maintenance/department/medical/central)
+"nli" = (
+/obj/structure/railing/wooden_fence{
+	dir = 6
+	},
+/turf/open/floor/plating/snowed/smoothed/icemoon,
+/area/icemoon/underground/explored)
 "nlk" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
 	dir = 1
@@ -47061,6 +47141,9 @@
 /obj/effect/mapping_helpers/iannewyear,
 /turf/open/floor/carpet,
 /area/station/command/heads_quarters/hop)
+"oon" = (
+/turf/closed/wall/mineral/wood/nonmetal,
+/area/icemoon/underground/explored)
 "oop" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
@@ -49444,6 +49527,12 @@
 	},
 /turf/open/floor/plating/elevatorshaft,
 /area/mine/storage)
+"oYU" = (
+/obj/structure/railing/wooden_fence{
+	dir = 9
+	},
+/turf/open/misc/hay/icemoon,
+/area/icemoon/underground/explored)
 "oYV" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 8
@@ -50653,6 +50742,12 @@
 /obj/structure/disposalpipe/segment,
 /turf/open/floor/plating,
 /area/station/maintenance/aft/greater)
+"ptX" = (
+/obj/structure/railing/wooden_fence{
+	dir = 5
+	},
+/turf/open/misc/hay/icemoon,
+/area/icemoon/underground/explored)
 "ptY" = (
 /turf/closed/wall/r_wall,
 /area/station/ai_monitored/turret_protected/aisat/maint)
@@ -53394,6 +53489,11 @@
 	},
 /turf/open/floor/iron/showroomfloor,
 /area/station/security/warden)
+"qlF" = (
+/obj/item/stack/sheet/mineral/wood,
+/obj/effect/decal/cleanable/generic,
+/turf/open/floor/plating/snowed/smoothed/icemoon,
+/area/icemoon/underground/explored)
 "qlG" = (
 /obj/machinery/firealarm/directional/north,
 /obj/structure/closet/crate,
@@ -54864,6 +54964,12 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /turf/open/floor/plating,
 /area/station/maintenance/starboard/fore)
+"qIn" = (
+/obj/structure/railing/wooden_fence{
+	dir = 4
+	},
+/turf/open/floor/plating/snowed/smoothed/icemoon,
+/area/icemoon/underground/explored)
 "qIB" = (
 /obj/effect/turf_decal/caution/stand_clear,
 /obj/machinery/door/poddoor/shutters/window{
@@ -56035,6 +56141,11 @@
 /obj/machinery/newscaster/directional/north,
 /turf/open/floor/iron/showroomfloor,
 /area/station/security/warden)
+"rao" = (
+/obj/structure/railing/wooden_fence,
+/obj/item/flashlight/lantern/on,
+/turf/open/floor/plating/snowed/smoothed/icemoon,
+/area/icemoon/underground/explored)
 "ras" = (
 /obj/machinery/door/firedoor,
 /obj/machinery/door/airlock/engineering/glass{
@@ -56361,6 +56472,9 @@
 	},
 /turf/open/floor/iron/cafeteria,
 /area/station/commons/dorms/laundry)
+"rfB" = (
+/turf/open/misc/hay/icemoon,
+/area/icemoon/underground/explored)
 "rfS" = (
 /obj/structure/cable,
 /turf/open/floor/iron,
@@ -58782,6 +58896,17 @@
 	},
 /turf/open/floor/iron,
 /area/station/command/bridge)
+"rUt" = (
+/obj/structure/table/wood,
+/obj/item/soap/deluxe{
+	pixel_y = 11
+	},
+/obj/item/soap/deluxe{
+	pixel_y = 6
+	},
+/obj/item/soap/deluxe,
+/turf/open/misc/hay/icemoon,
+/area/icemoon/underground/explored)
 "rUz" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/effect/decal/cleanable/dirt,
@@ -64025,6 +64150,12 @@
 	initial_gas_mix = "o2=22;n2=82;TEMP=293.15"
 	},
 /area/station/security/prison/rec)
+"tBI" = (
+/obj/structure/railing/wooden_fence{
+	dir = 10
+	},
+/turf/open/floor/plating/snowed/smoothed/icemoon,
+/area/icemoon/underground/explored)
 "tBL" = (
 /obj/machinery/computer/atmos_control/nitrogen_tank{
 	dir = 1
@@ -64118,6 +64249,10 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/iron/white,
 /area/station/science/xenobiology)
+"tCA" = (
+/obj/effect/spawner/random/lavaland_mob/raptor,
+/turf/open/floor/plating/snowed/smoothed/icemoon,
+/area/icemoon/underground/explored)
 "tCB" = (
 /obj/machinery/light/small/directional/south,
 /turf/open/floor/engine/air,
@@ -66457,6 +66592,17 @@
 /obj/machinery/holopad,
 /turf/open/floor/iron/white/textured,
 /area/station/security/medical)
+"ulS" = (
+/obj/structure/table/wood,
+/obj/item/raptor_dex{
+	pixel_y = 13
+	},
+/obj/item/raptor_dex{
+	pixel_y = 7
+	},
+/obj/item/raptor_dex,
+/turf/open/misc/hay/icemoon,
+/area/icemoon/underground/explored)
 "uma" = (
 /obj/item/chisel,
 /obj/item/storage/toolbox/artistic,
@@ -67650,6 +67796,11 @@
 	},
 /turf/open/floor/iron/white,
 /area/station/medical/psychology)
+"uFD" = (
+/obj/structure/railing/wooden_fence,
+/obj/effect/turf_decal/weather/snow/corner,
+/turf/open/misc/hay/icemoon,
+/area/icemoon/underground/explored)
 "uFH" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
@@ -75896,6 +76047,10 @@
 /obj/machinery/newscaster/directional/south,
 /turf/open/floor/stone,
 /area/station/service/bar/atrium)
+"xdK" = (
+/obj/effect/turf_decal/weather/snow/corner,
+/turf/open/misc/hay/icemoon,
+/area/icemoon/underground/explored)
 "xdM" = (
 /obj/structure/sign/warning/cold_temp,
 /turf/closed/wall,
@@ -78423,6 +78578,12 @@
 /obj/effect/turf_decal/tile/neutral/anticorner/contrasted,
 /turf/open/floor/iron/dark,
 /area/station/commons/storage/primary)
+"xTe" = (
+/obj/structure/railing/wooden_fence{
+	dir = 8
+	},
+/turf/open/misc/hay/icemoon,
+/area/icemoon/underground/explored)
 "xTf" = (
 /obj/machinery/door/airlock/security/glass{
 	id_tag = "innerbrig";
@@ -168884,21 +169045,21 @@ thA
 thA
 thA
 thA
-thA
-thA
-thA
-thA
-xMq
-ebd
+oon
+oon
+oon
+oon
+oon
+oon
+oon
+oon
+chr
+chr
+grZ
+eKo
+tBI
 iDt
 iDt
-iDt
-scw
-iDt
-nfG
-thA
-thA
-thA
 iDt
 iDt
 iDt
@@ -169141,22 +169302,22 @@ thA
 thA
 thA
 thA
-thA
-thA
-thA
-thA
-xMq
-xMq
-iDt
-iDt
+oon
+eDX
+rfB
+rfB
+hWr
+eDX
+rfB
+uFD
 ijY
-xMq
-thA
-thA
-thA
-thA
-thA
-nfG
+iDt
+iDt
+iDt
+eOZ
+iDt
+iDt
+cbV
 iDt
 iDt
 iDt
@@ -169398,22 +169559,22 @@ thA
 thA
 thA
 thA
-thA
-thA
-thA
-thA
-thA
-xMq
-xMq
+oon
+krK
+rfB
+rfB
+hWr
+krK
+rfB
+uFD
 scw
-xMq
-xMq
-thA
-thA
-thA
-thA
-thA
-xMq
+iDt
+iDt
+iDt
+eOZ
+iDt
+iDt
+iDt
 iDt
 scw
 cCb
@@ -169655,22 +169816,22 @@ thA
 thA
 thA
 thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
+oon
+rfB
+rfB
+rfB
+hWr
+rfB
+rfB
+uFD
+iDt
+iDt
+tCA
+iDt
+eOZ
+iDt
+iDt
+iDt
 thA
 iDt
 iDt
@@ -169912,22 +170073,22 @@ tjo
 thA
 thA
 thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-xMq
+oon
+gWD
+gWD
+rfB
+ptX
+gWD
+rfB
+kms
+iDt
+iDt
+iDt
+iDt
+eOZ
+iDt
+iDt
+iDt
 xMq
 ijY
 iDt
@@ -170168,23 +170329,23 @@ tjo
 tjo
 tjo
 tjo
-tjo
-tjo
 thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-xMq
-xMq
+oon
+rfB
+rfB
+rfB
+rfB
+rfB
+rfB
+xdK
+iDt
+iDt
+iDt
+iDt
+rao
+scw
+iDt
+scw
 xMq
 xMq
 iDt
@@ -170425,23 +170586,23 @@ tjo
 tjo
 tjo
 tjo
-tjo
-tjo
 thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
+oon
+rUt
+kTN
+rfB
+rfB
+ulS
+kTN
+xdK
+aJb
+scw
+scw
+iDt
+iDt
+scw
+scw
+scw
 xMq
 psb
 scw
@@ -170682,23 +170843,23 @@ tjo
 tjo
 tjo
 tjo
-tjo
-tjo
-tjo
-tjo
-tjo
-tjo
 thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
-thA
+oon
+rfB
+rfB
+rfB
+rfB
+rfB
+rfB
+xdK
 iDt
+iDt
+iDt
+iDt
+rao
+scw
+scw
+scw
 iDt
 scw
 iDt
@@ -170939,21 +171100,21 @@ tjo
 tjo
 tjo
 tjo
-tjo
-tjo
-tjo
-tjo
-tjo
-tjo
-tjo
-tjo
 thA
-thA
-thA
-thA
-thA
-thA
-thA
+oon
+xTe
+xTe
+rfB
+oYU
+xTe
+rfB
+epl
+iDt
+iDt
+iDt
+iDt
+eOZ
+iDt
 iDt
 iDt
 iDt
@@ -171196,20 +171357,20 @@ tjo
 tjo
 tjo
 tjo
-tjo
-tjo
-tjo
-tjo
-tjo
-tjo
-tjo
-tjo
 thA
-thA
-thA
-thA
-thA
-thA
+oon
+rfB
+rfB
+rfB
+hWr
+rfB
+rfB
+uFD
+iDt
+scw
+tCA
+iDt
+eOZ
 iDt
 iDt
 iDt
@@ -171453,20 +171614,20 @@ tjo
 tjo
 tjo
 tjo
-tjo
-tjo
-tjo
-tjo
-tjo
-tjo
-tjo
-tjo
 thA
-thA
-thA
-thA
+oon
+krK
+rfB
+rfB
+hWr
+krK
+rfB
+uFD
 iDt
 iDt
+scw
+iDt
+eOZ
 iDt
 iDt
 iDt
@@ -171710,20 +171871,20 @@ tjo
 tjo
 tjo
 tjo
-tjo
-tjo
-tjo
-tjo
-tjo
-thA
-thA
-thA
-thA
-thA
-thA
-thA
+gjq
+oon
+eDX
+rfB
+rfB
+hWr
+eDX
+rfB
+uFD
 iDt
 iDt
+iDt
+iDt
+eOZ
 iDt
 iDt
 iDt
@@ -171967,20 +172128,20 @@ tjo
 tjo
 tjo
 tjo
-tjo
-tjo
-tjo
-tjo
-tjo
-thA
-thA
-thA
-thA
-thA
-thA
-iDt
-iDt
-iDt
+gjq
+oon
+oon
+oon
+oon
+oon
+oon
+oon
+oon
+qIn
+qlF
+qIn
+qIn
+nli
 iDt
 daZ
 iDt
@@ -172224,16 +172385,16 @@ tjo
 tjo
 tjo
 tjo
-tjo
-tjo
-tjo
-tjo
-tjo
+gjq
+gjq
 thA
 thA
 thA
 thA
 thA
+iDt
+iDt
+iDt
 iDt
 xPu
 iDt
@@ -172481,15 +172642,15 @@ tjo
 tjo
 tjo
 tjo
-tjo
-tjo
-tjo
-tjo
-tjo
+gjq
+gjq
+gjq
 thA
 thA
 thA
 thA
+gjq
+gjq
 iDt
 iDt
 aaD
