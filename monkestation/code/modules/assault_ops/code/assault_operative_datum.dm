@@ -20,18 +20,23 @@
 	ui_name = "AntagInfoAssaultops"
 	/// The default outfit given BEFORE they choose their equipment.
 	var/assault_operative_default_outfit = /datum/outfit/assaultops
-	/// The team linked to this antagonist datum.
+	/// The team linked to this antagonist datum
 	var/datum/team/assault_operatives/assault_team
 	/// Should we move the operative to a designated spawn point?
 	var/send_to_spawnpoint = TRUE
 	//If not assigned a team by default ops will try to join existing ones, set this to TRUE to always create new team.
 	var/always_new_team = FALSE
 	var/spawn_text = "Your mission is to assault NTSS13 and get all of the GoldenEye keys that you can from the heads of staff that reside there. \
-	Use your pinpointer to locate these after you have extracted the GoldenEye key from the head of staff. It will be sent in by droppod. \
-	You must then upload the key to the GoldenEye upload terminal on this GoldenEye station. After you have completed your mission, \
+	The keycards will appear at the interrogator after they have been extracted. \
+	You must then upload the key to the GoldenEye upload terminal near the interrogator. After you have completed your mission, \
 	The GoldenEye defence network will fall, and we will gain access to Nanotrasen's military systems. Good luck agent."
 	/// A link to our team monitor, used to track keycards.
 	var/datum/component/team_monitor/monitor
+
+	/// The amount of discounts that the team get
+	var/discount_team_amount = 5
+	/// The amount of limited discounts that the team get
+	var/discount_limited_amount = 10
 
 /datum/antagonist/assault_operative/Destroy()
 	QDEL_NULL(monitor)
@@ -65,9 +70,29 @@
 	. = ..()
 	equip_operative()
 	forge_objectives()
+	owner.current.add_personality(/datum/personality/callous)
 	if(send_to_spawnpoint)
 		move_to_spawnpoint()
 	give_alias()
+
+	var/datum/component/uplink/uplink = owner.find_syndicate_uplink(preferred_flag = UPLINK_ALL_SYNDIE_OPS)
+	if(uplink)
+		var/datum/team/assault_operatives/assault_team = get_team()
+		if(!assault_team.team_discounts)
+			var/list/uplink_items = list()
+			for(var/datum/uplink_item/item as anything in SStraitor.uplink_items)
+				if(!item.item || item.cant_discount || !(item.purchasable_from & uplink.uplink_handler.uplink_flag) || item.cost <= 1)
+					continue
+				if(!length(item.restricted_roles) && !length(item.restricted_species))
+					uplink_items += item
+					continue
+				if((uplink.uplink_handler.assigned_role in item.restricted_roles) || (uplink.uplink_handler.assigned_species in item.restricted_species))
+					uplink_items += item
+					continue
+			assault_team.team_discounts = list()
+			assault_team.team_discounts += create_uplink_sales(discount_team_amount, /datum/uplink_category/discount_team_gear, -1, uplink_items)
+			assault_team.team_discounts += create_uplink_sales(discount_limited_amount, /datum/uplink_category/limited_discount_team_gear, 1, uplink_items)
+		uplink.uplink_handler.extra_purchasable += assault_team.team_discounts
 
 /datum/antagonist/assault_operative/create_team(datum/team/assault_operatives/new_team)
 	if(!new_team)
@@ -205,6 +230,7 @@
 /datum/team/assault_operatives
 	/// Our core objective, it's obviously goldeneye.
 	var/core_objective = /datum/objective/goldeneye
+	var/list/team_discounts
 
 /datum/team/assault_operatives/proc/update_objectives()
 	if(core_objective)
@@ -244,13 +270,13 @@
 			parts += "<B>The Research Staff of [station_name()] have killed all of the assault operatives and stopped them activating GoldenEye!</B>"
 		if(ASSAULT_RESULT_STALEMATE)
 			parts += "<span class='neutraltext big'>Stalemate!</span>"
-			parts += "<B>The assault operatives have failed to activate GoldenEye and are still alive!</B>"
+			parts += "<B>The Assault Operatives have failed to activate GoldenEye and are still alive!</B>"
 		else
 			parts += "<span class='neutraltext big'>Neutral Victory</span>"
 			parts += "<B>Mission aborted!</B>"
 	parts += span_redtext("GoldenEye keys uploaded: [GLOB.goldeneye.uploaded_keys]/[GLOB.goldeneye.required_keys]")
 
-	var/text = "<br><span class='header'>The assault operatives were:</span>"
+	var/text = "<br><span class='header'>The Assault Operatives were:</span>"
 	text += printplayerlist(members)
 	text += "<br>"
 
