@@ -1044,7 +1044,7 @@
 				M.visible_message(span_warning("[M] is is sent rocketing off their shoes!"))
 			playsound(src, 'sound/items/airhorn/airhorn.ogg', 100, TRUE, -1)
 			var/atom/throw_target = get_edge_target_turf(target, angle2dir(angle))
-			M.throw_at(throw_target, 200, 8)
+			M.throw_at(throw_target, 4, 1)
 
 /**
  * lawbringer pulse mode:
