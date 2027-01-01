@@ -785,3 +785,11 @@
 /datum/station_trait/nebula/hostile/radiation/get_decal_color(atom/thing_to_color, pattern)
 	if(istype(get_area(thing_to_color), /area/station/hallway)) //color hallways green
 		return COLOR_GREEN
+
+/datum/station_trait/no_common_comms
+	name = "Common Channel Blackout"
+	trait_type = STATION_TRAIT_NEGATIVE
+	weight = 3 //bumped up for testing, lower to 1 before merge.
+	show_in_report = TRUE
+	report_message = "Due to a jamming signal, the unencrypted band of the radio network cannot be utilized at this time."
+	trait_to_give = STATION_TRAIT_NO_COMMON

@@ -28,6 +28,8 @@
 		return
 	if(!on || !is_freq_listening(signal))  // has to be on to receive messages
 		return
+	if(HAS_TRAIT(SSstation, STATION_TRAIT_NO_COMMON) && MIN_FREQ < signal.frequency && signal.frequency < MAX_FREQ)
+		return
 	if(!syndicate && !(z in signal.levels) && !(0 in signal.levels))  // has to be syndicate or on the right level
 		return
 

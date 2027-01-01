@@ -110,6 +110,15 @@
 	. = ..()
 	for(var/i = MIN_FREQ, i <= MAX_FREQ, i += 2)
 		freq_listening |= i
+	if(HAS_TRAIT(SSstation, STATION_TRAIT_NO_COMMON))
+		toggled = FALSE //visibly offline, as an indicator of whats happening, turning it on wont help though!
+		new /obj/item/paper/fluff/no_common(get_turf(src))
+
+/obj/item/paper/fluff/no_common
+	name = "common channel notice"
+	default_raw_text = {"<b>Notice to Network Administrators!</b><br>
+	A nearby communications satellite, presumed to be in syndicate control, has been seen aiming at your station and broadcasting an unknown signal on the common band. <br>
+	Central Command intelligence is attempting to decrypt the message, however the high volume of data may take down your common server and the band it operates on. Please coordinate with the crew to determine an alternative communication method during this time."}
 
 /obj/machinery/telecomms/server/presets/command
 	id = "Command Server"
