@@ -14,9 +14,12 @@
 	var/min_damage = 10
 	/// Upper bound of damage to inflict
 	var/max_damage =  15
+	/// Mob who fired the tentacle
+	var/mob/living/owner
 
-/obj/effect/goliath_tentacle/Initialize(mapload)
+/obj/effect/goliath_tentacle/Initialize(mapload, mob/living/goliath)
 	. = ..()
+	set_owner(goliath)
 	if (ismineralturf(loc))
 		var/turf/closed/mineral/floor = loc
 		floor.gets_drilled()
@@ -31,7 +34,20 @@
 
 /obj/effect/goliath_tentacle/Destroy()
 	deltimer(action_timer)
+	owner = null
 	return ..()
+
+/obj/effect/goliath_tentacle/proc/set_owner(mob/living/goliath)
+	if (owner)
+		UnregisterSignal(owner, COMSIG_QDELETING)
+	owner = goliath
+	if (owner)
+		RegisterSignal(owner, COMSIG_QDELETING, PROC_REF(on_owner_del))
+
+/obj/effect/goliath_tentacle/proc/on_owner_del(datum/source)
+	SIGNAL_HANDLER
+	owner = null
+	retract()
 
 /// Change to next icon state and set up grapple
 /obj/effect/goliath_tentacle/proc/animate_grab()
@@ -44,6 +60,8 @@
 /obj/effect/goliath_tentacle/proc/grab()
 	for (var/mob/living/victim in loc)
 		if (victim.stat == DEAD || HAS_TRAIT(victim, TRAIT_TENTACLE_IMMUNE))
+			continue
+		if (owner && victim.faction_check_atom(owner))
 			continue
 		balloon_alert(victim, "grabbed")
 		visible_message(span_danger("[src] grabs hold of [victim]!"))
