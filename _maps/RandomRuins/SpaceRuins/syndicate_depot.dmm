@@ -178,6 +178,12 @@
 /obj/effect/turf_decal/delivery/white,
 /turf/open/floor/iron/dark/smooth_large,
 /area/ruin/space/has_grav/syndicate_depot/cargo_bay)
+"bX" = (
+/obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
+	dir = 8
+	},
+/turf/open/floor/iron/dark,
+/area/ruin/space/has_grav/depot_docking_bay)
 "bY" = (
 /obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
 /obj/machinery/door/poddoor/shutters/preopen{
@@ -265,6 +271,17 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/iron,
 /area/ruin/space/has_grav/syndicate_depot/hallway)
+"cW" = (
+/obj/docking_port/stationary{
+	height = 24;
+	shuttle_id = "syndicate_depot";
+	name = "Syndicate Depot";
+	width = 45;
+	dwidth = 20;
+	dir = 2
+	},
+/turf/template_noop,
+/area/template_noop)
 "db" = (
 /obj/structure/rack,
 /obj/item/clothing/head/helmet/space/syndicate/black/engie,
@@ -430,6 +447,13 @@
 /obj/structure/cable,
 /turf/open/misc/asteroid/airless,
 /area/ruin/space/has_grav/syndicate_depot)
+"eI" = (
+/obj/structure/cable,
+/obj/machinery/airalarm/directional/north,
+/obj/effect/mapping_helpers/airalarm/syndicate_access,
+/obj/effect/mapping_helpers/airalarm/unlocked,
+/turf/open/floor/iron/dark,
+/area/ruin/space/has_grav/depot_docking_bay)
 "eO" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/machinery/airalarm/directional/west,
@@ -467,6 +491,10 @@
 "eZ" = (
 /turf/closed/wall/mineral/plastitanium/explosive,
 /area/ruin/space/has_grav/syndicate_depot/manufacturing)
+"fb" = (
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden,
+/turf/open/misc/asteroid/airless,
+/area/ruin/space/has_grav/syndicate_depot)
 "fc" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
@@ -567,6 +595,11 @@
 /obj/structure/cargo_shelf,
 /turf/open/floor/iron/dark/smooth_large,
 /area/ruin/space/has_grav/syndicate_depot/cargo_bay)
+"fN" = (
+/obj/machinery/vending/imported/yangyu,
+/obj/effect/turf_decal/bot_red,
+/turf/open/floor/iron/dark,
+/area/ruin/space/has_grav/depot_docking_bay)
 "fP" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/components/unary/outlet_injector/on/layer2{
@@ -891,6 +924,22 @@
 "ja" = (
 /turf/open/floor/iron/dark/smooth_large,
 /area/ruin/space/has_grav/syndicate_depot/cargo_bay)
+"jb" = (
+/obj/effect/mapping_helpers/airlock/cutaiwire,
+/obj/machinery/door/airlock/external/glass{
+	name = "Shipbreaking Bay"
+	},
+/obj/effect/mapping_helpers/airlock/access/all/syndicate/general,
+/obj/effect/mapping_helpers/airlock/cyclelink_helper{
+	dir = 8
+	},
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
+/obj/effect/decal/cleanable/dirt,
+/obj/structure/fans/tiny,
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/syndicate_depot/shipbreaking_control)
 "jv" = (
 /obj/effect/turf_decal/sand/plating,
 /obj/effect/turf_decal/stripes/asteroid/line{
@@ -931,6 +980,17 @@
 	},
 /turf/closed/wall/r_wall/syndicate/nodiagonal,
 /area/ruin/space/has_grav/syndicate_depot/engineering)
+"jF" = (
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden,
+/obj/structure/fans/tiny,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
+/obj/machinery/door/airlock/external,
+/obj/effect/mapping_helpers/airlock/access/all/syndicate/general,
+/obj/effect/mapping_helpers/airlock/cutaiwire,
+/obj/effect/mapping_helpers/airlock/cyclelink_helper,
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/depot_docking_bay)
 "jG" = (
 /obj/structure/plasticflaps/opaque,
 /obj/machinery/conveyor{
@@ -1058,6 +1118,13 @@
 /obj/effect/mapping_helpers/airlock/cutaiwire,
 /turf/open/floor/plating,
 /area/ruin/space/has_grav/syndicate_depot/security)
+"kU" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 8
+	},
+/obj/structure/closet/emcloset/anchored,
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/depot_docking_bay)
 "kY" = (
 /obj/structure/displaycase{
 	req_access = list("syndicate_leader");
@@ -1241,6 +1308,12 @@
 "mz" = (
 /turf/closed/wall/r_wall/syndicate/less_bombresist/nodiagonal,
 /area/ruin/space/has_grav/syndicate_depot/vault)
+"mP" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/turf/open/floor/iron/dark,
+/area/ruin/space/has_grav/depot_docking_bay)
 "mS" = (
 /obj/effect/turf_decal/sand/plating,
 /obj/effect/turf_decal/stripes/asteroid/line{
@@ -1516,6 +1589,14 @@
 /obj/machinery/light/directional/north,
 /turf/open/floor/carpet/red,
 /area/ruin/space/has_grav/syndicate_depot/control_room)
+"pO" = (
+/obj/effect/turf_decal/sand/plating,
+/obj/effect/turf_decal/stripes/asteroid/line{
+	dir = 5
+	},
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden,
+/turf/open/floor/plating/airless,
+/area/ruin/space/has_grav/syndicate_depot)
 "pQ" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/structure/table/reinforced/plastitaniumglass,
@@ -1669,6 +1750,13 @@
 /obj/machinery/duct,
 /turf/open/floor/iron/kitchen/small,
 /area/ruin/space/has_grav/syndicate_depot/crew_quarters)
+"rv" = (
+/obj/structure/chair{
+	dir = 4
+	},
+/obj/effect/turf_decal/bot_red,
+/turf/open/floor/iron/dark,
+/area/ruin/space/has_grav/depot_docking_bay)
 "rE" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
@@ -1925,6 +2013,12 @@
 	},
 /turf/open/floor/wood,
 /area/ruin/space/has_grav/syndicate_depot/crew_quarters)
+"tb" = (
+/obj/machinery/atmospherics/components/unary/outlet_injector/on/layer2{
+	dir = 4
+	},
+/turf/open/misc/asteroid/airless,
+/area/ruin/space/has_grav/syndicate_depot)
 "tg" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on{
 	dir = 4
@@ -2415,6 +2509,13 @@
 /obj/structure/closet/radiation,
 /turf/open/floor/iron/smooth_half,
 /area/ruin/space/has_grav/syndicate_depot/engineering)
+"yF" = (
+/obj/machinery/atmospherics/components/unary/vent_pump/on{
+	dir = 4
+	},
+/obj/structure/closet/emcloset/anchored,
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/depot_docking_bay)
 "yI" = (
 /obj/machinery/door/poddoor/shutters/preopen{
 	id = "syndicate_depot_lockdown"
@@ -2495,6 +2596,9 @@
 /obj/effect/mapping_helpers/airlock/cutaiwire,
 /turf/open/floor/iron/dark,
 /area/ruin/space/has_grav/syndicate_depot/hydroponics)
+"zk" = (
+/turf/closed/mineral/random/high_chance,
+/area/ruin/space/has_grav/depot_docking_bay)
 "zl" = (
 /obj/effect/turf_decal/sand/plating,
 /obj/effect/turf_decal/stripes/asteroid/line{
@@ -2668,7 +2772,9 @@
 /turf/open/floor/catwalk_floor/iron_smooth,
 /area/ruin/space/has_grav/syndicate_depot/cargo_bay)
 "Bc" = (
-/obj/machinery/power/smes/super/full,
+/obj/machinery/power/smes/super/full{
+	output_level = 100000
+	},
 /obj/structure/cable,
 /turf/open/floor/iron/dark/smooth_large,
 /area/ruin/space/has_grav/syndicate_depot/engineering)
@@ -2742,6 +2848,12 @@
 "BW" = (
 /turf/closed/wall/mineral/plastitanium/explosive,
 /area/ruin/space/has_grav/syndicate_depot/cargo_bay)
+"BX" = (
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
+/turf/open/floor/iron/dark,
+/area/ruin/space/has_grav/depot_docking_bay)
 "BZ" = (
 /obj/machinery/atmospherics/components/binary/pump/off/general/visible/layer4{
 	dir = 4
@@ -2755,6 +2867,24 @@
 	},
 /turf/open/floor/mineral/plastitanium,
 /area/ruin/space/has_grav/syndicate_depot/shipbreaking_control)
+"Cn" = (
+/obj/structure/cable,
+/obj/structure/closet/crate/freezer,
+/obj/item/storage/medkit/frontier/stocked,
+/obj/item/reagent_containers/cup/glass/waterbottle/large,
+/obj/item/reagent_containers/cup/glass/waterbottle/large,
+/obj/item/reagent_containers/cup/glass/waterbottle/large,
+/obj/item/reagent_containers/cup/glass/waterbottle/large,
+/obj/item/storage/box/foodpack/moth,
+/obj/item/storage/box/foodpack/moth,
+/obj/item/storage/box/foodpack/yangyu,
+/obj/item/storage/box/foodpack/yangyu/beef_rice,
+/obj/item/storage/box/foodpack/yangyu/beef_rice,
+/obj/item/storage/box/foodpack/yangyu,
+/obj/item/storage/box/foodpack/tiziria,
+/obj/item/storage/box/foodpack/tiziria/stir_fry,
+/turf/open/floor/iron/dark,
+/area/ruin/space/has_grav/depot_docking_bay)
 "Cq" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/orange/visible,
 /obj/machinery/atmospherics/components/trinary/mixer/flipped/layer4{
@@ -2805,7 +2935,6 @@
 /obj/effect/turf_decal/tile/brown/anticorner/contrasted{
 	dir = 1
 	},
-/obj/effect/mapping_helpers/airalarm/syndicate_access,
 /obj/machinery/rnd/production/colony_lathe,
 /turf/open/floor/iron,
 /area/ruin/space/has_grav/syndicate_depot/cargo_bay)
@@ -2922,6 +3051,9 @@
 /obj/machinery/light/small/directional/south,
 /turf/open/floor/plating/airless,
 /area/ruin/space/has_grav/syndicate_depot/engineering)
+"DU" = (
+/turf/open/misc/asteroid/airless,
+/area/ruin/space/has_grav/depot_docking_bay)
 "DV" = (
 /obj/structure/sign/warning/vacuum/directional/west,
 /obj/effect/decal/cleanable/dirt,
@@ -2953,6 +3085,15 @@
 /obj/machinery/atmospherics/components/unary/passive_vent,
 /turf/open/floor/engine/o2,
 /area/ruin/space/has_grav/syndicate_depot/engineering)
+"En" = (
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden,
+/obj/machinery/door/airlock/external,
+/obj/effect/mapping_helpers/airlock/access/all/syndicate/general,
+/obj/effect/mapping_helpers/airlock/cutaiwire,
+/obj/effect/mapping_helpers/airlock/cyclelink_helper,
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/depot_docking_bay)
 "Eq" = (
 /obj/machinery/airalarm/directional/east,
 /obj/effect/mapping_helpers/airalarm/syndicate_access,
@@ -2983,6 +3124,9 @@
 /obj/item/card/id/advanced/chameleon,
 /turf/open/floor/plating,
 /area/ruin/space/has_grav/syndicate_depot/cargo_bay)
+"ER" = (
+/turf/open/floor/iron/dark,
+/area/ruin/space/has_grav/depot_docking_bay)
 "ET" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 8
@@ -3107,15 +3251,24 @@
 /turf/closed/wall/rock,
 /area/ruin/space/has_grav/syndicate_depot)
 "Gh" = (
-/obj/docking_port/stationary{
-	height = 16;
-	shuttle_id = "syndicate_depot";
-	name = "Syndicate Depot";
-	width = 16;
-	dwidth = 6
+/obj/machinery/light/directional/west,
+/obj/structure/chair{
+	dir = 4
 	},
-/turf/template_noop,
-/area/template_noop)
+/obj/effect/turf_decal/bot_red,
+/turf/open/floor/iron/dark,
+/area/ruin/space/has_grav/depot_docking_bay)
+"Gi" = (
+/obj/structure/cable,
+/obj/structure/fans/tiny,
+/obj/machinery/door/airlock/external,
+/obj/effect/mapping_helpers/airlock/access/all/syndicate/general,
+/obj/effect/mapping_helpers/airlock/cutaiwire,
+/obj/effect/mapping_helpers/airlock/cyclelink_helper{
+	dir = 1
+	},
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/depot_docking_bay)
 "Gj" = (
 /obj/effect/turf_decal/stripes/line,
 /obj/effect/decal/cleanable/dirt,
@@ -3147,6 +3300,12 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/carpet/grimey,
 /area/ruin/space/has_grav/syndicate_depot/crew_quarters)
+"Gw" = (
+/obj/structure/cable,
+/obj/machinery/light/small/directional/west,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden,
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/depot_docking_bay)
 "Gx" = (
 /obj/effect/turf_decal/siding/wood{
 	dir = 6
@@ -3172,6 +3331,13 @@
 /obj/structure/cargo_shelf,
 /turf/open/floor/mineral/plastitanium,
 /area/ruin/space/has_grav/syndicate_depot/shipbreaking_control)
+"Hv" = (
+/obj/structure/cable,
+/obj/machinery/light/small/directional/east,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/depot_docking_bay)
 "Hx" = (
 /obj/machinery/camera/directional/south{
 	network = list("syndicate_depot");
@@ -3757,20 +3923,8 @@
 /turf/open/floor/catwalk_floor/iron_smooth,
 /area/ruin/space/has_grav/syndicate_depot/cargo_bay)
 "NW" = (
-/obj/effect/mapping_helpers/airlock/cutaiwire,
-/obj/machinery/door/airlock/external/glass{
-	name = "Shipbreaking Bay"
-	},
-/obj/effect/mapping_helpers/airlock/access/all/syndicate/general,
-/obj/effect/mapping_helpers/airlock/cyclelink_helper{
-	dir = 8
-	},
-/obj/structure/cable,
-/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden,
-/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
-/obj/effect/decal/cleanable/dirt,
-/turf/open/floor/plating,
-/area/ruin/space/has_grav/syndicate_depot/shipbreaking_control)
+/turf/closed/wall/r_wall/syndicate/nodiagonal,
+/area/ruin/space/has_grav/depot_docking_bay)
 "Oe" = (
 /turf/closed/wall/r_wall/syndicate/nodiagonal,
 /area/ruin/space/has_grav/syndicate_depot/infirmary)
@@ -3846,6 +4000,11 @@
 /obj/machinery/firealarm/directional/west,
 /turf/open/floor/carpet/red,
 /area/ruin/space/has_grav/syndicate_depot/control_room)
+"Pq" = (
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
+/turf/open/floor/iron/dark,
+/area/ruin/space/has_grav/depot_docking_bay)
 "Pr" = (
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
@@ -3930,6 +4089,16 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/plating,
 /area/ruin/space/has_grav/syndicate_depot/cargo_bay)
+"PV" = (
+/obj/structure/cable,
+/obj/machinery/power/apc/auto_name/directional/north,
+/obj/effect/mapping_helpers/apc/syndicate_access,
+/obj/effect/mapping_helpers/apc/cut_AI_wire,
+/obj/effect/mapping_helpers/apc/full_charge,
+/obj/effect/mapping_helpers/apc/cell_10k,
+/obj/effect/mapping_helpers/apc/unlocked,
+/turf/open/floor/iron/dark,
+/area/ruin/space/has_grav/depot_docking_bay)
 "PX" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/item/bedsheet/nanotrasen,
@@ -3961,6 +4130,18 @@
 /obj/machinery/rnd/production/circuit_imprinter/offstation,
 /turf/open/floor/iron/dark/smooth_large,
 /area/ruin/space/has_grav/syndicate_depot/manufacturing)
+"Qw" = (
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
+/obj/machinery/door/airlock/external,
+/obj/effect/mapping_helpers/airlock/access/all/syndicate/general,
+/obj/effect/mapping_helpers/airlock/cutaiwire,
+/obj/effect/mapping_helpers/airlock/cyclelink_helper{
+	dir = 1
+	},
+/turf/open/floor/plating,
+/area/ruin/space/has_grav/depot_docking_bay)
 "Qx" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
@@ -3970,6 +4151,11 @@
 	},
 /turf/open/floor/iron,
 /area/ruin/space/has_grav/syndicate_depot/cargo_bay)
+"Qy" = (
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden,
+/turf/open/floor/iron/dark,
+/area/ruin/space/has_grav/depot_docking_bay)
 "Qz" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/turf_decal/stripes/corner{
@@ -4214,6 +4400,14 @@
 /obj/structure/fans/tiny,
 /turf/open/floor/plating,
 /area/ruin/space/has_grav/syndicate_depot/engineering)
+"SQ" = (
+/obj/effect/turf_decal/sand/plating,
+/obj/effect/turf_decal/stripes/asteroid/line{
+	dir = 9
+	},
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
+/turf/open/floor/plating/airless,
+/area/ruin/space/has_grav/syndicate_depot)
 "SU" = (
 /turf/closed/wall/r_wall/syndicate/nodiagonal,
 /area/ruin/space/has_grav/syndicate_depot/engineering)
@@ -4360,6 +4554,14 @@
 	},
 /turf/open/floor/iron,
 /area/ruin/space/has_grav/syndicate_depot/hallway)
+"UQ" = (
+/obj/machinery/power/smes/super/full{
+	output_attempt = 0
+	},
+/obj/structure/cable,
+/obj/machinery/light/directional/east,
+/turf/open/floor/iron/dark,
+/area/ruin/space/has_grav/depot_docking_bay)
 "UW" = (
 /obj/machinery/light/small/directional/north,
 /obj/effect/decal/cleanable/dirt,
@@ -4433,6 +4635,24 @@
 /obj/item/reagent_containers/condiment/sugar,
 /turf/open/floor/iron/kitchen/small,
 /area/ruin/space/has_grav/syndicate_depot/crew_quarters)
+"Vo" = (
+/obj/effect/turf_decal/sand/plating,
+/obj/effect/turf_decal/stripes/asteroid/line{
+	dir = 1
+	},
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
+/turf/open/floor/plating/airless,
+/area/ruin/space/has_grav/syndicate_depot)
+"Vr" = (
+/obj/machinery/portable_atmospherics/canister/air,
+/obj/effect/turf_decal/sand/plating,
+/obj/machinery/atmospherics/components/unary/portables_connector{
+	dir = 1
+	},
+/turf/open/floor/plating/airless,
+/area/ruin/space/has_grav/depot_docking_bay)
 "Vv" = (
 /obj/effect/spawner/structure/window/reinforced/plasma/plastitanium,
 /obj/machinery/door/poddoor/shutters/preopen{
@@ -4753,6 +4973,21 @@
 /obj/structure/window/reinforced/spawner/directional/north,
 /turf/open/floor/plating,
 /area/ruin/space/has_grav/syndicate_depot/shipbreaking_control)
+"Yn" = (
+/obj/structure/cable,
+/obj/machinery/power/terminal,
+/obj/structure/closet/crate/internals,
+/obj/item/tank/internals/emergency_oxygen/double,
+/obj/item/tank/internals/emergency_oxygen/double,
+/obj/item/tank/internals/emergency_oxygen/double,
+/obj/item/tank/internals/emergency_oxygen/double,
+/obj/item/tank/internals/emergency_oxygen/double,
+/obj/item/tank/internals/emergency_oxygen/double,
+/obj/item/clothing/mask/gas/syndicate,
+/obj/item/clothing/mask/gas/syndicate,
+/obj/item/clothing/mask/gas/syndicate,
+/turf/open/floor/iron/dark,
+/area/ruin/space/has_grav/depot_docking_bay)
 "Yo" = (
 /obj/effect/turf_decal/stripes/corner{
 	dir = 1
@@ -4830,6 +5065,10 @@
 /obj/structure/fans/tiny/forcefield,
 /turf/open/floor/plating,
 /area/ruin/space/has_grav/syndicate_depot/security)
+"YS" = (
+/obj/structure/cable,
+/turf/open/floor/iron/dark,
+/area/ruin/space/has_grav/depot_docking_bay)
 "YV" = (
 /obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/dark/hidden,
@@ -5050,6 +5289,23 @@ Je
 Je
 Je
 Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 "}
 (2,1,1) = {"
 bp
@@ -5122,6 +5378,23 @@ BF
 BF
 BF
 BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 Je
 Je
 Je
@@ -5212,6 +5485,23 @@ Je
 Je
 Je
 Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 "}
 (4,1,1) = {"
 jP
@@ -5287,6 +5577,23 @@ BF
 BF
 BF
 BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 Je
 Je
 Je
@@ -5374,6 +5681,23 @@ Je
 Je
 Je
 Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 "}
 (6,1,1) = {"
 jP
@@ -5450,6 +5774,23 @@ BF
 BF
 BF
 BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 Je
 Je
 Je
@@ -5536,6 +5877,23 @@ Je
 Je
 Je
 Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 "}
 (8,1,1) = {"
 jP
@@ -5614,6 +5972,23 @@ BF
 BF
 BF
 BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 Je
 Je
 Je
@@ -5698,6 +6073,23 @@ BF
 Je
 Je
 Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 "}
 (10,1,1) = {"
 jP
@@ -5776,6 +6168,23 @@ BF
 BF
 BF
 BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 Je
 Je
 Je
@@ -5860,6 +6269,23 @@ BF
 Je
 Je
 Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 "}
 (12,1,1) = {"
 jP
@@ -5938,6 +6364,23 @@ BF
 BF
 BF
 BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 Je
 Je
 Je
@@ -6022,6 +6465,23 @@ BF
 Je
 Je
 Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 "}
 (14,1,1) = {"
 jP
@@ -6101,6 +6561,23 @@ BF
 BF
 BF
 BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 Je
 Je
 "}
@@ -6184,6 +6661,23 @@ BF
 BF
 Je
 Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 "}
 (16,1,1) = {"
 jP
@@ -6265,6 +6759,23 @@ BF
 BF
 Je
 Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 "}
 (17,1,1) = {"
 jP
@@ -6302,7 +6813,7 @@ BF
 BF
 Xc
 Xc
-NW
+jb
 Xc
 Xc
 Xb
@@ -6344,6 +6855,23 @@ BF
 BF
 BF
 BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 Je
 Je
 "}
@@ -6427,6 +6955,23 @@ BF
 BF
 Je
 Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 "}
 (19,1,1) = {"
 bp
@@ -6507,6 +7052,23 @@ BF
 BF
 BF
 BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 Je
 "}
 (20,1,1) = {"
@@ -6589,6 +7151,23 @@ BF
 BF
 BF
 Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 "}
 (21,1,1) = {"
 jP
@@ -6669,6 +7248,23 @@ BF
 BF
 BF
 BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 Je
 "}
 (22,1,1) = {"
@@ -6751,6 +7347,23 @@ BF
 BF
 BF
 BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 "}
 (23,1,1) = {"
 bp
@@ -6832,6 +7445,23 @@ BF
 BF
 BF
 BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 "}
 (24,1,1) = {"
 jP
@@ -6913,6 +7543,23 @@ BF
 BF
 BF
 BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 "}
 (25,1,1) = {"
 jP
@@ -6993,6 +7640,23 @@ BF
 BF
 BF
 BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 Je
 "}
 (26,1,1) = {"
@@ -7075,6 +7739,23 @@ BF
 BF
 BF
 Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 "}
 (27,1,1) = {"
 bp
@@ -7155,6 +7836,23 @@ BF
 BF
 BF
 BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 Je
 "}
 (28,1,1) = {"
@@ -7237,6 +7935,23 @@ BF
 BF
 BF
 Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 "}
 (29,1,1) = {"
 Je
@@ -7317,6 +8032,23 @@ BF
 BF
 BF
 BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 Je
 "}
 (30,1,1) = {"
@@ -7399,6 +8131,23 @@ BF
 BF
 BF
 Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 "}
 (31,1,1) = {"
 Je
@@ -7479,6 +8228,23 @@ BF
 BF
 BF
 BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 Je
 "}
 (32,1,1) = {"
@@ -7561,6 +8327,23 @@ et
 BF
 BF
 Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 "}
 (33,1,1) = {"
 Je
@@ -7642,6 +8425,23 @@ et
 BF
 BF
 BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 "}
 (34,1,1) = {"
 Je
@@ -7723,6 +8523,23 @@ et
 BF
 BF
 BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 "}
 (35,1,1) = {"
 Je
@@ -7804,6 +8621,23 @@ et
 et
 BF
 BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 "}
 (36,1,1) = {"
 Je
@@ -7885,6 +8719,23 @@ et
 et
 BF
 BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 "}
 (37,1,1) = {"
 Je
@@ -7966,6 +8817,23 @@ et
 et
 BF
 BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 "}
 (38,1,1) = {"
 Je
@@ -7997,7 +8865,7 @@ Je
 Je
 Je
 Je
-Gh
+Je
 PN
 et
 et
@@ -8047,6 +8915,23 @@ et
 et
 BF
 BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 "}
 (39,1,1) = {"
 Je
@@ -8128,6 +9013,23 @@ et
 et
 BF
 BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 "}
 (40,1,1) = {"
 Je
@@ -8209,6 +9111,23 @@ et
 et
 BF
 BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 "}
 (41,1,1) = {"
 Je
@@ -8290,6 +9209,23 @@ et
 BF
 BF
 BF
+BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 "}
 (42,1,1) = {"
 Je
@@ -8371,6 +9307,23 @@ et
 BF
 BF
 BF
+BF
+BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 "}
 (43,1,1) = {"
 Je
@@ -8451,6 +9404,23 @@ BF
 BF
 BF
 BF
+BF
+BF
+BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 Je
 "}
 (44,1,1) = {"
@@ -8532,6 +9502,23 @@ BF
 BF
 BF
 BF
+BF
+BF
+BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 Je
 "}
 (45,1,1) = {"
@@ -8609,11 +9596,28 @@ hq
 hq
 et
 et
-BF
-BF
-BF
-BF
-BF
+zk
+zk
+zk
+zk
+zk
+zk
+zk
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 "}
 (46,1,1) = {"
 Je
@@ -8689,12 +9693,29 @@ hq
 hq
 bc
 et
-et
-BF
-BF
-BF
-BF
-BF
+DU
+DU
+NW
+NW
+NW
+NW
+NW
+zk
+zk
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 "}
 (47,1,1) = {"
 Je
@@ -8769,12 +9790,29 @@ Oe
 hq
 et
 et
-et
-BF
-BF
-BF
-BF
-BF
+tb
+NW
+NW
+NW
+rv
+Gh
+fN
+NW
+zk
+zk
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 Je
 "}
 (48,1,1) = {"
@@ -8850,12 +9888,29 @@ Oe
 hq
 et
 et
-et
-BF
-BF
-BF
-BF
-BF
+SQ
+NW
+yF
+NW
+PV
+mP
+ER
+NW
+NW
+NW
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 Je
 "}
 (49,1,1) = {"
@@ -8931,12 +9986,29 @@ hq
 lH
 uf
 et
-et
-BF
-BF
-BF
-BF
-BF
+Vo
+jF
+Hv
+Qw
+BX
+Pq
+Qy
+En
+Gw
+Gi
+cW
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 Je
 "}
 (50,1,1) = {"
@@ -9012,12 +10084,29 @@ hq
 et
 et
 et
-et
-BF
-BF
-BF
-BF
-BF
+pO
+NW
+NW
+NW
+eI
+bX
+YS
+NW
+kU
+NW
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 Je
 "}
 (51,1,1) = {"
@@ -9093,12 +10182,29 @@ hq
 et
 et
 et
-BF
-BF
-BF
-BF
-BF
-BF
+fb
+Vr
+zk
+NW
+Yn
+UQ
+Cn
+NW
+NW
+NW
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 Je
 "}
 (52,1,1) = {"
@@ -9173,12 +10279,29 @@ hq
 hq
 et
 et
+et
+et
 BF
-BF
-BF
-BF
-BF
-BF
+zk
+NW
+NW
+NW
+NW
+NW
+zk
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 Je
 Je
 "}
@@ -9254,13 +10377,30 @@ hq
 bc
 et
 et
+et
 BF
 BF
-BF
-BF
-BF
-BF
-BF
+zk
+zk
+zk
+zk
+zk
+zk
+zk
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 Je
 "}
 (54,1,1) = {"
@@ -9341,6 +10481,23 @@ BF
 BF
 BF
 BF
+BF
+BF
+BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 Je
 Je
 "}
@@ -9422,6 +10579,23 @@ BF
 BF
 BF
 BF
+BF
+BF
+BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 Je
 Je
 "}
@@ -9502,6 +10676,23 @@ BF
 BF
 BF
 BF
+BF
+BF
+BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 Je
 Je
 Je
@@ -9586,6 +10777,23 @@ Je
 Je
 Je
 Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 "}
 (58,1,1) = {"
 Je
@@ -9661,6 +10869,23 @@ BF
 BF
 BF
 BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 Je
 Je
 Je
@@ -9748,6 +10973,23 @@ Je
 Je
 Je
 Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 "}
 (60,1,1) = {"
 Je
@@ -9816,6 +11058,23 @@ Je
 BF
 BF
 BF
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
+Je
 Je
 Je
 Je

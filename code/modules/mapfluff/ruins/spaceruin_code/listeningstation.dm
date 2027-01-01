@@ -1,4 +1,4 @@
-///Papers used in The Listening Station ruin.
+///Papers used in The Listening Station ruin. This is now technically cruft but I'll leave it so the old version can be re-added later or maybe an empty spaceruin like the ancient ass older listening post
 
 /obj/item/paper/fluff/ruins/listeningstation/reports
 	default_raw_text = "Nothing of interest to report."
