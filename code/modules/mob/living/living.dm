@@ -13,9 +13,7 @@
 	diag_hud.add_atom_to_hud(src)
 	faction += "[REF(src)]"
 	GLOB.mob_living_list += src
-	var/datum/controller/subsystem/mobs/subsystem = SSmobs
-	if(life_subsystem_type)
-		subsystem = locate(life_subsystem_type) in Master.subsystems
+	var/datum/controller/subsystem/mobs/subsystem = get_clientless_subsystem()
 	START_PROCESSING(subsystem, src)
 
 	SSpoints_of_interest.make_point_of_interest(src)
@@ -48,9 +46,7 @@
 
 	remove_from_all_data_huds()
 	GLOB.mob_living_list -= src
-	var/datum/controller/subsystem/mobs/subsystem = SSmobs
-	if(life_subsystem_type)
-		subsystem = locate(life_subsystem_type) in Master.subsystems
+	var/datum/controller/subsystem/mobs/subsystem = get_clientless_subsystem()
 	STOP_PROCESSING(subsystem, src)
 	GLOB.infected_contact_mobs -= src
 	clear_pathogen_image()
@@ -2671,11 +2667,16 @@ GLOBAL_LIST_EMPTY(fire_appearances)
 	log_admin("[key_name(admin)] gave a guardian spirit controlled by [guardian_client] to [src].")
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "Give Guardian Spirit")
 
+/mob/living/proc/get_clientless_subsystem()
+	if(!life_subsystem_type)
+		return SSmobs
+	return locate(life_subsystem_type) in Master.subsystems
+
 /// Switches this mob to processing as a cliented mob, instead of whatever subsystem it's currently using.
 /mob/living/proc/process_as_cliented_mob()
 	if(QDELETED(src))
 		return
-	var/datum/controller/subsystem/mobs/clientless_subsystem = locate(life_subsystem_type) in Master.subsystems
+	var/datum/controller/subsystem/mobs/clientless_subsystem = get_clientless_subsystem()
 	if(!clientless_subsystem)
 		return
 	STOP_PROCESSING(clientless_subsystem, src)
@@ -2685,7 +2686,7 @@ GLOBAL_LIST_EMPTY(fire_appearances)
 /mob/living/proc/process_as_clientless_mob()
 	if(QDELETED(src))
 		return
-	var/datum/controller/subsystem/mobs/clientless_subsystem = locate(life_subsystem_type) in Master.subsystems
+	var/datum/controller/subsystem/mobs/clientless_subsystem = get_clientless_subsystem()
 	if(!clientless_subsystem)
 		return
 	STOP_PROCESSING(SSclient_mobs, src)
