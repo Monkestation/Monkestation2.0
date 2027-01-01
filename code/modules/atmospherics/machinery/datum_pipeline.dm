@@ -143,15 +143,18 @@
 		if(reference_pipe.parent)
 			merge(reference_pipe.parent)
 		reference_pipe.parent = src
+		if(!members.Find(reference_pipe))
+			members += reference_pipe
+			air.volume += reference_pipe.volume
 		var/list/adjacent = reference_pipe.pipeline_expansion()
 		for(var/obj/machinery/atmospherics/pipe/adjacent_pipe in adjacent)
 			if(adjacent_pipe.parent == src)
 				continue
 			var/datum/pipeline/parent_pipeline = adjacent_pipe.parent
+			if(!parent_pipeline)
+				qdel(src)
+				return
 			merge(parent_pipeline)
-		if(!members.Find(reference_pipe))
-			members += reference_pipe
-			air.volume += reference_pipe.volume
 
 /datum/pipeline/proc/merge(datum/pipeline/parent_pipeline)
 	if(parent_pipeline == src)

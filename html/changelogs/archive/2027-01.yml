@@ -1,0 +1,24 @@
+2027-01-01:
+  Aliceee2ch:
+  - bugfix: Using a wrench or crowbar on the ectoscopic sniffer no longer damages
+      it outside of combat mode.
+  - bugfix: Omega soap and homemade soap now sell for their own prices in cargo instead
+      of the regular soap price.
+  EnterTheJake:
+  - bugfix: Connecting a pipe to a line that was just broken no longer makes gas vanish
+      and cause a runtime.
+  - bugfix: Breath masks and tanks attached to operating tables no longer disappear
+      when the table is deconstructed or destroyed.
+  - bugfix: Being picked up while polymorphed no longer deletes you.
+  - bugfix: The rapid construction fabricator accepts material sheets again when it
+      isn't linked to an ore silo.
+  - bugfix: Legendary smiths can now upgrade forges.
+  - bugfix: Less skilled smiths no longer downgrade a forge by clicking it.
+  - spellcheck: Raw crab and raw pork cutlets no longer have "raw" in their name twice.
+  - spellcheck: The chicken grinder no longer calls itself a gibber.
+  Runian:
+  - bugfix: Holosign creators can now no longer create infinite holosigns.
+  SmArtKar:
+  - bugfix: Recalling a lantern wisp now properly removes its effects from you.
+  SpeebusDaGeebus:
+  - rscadd: Added syndicate plant disks to lavaland listening post & depot

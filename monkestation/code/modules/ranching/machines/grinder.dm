@@ -58,13 +58,13 @@
 			to_chat(user, "<span class='warning'>[C] is attached to something!</span>")
 			return
 
-		user.visible_message("<span class='danger'>[user] starts to put [C] into the gibber!</span>")
+		user.visible_message("<span class='danger'>[user] starts to put [C] into [src]!</span>")
 
 		add_fingerprint(user)
 
 		if(do_after(user, 1 SECONDS, target = src))
 			if(C && user.pulling == C && !C.buckled)
-				user.visible_message("<span class='danger'>[user] stuffs [C] into the gibber!</span>")
+				user.visible_message("<span class='danger'>[user] stuffs [C] into [src]!</span>")
 				C.forceMove(src)
 				update_icon()
 	else
