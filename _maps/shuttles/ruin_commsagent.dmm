@@ -1787,7 +1787,8 @@
 /obj/effect/decal/cleanable/dirt,
 /obj/machinery/light/directional/north,
 /obj/machinery/recharge_station,
-/turf/open/floor/iron/dark,
+/obj/effect/turf_decal/bot_red,
+/turf/open/floor/iron/dark/textured_large,
 /area/shuttle/ruin/commsagent/hallway)
 "Ny" = (
 /obj/structure/window/reinforced/plasma/spawner/directional/south,
