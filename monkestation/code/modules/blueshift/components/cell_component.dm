@@ -122,6 +122,9 @@ component_cell_out_of_charge/component_cell_removed proc using loc where necessa
 			to_chat(user, span_danger("The cell inside [equipment] does not have enough charge to perform this action!"))
 		return COMPONENT_NO_CHARGE
 
+	if(check_only)
+		return COMPONENT_POWER_SUCCESS
+
 	if(!inserted_cell.use(use_amount))
 		inserted_cell.update_appearance()  //Updates the attached cell sprite - Why does this not happen in cell.use?
 		if(user)

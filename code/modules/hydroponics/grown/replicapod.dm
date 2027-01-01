@@ -50,6 +50,7 @@
 	var/blood_gender
 	var/blood_type
 	var/list/features
+	var/list/limb_markings
 	var/factions
 	var/list/quirks
 	var/sampleDNA
@@ -88,6 +89,7 @@
 	blood_gender = blood.data["gender"]
 	blood_type = blood.data["blood_type"]
 	features = blood.data["features"]
+	limb_markings = blood.data["limb_markings"]
 	factions = blood.data["factions"]
 	quirks = blood.data["quirks"]
 	sampleDNA = blood.data["blood_DNA"]
@@ -107,7 +109,9 @@
 	blood_gender = null
 	blood_type = null
 	features = null
+	limb_markings = null
 	factions = null
+	quirks = null
 	sampleDNA = null
 	contains_sample = FALSE
 
@@ -210,7 +214,7 @@
 
 	for(var/V in quirks)
 		new V(podman)
-	podman.hardset_dna(null, null, null, podman.real_name, blood_type, new /datum/species/pod, features) // Discard SE's and UI's, podman cloning is inaccurate, and always make them a podman
+	podman.hardset_dna(null, null, null, podman.real_name, blood_type, new /datum/species/pod, features, new_limb_markings = limb_markings) // Discard SE's and UI's, podman cloning is inaccurate, and always make them a podman
 	podman.set_cloned_appearance()
 
 	//Get the most plentiful reagent, if there's none: get water

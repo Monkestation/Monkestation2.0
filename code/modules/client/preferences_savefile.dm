@@ -350,6 +350,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	var/list/save_data = savefile.get_entry(tree_key)
 	var/needs_update = save_data_needs_update(save_data)
 	var/needs_update_monkestation = save_data_needs_update_monkestation(save_data) //MONKESTATION ADDITION - Modular updates
+	limb_markings = sanitize_limb_markings(save_data?["limb_markings"])
 	if(needs_update == -2 || needs_update_monkestation == -2) //fatal, can't load any data //MONKESTATION EDIT - Modular updates
 		return FALSE
 
@@ -432,6 +433,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 	//Quirks
 	save_data["all_quirks"] = all_quirks
+
+	save_data["limb_markings"] = limb_markings
 
 	save_character_monkestation(save_data)
 

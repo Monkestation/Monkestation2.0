@@ -39,6 +39,8 @@ GLOBAL_LIST_INIT(total_uf_len_by_block, populate_total_uf_len_by_block())
 	/// Note if you set these manually, and do not update [unique_features] afterwards, it will likely be reset.
 	/// Anime implants are also there for the sake of snowflake transformation handling
 	var/list/features = list(FEATURE_MUTANT_COLOR = "#FFFFFF", FEATURE_ANIME_TOP = "None", FEATURE_ANIME_MIDDLE = "None", FEATURE_ANIME_BOTTOM = "None", FEATURE_ANIME_HALO = "None")
+	/// Body zone to an ordered list of limb markings, each list("name" = marking name, "color" = color, "glow" = TRUE/FALSE). Later entries draw on top
+	var/list/limb_markings = list()
 	///Stores the hashed values of the person's non-human features
 	var/unique_features
 	///Stores the real name of the person who originally got this dna datum. Used primarily for changelings
@@ -92,6 +94,7 @@ GLOBAL_LIST_INIT(total_uf_len_by_block, populate_total_uf_len_by_block())
 	new_dna.unique_identity = unique_identity
 	new_dna.unique_features = unique_features
 	new_dna.features = features.Copy()
+	new_dna.limb_markings = deep_copy_list(limb_markings)
 	new_dna.color_palettes = list()
 	for(var/palette_type, value in color_palettes)
 		var/datum/color_palette/palette = value
@@ -459,10 +462,13 @@ GLOBAL_LIST_INIT(total_uf_len_by_block, populate_total_uf_len_by_block())
 		return TRUE
 
 /// Sets the DNA of the mob to the given DNA.
-/mob/living/carbon/human/proc/hardset_dna(unique_identity, list/mutation_index, list/default_mutation_genes, newreal_name, newblood_type, datum/species/mrace, newfeatures, list/mutations, force_transfer_mutations)
+/mob/living/carbon/human/proc/hardset_dna(unique_identity, list/mutation_index, list/default_mutation_genes, newreal_name, newblood_type, datum/species/mrace, newfeatures, list/mutations, force_transfer_mutations, list/new_limb_markings)
 	if(newfeatures)
 		dna.features = newfeatures
 		dna.generate_unique_features()
+
+	if(new_limb_markings)
+		dna.limb_markings = deep_copy_list(new_limb_markings)
 
 	if(mrace)
 		var/datum/species/newrace = new mrace.type
@@ -488,7 +494,7 @@ GLOBAL_LIST_INIT(total_uf_len_by_block, populate_total_uf_len_by_block())
 			dna.default_mutation_genes = mutation_index.Copy()
 		domutcheck()
 
-	if(mrace || newfeatures || unique_identity)
+	if(mrace || newfeatures || unique_identity || new_limb_markings)
 		update_body(is_creating = TRUE)
 		update_mutations_overlay()
 

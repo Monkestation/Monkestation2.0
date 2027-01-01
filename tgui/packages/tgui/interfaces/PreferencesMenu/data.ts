@@ -219,6 +219,7 @@ export type PreferencesMenuData = {
   selected_antags: string[];
 
   active_slot: number;
+  show_job_clothes: BooleanLike;
   name_to_use: string;
 
   user_is_donator: BooleanLike;
@@ -232,6 +233,20 @@ export type PreferencesMenuData = {
   available_items: string[];
 
   channels: Channel[];
+  limb_markings: Partial<Record<string, LimbMarking[]>>;
+};
+
+export type LimbMarking = {
+  name: string;
+  color: string;
+  glow: BooleanLike;
+};
+
+export type LimbMarkingsInfo = {
+  markings_by_zone: Record<string, string[]>;
+  icons: Record<string, string>;
+  presets: string[];
+  max_per_zone: number;
 };
 
 export type LoadoutData = {
@@ -271,6 +286,7 @@ export type ServerData = {
     personality_incompatibilities: Record<string, string[]>;
   };
   loadout: LoadoutInfo;
+  limb_markings: LimbMarkingsInfo;
   random: {
     randomizable: string[];
   };

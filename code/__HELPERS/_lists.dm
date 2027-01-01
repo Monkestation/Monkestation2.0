@@ -888,7 +888,9 @@
 		if(islist(key))
 			key = deep_copy_list(key)
 			.[i] = key
-			.[key] = value
+			// a plain list(list(...)) entry has no value, and writing null would make the copy associative
+			if(!isnull(value))
+				.[key] = value
 
 /// A version of deep_copy_list that actually supports associative list nesting: list(list(list("a" = "b"))) will actually copy correctly.
 /proc/deep_copy_list_alt(list/inserted_list)

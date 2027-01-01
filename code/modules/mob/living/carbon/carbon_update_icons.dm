@@ -682,12 +682,14 @@ GLOBAL_LIST_EMPTY(masked_leg_icons_cache)
 		return
 	. = list()
 
+	// a husked image carries a freshly made /icon, which stringifies to "/icon" and would share one cache entry with every other husked image of the same state name
+	var/cacheable = !istype(limb_overlay.icon, /icon)
 	var/icon_cache_key = "[limb_overlay.icon]-[limb_overlay.icon_state]-[body_zone]"
 	var/icon/new_leg_icon
 	var/icon/new_leg_icon_lower
 
 	//in case we do not have a cached version of the two cropped icons for this key, we have to create it
-	if(!GLOB.masked_leg_icons_cache[icon_cache_key])
+	if(!cacheable || !GLOB.masked_leg_icons_cache[icon_cache_key])
 		var/icon/leg_crop_mask = (body_zone == BODY_ZONE_R_LEG ? icon('icons/mob/leg_masks.dmi', "right_leg") : icon('icons/mob/leg_masks.dmi', "left_leg"))
 		var/icon/leg_crop_mask_lower = (body_zone == BODY_ZONE_R_LEG ? icon('icons/mob/leg_masks.dmi', "right_leg_lower") : icon('icons/mob/leg_masks.dmi', "left_leg_lower"))
 
@@ -697,9 +699,11 @@ GLOBAL_LIST_EMPTY(masked_leg_icons_cache)
 		new_leg_icon_lower = icon(limb_overlay.icon, limb_overlay.icon_state)
 		new_leg_icon_lower.Blend(leg_crop_mask_lower, ICON_MULTIPLY)
 
-		GLOB.masked_leg_icons_cache[icon_cache_key] = list(new_leg_icon, new_leg_icon_lower)
-	new_leg_icon = GLOB.masked_leg_icons_cache[icon_cache_key][1]
-	new_leg_icon_lower = GLOB.masked_leg_icons_cache[icon_cache_key][2]
+		if(cacheable)
+			GLOB.masked_leg_icons_cache[icon_cache_key] = list(new_leg_icon, new_leg_icon_lower)
+	else
+		new_leg_icon = GLOB.masked_leg_icons_cache[icon_cache_key][1]
+		new_leg_icon_lower = GLOB.masked_leg_icons_cache[icon_cache_key][2]
 
 	//this could break layering in oddjob cases, but i'm sure it will work fine most of the time... right?
 	var/mutable_appearance/new_leg_appearance = new(limb_overlay)

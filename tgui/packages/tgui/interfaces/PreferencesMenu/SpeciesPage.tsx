@@ -10,7 +10,6 @@ import {
   Stack,
   Tooltip,
 } from '../../components';
-import { CharacterPreview } from '../common/CharacterPreview';
 import {
   createSetPreference,
   Food,
@@ -19,6 +18,7 @@ import {
   type ServerData,
   type Species,
 } from './data';
+import { PreferencesPreview } from './PreferencesPreview';
 import { ServerPreferencesFetcher } from './ServerPreferencesFetcher';
 
 const FOOD_ICONS = {
@@ -313,7 +313,7 @@ const SpeciesPageInner = (props: {
                 </Stack.Item>
 
                 <Stack.Item width="30%">
-                  <CharacterPreview
+                  <PreferencesPreview
                     id={data.character_preview_view}
                     height="100%"
                   />

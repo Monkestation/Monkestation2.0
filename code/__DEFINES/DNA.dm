@@ -304,3 +304,10 @@ GLOBAL_LIST_INIT(organ_process_order, list(
 #define SPECIES_POSITIVE_PERK "positive"
 #define SPECIES_NEGATIVE_PERK "negative"
 #define SPECIES_NEUTRAL_PERK "neutral"
+
+/// How many limb markings fit on one limb
+#define MAX_LIMB_MARKINGS 3
+/// A limb marking whose default color is the character's mutant color
+#define LIMB_MARKING_COLOR_PRIMARY "primary"
+/// A limb marking whose default color is the character's secondary mutant color
+#define LIMB_MARKING_COLOR_SECONDARY "secondary"

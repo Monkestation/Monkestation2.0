@@ -11,6 +11,6 @@
 	return "Normal"
 
 /datum/preference/choiced/body_height/apply_to_human(mob/living/carbon/human/target, value)
-	if(isdummy(target))
+	if(isdummy(target) && !istype(target, /mob/living/carbon/human/dummy/extra_tall))
 		return
 	target.set_mob_height(GLOB.body_heights[value])
