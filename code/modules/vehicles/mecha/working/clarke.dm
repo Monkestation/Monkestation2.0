@@ -1,12 +1,12 @@
 ///Lavaproof, fireproof, fast mech with low armor and higher energy consumption, cannot strafe and has an internal ore box.
 /obj/vehicle/sealed/mecha/clarke
-	desc = "Combining man and machine for a better, stronger engineer. Can even resist lava!"
+	desc = "Combining man and machine for a better, stronger miner. Can even resist lava! Due to its tracks it cannot strafe."
 	name = "\improper Clarke"
 	icon = 'icons/mob/rideables/mecha.dmi'
 	icon_state = "clarke"
 	base_icon_state = "clarke"
 	max_temperature = 65000
-	max_integrity = 200
+	max_integrity = 250
 	movedelay = 1.25
 	encumbrance_gap = 1.6
 	resistance_flags = LAVA_PROOF | FIRE_PROOF | ACID_PROOF
@@ -16,14 +16,14 @@
 	equip_by_category = list(
 		MECHA_L_ARM = null,
 		MECHA_R_ARM = null,
-		MECHA_UTILITY = list(/obj/item/mecha_parts/mecha_equipment/orebox_manager),
+		MECHA_UTILITY = list(/obj/item/mecha_parts/mecha_equipment/orebox_manager, /obj/item/mecha_parts/mecha_equipment/medical/sleeper/clarke),
 		MECHA_POWER = list(),
 		MECHA_ARMOR = list(),
 	)
 	max_equip_by_category = list(
 		MECHA_L_ARM = 1,
 		MECHA_R_ARM = 1,
-		MECHA_UTILITY = 5,
+		MECHA_UTILITY = 6,
 		MECHA_POWER = 1,
 		MECHA_ARMOR = 1,
 	)
@@ -36,7 +36,7 @@
 	pivot_step = TRUE
 
 /datum/armor/mecha_clarke
-	melee = 20
+	melee = 40
 	bullet = 10
 	laser = 20
 	energy = 10
@@ -56,13 +56,14 @@
 /obj/vehicle/sealed/mecha/clarke/generate_actions()
 	. = ..()
 	initialize_passenger_action_type(/datum/action/vehicle/sealed/mecha/mech_search_ruins)
+	initialize_passenger_action_type(/datum/action/vehicle/sealed/mecha/clarke_scoop_body)
 
 //Ore Box Controls
 
 ///Special equipment for the Clarke mech, handles moving ore without giving the mech a hydraulic clamp and cargo compartment.
 /obj/item/mecha_parts/mecha_equipment/orebox_manager
 	name = "ore storage module"
-	desc = "An automated ore box management device."
+	desc = "An automated ore box management device, complete with a built-in boulder processor."
 	icon_state = "mecha_bin"
 	equipment_slot = MECHA_UTILITY
 	detachable = FALSE
@@ -105,6 +106,45 @@
 		playsound(chassis, 'sound/items/weapons/tap.ogg', 50, TRUE)
 		log_message("Dumped [cached_ore_box].", LOG_MECHA)
 		return TRUE
+
+/obj/item/mecha_parts/mecha_equipment/medical/sleeper/clarke
+	desc = "A mounted sleeper that stabilizes patients."
+	icon_state = "mecha_sleeper_miner"
+	equipment_slot = MECHA_UTILITY
+	detachable = FALSE
+	movedelay = 0
+
+/obj/item/mecha_parts/mecha_equipment/medical/sleeper/clarke/detach(atom/moveto)
+	go_out()
+	return ..()
+
+/obj/item/mecha_parts/mecha_equipment/medical/sleeper/clarke/process(seconds_per_tick)
+	. = ..()
+	if(. || !patient)
+		return
+	if(patient.health <= 0)
+		patient.adjustOxyLoss(-2 * seconds_per_tick)
+	if(patient.stat == DEAD && !patient.reagents.has_reagent(/datum/reagent/toxin/formaldehyde))
+		patient.reagents.add_reagent(/datum/reagent/toxin/formaldehyde, 3)
+
+/datum/action/vehicle/sealed/mecha/clarke_scoop_body
+	name = "Pick up body"
+	desc = "Activate to pick up a nearby body."
+	button_icon = 'icons/obj/devices/mecha_equipment.dmi'
+	button_icon_state = "mecha_sleeper_miner"
+
+/datum/action/vehicle/sealed/mecha/clarke_scoop_body/Trigger(trigger_flags)
+	if(!..())
+		return
+	var/obj/item/mecha_parts/mecha_equipment/medical/sleeper/clarke/sleeper = locate() in chassis
+	if(!sleeper)
+		chassis.balloon_alert(owner, "no sleeper!")
+		return
+	for(var/mob/living/carbon/human/body in range(1, chassis))
+		if(!chassis.Adjacent(body) || !(get_dir(chassis, body) & chassis.dir))
+			continue
+		sleeper.action(owner, body)
+		return
 
 #define SEARCH_COOLDOWN (1 MINUTES)
 

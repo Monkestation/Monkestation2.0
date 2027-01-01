@@ -12,7 +12,6 @@
 		"cooldownmod",
 		"damagemod",
 		"drill",
-		"mecha_kineticgun",
 		"mining_equipment_vendor",
 		"ore_redemption",
 		"plasmacutter",

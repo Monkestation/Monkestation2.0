@@ -30,10 +30,14 @@
 		return
 	for(var/obj/item/borg/upgrade/modkit/modkit_upgrade as anything in kinetic_gun?.modkits)
 		modkit_upgrade.projectile_prehit(src, target, kinetic_gun)
-	if(!pressure_decrease_active && !lavaland_equipment_pressure_check(get_turf(target)))
-		name = "weakened [name]"
-		damage = damage * pressure_decrease
-		pressure_decrease_active = TRUE
+	check_pressure_decrease(target)
+
+/obj/projectile/kinetic/proc/check_pressure_decrease(atom/location)
+	if(pressure_decrease_active || lavaland_equipment_pressure_check(get_turf(location)))
+		return
+	name = "weakened [name]"
+	damage = damage * pressure_decrease
+	pressure_decrease_active = TRUE
 
 /obj/projectile/kinetic/proc/on_parry(mob/user)
 	SIGNAL_HANDLER
@@ -43,7 +47,8 @@
 	update_appearance()
 
 /obj/projectile/kinetic/on_range()
-	strike_thing()
+	check_pressure_decrease(src)
+	strike_thing(loc)
 	..()
 
 /obj/projectile/kinetic/on_hit(atom/target, blocked = 0, pierce_hit)
@@ -76,7 +81,21 @@
 
 //mecha_kineticgun version of the projectile
 /obj/projectile/kinetic/mech
+	damage = 60
 	range = 5
+	fauna_mod = 1.5
+
+/obj/projectile/kinetic/mech/strike_thing(atom/target)
+	. = ..()
+	new /obj/effect/temp_visual/explosion/fast(get_turf(target))
+	for(var/turf/closed/mineral/mineral_turf in RANGE_TURFS(1, target) - target)
+		mineral_turf.gets_drilled(firer, TRUE)
+	for(var/mob/living/living_mob in range(1, target) - firer - target)
+		if(!ismining(living_mob))
+			continue
+		var/armor = living_mob.run_armor_check(def_zone, armor_flag, armour_penetration = armour_penetration)
+		living_mob.apply_damage(damage, damage_type, def_zone, armor)
+		to_chat(living_mob, span_userdanger("You're struck by a [name]!"))
 
 //smg version
 /obj/projectile/kinetic/smg
