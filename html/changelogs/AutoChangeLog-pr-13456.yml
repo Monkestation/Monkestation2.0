@@ -1,4 +1,0 @@
-author: "EnterTheJake"
-delete-after: True
-changes:
-  - bugfix: "Connecting a pipe to a line that was just broken no longer makes gas vanish and cause a runtime."
