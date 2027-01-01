@@ -20,6 +20,8 @@
 #define QUIRK_OOZELING_SKIP			(1 << 6)
 /// Save and restore this quirk when reviving an oozeling core.
 #define QUIRK_OOZELING_SAVE			(1 << 7)
+/// Do not transfer this quirk via transfer_quirk_datums
+#define QUIRK_NO_TRANSFER			(1 << 8)
 
 // Quirk Costs
 #define QUIRK_COST_PARAPLEGIC -12

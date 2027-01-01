@@ -212,7 +212,7 @@
 	if(!iscarbon(host_mob)) //nonstandard biology
 		return FALSE
 	var/mob/living/carbon/C = host_mob
-	if(C.get_ghost())
+	if(C.get_ghost() || HAS_TRAIT(C, TRAIT_NO_SELF_REVIVAL))
 		return FALSE
 	return C.can_defib() == DEFIB_POSSIBLE
 

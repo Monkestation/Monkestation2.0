@@ -131,6 +131,9 @@
 	/// custom ringtone for this job
 	var/job_tone
 
+	/// If set, look for a policy with this instead of the job title
+	var/policy_override
+
 	/// Donor rank required for this job. Leave null for no requirement.
 	//defines found in [code\__DEFINES\~monkestation\_patreon.dm]
 	var/job_req_donor = null //MONKESTATION EDIT
@@ -386,7 +389,7 @@
 	SHOULD_CALL_PARENT(TRUE)
 	var/list/info = list()
 	info += "<b>You are the [title].</b>\n"
-	var/related_policy = get_policy(title)
+	var/related_policy = get_policy(policy_override || title)
 	var/radio_info = get_radio_information()
 	if(related_policy)
 		info += related_policy

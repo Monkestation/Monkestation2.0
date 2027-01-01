@@ -65,6 +65,8 @@ GLOBAL_LIST_EMPTY(antagonists)
 	var/hardcore_random_bonus = FALSE
 	/// A path to the audio stinger that plays upon gaining this datum.
 	var/stinger_sound
+	/// Whether this antag datum blocks rolling new antag datums
+	var/block_midrounds = TRUE
 	/// Multiplicative modifier to the mind's desensitized level when this antagonist is applied. Minimum is 0.1.
 	var/desensitized_modifier = 1.0
 	/// How many points does this antag contribute to antag cap usage, should only be updated via set_antag_count_points()

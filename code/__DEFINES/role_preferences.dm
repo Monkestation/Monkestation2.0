@@ -87,6 +87,7 @@
 #define ROLE_REVENANT "Revenant"
 #define ROLE_OVERTHROW "Syndicate Mutineer" //Role removed, left here for safety.
 #define ROLE_SENTIENCE "Sentience Potion Spawn"
+#define ROLE_RECOVERED_CREW "Recovered Crew"
 #define ROLE_HOLY_SUMMONED "Holy Summoned"
 #define ROLE_SOULTRAPPED_HERETIC "Soultrapped Heretic"
 #define ROLE_PYROCLASTIC_SLIME "Pyroclastic Anomaly Slime"
@@ -224,6 +225,7 @@ GLOBAL_LIST_INIT(special_roles, list(
 	// I'm not too sure why these are here, but they're not moving.
 	ROLE_PAI = 0,
 	ROLE_SENTIENCE = 0,
+	ROLE_RECOVERED_CREW = 0,
 	ROLE_SOULTRAPPED_HERETIC = 0,
 ))
 

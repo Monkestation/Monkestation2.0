@@ -294,6 +294,7 @@
 
 		external_organs = list()
 	QDEL_LIST_ASSOC_VAL(feature_offsets)
+	QDEL_LAZYLIST(scars)
 
 	return ..()
 
@@ -490,10 +491,14 @@
 			organ.Remove(owner)
 		else
 			organ.remove_from_limb(src)
+		if(!drop_loc)
+			continue
 		organ.forceMove(drop_loc)
 		if(violent_removal)
 			organ.fly_away(drop_loc)
 	for(var/obj/item/item_in_bodypart in src)
+		if(!drop_loc)
+			break
 		item_in_bodypart.forceMove(drop_loc)
 		if(violent_removal && owner)
 			item_in_bodypart.add_mob_blood(owner)
@@ -755,7 +760,7 @@
 		//monkestation edit start
 		if(HAS_TRAIT(owner, TRAIT_REVIVES_BY_HEALING))
 			owner.cure_husk() // If it has TRAIT_REVIVES_BY_HEALING, it probably can't be cloned. No husk cure, so we cure that here.
-			if(owner.stat == DEAD && (!owner.mind || !HAS_TRAIT(owner.mind, TRAIT_DEFIB_BLACKLISTED)) && owner.health > 50)
+			if(owner.stat == DEAD && (!owner.mind || !HAS_TRAIT(owner.mind, TRAIT_DEFIB_BLACKLISTED)) && !HAS_TRAIT(owner, TRAIT_NO_SELF_REVIVAL) && owner.health > 50)
 				owner.revive(FALSE)
 		//monkestation edit end
 

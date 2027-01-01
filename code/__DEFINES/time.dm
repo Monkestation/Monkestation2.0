@@ -71,6 +71,8 @@ When using time2text(), please use "DDD" to find the weekday. Refrain from using
 
 #define DAYS * 864000
 
+#define YEARS DAYS * 365
+
 #define TICKS * world.tick_lag
 
 #define DS2TICKS(DS) ((DS)/world.tick_lag)

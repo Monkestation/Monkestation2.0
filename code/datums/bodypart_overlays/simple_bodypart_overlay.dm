@@ -23,3 +23,7 @@
 	icon_state = "sixpack"
 	layers = list(EXTERNAL_ADJACENT = BODY_ADJ_LAYER)
 	draw_on_husks = HUSK_OVERLAY_GRAYSCALE
+
+/datum/bodypart_overlay/simple/soul_pending_eyes
+	icon_state = "soul_pending_eyes"
+	layers = list(EXTERNAL_FRONT = BODY_FRONT_LAYER)

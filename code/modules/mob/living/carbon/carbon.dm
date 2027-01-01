@@ -163,7 +163,7 @@
 
 /mob/living/carbon/on_fall()
 	. = ..()
-	loc.handle_fall(src)//it's loc so it doesn't call the mob's handle_fall which does nothing
+	loc?.handle_fall(src)//it's loc so it doesn't call the mob's handle_fall which does nothing
 
 /mob/living/carbon/is_muzzled()
 	for (var/obj/item/clothing/clothing in get_equipped_items())
@@ -509,7 +509,7 @@
 		remove_movespeed_modifier(/datum/movespeed_modifier/carbon_softcrit)
 	if(HAS_TRAIT(src, TRAIT_REVIVES_BY_HEALING))
 		cure_husk() // If it has TRAIT_REVIVES_BY_HEALING, it probably can't be cloned. No husk cure, so we cure that here.
-		if(stat == DEAD && (!mind || !HAS_TRAIT(mind, TRAIT_DEFIB_BLACKLISTED)) && health > 50)
+		if(stat == DEAD && (!mind || !HAS_TRAIT(mind, TRAIT_DEFIB_BLACKLISTED)) && !HAS_TRAIT(src, TRAIT_NO_SELF_REVIVAL) && health > 50)
 			revive(FALSE)
 	SEND_SIGNAL(src, COMSIG_LIVING_HEALTH_UPDATE)
 

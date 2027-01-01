@@ -112,7 +112,7 @@ If you have > 135 toxin damage and dont have spleenless/liverless metabolism you
 				organ_owner.adjustToxLoss(toxResistance)
 
 /obj/item/organ/internal/spleen/get_availability(datum/species/owner_species, mob/living/owner_mob)
-	return owner_species.mutantliver
+	return owner_species.mutantspleen
 
 /obj/item/organ/internal/spleen/cybernetic
 	name = "basic cybernetic spleen"
