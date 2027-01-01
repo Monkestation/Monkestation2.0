@@ -66,9 +66,7 @@
 	activate_survival(owner)
 	if(owner.has_status_effect(/datum/status_effect/voltaic_overdrive))
 		return EMP_PROTECT_SELF | EMP_PROTECT_CONTENTS
-	else
-		add_lightning_overlay(10 SECONDS) //so they don't stack but we still see the heart is there. I suppose that was the vision originally?
-		return
+	add_lightning_overlay(10 SECONDS) //so they don't stack but we still see the heart is there. I suppose that was the vision originally?
 
 /obj/item/organ/internal/heart/cybernetic/anomalock/proc/add_lightning_overlay(time_to_last = 10 SECONDS)
 	if(lightning_overlay)
