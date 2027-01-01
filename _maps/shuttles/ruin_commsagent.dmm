@@ -268,7 +268,7 @@
 /area/shuttle/ruin/commsagent/eva)
 "fj" = (
 /obj/structure/guncase,
-/obj/item/gun/ballistic/automatic/sol_smg/evil/no_mag,
+/obj/item/gun/ballistic/automatic/rostokov,
 /turf/open/floor/iron/dark,
 /area/shuttle/ruin/commsagent/armoury)
 "fv" = (
@@ -870,6 +870,11 @@
 	},
 /obj/item/flashlight/lantern/syndicate,
 /obj/item/flashlight/seclite,
+/obj/item/storage/backpack/satchel,
+/obj/item/storage/backpack/satchel/blackleather,
+/obj/item/storage/backpack/satchel/leather,
+/obj/item/clothing/under/syndicate/sniper,
+/obj/item/trench_tool,
 /turf/open/floor/wood/large,
 /area/shuttle/ruin/commsagent/crew)
 "rp" = (
@@ -1304,6 +1309,8 @@
 /obj/item/storage/pill_bottle/multiver/less,
 /obj/item/storage/pill_bottle/prescription_stimulant,
 /obj/item/storage/pill_bottle/syndicate/poison,
+/obj/item/storage/medkit/expeditionary/surplus,
+/obj/item/storage/medkit/expeditionary/surplus,
 /turf/open/floor/iron,
 /area/shuttle/ruin/commsagent/med)
 "DJ" = (
@@ -1856,22 +1863,6 @@
 /area/shuttle/ruin/commsagent/command)
 "PR" = (
 /obj/structure/closet/syndicate,
-/obj/item/ammo_box/magazine/c35sol_pistol/stendo{
-	pixel_x = -3;
-	pixel_y = -4
-	},
-/obj/item/ammo_box/magazine/c35sol_pistol/stendo{
-	pixel_x = -2;
-	pixel_y = -4
-	},
-/obj/item/ammo_box/magazine/c35sol_pistol/stendo{
-	pixel_x = -2;
-	pixel_y = -3
-	},
-/obj/item/ammo_box/magazine/c35sol_pistol/stendo{
-	pixel_x = -3;
-	pixel_y = -5
-	},
 /obj/item/clothing/suit/armor/vest{
 	pixel_x = -12;
 	pixel_y = -9
@@ -1888,34 +1879,6 @@
 	pixel_x = -11;
 	pixel_y = -7
 	},
-/obj/item/storage/belt/security/webbing/ds{
-	pixel_x = 6;
-	pixel_y = 9
-	},
-/obj/item/storage/belt/security/webbing/ds{
-	pixel_x = 7;
-	pixel_y = 3
-	},
-/obj/item/ammo_box/c35sol{
-	pixel_x = 6;
-	pixel_y = -7
-	},
-/obj/item/ammo_box/c35sol{
-	pixel_x = 5;
-	pixel_y = -9
-	},
-/obj/item/ammo_box/c35sol{
-	pixel_x = 4;
-	pixel_y = -8
-	},
-/obj/item/ammo_box/c35sol/pierce{
-	pixel_x = 5;
-	pixel_y = -8
-	},
-/obj/item/ammo_box/c35sol/pierce{
-	pixel_x = 3;
-	pixel_y = -9
-	},
 /obj/item/grenade/spawnergrenade/manhacks{
 	deliveryamt = 5;
 	pixel_x = -10;
@@ -1925,6 +1888,35 @@
 	deliveryamt = 5;
 	pixel_x = -12;
 	pixel_y = 6
+	},
+/obj/item/ammo_box/magazine/rostokov9mm,
+/obj/item/ammo_box/magazine/rostokov9mm{
+	pixel_x = 4;
+	pixel_y = 0
+	},
+/obj/item/ammo_box/magazine/rostokov9mm{
+	pixel_x = 1;
+	pixel_y = 0
+	},
+/obj/item/ammo_box/magazine/rostokov9mm{
+	pixel_x = 3;
+	pixel_y = 0
+	},
+/obj/item/ammo_box/c9mm{
+	pixel_x = 8;
+	pixel_y = -8
+	},
+/obj/item/ammo_box/c9mm{
+	pixel_x = 7;
+	pixel_y = -9
+	},
+/obj/item/storage/belt/military/assault{
+	pixel_x = 7;
+	pixel_y = 11
+	},
+/obj/item/storage/belt/military/assault{
+	pixel_x = 9;
+	pixel_y = 8
 	},
 /turf/open/floor/iron/dark,
 /area/shuttle/ruin/commsagent/armoury)
@@ -1977,6 +1969,11 @@
 	},
 /obj/item/flashlight/lantern/syndicate,
 /obj/item/flashlight/seclite,
+/obj/item/storage/backpack/satchel,
+/obj/item/storage/backpack/satchel/blackleather,
+/obj/item/storage/backpack/satchel/leather,
+/obj/item/clothing/under/syndicate/sniper,
+/obj/item/trench_tool,
 /turf/open/floor/wood/large,
 /area/shuttle/ruin/commsagent/crew)
 "QZ" = (
