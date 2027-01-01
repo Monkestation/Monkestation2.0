@@ -17,7 +17,7 @@
 /obj/effect/decal/cleanable/plasma,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/mapping_helpers/broken_floor,
-/turf/open/floor/plating,
+/turf/open/floor/plating/rust,
 /area/shuttle/ruin/commsagent/munitions)
 "aB" = (
 /obj/structure/railing{
@@ -57,7 +57,7 @@
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
 	dir = 4
 	},
-/turf/open/floor/plating/rust,
+/turf/open/floor/plating,
 /area/shuttle/ruin/commsagent/cargo)
 "bq" = (
 /obj/structure/cable,
@@ -118,10 +118,10 @@
 	pixel_y = -6
 	},
 /obj/machinery/light/directional/south,
-/turf/open/floor/plating/rust,
+/turf/open/floor/plating,
 /area/shuttle/ruin/commsagent/hallway)
 "ca" = (
-/turf/open/floor/plating/rust,
+/turf/open/floor/plating,
 /area/shuttle/ruin/commsagent/hallway)
 "cd" = (
 /obj/structure/cable,
@@ -193,9 +193,6 @@
 /obj/item/paper/monitorkey,
 /turf/open/floor/pod/dark,
 /area/shuttle/ruin/commsagent/command)
-"dt" = (
-/turf/open/floor/plating/rust,
-/area/shuttle/ruin/commsagent/eva)
 "dv" = (
 /obj/structure/railing{
 	dir = 4
@@ -206,7 +203,7 @@
 	anchored = 1
 	},
 /obj/effect/decal/cleanable/dirt,
-/turf/open/floor/plating/rust,
+/turf/open/floor/plating,
 /area/shuttle/ruin/commsagent/munitions)
 "dz" = (
 /obj/effect/turf_decal/trimline/dark_red/line{
@@ -253,7 +250,7 @@
 /area/shuttle/ruin/commsagent/munitions)
 "ev" = (
 /obj/machinery/vending/cigarette/syndicate,
-/turf/open/floor/plating/rust,
+/turf/open/floor/plating,
 /area/shuttle/ruin/commsagent/hallway)
 "ew" = (
 /obj/machinery/atmospherics/components/trinary/mixer/layer4,
@@ -317,6 +314,7 @@
 /obj/item/toner/extreme,
 /obj/item/toner/extreme,
 /obj/item/toner/extreme,
+/obj/item/mod/paint,
 /turf/open/floor/iron/dark/smooth_large,
 /area/shuttle/ruin/commsagent/cargo)
 "gs" = (
@@ -419,7 +417,7 @@
 "id" = (
 /obj/structure/reagent_dispensers/watertank,
 /obj/effect/mapping_helpers/broken_floor,
-/turf/open/floor/plating/rust,
+/turf/open/floor/plating,
 /area/shuttle/ruin/commsagent/engine)
 "il" = (
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
@@ -578,7 +576,7 @@
 	pixel_x = 10;
 	pixel_y = -9
 	},
-/turf/open/floor/plating/rust,
+/turf/open/floor/plating,
 /area/shuttle/ruin/commsagent/hallway)
 "lY" = (
 /obj/machinery/atmospherics/components/tank/carbon_dioxide,
@@ -607,7 +605,7 @@
 "mq" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/mapping_helpers/burnt_floor,
-/turf/open/floor/plating/rust,
+/turf/open/floor/plating,
 /area/shuttle/ruin/commsagent/munitions)
 "mv" = (
 /obj/structure/cable,
@@ -615,7 +613,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/closet/firecloset/wall/directional/south,
-/turf/open/floor/plating/rust,
+/turf/open/floor/plating,
 /area/shuttle/ruin/commsagent/munitions)
 "mL" = (
 /turf/closed/wall/mineral/plastitanium/nodiagonal,
@@ -676,7 +674,7 @@
 /obj/item/geiger_counter,
 /obj/item/storage/medkit/toxin,
 /obj/item/storage/pill_bottle/mutadone,
-/turf/open/floor/plating/rust,
+/turf/open/floor/plating,
 /area/shuttle/ruin/commsagent/cargo)
 "oL" = (
 /obj/structure/cable,
@@ -769,7 +767,8 @@
 	helmet_type = /obj/item/clothing/head/helmet/space/syndicate/black/red;
 	suit_type = /obj/item/clothing/suit/space/syndicate/black/red;
 	storage_type = /obj/item/tank/jetpack/harness;
-	req_access = list("syndicate")
+	req_access = list("syndicate");
+	mod_type = /obj/item/mod/control/pre_equipped/nuclear
 	},
 /turf/open/floor/iron/dark,
 /area/shuttle/ruin/commsagent/eva)
@@ -930,7 +929,7 @@
 	pixel_y = 9
 	},
 /obj/effect/decal/cleanable/dirt,
-/turf/open/floor/plating/rust,
+/turf/open/floor/plating,
 /area/shuttle/ruin/commsagent/hallway)
 "sj" = (
 /obj/structure/cable,
@@ -942,7 +941,7 @@
 /obj/structure/cable/layer1,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
-/turf/open/floor/plating/rust,
+/turf/open/floor/plating,
 /area/shuttle/ruin/commsagent/hallway)
 "sB" = (
 /obj/machinery/atmospherics/pipe/layer_manifold/cyan/hidden,
@@ -1014,7 +1013,7 @@
 /obj/effect/decal/cleanable/fuel_pool/hivis,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/mapping_helpers/burnt_floor,
-/turf/open/floor/plating,
+/turf/open/floor/plating/rust,
 /area/shuttle/ruin/commsagent/munitions)
 "ua" = (
 /obj/structure/window/reinforced/plasma/spawner/directional/east,
@@ -1754,6 +1753,10 @@
 	pixel_x = 1;
 	pixel_y = 5
 	},
+/obj/machinery/vending/wallmed/directional/east{
+	name = "CyberMed Micro";
+	desc = "A wall-mounted medical supplies vendor courtesy of Cybersun."
+	},
 /turf/open/floor/iron,
 /area/shuttle/ruin/commsagent/med)
 "MK" = (
@@ -1778,7 +1781,7 @@
 "Nn" = (
 /obj/effect/decal/cleanable/greenglow/filled,
 /obj/effect/decal/cleanable/dirt,
-/turf/open/floor/plating/rust,
+/turf/open/floor/plating,
 /area/shuttle/ruin/commsagent/munitions)
 "Nr" = (
 /obj/effect/decal/cleanable/dirt,
@@ -2066,7 +2069,7 @@
 	pixel_y = 9
 	},
 /obj/effect/decal/cleanable/dirt,
-/turf/open/floor/plating/rust,
+/turf/open/floor/plating,
 /area/shuttle/ruin/commsagent/hallway)
 "Ts" = (
 /obj/machinery/atmospherics/components/unary/outlet_injector/on/layer2,
@@ -2097,6 +2100,9 @@
 /obj/item/airlock_painter/decal,
 /obj/item/airlock_painter/decal,
 /obj/item/wrench/caravan,
+/obj/item/storage/belt/utility,
+/obj/item/storage/belt/utility,
+/obj/item/storage/belt/utility,
 /turf/open/floor/iron/dark,
 /area/shuttle/ruin/commsagent/engine)
 "Un" = (
@@ -2827,7 +2833,7 @@ Gf
 Gf
 qa
 Xl
-dt
+kk
 CH
 Rs
 "}
@@ -2845,7 +2851,7 @@ rW
 SU
 dq
 qa
-dt
+kk
 kk
 ww
 Rs
