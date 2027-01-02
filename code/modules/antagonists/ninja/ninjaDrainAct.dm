@@ -333,12 +333,12 @@
 		spark_system.set_up(5, 0, loc)
 		spark_system.start()
 		visible_message(span_danger("[ninja] electrocutes [src] with [ninja.p_their()] touch!"), span_userdanger("[ninja] electrocutes you with [ninja.p_their()] touch!"))
-		addtimer(CALLBACK(src, PROC_REF(ninja_knockdown)), 0.3 SECONDS)
+		stamina.adjust(-49)
+		set_jitter_if_lower(10 SECONDS)
+		set_dizzy_if_lower(10 SECONDS)
+		adjust_confusion(10 SECONDS)
+		adjust_temp_blindness(5 SECONDS)
 	return NONE
-
-/mob/living/carbon/proc/ninja_knockdown()
-	Knockdown(3 SECONDS)
-	set_jitter_if_lower(3 SECONDS)
 
 //CAMERAS//
 /obj/machinery/camera/ninjadrain_act(mob/living/carbon/human/ninja, obj/item/mod/module/hacker/hacking_module)
