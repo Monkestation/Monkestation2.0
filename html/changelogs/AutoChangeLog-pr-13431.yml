@@ -1,4 +1,0 @@
-author: "EnterTheJake"
-delete-after: True
-changes:
-  - bugfix: "Dullahans no longer get gibbed when their limbs are regenerated, such as by the changeling's Regenerate or an admin heal."

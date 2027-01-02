@@ -22,3 +22,7 @@
   - bugfix: Recalling a lantern wisp now properly removes its effects from you.
   SpeebusDaGeebus:
   - rscadd: Added syndicate plant disks to lavaland listening post & depot
+2027-01-02:
+  EnterTheJake:
+  - bugfix: Dullahans no longer get gibbed when their limbs are regenerated, such
+      as by the changeling's Regenerate or an admin heal.
