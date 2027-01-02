@@ -136,6 +136,7 @@
 		if(isitem(thing))
 			var/obj/item/item_thing = thing
 			if(item_thing.IsReflect())
+				playsound(caster, 'sound/effects/laser_reflect.ogg', 25, TRUE, 2)
 				return thing
 
 		if(ishuman(thing))

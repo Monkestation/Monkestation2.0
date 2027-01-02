@@ -202,6 +202,74 @@
 	update_appearance()
 	return CLICK_ACTION_SUCCESS
 
+/obj/item/clothing/head/helmet/hos
+	name = "reinforced helmet"
+	desc = "An extremely robust helmet with an ostentatiously shiny golden Nanotrasen logo emblazoned on the top."
+	icon_state = "hos"
+	base_icon_state = "hos"
+	inhand_icon_state = "hos_helmet"
+	hud_attachable = TRUE
+	flags_cover = HEADCOVERSEYES | HEADCOVERSMOUTH | PEPPERPROOF
+	armor_type = /datum/armor/helmet_swat // everyone targets head, c'est la vie
+	has_helmet_strap = TRUE
+	var/laser_hit_reflect_chance = 6 //6 pixels of incredibly shiny Nanotrasen might
+	var/helmet_pop_damage_threshold = 25
+	var/helmet_pop_gore_damage_threshold = 35
+	var/helmet_pop_gore_ap_threshold = 35
+
+/obj/item/clothing/head/helmet/hos/Initialize(mapload)
+	. = ..()
+	AddComponent(/datum/component/seclite_attachable, light_icon_state = "flight")
+
+/obj/item/clothing/head/helmet/hos/hit_reaction(mob/living/carbon/human/owner, atom/movable/hitby, attack_text = "the attack", final_block_chance = 0, damage = 0, attack_type = MELEE_ATTACK)
+	if(attack_type != PROJECTILE_ATTACK || damage < helmet_pop_damage_threshold || helmet_strap_buckled)
+		return FALSE
+	if(!isprojectile(hitby)) //shitfuck
+		return FALSE
+	var/obj/projectile/hitting_projectile = hitby
+	if(hitting_projectile.def_zone != BODY_ZONE_HEAD) //has to hit you in the head first
+		return FALSE
+	var/hit_negation = FALSE
+	if(hitting_projectile.damage_type == BRUTE && (damage >= helmet_pop_gore_damage_threshold || hitting_projectile.armour_penetration >= helmet_pop_gore_ap_threshold))
+		owner.visible_message(span_danger("[capitalize(attack_text)] knocks off [owner]'s [src.name] in a shower of gore!"))
+		playsound(src, 'sound/effects/helmet_pop_gore.ogg', 25, TRUE)
+		hitting_projectile.damage = hitting_projectile.damage * 0.5
+		hitting_projectile.wound_bonus = max(35, hitting_projectile.wound_bonus * 2)
+		hitting_projectile.bare_wound_bonus = max(35, hitting_projectile.bare_wound_bonus * 2)
+	else
+		owner.visible_message(span_danger("[capitalize(attack_text)] knocks off [owner]'s [src.name]!"))
+		playsound(src, 'sound/effects/helmet_pop.ogg', 25, TRUE)
+		hit_negation = TRUE
+	helmet_pop()
+	return hit_negation
+
+/obj/item/clothing/head/helmet/hos/IsReflect(def_zone)
+	if(def_zone != BODY_ZONE_HEAD) //has to hit you in the head first
+		return FALSE
+	if(prob(laser_hit_reflect_chance))
+		return TRUE
+	return FALSE
+
+/obj/item/clothing/head/helmet/hos/proc/helmet_pop()
+	var/mob/living/carbon/human/user = get(loc, /mob/living)
+	if(!istype(user))
+		return
+	user.dropItemToGround(src)
+	update_appearance()
+	var/turf/our_turf = get_turf(src)
+	if(!our_turf)
+		return
+	SpinAnimation(speed = 10, loops = 1)
+	AddComponent(/datum/component/movable_physics, \
+		physics_flags = MPHYSICS_QDEL_WHEN_NO_MOVEMENT, \
+		angle = rand(10,45), \
+		horizontal_velocity = rand(-4, 4), \
+		vertical_velocity = -rand(5, 8), \
+		horizontal_friction = 0.5, \
+		vertical_friction = 1, \
+		z_floor = 0, \
+	)
+
 /obj/item/clothing/head/helmet/surplus
 	name = "surplus helmet"
 	desc = "Standard Security gear. Protects the head from impacts."
