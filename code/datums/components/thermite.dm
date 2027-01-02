@@ -113,6 +113,9 @@
  */
 /datum/component/thermite/proc/thermite_melt(mob/user)
 	var/turf/parent_turf = parent
+	if(!burn_require)
+		parent_turf.visible_message(span_warning("The thermite fails to take hold on [parent_turf]!"))
+		return
 	playsound(parent_turf, 'sound/items/tools/welder.ogg', 100, TRUE)
 	fakefire = new(parent_turf)
 	burn_callback = CALLBACK(src, PROC_REF(burn_parent), user)
