@@ -54,3 +54,10 @@
 #undef STARTING_COMMON_CONTRACTS
 #undef STARTING_UNCOMMON_CONTRACTS
 #undef STARTING_RARE_CONTRACTS
+
+/// The MODsuits a traitor can buy
+#define UPLINK_TRAITOR_MODSUITS list( \
+	/obj/item/mod/control/pre_equipped/infiltrator, \
+	/obj/item/mod/control/pre_equipped/traitor, \
+	/obj/item/mod/control/pre_equipped/traitor_elite, \
+)

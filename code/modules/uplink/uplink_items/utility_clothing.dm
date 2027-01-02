@@ -54,30 +54,35 @@
 	name = "MODsuit Thermal Visor Module"
 	desc = "A visor for a MODsuit. Lets you see living beings through walls."
 	item = /obj/item/mod/module/visor/thermal
+	surplus_requirements = UPLINK_TRAITOR_MODSUITS
 	cost = 3
 
 /datum/uplink_item/utility_clothing/chameleon
 	name = "MODsuit Chameleon Module"
 	desc = "A MODsuit module that lets the suit disguise itself as other objects."
 	item = /obj/item/mod/module/chameleon
+	surplus_requirements = UPLINK_TRAITOR_MODSUITS
 	cost = 1
 
 /datum/uplink_item/utility_clothing/plate_compression
 	name = "MODsuit Plate Compression Module"
 	desc = "A MODsuit module that lets the suit compress into a smaller size. Not compatible with storage modules or the Infiltrator MODsuit."
 	item = /obj/item/mod/module/plate_compression
+	surplus_requirements = list(/obj/item/mod/control/pre_equipped/traitor, /obj/item/mod/control/pre_equipped/traitor_elite)
 	cost = 1
 
 /datum/uplink_item/utility_clothing/noslip_mod
 	name = "MODsuit Anti-Slip Module"
 	desc = "A MODsuit module preventing the user from slipping on water."
 	item = /obj/item/mod/module/noslip
+	surplus_requirements = UPLINK_TRAITOR_MODSUITS
 	cost = 2
 
 /datum/uplink_item/utility_clothing/shock_absorber
 	name = "MODsuit Shock-Absorber Module"
 	desc = "A MODsuit module making the user resistant to batons and tasers."
 	item = /obj/item/mod/module/shock_absorber
+	surplus_requirements = UPLINK_TRAITOR_MODSUITS
 	cost = 2
 
 /datum/uplink_item/utility_clothing/modsuit/Wraith
@@ -85,6 +90,7 @@
 	desc = "A MODsuit module that grants to the user Optical camouflage and the ability to overload light sources to recharge suit power. \
 		Incompatible with armored MODsuits."
 	item = /obj/item/mod/module/stealth/wraith
+	surplus_requirements = list(/obj/item/mod/control/pre_equipped/infiltrator)
 	cost = 4
 
 /datum/uplink_item/utility_clothing/syndie_armor

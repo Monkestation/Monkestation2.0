@@ -101,6 +101,8 @@
 	/// Whether this item prevents secondary objectives from being taken.
 	/// In addition, if any secondary objectives have been taken or completed, this item will not be available for purchase.
 	var/lock_secondary_objectives = FALSE
+	/// The United Surplus Crate only contains this item if it already contains one of these.
+	var/list/surplus_requirements
 
 /datum/uplink_item/New()
 	. = ..()

@@ -159,6 +159,7 @@
 	desc = "A box of four 40mm HE grenades. For use with a grenade launcher."
 	cost = 4
 	item = /obj/item/storage/fancy/a40mm_box
+	surplus_requirements = list(/obj/item/gun/ballistic/shotgun/china_lake, /obj/item/gun/ballistic/revolver/grenadelauncher/unrestricted)
 	purchasable_from = ~UPLINK_CLOWN_OPS
 
 /datum/uplink_item/explosives/a40mm/rubber
