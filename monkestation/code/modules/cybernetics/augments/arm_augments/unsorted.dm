@@ -232,14 +232,14 @@
 	if(cell == linked_cell)
 		return
 	if(linked_cell)
-		UnregisterSignal(linked_cell, COMSIG_CELL_CHANGE_POWER)
+		UnregisterSignal(linked_cell, list(COMSIG_CELL_POWER_USED, COMSIG_CELL_POWER_GIVEN, COMSIG_CELL_POWER_CHANGED))
 	linked_cell = cell
 	if(cell)
-		RegisterSignal(cell, COMSIG_CELL_CHANGE_POWER, PROC_REF(refresh))
+		RegisterSignals(cell, list(COMSIG_CELL_POWER_USED, COMSIG_CELL_POWER_GIVEN, COMSIG_CELL_POWER_CHANGED), PROC_REF(refresh))
 
 /obj/item/organ/internal/cyberimp/arm/ammo_counter/proc/unlink_gun()
 	if(linked_cell)
-		UnregisterSignal(linked_cell, COMSIG_CELL_CHANGE_POWER)
+		UnregisterSignal(linked_cell, list(COMSIG_CELL_POWER_USED, COMSIG_CELL_POWER_GIVEN, COMSIG_CELL_POWER_CHANGED))
 		linked_cell = null
 	if(linked_gun)
 		UnregisterSignal(linked_gun, list(COMSIG_GUN_CHAMBER_PROCESSED, COMSIG_ATOM_UPDATE_APPEARANCE))
