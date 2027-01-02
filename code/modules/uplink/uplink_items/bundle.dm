@@ -156,6 +156,11 @@
 	stock_key = UPLINK_SHARED_STOCK_SURPLUS
 	crate_tc_value = 200 // teamwork makes the dream work?
 	crate_type = /obj/structure/closet/crate/syndicrate
+	var/static/list/blacklisted_items = list(
+		/datum/uplink_item/device_tools/guardian,
+		/datum/uplink_item/device_tools/neutered_borer_egg,
+		/datum/uplink_item/device_tools/plasma_license,
+	)
 
 /// edited version of fill crate for super surplus to ensure it can only be unlocked with the syndicrate key
 /datum/uplink_item/bundles_tc/surplus/united/fill_crate(obj/structure/closet/crate/syndicrate/surplus_crate, list/possible_items)
@@ -164,7 +169,9 @@
 	var/tc_budget = crate_tc_value
 	while(tc_budget)
 		var/datum/uplink_item/uplink_item = pick_possible_item(possible_items, tc_budget)
-		if(!uplink_item)
+		if(!uplink_item || (uplink_item.type in blacklisted_items))
+			continue
+		if(uplink_item.surplus_requirements && !length(uplink_item.surplus_requirements & surplus_crate.unlock_contents))
 			continue
 		tc_budget -= uplink_item.cost
 		surplus_crate.unlock_contents += uplink_item.item
